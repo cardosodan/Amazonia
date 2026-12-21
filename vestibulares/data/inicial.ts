@@ -42,7 +42,11 @@ const OLIMPIADAS_COM_DATA = OLIMPIADAS.filter((o) => o.janelas.length > 0 || (o.
 const MIGRACOES: { id: string; exames: string[]; olimpiadas?: string[] }[] = [
   { id: "vo-ufc-ufms", exames: ["olimpicas-ufc", "olimpicas-ufms"] },
   { id: "avisos-olimpiadas", exames: [], olimpiadas: OLIMPIADAS_COM_DATA },
+  // só ficaram olimpíadas para quem já terminou o ensino médio
+  { id: "olimpiadas-adultos", exames: [], olimpiadas: OLIMPIADAS_COM_DATA },
 ];
+
+const IDS_OLIMPIADAS = new Set(OLIMPIADAS.map((o) => o.id));
 
 export function estadoInicial(): AppState {
   const acompanhamentos: AppState["acompanhamentos"] = {};
@@ -93,7 +97,8 @@ export function migrar(bruto: unknown): AppState {
   const s = bruto as Partial<AppState>;
   const acompanhamentos = { ...(s.acompanhamentos ?? base.acompanhamentos) };
   const migracoes = [...(s.migracoes ?? [])];
-  const olimpiadas = [...(s.olimpiadas ?? [])];
+  // olimpíadas que saíram do site não ficam na lista de seguidas
+  const olimpiadas = (s.olimpiadas ?? []).filter((id) => IDS_OLIMPIADAS.has(id));
   for (const m of MIGRACOES) {
     if (migracoes.includes(m.id)) continue;
     for (const id of m.olimpiadas ?? []) if (!olimpiadas.includes(id)) olimpiadas.push(id);

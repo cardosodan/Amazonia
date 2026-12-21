@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { EXAMES } from "@/data/exames";
 import {
-  AREAS_OLIMPIADA, CURSOS_VO_UNICAMP, FONTE_FUVEST_VO, FONTE_UNESP_VO, FONTE_VO_UNICAMP, OLIMPIADAS, PONTOS_UNICAMP, QUADRO_VAGAS_UNICAMP,
+  AREAS_OLIMPIADA, CURSOS_VO_UNICAMP, FONTE_FUVEST_VO, FONTE_UNESP_VO, FONTE_VO_UNICAMP, NACIONAIS, OLIMPIADAS, PONTOS_UNICAMP, QUADRO_VAGAS_UNICAMP,
   cursosQueAceitam, pontosOuroUnicamp, type AreaOlimpiada, type Olimpiada,
 } from "@/data/olimpiadas";
 import { janelasDe, situacao } from "@/lib/inscricoes";
@@ -25,7 +25,7 @@ const PROCESSOS_VO: { exame: string; inst: string; nome: string }[] = [
   { exame: "olimpicas-ufms", inst: "ufms", nome: "UFMS" },
 ];
 
-type Filtro = "todas" | "engenharia" | "sigo";
+type Filtro = "todas" | "sigo";
 
 function siteOuBusca(o: Olimpiada) {
   return o.site ?? `https://www.google.com/search?q=${encodeURIComponent(`${o.nome} ${o.sigla} inscrições site oficial`)}`;
@@ -36,7 +36,7 @@ export function Olimpiadas() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const [filtro, setFiltro] = useState<Filtro>("engenharia");
+  const [filtro, setFiltro] = useState<Filtro>("todas");
   const [area, setArea] = useState<AreaOlimpiada | "todas">("todas");
 
   const abrir = useCallback((id: string | null) => {
@@ -52,11 +52,10 @@ export function Olimpiadas() {
   if (!estado) return <Carregando />;
 
   const seguidas = new Set(estado.olimpiadas);
-  const publica = estado.perfil.escola === "publica";
   const lista = linhas
-    .filter((l) => filtro === "todas" || (filtro === "engenharia" ? l.diretos.length + l.afins.length > 0 : seguidas.has(l.o.id)))
+    .filter((l) => filtro === "todas" || seguidas.has(l.o.id))
     .filter((l) => area === "todas" || l.o.area === area)
-    .sort((a, b) => b.diretos.length - a.diretos.length || b.afins.length - a.afins.length || a.sit.ordem - b.sit.ordem);
+    .sort((a, b) => a.sit.ordem - b.sit.ordem || Number(!!a.o.aConfirmar) - Number(!!b.o.aConfirmar));
 
   const aberta = OLIMPIADAS.find((o) => o.id === params.get("o"));
 
@@ -64,25 +63,19 @@ export function Olimpiadas() {
     <>
       <PageHeader
         kicker="Vagas olímpicas"
-        titulo="Olimpíadas que abrem portas"
-        sub="As olimpíadas que mais contam nas vagas olímpicas de Unicamp, USP, Unesp e UFCG, com o que vale para cada engenharia e quando cada uma costuma abrir inscrição."
+        titulo="Olimpíadas para quem já saiu do ensino médio"
+        sub="Só aparecem olimpíadas que aceitam quem já terminou o ensino médio. Mais abaixo, o que cada vaga olímpica aceita, para medalhas que você já tem."
       />
 
       <VagasAbertas estado={estado} />
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Aviso tom="info" icone={<IconInfo size={16} />}>
-          <b>Para entrar em 2028, as medalhas de 2026 e 2027 são as que contam.</b> Na Unicamp 2027, só valem premiações dos dois anos anteriores (2025 e 2026). Se a regra se mantiver, 2027 é o seu último ano para conquistar medalhas. Quase todas as olimpíadas abrem inscrição no 1º semestre e pedem que a <b>escola</b> inscreva: fale com a coordenação já em fevereiro.
+          As olimpíadas feitas pela escola (OBMEP, OBM, OBF, OBI, OBQ, OBA, OBR, ONHB e outras) pedem matrícula no ensino fundamental ou médio, por isso saíram da lista. Ficaram as que têm <b>categoria para adultos</b>, com inscrição individual pela internet.
         </Aviso>
-        {!publica ? (
-          <Aviso tom="alerta" icone={<IconAlert size={16} />}>
-            Pelo seu perfil (escola privada), a <b>OBFEP</b> não está disponível, porque é só para escolas públicas. A OBMEP aceita escolas privadas, mas na Unicamp ela vale metade de uma OBM ou OBF. Seu foco deve ser <b>OBM, OBF e OBI</b>.
-          </Aviso>
-        ) : (
-          <Aviso tom="sucesso" icone={<IconMedal size={16} />}>
-            Você estuda em escola pública: além de OBM, OBF e OBI, você pode fazer a <b>OBMEP</b> e a <b>OBFEP</b>, que valem em quase todas as engenharias da Unicamp.
-          </Aviso>
-        )}
+        <Aviso tom="alerta" icone={<IconAlert size={16} />}>
+          <b>Medalha de adulto não deve valer nas vagas olímpicas.</b> UFMS, UFCG e Unicamp só aceitam premiação conquistada durante o ensino médio. Já as medalhas que você ganhou no ensino médio em 2025 e 2026 ainda podem valer para entrar em 2028.
+        </Aviso>
       </div>
 
       <div className="mb-4 mt-8 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -90,12 +83,10 @@ export function Olimpiadas() {
           valor={filtro}
           onChange={setFiltro}
           opcoes={[
-            { valor: "engenharia", rotulo: "Valem para os meus cursos" },
             { valor: "todas", rotulo: `Todas (${OLIMPIADAS.length})` },
             { valor: "sigo", rotulo: `Sigo (${seguidas.size})` },
           ]}
         />
-        <p className="text-[12.5px] text-ink-3">&quot;Valem para os meus cursos&quot; = aceitas em algum dos seus cursos na Unicamp 2027.</p>
       </div>
       <div className="mb-5 flex flex-wrap gap-2">
         <Chip ativo={area === "todas"} onClick={() => setArea("todas")}>Todas as áreas</Chip>
@@ -125,7 +116,7 @@ export function Olimpiadas() {
                     {sit.tipo === "aberta" && <span className="pulso size-1.5 rounded-full bg-current" aria-hidden />}
                     {sit.rotulo}
                   </Badge>
-                  {o.soPublica && <Badge tom="roxo">Só escola pública</Badge>}
+                  {o.aConfirmar && <Badge tom="alerta">Regra a confirmar</Badge>}
                 </div>
                 <div className="mt-auto pt-3">
                   {diretos.length + afins.length > 0 ? (
@@ -134,7 +125,7 @@ export function Olimpiadas() {
                       {pontos != null && <span className="text-ink-3"> · ouro = {pontos} pts</span>}
                     </p>
                   ) : (
-                    <p className="text-[12px] text-ink-3">Não vale para os seus cursos na Unicamp</p>
+                    <p className="text-[12px] text-ink-3">{o.aConfirmar ? "Regra para adultos a confirmar" : "Aceita quem já terminou o ensino médio"}</p>
                   )}
                 </div>
               </button>
@@ -162,7 +153,7 @@ export function Olimpiadas() {
       </div>
 
       <p className="mt-4 text-[12px] leading-relaxed text-ink-3">
-        Fontes: Comvest/Unicamp, Vagas Olímpicas 2027 (<a className="text-accent-text underline" href={FONTE_VO_UNICAMP} target="_blank" rel="noreferrer">página oficial</a>), e calendários de 2026 divulgados pelos organizadores e pela imprensa. As datas de 2027 são estimativas até cada olimpíada publicar o regulamento.
+        Fontes: Comvest/Unicamp, Vagas Olímpicas 2027 (<a className="text-accent-text underline" href={FONTE_VO_UNICAMP} target="_blank" rel="noreferrer">página oficial</a>), editais da UFMS e da UFCG, e calendários de 2027 divulgados pela Seleta Educação e pela imprensa.
       </p>
 
       <Painel aberto={!!aberta} onFechar={() => abrir(null)} titulo={aberta ? `${aberta.sigla} · ${aberta.nome}` : ""}>
@@ -212,7 +203,7 @@ function Detalhe({ o, seguindo }: { o: Olimpiada; seguindo: boolean }) {
       <div className="flex flex-wrap items-center gap-2">
         <Badge tom={sit.tom}>{sit.rotulo}</Badge>
         <Badge>{AREAS_OLIMPIADA[o.area]}</Badge>
-        {o.soPublica && <Badge tom="roxo">Só escola pública</Badge>}
+        {o.aConfirmar && <Badge tom="alerta">Regra a confirmar</Badge>}
       </div>
       <p className="text-[14.5px] leading-relaxed text-ink-2">{o.sobre}</p>
       {o.dica && (
@@ -222,6 +213,7 @@ function Detalhe({ o, seguindo }: { o: Olimpiada; seguindo: boolean }) {
       <section className="rounded-[20px] border border-line bg-surface p-4">
         <h3 className="font-display text-[15px] font-bold">Inscrição</h3>
         <p className="mt-1 text-[14px] text-ink-2"><b className="text-ink">Quem inscreve:</b> {o.quemInscreve}</p>
+        <p className="mt-1 text-[14px] text-ink-2"><b className="text-ink">Quem já terminou o ensino médio:</b> {o.quemPode}</p>
         {o.janelas.length > 0 ? (
           <table className="mt-3 w-full text-[13.5px]">
             <thead>
@@ -294,7 +286,7 @@ function TabelaUnicamp() {
     <Card className="mt-8">
       <CardHeader
         titulo="O que cada curso da Unicamp aceita"
-        sub="Seus cursos nas Vagas Olímpicas 2027, em ordem de prioridade. Tracejadas: olimpíadas afins (menos pontos)."
+        sub="Para medalhas que você já ganhou no ensino médio. Seus cursos nas Vagas Olímpicas 2027, em ordem de prioridade. Tracejadas: olimpíadas afins (menos pontos)."
         acao={<LinkButton href={QUADRO_VAGAS_UNICAMP}><IconExternal size={15} /> Quadro oficial</LinkButton>}
       />
       <ul className="divide-y divide-line">
@@ -320,8 +312,6 @@ function TabelaUnicamp() {
     </Card>
   );
 }
-
-const NACIONAIS = new Set(OLIMPIADAS.map((o) => o.sigla));
 
 function Sigla({ s, afim }: { s: string; afim?: boolean }) {
   const nacional = NACIONAIS.has(s);
