@@ -10,7 +10,7 @@ import { mediaEnem, notasDoSisu } from "@/lib/dominio";
 import { cursoDoSite } from "@/lib/cursos";
 import { numero } from "@/lib/format";
 import {
-  AREAS, atendeMinimos, carregarBase, chance, corteAC, notaPonderada, notasCompletas, porFolga,
+  AREAS, AREAS_NOTAS, atendeMinimos, carregarBase, chance, corteAC, notaPonderada, notasCompletas, porFolga,
   type BaseSisu, type Chance, type CursoOficial,
 } from "@/lib/sisu";
 import { atualizar, useEstado } from "@/lib/store";
@@ -321,13 +321,14 @@ function EnemUsp({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
   const [mod, setMod] = useState<ModalidadeUsp>(publica ? "EP-L3" : "AC");
   const pos = POSICAO_USP[mod];
   const completas = notasCompletas(notas);
-  const temPesos = ENEM_USP.every((c) => c.pesos);
   const linhas = ENEM_USP.map((c) => {
     const corte = c.c2026[pos];
-    const sua = c.pesos ? notaPonderada(notas, c.pesos) : null;
+    const sua = notaPonderada(notas, c.pesos);
     const margem = sua != null && corte != null ? sua - corte : null;
-    return { ...c, corte, ant: c.c2025?.[pos] ?? null, sua, margem, ch: chance(margem) };
-  }).sort((a, b) => (completas && temPesos ? porFolga(a, b) : (a.corte ?? Infinity) - (b.corte ?? Infinity)));
+    const v = [notas.ling, notas.hum, notas.nat, notas.mat, notas.red];
+    const faltas = completas ? c.minimos.flatMap((m, i) => (v[i]! < m ? [`${AREAS_NOTAS[i].curto} mín. ${m}`] : [])) : [];
+    return { ...c, corte, ant: c.c2025?.[pos] ?? null, sua, margem, ok: faltas.length === 0, faltas, ch: chance(margem) };
+  }).sort((a, b) => (completas ? porFolga(a, b) : (a.corte ?? Infinity) - (b.corte ?? Infinity)));
   const info = MODALIDADES_USP.find((m) => m.id === mod)!;
 
   return (
@@ -340,26 +341,29 @@ function EnemUsp({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
         {mod !== "AC" && !publica && " Pelo seu perfil (sem ensino médio todo em escola pública), sua modalidade é a Ampla."}
       </p>
       <div className="overflow-x-auto">
-        <table className="tabela-cards w-full min-w-[640px] text-[13.5px]">
+        <table className="tabela-cards w-full min-w-[820px] text-[13.5px]">
           <thead>
             <tr className="text-left text-[12px] text-ink-3">
               <th className="py-2 pr-3 font-medium">Curso</th>
               <th className="px-2 py-2 text-right font-medium">1ª chamada 2026</th>
               <th className="px-2 py-2 text-right font-medium">7ª chamada 2025</th>
-              {temPesos && <th className="px-2 py-2 text-right font-medium">Sua nota</th>}
-              {temPesos && <th className="px-2 py-2 text-right font-medium">Margem</th>}
-              {temPesos && <th className="py-2 pl-2 font-medium">Chance</th>}
+              <th className="px-2 py-2 text-right font-medium">Sua nota</th>
+              <th className="px-2 py-2 text-right font-medium">Margem</th>
+              <th className="py-2 pl-2 font-medium">Chance</th>
             </tr>
           </thead>
           <tbody>
             {linhas.map((l) => (
               <tr key={l.codigoUsp} className="border-t border-line align-top">
-                <td className="py-2 pr-3 text-ink">{l.curso}<span className="block text-[11.5px] text-ink-3">{l.unidade} · {l.turno}</span></td>
-                <td data-label="1ª chamada 2026" className="tnum px-2 py-2 text-right font-semibold">{l.corte != null ? numero(l.corte, 2) : "—"}</td>
-                <td data-label="7ª chamada 2025" className="tnum px-2 py-2 text-right text-ink-2">{l.ant != null ? numero(l.ant, 2) : "—"}</td>
-                {temPesos && <td data-label="Sua nota" className="tnum px-2 py-2 text-right">{l.sua != null ? numero(l.sua, 2) : "—"}</td>}
-                {temPesos && <td className={cx("tnum px-2 py-2 text-right", l.margem == null ? "" : l.margem >= 0 ? "text-success" : "text-danger")}>{l.margem != null ? `${l.margem >= 0 ? "+" : ""}${numero(l.margem, 1)}` : "—"}</td>}
-                {temPesos && <td data-label="Chance" className="py-2 pl-2">{l.corte == null ? <Badge>Sem chamado</Badge> : <Badge tom={l.ch.tom}>{l.ch.rotulo}</Badge>}</td>}
+                <td className="py-2 pr-3 text-ink">{l.curso}<span className="block text-[11.5px] text-ink-3">{l.unidade} · {l.turno}</span><span className="block text-[11.5px] text-ink-3">Pesos: {["LC", "CH", "CN", "MT", "Red"].map((r, i) => `${r} ${String(l.pesos[i]).replace(".", ",")}`).join(" · ")}</span></td>
+                <td data-label="2026 · 1ª" className="tnum px-2 py-2 text-right font-semibold">{l.corte != null ? numero(l.corte, 2) : "—"}</td>
+                <td data-label="2025 · 7ª" className="tnum px-2 py-2 text-right text-ink-2">{l.ant != null ? numero(l.ant, 2) : "—"}</td>
+                <td data-label="Sua nota" className="tnum px-2 py-2 text-right">{l.sua != null ? numero(l.sua, 2) : "—"}</td>
+                <td data-label="Margem" className={cx("tnum px-2 py-2 text-right", l.margem == null ? "" : l.margem >= 0 ? "text-success" : "text-danger")}>{l.margem != null ? `${l.margem >= 0 ? "+" : ""}${numero(l.margem, 1)}` : "—"}</td>
+                <td data-label="Chance" className="py-2 pl-2">
+                  {l.corte == null ? <Badge>Sem chamado</Badge> : !l.ok ? <Badge tom="perigo">Abaixo do mínimo</Badge> : <Badge tom={l.ch.tom}>{l.ch.rotulo}</Badge>}
+                  {!l.ok && <span className="block text-[11.5px] text-danger">{l.faltas.join(", ")}</span>}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -370,9 +374,10 @@ function EnemUsp({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
         <a href={FONTE_ENEM_USP_2026} target="_blank" rel="noopener noreferrer" className="text-accent-text underline">1ª chamada 2026</a> e{" "}
         <a href={FONTE_ENEM_USP_2025} target="_blank" rel="noopener noreferrer" className="text-accent-text underline">7ª chamada 2025</a>.
         A 1ª chamada é a nota mais alta; ela cai nas chamadas seguintes.{" "}
-        {temPesos
-          ? "Sua nota usa os pesos de cada curso da resolução do Enem-USP."
-          : <>O ponto final usa pesos diferentes em cada curso (Anexo II da <a href={RESOLUCAO_ENEM_USP_2027} target="_blank" rel="noopener noreferrer" className="text-accent-text underline">resolução do Enem-USP 2027</a>), por isso ainda não dá para comparar com a sua nota.</>}
+        Sua nota é a média ponderada com os pesos e as notas mínimas de cada curso do Anexo II da{" "}
+        <a href={RESOLUCAO_ENEM_USP_2027} target="_blank" rel="noopener noreferrer" className="text-accent-text underline">resolução do Enem-USP 2027</a>.
+        As notas de corte são de anos anteriores, que podem ter usado pesos um pouco diferentes: trate a margem como estimativa.
+        {!completas && " Preencha suas 5 notas do Enem no topo da página para ver onde você passa."}
       </p>
     </div>
   );
