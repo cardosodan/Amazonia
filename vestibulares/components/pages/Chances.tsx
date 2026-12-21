@@ -23,8 +23,8 @@ type Aba = "publicas" | "sp" | "prouni";
 /** Universidades públicas de referência em engenharia e computação (siglas do Sisu). */
 const TOP_SISU = [
   "UFRJ", "UFMG", "UFRGS", "UFSC", "UFPE", "UNB", "UFSCAR", "UFABC", "UNIFESP", "UFPR", "UFC", "UFBA",
-  "UTFPR", "UNIFEI", "UFF", "UFV", "UFU", "UFG", "UFRN", "UFCG", "UFPB", "UFES", "UFSM", "UFJF",
-  "UERJ", "UEMG", "UFOP", "UFAM",
+  "UTFPR", "UFF", "UFV", "UFU", "UFG", "UFRN", "UFCG", "UFPB", "UFES", "UFSM", "UFJF",
+  "UERJ", "UFAM",
 ];
 
 function abaInicial(inst: string | null): Aba {

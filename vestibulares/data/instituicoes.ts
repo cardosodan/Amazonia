@@ -203,7 +203,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   {
     id: "ufsc", nome: "UFSC", sigla: "UFSC", tipo: "federal", cidade: "Florianópolis", uf: "SC", regiao: "Sul",
     ingresso: ["Sisu", "Vestibular próprio"], custo: 0,
-    cursos: ["Eng. de Computação", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
+    cursos: ["Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Florianópolis é um polo de startups de tecnologia.",
     site: "https://ufsc.br", exames: ["sisu"], sisu: ["UFSC"],
   },
@@ -220,13 +220,6 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     cursos: ["Eng. de Computação", "Eng. de Software", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Universidade tecnológica com o maior número de cursos de tecnologia no Sisu.",
     site: "https://www.utfpr.edu.br", exames: ["sisu"], sisu: ["UTFPR"],
-  },
-  {
-    id: "unifei", nome: "Unifei", sigla: "Unifei", tipo: "federal", cidade: "Itajubá / Itabira", uf: "MG", regiao: "Sudeste",
-    ingresso: ["Sisu"], custo: 0,
-    cursos: ["Eng. de Computação", "Eng. de Software", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
-    destaque: "Universidade focada em engenharia, numa cidade pequena e barata.",
-    site: "https://unifei.edu.br", exames: ["sisu"], sisu: ["UNIFEI"],
   },
   {
     id: "ufscar", nome: "UFSCar", sigla: "UFSCar", tipo: "federal", cidade: "São Carlos / Sorocaba", uf: "SP", regiao: "Sudeste",
@@ -260,7 +253,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   {
     id: "ufam", nome: "UFAM", sigla: "UFAM", tipo: "federal", cidade: "Manaus", uf: "AM", regiao: "Norte",
     ingresso: ["Sisu", "PSC (seriado)"], custo: 0,
-    cursos: ["Eng. de Computação", "Eng. de Software", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
+    cursos: ["Eng. de Computação", "Eng. de Software", "Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Plano B em casa, perto do Polo Industrial de Manaus.",
     site: "https://www.ufam.edu.br", exames: ["ufam", "sisu"], sisu: ["UFAM"],
   },
@@ -283,14 +276,14 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   {
     id: "ufc", nome: "Universidade Federal do Ceará", sigla: "UFC", tipo: "federal", cidade: "Fortaleza", uf: "CE", regiao: "Nordeste",
     ingresso: ["Sisu"], custo: 0,
-    cursos: ["Eng. de Computação", "Eng. de Software", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
-    destaque: "Centro de Tecnologia grande, com campus de engenharia também em Sobral, Crateús, Quixadá e Russas.",
+    cursos: ["Eng. de Computação", "Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
+    destaque: "Centro de Tecnologia grande em Fortaleza, com engenharias e computação.",
     site: "https://www.ufc.br", exames: ["sisu"], sisu: ["UFC"],
   },
   {
     id: "ufpr", nome: "Universidade Federal do Paraná", sigla: "UFPR", tipo: "federal", cidade: "Curitiba", uf: "PR", regiao: "Sul",
     ingresso: ["Sisu"], custo: 0,
-    cursos: ["Eng. de Software", "Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
+    cursos: ["Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Setor de Tecnologia tradicional em Curitiba, polo de software do Sul.",
     site: "https://www.ufpr.br", exames: ["sisu"], sisu: ["UFPR"],
   },
@@ -304,28 +297,28 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   {
     id: "ufv", nome: "Universidade Federal de Viçosa", sigla: "UFV", tipo: "federal", cidade: "Viçosa", uf: "MG", regiao: "Sudeste",
     ingresso: ["Sisu"], custo: 0,
-    cursos: ["Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
+    cursos: ["Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Campus universitário no interior de MG, com custo de vida baixo.",
     site: "https://www.ufv.br", exames: ["sisu"], sisu: ["UFV"],
   },
   {
     id: "ufu", nome: "Universidade Federal de Uberlândia", sigla: "UFU", tipo: "federal", cidade: "Uberlândia", uf: "MG", regiao: "Sudeste",
     ingresso: ["Sisu"], custo: 0,
-    cursos: ["Eng. de Computação", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
+    cursos: ["Eng. de Computação", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil"],
     destaque: "Faculdades de Engenharia Elétrica, Mecânica e Computação bem avaliadas.",
     site: "https://www.ufu.br", exames: ["sisu"], sisu: ["UFU"],
   },
   {
     id: "ufg", nome: "Universidade Federal de Goiás", sigla: "UFG", tipo: "federal", cidade: "Goiânia", uf: "GO", regiao: "Centro-Oeste",
     ingresso: ["Sisu"], custo: 0,
-    cursos: ["Eng. de Computação", "Eng. de Software", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
+    cursos: ["Eng. de Computação", "Eng. de Software", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil"],
     destaque: "Instituto de Informática forte; oferece os 8 cursos da sua lista.",
     site: "https://www.ufg.br", exames: ["sisu"], sisu: ["UFG"],
   },
   {
     id: "ufrn", nome: "Universidade Federal do Rio Grande do Norte", sigla: "UFRN", tipo: "federal", cidade: "Natal", uf: "RN", regiao: "Nordeste",
     ingresso: ["Sisu"], custo: 0,
-    cursos: ["Eng. de Computação", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
+    cursos: ["Eng. de Computação", "Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Instituto Metrópole Digital (IMD), referência em TI no Nordeste.",
     site: "https://www.ufrn.br", exames: ["sisu"], sisu: ["UFRN"],
   },
@@ -372,13 +365,6 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     site: "https://www.uerj.br", exames: ["sisu"], sisu: ["UERJ"],
   },
   {
-    id: "uemg", nome: "Universidade do Estado de Minas Gerais", sigla: "UEMG", tipo: "estadual", cidade: "João Monlevade / Divinópolis / Ituiutaba / Passos", uf: "MG", regiao: "Sudeste",
-    ingresso: ["Sisu"], custo: 0,
-    cursos: ["Eng. de Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
-    destaque: "Estadual de Minas com vagas de engenharia no Sisu, espalhadas por unidades no interior (João Monlevade é o polo de engenharias).",
-    site: "https://www.uemg.br", exames: ["sisu"], sisu: ["UEMG"],
-  },
-  {
     id: "ufes", nome: "Universidade Federal do Espírito Santo", sigla: "UFES", tipo: "federal", cidade: "Vitória", uf: "ES", regiao: "Sudeste",
     ingresso: ["Sisu"], custo: 0,
     cursos: ["Eng. de Computação", "Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
@@ -388,16 +374,9 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   {
     id: "ufpb", nome: "Universidade Federal da Paraíba", sigla: "UFPB", tipo: "federal", cidade: "João Pessoa", uf: "PB", regiao: "Nordeste",
     ingresso: ["Sisu"], custo: 0,
-    cursos: ["Eng. de Computação", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
+    cursos: ["Eng. de Computação", "Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Centro de Informática forte em computação; engenharias no Centro de Tecnologia.",
     site: "https://www.ufpb.br", exames: ["sisu"], sisu: ["UFPB"],
-  },
-  {
-    id: "ufop", nome: "Universidade Federal de Ouro Preto", sigla: "UFOP", tipo: "federal", cidade: "Ouro Preto", uf: "MG", regiao: "Sudeste",
-    ingresso: ["Sisu"], custo: 0,
-    cursos: ["Eng. de Computação", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
-    destaque: "Escola de Minas, a escola de engenharia mais antiga em funcionamento no país.",
-    site: "https://www.ufop.br", exames: ["sisu"], sisu: ["UFOP"],
   },
   // ---------------------------------------------------------------- exterior
   {

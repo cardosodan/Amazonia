@@ -1,4 +1,5 @@
 import { CURSOS_SITE, cursoDoSite } from "./cursos";
+import { campusNoSite } from "./locais";
 import type { NotasEnem } from "./types";
 import type { Tom } from "./dominio";
 
@@ -117,9 +118,11 @@ export function carregarBase(): Promise<BaseSisu> {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r.json() as Promise<BaseSisu>;
     }).then((b) => {
-      // Os dados completos ficam no arquivo; o site mostra só os oito cursos.
+      // Os dados completos ficam no arquivo; o site mostra só os oito cursos,
+      // nas capitais, em SP e no RJ, ou nas universidades muito conhecidas.
       const cursos: CursoOficial[] = [];
       for (const c of b.cursos) {
+        if (!campusNoSite(c.ies, c.cidade, c.uf)) continue;
         const k = cursoDoSite(c.curso, c.grau, c.ies);
         if (k) cursos.push({ ...c, area: k });
       }
