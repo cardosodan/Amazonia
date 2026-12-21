@@ -55,6 +55,7 @@ export function estadoInicial(): AppState {
     },
     faculdadesFavoritas: [],
     prouniCortes: {},
+    olimpiadas: [],
     tarefas: [
       { id: uid("t"), texto: "Montar cronograma de estudos de 2027", feito: false },
       { id: uid("t"), texto: "Fazer o 1º simulado Enem completo e registrar aqui", feito: false },
@@ -79,6 +80,7 @@ export function migrar(bruto: unknown): AppState {
     simulados: s.simulados ?? [],
     faculdadesFavoritas: s.faculdadesFavoritas ?? [],
     prouniCortes: s.prouniCortes ?? {},
+    olimpiadas: s.olimpiadas ?? [],
     tarefas: s.tarefas ?? base.tarefas,
   };
 }

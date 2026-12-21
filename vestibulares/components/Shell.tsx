@@ -8,7 +8,7 @@ import { proximaProva } from "@/lib/dominio";
 import { dataCurta, diasAte } from "@/lib/format";
 import { cx } from "./ui";
 import {
-  IconBuilding, IconCalendar, IconChart, IconClipboard, IconCompass, IconGift, IconHome, IconList, IconSettings, IconTarget, IconWallet, IconX,
+  IconBuilding, IconCalendar, IconChart, IconClipboard, IconCompass, IconGift, IconHome, IconList, IconMedal, IconSettings, IconTarget, IconWallet, IconX,
 } from "./icons";
 
 const NAV = [
@@ -17,6 +17,7 @@ const NAV = [
   { href: "/vestibulares", rotulo: "Vestibulares", icone: IconList },
   { href: "/calendario", rotulo: "Calendário", icone: IconCalendar },
   { href: "/chances", rotulo: "Onde eu passo", icone: IconCompass },
+  { href: "/olimpiadas", rotulo: "Olimpíadas", icone: IconMedal },
   { href: "/sisu", rotulo: "Sisu & notas de corte", icone: IconTarget },
   { href: "/prouni", rotulo: "ProUni & Fies", icone: IconGift },
   { href: "/faculdades", rotulo: "Faculdades", icone: IconBuilding },
