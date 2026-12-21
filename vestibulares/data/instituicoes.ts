@@ -333,7 +333,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     id: "ufms", nome: "Universidade Federal de Mato Grosso do Sul", sigla: "UFMS", tipo: "federal", cidade: "Campo Grande", uf: "MS", regiao: "Centro-Oeste",
     ingresso: ["Sisu", "Olimpíadas"], custo: 0,
     cursos: ["Eng. de Computação", "Eng. de Software", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Civil", "Eng. de Produção"],
-    destaque: "Faculdade de Computação forte em Campo Grande. Tem vagas extras para olimpíadas, sem prova e com inscrição gratuita (novembro a fevereiro).",
+    destaque: "Faculdade de Computação forte em Campo Grande. Tem vagas extras para olimpíadas, sem prova e com inscrição gratuita (novembro a fevereiro). Até a participação na OBMEP conta.",
     site: "https://www.ufms.br", exames: ["sisu", "olimpicas-ufms"], sisu: ["UFMS"],
   },
   {
