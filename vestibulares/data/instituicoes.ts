@@ -104,14 +104,6 @@ export const INSTITUICOES: Instituicao[] = [
     site: "https://lsb.edu.br", exames: ["link"],
   },
   {
-    id: "salvadorarena", nome: "Faculdade Engenheiro Salvador Arena", sigla: "Salvador Arena", tipo: "privada", cidade: "São Bernardo do Campo", uf: "SP", regiao: "Sudeste",
-    ingresso: ["Processo seletivo próprio (Vunesp)"], custo: 0,
-    cursos: ["Eng. de Computação", "Eng. de Controle e Automação", "Eng. de Alimentos"],
-    destaque: "Faculdade privada 100% gratuita, mantida pela Fundação Salvador Arena, com cursos no grupo de excelência do MEC. Cerca de 40 vagas por curso a cada semestre.",
-    bolsas: "Ensino gratuito para todos os alunos.",
-    site: "https://www.faculdadesalvadorarena.org.br", exames: ["salvadorarena"],
-  },
-  {
     id: "pucminas", nome: "PUC Minas", sigla: "PUC Minas", tipo: "privada", cidade: "Belo Horizonte", uf: "MG", regiao: "Sudeste",
     ingresso: ["Vestibular próprio", "Enem", "ProUni", "Fies"], custo: 3,
     cursos: ["Ciência da Computação", "Eng. de Software", "Engenharias"],
@@ -184,20 +176,6 @@ export const INSTITUICOES: Instituicao[] = [
     cursos: ["Engenharias (Bauru, Guaratinguetá, Ilha Solteira, São José dos Campos…)", "Ciência da Computação", "Sistemas de Informação"],
     destaque: "Muitos campi no interior de SP, com custo de vida bem menor que na capital.",
     site: "https://www.unesp.br", exames: ["unesp", "olimpicas-unesp"],
-  },
-  {
-    id: "ita", nome: "ITA", sigla: "ITA", tipo: "federal", cidade: "São José dos Campos", uf: "SP", regiao: "Sudeste",
-    ingresso: ["Vestibular próprio"], custo: 0,
-    cursos: ["Eng. Aeronáutica", "Eng. Aeroespacial", "Eng. de Computação", "Eng. Eletrônica", "Eng. Mecânica-Aeronáutica", "Eng. Civil-Aeronáutica"],
-    destaque: "Ensino gratuito com moradia no campus, no coração da indústria aeroespacial.",
-    site: "https://www.ita.br", exames: ["ita"],
-  },
-  {
-    id: "ime", nome: "IME", sigla: "IME", tipo: "federal", cidade: "Rio de Janeiro", uf: "RJ", regiao: "Sudeste",
-    ingresso: ["Vestibular próprio"], custo: 0,
-    cursos: ["Eng. de Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Nuclear", "Eng. Química"],
-    destaque: "Engenharia militar de excelência, com opção de carreira civil.",
-    site: "https://www.ime.eb.mil.br", exames: ["ime"],
   },
   {
     id: "fatec", nome: "Fatec (Centro Paula Souza)", sigla: "Fatec", tipo: "estadual", cidade: "Dezenas de cidades", uf: "SP", regiao: "Sudeste",
