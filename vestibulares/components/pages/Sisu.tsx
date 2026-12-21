@@ -8,7 +8,7 @@ import { notasDoSisu } from "@/lib/dominio";
 import { normalizar, numero } from "@/lib/format";
 import {
   AREAS, AREAS_NOTAS, type BaseSisu, type CursoOficial, atendeMinimos, carregarBase, chance, concorrenciaAC, corteAC, notaPonderada,
-  notasCompletas, tendencia,
+  notasCompletas, porFolga, tendencia,
 } from "@/lib/sisu";
 import type { NotasEnem } from "@/lib/types";
 import { GraficoBarras, GraficoLinhas } from "../charts";
@@ -41,7 +41,7 @@ export function Sisu() {
   const [cat, setCat] = useState("");
   const [atuais, setAtuais] = useState(true);
   const [soAlcance, setSoAlcanco] = useState(false);
-  const [ordem, setOrdem] = useState<Ordem>("corte-desc");
+  const [ordem, setOrdem] = useState<Ordem>("margem");
   const [limite, setLimite] = useState(PAGINA);
   const [aberto, setAberto] = useState<CursoOficial | null>(null);
 
@@ -83,7 +83,7 @@ export function Sisu() {
       return true;
     });
     const cmp: Record<Ordem, (a: (typeof out)[0], b: (typeof out)[0]) => number> = {
-      margem: (a, b) => (b.margem ?? -999) - (a.margem ?? -999) || (b.corte ?? 0) - (a.corte ?? 0),
+      margem: (a, b) => porFolga({ ...a, ok: a.min.ok }, { ...b, ok: b.min.ok }),
       "corte-desc": (a, b) => (b.corte ?? 0) - (a.corte ?? 0),
       "corte-asc": (a, b) => (a.corte ?? 9999) - (b.corte ?? 9999),
       concorrencia: (a, b) => (b.conc ?? 0) - (a.conc ?? 0),
@@ -158,8 +158,8 @@ export function Sisu() {
                 <option value="Área Básica de Ingresso (ABI)">Área básica (ABI)</option>
               </Select>
               <Select aria-label="Ordenar" value={ordem} onChange={(e) => setOrdem(e.target.value as Ordem)}>
+                <option value="margem" disabled={!temNotas}>Menor folga primeiro</option>
                 <option value="corte-desc">Maior nota de corte</option>
-                <option value="margem" disabled={!temNotas}>Maior folga (sua nota − corte)</option>
                 <option value="corte-asc">Menor nota de corte</option>
                 <option value="concorrencia">Mais candidatos/vaga</option>
                 <option value="tendencia">Corte subindo mais rápido</option>
@@ -468,7 +468,7 @@ function Favoritos({ linhas, anos, onAbrir, onFav, temNotas }: { linhas: Linha[]
   if (!linhas.length) {
     return <Vazio icone={<IconStar size={28} />} titulo="Sua lista está vazia" texto="Na aba Explorar, toque na estrela dos cursos que te interessam para comparar lado a lado aqui." />;
   }
-  const ordenadas = [...linhas].sort((a, b) => (b.corte ?? 0) - (a.corte ?? 0));
+  const ordenadas = [...linhas].sort((a, b) => (temNotas ? porFolga({ ...a, ok: a.min.ok }, { ...b, ok: b.min.ok }) : (b.corte ?? 0) - (a.corte ?? 0)));
   const ultimos = anos.slice(-5);
   return (
     <Card padded={false} className="overflow-x-auto">

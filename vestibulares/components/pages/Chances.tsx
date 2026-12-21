@@ -8,7 +8,7 @@ import { INSTITUICOES, temBolsa, type Instituicao } from "@/data/instituicoes";
 import { mediaEnem, notasDoSisu } from "@/lib/dominio";
 import { numero } from "@/lib/format";
 import {
-  AREAS, atendeMinimos, carregarBase, chance, corteAC, notaPonderada, notasCompletas,
+  AREAS, atendeMinimos, carregarBase, chance, corteAC, notaPonderada, notasCompletas, porFolga,
   type BaseSisu, type Chance, type CursoOficial,
 } from "@/lib/sisu";
 import { atualizar, useEstado } from "@/lib/store";
@@ -106,15 +106,18 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
     }
     const lista = [...mapa.values()];
     for (const u of lista) {
-      // Mais concorridos primeiro: o "melhor" é o curso mais disputado em que você ainda passa.
-      u.linhas.sort((a, b) => (b.corte ?? 0) - (a.corte ?? 0));
+      // Menor folga primeiro: os cursos em que você passa "no limite" vêm antes. Sem notas, maior corte primeiro.
+      u.linhas.sort(completas ? porFolga : (a, b) => (b.corte ?? 0) - (a.corte ?? 0));
       u.passa = u.linhas.filter((l) => l.ok && l.margem != null && l.margem >= 0);
-      u.melhor = u.passa[0] ?? [...u.linhas].filter((l) => l.margem != null).sort((a, b) => (b.margem ?? 0) - (a.margem ?? 0))[0] ?? null;
+      u.melhor = completas ? u.linhas.find((l) => l.margem != null) ?? null : null;
     }
     return lista.sort((a, b) =>
       completas
         ? // Primeiro onde você passa, da nota de corte mais alta (curso mais disputado que passa) para a mais baixa
-          Number(b.passa.length > 0) - Number(a.passa.length > 0) || (b.melhor?.corte ?? 0) - (a.melhor?.corte ?? 0)
+          porFolga(
+            { margem: a.melhor?.margem ?? null, corte: a.melhor?.corte, ok: a.passa.length > 0 },
+            { margem: b.melhor?.margem ?? null, corte: b.melhor?.corte, ok: b.passa.length > 0 },
+          )
         : TOP_SISU.indexOf(a.ies) - TOP_SISU.indexOf(b.ies) || a.ies.localeCompare(b.ies));
   }, [base, ult, area, escopo, notas, completas, soFoco, focoSisu]);
 
@@ -182,7 +185,7 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
                     )}
                     {completas && u.melhor && (
                       <span className="min-w-0 text-[12.5px] text-ink-2 sm:max-w-[340px] sm:truncate">
-                        {u.passa.length ? "Mais disputado que passa: " : "Mais perto: "}{u.melhor.c.curso}
+                        {u.passa.length ? "Passa no limite: " : "Mais perto: "}{u.melhor.c.curso}
                         {u.melhor.margem != null && <b className={cx("tnum ml-1", u.melhor.margem >= 0 ? "text-success" : "text-danger")}>{u.melhor.margem >= 0 ? "+" : ""}{numero(u.melhor.margem, 1)}</b>}
                       </span>
                     )}
@@ -241,7 +244,7 @@ function SaoPaulo({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
     const corte = c.notas[2026]?.[0] ?? null;
     const margem = sua != null && corte != null ? sua - corte : null;
     return { ...c, sua, corte, margem, ch: chance(margem) };
-  }).sort((a, b) => (b.corte ?? 0) - (a.corte ?? 0));
+  }).sort((a, b) => (completas ? porFolga(a, b) : (b.corte ?? 0) - (a.corte ?? 0)));
 
   return (
     <div className="space-y-5">

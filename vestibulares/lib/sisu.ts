@@ -130,3 +130,20 @@ export function carregarBase(): Promise<BaseSisu> {
   }
   return promessa;
 }
+
+/**
+ * Ordem "menor folga primeiro": cursos em que você passa (folga ≥ 0), da folga
+ * menor para a maior; depois os que ainda não passa, do mais perto ao mais
+ * longe; sem nota por último. Empate: maior nota de corte primeiro.
+ */
+export function porFolga(
+  a: { margem: number | null; corte?: number | null; ok?: boolean },
+  b: { margem: number | null; corte?: number | null; ok?: boolean },
+): number {
+  const grupo = (x: typeof a) => (x.margem == null ? 2 : x.margem >= 0 && x.ok !== false ? 0 : 1);
+  const ga = grupo(a), gb = grupo(b);
+  if (ga !== gb) return ga - gb;
+  if (ga === 0 && a.margem !== b.margem) return a.margem! - b.margem!;
+  if (ga === 1 && a.margem !== b.margem) return b.margem! - a.margem!;
+  return (b.corte ?? 0) - (a.corte ?? 0);
+}
