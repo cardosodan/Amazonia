@@ -154,7 +154,6 @@ export function Sisu() {
               <Select aria-label="Grau" value={grau} onChange={(e) => resetPagina(setGrau)(e.target.value)}>
                 <option value="">Todos os graus</option>
                 <option value="Bacharelado">Bacharelado</option>
-                <option value="Tecnológico">Tecnólogo</option>
                 <option value="Área Básica de Ingresso (ABI)">Área básica (ABI)</option>
               </Select>
               <Select aria-label="Ordenar" value={ordem} onChange={(e) => setOrdem(e.target.value as Ordem)}>
@@ -519,7 +518,7 @@ function mediana(v: number[]) {
 }
 
 function Panorama({ base, linhas, temNotas, onAbrir }: { base: BaseSisu; linhas: Linha[]; temNotas: boolean; onAbrir: (c: CursoOficial) => void }) {
-  const [area, setArea] = useState("computacao");
+  const [area, setArea] = useState("cc");
   const ultimo = base.anos[base.anos.length - 1];
   const daArea = base.cursos.filter((c) => c.area === area);
 

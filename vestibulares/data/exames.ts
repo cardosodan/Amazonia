@@ -19,7 +19,8 @@ const CHECK_PADRAO = [
   "Separar documento com foto e confirmação de inscrição",
 ];
 
-export const EXAMES: Exame[] = [
+/** Catálogo completo. A Fatec (só tecnólogos) não tem nenhum dos cursos do site nem alternativa, e fica fora. */
+const EXAMES_TODOS: Exame[] = [
   // ------------------------------------------------------------- nacionais
   {
     id: "enem",
@@ -32,7 +33,7 @@ export const EXAMES: Exame[] = [
     formato:
       "180 questões objetivas (45 por área) + redação, em dois domingos. Correção por TRI. Para engenharia e computação, Matemática e Natureza costumam ter os maiores pesos no Sisu.",
     ingresso: ["Sisu", "ProUni", "Fies", "Privadas (nota do Enem)", "Portugal"],
-    cursos: ["Todas as engenharias", "Ciência da Computação", "Sistemas de Informação", "Engenharia de Software", "Ciência de Dados / IA"],
+    cursos: ["Engenharia de Computação", "Engenharia de Software", "Ciência da Computação", "Sistemas de Informação", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia Civil", "Engenharia de Produção"],
     taxa: 85,
     taxaObs: "Isenção para concluintes da rede pública e para baixa renda. Em 2026, concluintes da rede pública foram inscritos automaticamente.",
     periodo: [
@@ -75,7 +76,7 @@ export const EXAMES: Exame[] = [
     formato:
       "Você escolhe até 2 opções de curso. Sua nota é a média ponderada com os pesos de cada curso. Chamada regular única e depois lista de espera.",
     ingresso: ["Enem"],
-    cursos: ["UFRJ, UFMG, UnB, UFSC, UFABC, Unifesp e mais"],
+    cursos: ["UFRJ, UFMG, UnB, UFSC, UFPE e mais"],
     taxa: 0,
     periodo: [
       { etapa: "Inscrições", quando: "segunda quinzena de janeiro" },
@@ -164,7 +165,7 @@ export const EXAMES: Exame[] = [
     formato:
       "Processo online em etapas, como prova de raciocínio lógico e matemática, atividades e redação, dinâmica e entrevista. Confira o formato atual no edital.",
     ingresso: ["Processo seletivo próprio"],
-    cursos: ["Ciência da Computação", "Engenharia de Computação", "Engenharia de Software", "Sistemas de Informação", "Administração Tech"],
+    cursos: ["Ciência da Computação", "Engenharia de Computação", "Engenharia de Software", "Sistemas de Informação"],
     taxa: 0,
     periodo: [
       { etapa: "Inscrições", quando: "meio do ano até outubro (confira)" },
@@ -195,7 +196,7 @@ export const EXAMES: Exame[] = [
     formato:
       "Vestibular próprio com prova objetiva e redação. Também aceita a nota do Enem em processo específico. Confira as vagas e as datas de cada modalidade.",
     ingresso: ["Vestibular próprio", "Enem"],
-    cursos: ["Ciência da Computação", "Engenharia de Computação", "Engenharia Mecânica", "Engenharia Mecatrônica"],
+    cursos: ["Ciência da Computação", "Engenharia de Computação", "Engenharia Mecânica"],
     taxa: 200,
     periodo: [
       { etapa: "Inscrições (1º sem.)", quando: "agosto – outubro" },
@@ -214,16 +215,16 @@ export const EXAMES: Exame[] = [
   },
   {
     id: "fgv",
-    nome: "FGV (EMAp e Ciência de Dados)",
+    nome: "FGV (Administração e Direito)",
     instituicao: "Fundação Getulio Vargas",
     categoria: "privada",
-    cidades: ["Rio de Janeiro – RJ", "São Paulo – SP"],
+    cidades: ["São Paulo – SP", "Rio de Janeiro – RJ"],
     resumo:
-      "Na área de tecnologia, o destaque é a Escola de Matemática Aplicada (EMAp, Rio), com cursos de Matemática Aplicada e de Ciência de Dados e IA.",
+      "A FGV não oferece nenhum dos seus 8 cursos nem Ciências Contábeis. As alternativas são Administração (EAESP, em São Paulo) e Direito (FGV Direito SP e Rio).",
     formato:
       "Vestibular próprio, com provas objetivas, discursivas e redação, ou nota do Enem. O formato varia por escola e curso. Confira o edital de cada um.",
     ingresso: ["Vestibular próprio", "Enem", "Olimpíadas / certificados"],
-    cursos: ["Ciência de Dados e Inteligência Artificial", "Matemática Aplicada"],
+    cursos: ["Administração (EAESP, São Paulo)", "Direito (FGV Direito SP e Rio)"],
     taxa: 200,
     periodo: [
       { etapa: "Inscrições", quando: "agosto – outubro" },
@@ -247,7 +248,7 @@ export const EXAMES: Exame[] = [
     resumo: "Engenharias e cursos de tecnologia, com vestibular agendado ao longo do ano e bolsas por desempenho.",
     formato: "Vestibular agendado (prova e/ou redação), nota do Enem ou análise do histórico escolar, conforme o campus.",
     ingresso: ["Vestibular agendado", "Enem", "Histórico escolar"],
-    cursos: ["Engenharias", "Ciência da Computação / Ciência de Dados (confira por campus)"],
+    cursos: ["Engenharia de Produção", "Engenharia de Computação", "Ciência da Computação (confira por campus)"],
     taxa: 0,
     taxaObs: "Costuma ser gratuita ou de valor baixo.",
     periodo: [{ etapa: "Vestibular agendado", quando: "o ano todo (para o 1º sem.: set – jan)" }],
@@ -265,7 +266,7 @@ export const EXAMES: Exame[] = [
     resumo: "Engenharias e cursos de computação em SP. Vestibular próprio ou nota do Enem.",
     formato: "Vestibular próprio (prova e redação) ou nota do Enem. Confira os cursos de tecnologia oferecidos no edital.",
     ingresso: ["Vestibular próprio", "Enem"],
-    cursos: ["Engenharias", "Ciência da Computação (confira a oferta)"],
+    cursos: ["Engenharia de Computação", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia Civil", "Engenharia de Produção"],
     taxa: 150,
     periodo: [
       { etapa: "Inscrições", quando: "setembro – novembro" },
@@ -305,7 +306,7 @@ export const EXAMES: Exame[] = [
     resumo: "Faculdade focada em tecnologia: Engenharia de Software, Ciência da Computação, Sistemas de Informação, IA e cursos tecnólogos.",
     formato: "Vestibular online agendado (redação) ou nota do Enem.",
     ingresso: ["Vestibular online", "Enem"],
-    cursos: ["Engenharia de Software", "Ciência da Computação", "Sistemas de Informação", "Inteligência Artificial", "Defesa Cibernética (tecnólogo)"],
+    cursos: ["Engenharia de Software", "Ciência da Computação", "Sistemas de Informação"],
     taxa: 0,
     periodo: [{ etapa: "Vestibular online", quando: "o ano todo" }],
     dicas: ["Bolsas e descontos costumam depender do desempenho na redação ou no Enem."],
@@ -356,7 +357,7 @@ export const EXAMES: Exame[] = [
     resumo: "Escola de Engenharia tradicional em SP, além de Ciência da Computação e Sistemas de Informação. Participa do ProUni.",
     formato: "Vestibular próprio (prova e redação) ou nota do Enem.",
     ingresso: ["Vestibular próprio", "Enem", "ProUni"],
-    cursos: ["Engenharias (Civil, Elétrica, Mecânica, Produção, Materiais…)", "Ciência da Computação", "Sistemas de Informação"],
+    cursos: ["Engenharia de Computação", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia Civil", "Engenharia de Produção", "Ciência da Computação", "Sistemas de Informação"],
     taxa: 120,
     periodo: [
       { etapa: "Inscrições", quando: "setembro – novembro" },
@@ -376,7 +377,7 @@ export const EXAMES: Exame[] = [
     resumo: "Ciência da Computação e cursos de tecnologia. Participa do ProUni.",
     formato: "Vestibular próprio ou nota do Enem.",
     ingresso: ["Vestibular próprio", "Enem", "ProUni"],
-    cursos: ["Ciência da Computação", "Cursos de tecnologia (confira a oferta)"],
+    cursos: ["Ciência da Computação"],
     taxa: 150,
     periodo: [{ etapa: "Prova", quando: "novembro – dezembro" }],
     dicas: [],
@@ -393,7 +394,7 @@ export const EXAMES: Exame[] = [
     resumo: "Referência em engenharias e computação no Rio, com bolsas próprias e participação no ProUni.",
     formato: "As formas de ingresso (nota do Enem e/ou vestibular próprio) mudam de um edital para outro. Confira o vigente.",
     ingresso: ["Enem", "Vestibular próprio", "ProUni"],
-    cursos: ["Engenharias (Computação, Elétrica, Mecânica, Produção, Química…)", "Ciência da Computação"],
+    cursos: ["Engenharia de Computação", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia Civil", "Engenharia de Produção", "Ciência da Computação", "Sistemas de Informação"],
     taxa: 150,
     periodo: [{ etapa: "Inscrições", quando: "setembro – novembro" }],
     dicas: [],
@@ -407,10 +408,10 @@ export const EXAMES: Exame[] = [
     instituicao: "ESPM",
     categoria: "privada",
     cidades: ["São Paulo – SP", "Rio de Janeiro – RJ", "Porto Alegre – RS"],
-    resumo: "Escola de negócios com cursos que misturam tecnologia, dados e negócios digitais. Confira quais cursos tech estão abertos.",
+    resumo: "Escola de negócios; dos seus cursos, oferece Sistemas de Informação em SP.",
     formato: "Vestibular próprio (prova e redação), nota do Enem ou histórico escolar.",
     ingresso: ["Vestibular próprio", "Enem"],
-    cursos: ["Sistemas de Informação / tecnologia (confira a oferta)"],
+    cursos: ["Sistemas de Informação"],
     taxa: 150,
     periodo: [{ etapa: "Prova", quando: "novembro" }],
     dicas: [],
@@ -427,7 +428,7 @@ export const EXAMES: Exame[] = [
     resumo: "Tradicional escola de engenharia do ABC paulista: automotiva, robótica, elétrica, mecânica e Ciência da Computação.",
     formato: "Vestibular próprio ou nota do Enem.",
     ingresso: ["Vestibular próprio", "Enem"],
-    cursos: ["Engenharia Mecânica / Automotiva", "Engenharia Elétrica", "Engenharia de Robôs", "Ciência da Computação"],
+    cursos: ["Engenharia de Computação", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia Civil", "Engenharia de Produção", "Ciência da Computação"],
     taxa: 100,
     periodo: [{ etapa: "Prova", quando: "novembro – dezembro" }],
     dicas: [],
@@ -444,7 +445,7 @@ export const EXAMES: Exame[] = [
     resumo: "Engenharias e Ciência da Computação, com laboratórios fortes e muita parceria com a indústria.",
     formato: "Vestibular próprio ou nota do Enem.",
     ingresso: ["Vestibular próprio", "Enem"],
-    cursos: ["Engenharias (Computação, Controle e Automação, Química, Alimentos…)", "Ciência da Computação"],
+    cursos: ["Engenharia de Computação", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia Civil", "Engenharia de Produção", "Ciência da Computação", "Sistemas de Informação"],
     taxa: 100,
     periodo: [{ etapa: "Prova", quando: "novembro – dezembro" }],
     dicas: [],
@@ -464,7 +465,7 @@ export const EXAMES: Exame[] = [
       "Escola Politécnica (Poli), ICMC em São Carlos, EESC e EEL. A USP saiu do Sisu depois de 2022. Hoje se entra pela Fuvest, pelo Enem-USP (seleção própria pela nota do Enem), pelas vagas olímpicas ou pelo Provão Paulista (só para alunos de escola pública de SP).",
     formato: "1ª fase: 90 questões objetivas. 2ª fase: provas dissertativas e redação, em dois dias.",
     ingresso: ["Vestibular próprio", "Enem-USP", "Vagas olímpicas"],
-    cursos: ["Engenharias (Poli, EESC, EEL)", "Ciência da Computação (IME e ICMC)", "Engenharia de Computação", "Sistemas de Informação (EACH, ICMC)"],
+    cursos: ["Engenharia de Computação", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia Civil", "Engenharia de Produção", "Ciência da Computação", "Sistemas de Informação"],
     taxa: 200,
     periodo: [
       { etapa: "Inscrições", quando: "agosto – outubro" },
@@ -492,7 +493,7 @@ export const EXAMES: Exame[] = [
     resumo: "Engenharias e Computação de ponta. Também tem vagas pelo Enem-Unicamp e vagas olímpicas.",
     formato: "1ª fase: prova objetiva. 2ª fase: provas dissertativas e redação.",
     ingresso: ["Vestibular próprio", "Enem-Unicamp", "Vagas olímpicas"],
-    cursos: ["Engenharia de Computação", "Ciência da Computação", "Engenharias (Elétrica, Mecânica, Controle e Automação…)"],
+    cursos: ["Engenharia de Computação", "Ciência da Computação", "Sistemas de Informação", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia Civil", "Engenharia de Produção"],
     taxa: 200,
     periodo: [
       { etapa: "Inscrições", quando: "fim de julho – agosto" },
@@ -520,7 +521,7 @@ export const EXAMES: Exame[] = [
     resumo: "Engenharias e Computação espalhadas por vários campi do interior de SP, como Bauru, Guaratinguetá, Ilha Solteira, Rio Claro e São José dos Campos.",
     formato: "1ª fase: prova objetiva. 2ª fase: provas discursivas e redação.",
     ingresso: ["Vestibular próprio"],
-    cursos: ["Engenharias", "Ciência da Computação", "Sistemas de Informação"],
+    cursos: ["Ciência da Computação", "Sistemas de Informação", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia Civil", "Engenharia de Produção"],
     taxa: 200,
     periodo: [
       { etapa: "Inscrições", quando: "setembro – outubro" },
@@ -545,7 +546,7 @@ export const EXAMES: Exame[] = [
     resumo: "Vagas sem vestibular para medalhistas de olimpíadas do conhecimento. A edição 2027 oferece 136 vagas em 40 opções de curso, incluindo engenharias e computação.",
     formato: "Inscrição gratuita com comprovação das premiações. Você escolhe até 2 cursos, e cada curso aceita olimpíadas específicas (ex.: OBMEP, OBI, OBF, OBQ).",
     ingresso: ["Olimpíadas (OBMEP, OBI, OBF, OBQ…)"],
-    cursos: ["Engenharia de Computação", "Ciência da Computação", "Engenharias (confira por curso)"],
+    cursos: ["Engenharia de Computação", "Ciência da Computação", "Sistemas de Informação", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia Civil", "Engenharia de Produção"],
     taxa: 0,
     quemPode: "Medalhistas ou premiados em olimpíadas aceitas pelo curso. A edição 2027 considera premiações de 2025 e 2026.",
     periodo: [{ etapa: "Inscrições", quando: "dezembro – início de janeiro" }, { etapa: "1ª chamada", quando: "fim de janeiro" }],
@@ -571,7 +572,7 @@ export const EXAMES: Exame[] = [
     resumo: "Cerca de 233 vagas na USP para medalhistas de competições do conhecimento, inclusive na Poli e no ICMC.",
     formato: "Você escolhe até 3 cursos, apenas entre os que aceitam a competição em que foi premiado, e precisa atingir a pontuação mínima de cada curso.",
     ingresso: ["Olimpíadas"],
-    cursos: ["Engenharias (Poli, EESC)", "Computação (IME, ICMC)"],
+    cursos: ["Engenharias da Poli e da EESC", "Ciência da Computação e Eng. de Computação"],
     taxa: 0,
     taxaObs: "Em 2026 não houve taxa. Para 2027, confirme no edital (há isenções previstas).",
     quemPode: "Medalhistas em competições aceitas pelo curso escolhido.",
@@ -617,7 +618,7 @@ export const EXAMES: Exame[] = [
     resumo: "Processo seletivo de vagas olímpicas da UFCG, forte em Computação e Engenharia Elétrica.",
     formato: "Classificação pela pontuação das premiações válidas para o curso escolhido.",
     ingresso: ["Olimpíadas"],
-    cursos: ["Ciência da Computação", "Engenharias"],
+    cursos: ["Ciência da Computação", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia Civil"],
     taxa: 0,
     taxaObs: "Confirme no edital.",
     quemPode: "Medalhistas em olimpíadas aceitas pelo curso.",
@@ -663,7 +664,7 @@ export const EXAMES: Exame[] = [
     resumo: "Vagas da Unicamp pela nota do Enem, sem vestibular. Atenção: é só para escola pública, PPI de escola pública, PcD e pessoas trans.",
     formato: "Usa a nota do Enem do mesmo ano. Até 2 opções de curso. Inscrição própria na Comvest (a Unicamp não participa do Sisu).",
     ingresso: ["Enem"],
-    cursos: ["Engenharias", "Ciência e Engenharia de Computação"],
+    cursos: ["Engenharia de Computação", "Ciência da Computação", "Sistemas de Informação", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia Civil", "Engenharia de Produção"],
     taxa: 50,
     quemPode: "Somente quem cursou todo o ensino médio em escola pública (com ou sem cota PPI), pessoas com deficiência e pessoas trans. Quem estudou em escola privada não pode, exceto por PcD ou trans.",
     periodo: [{ etapa: "Inscrições", quando: "outubro" }, { etapa: "1ª chamada", quando: "fim de janeiro" }],
@@ -733,7 +734,7 @@ export const EXAMES: Exame[] = [
     resumo: "Dezenas de universidades portuguesas aceitam a nota do Enem para candidatos internacionais. Bom caminho para engenharia na Europa.",
     formato: "Candidatura internacional com nota do Enem (cada universidade define mínimos e pesos) e documentos traduzidos ou apostilados.",
     ingresso: ["Enem"],
-    cursos: ["Engenharia Informática", "Engenharia Eletrotécnica", "Engenharia Mecânica", "Engenharia e Gestão Industrial"],
+    cursos: ["Engenharia Informática (≈ Computação)", "Engenharia Eletrotécnica (≈ Elétrica)", "Engenharia Mecânica", "Engenharia e Gestão Industrial (≈ Produção)"],
     taxa: 75,
     moeda: "EUR",
     taxaObs: "A taxa de candidatura varia por universidade.",
@@ -753,7 +754,7 @@ export const EXAMES: Exame[] = [
     resumo: "Plano B em casa: a Escola Superior de Tecnologia (EST) da UEA oferece engenharias e computação.",
     formato: "Vestibular tradicional e SIS (seriado, ao longo do ensino médio).",
     ingresso: ["Vestibular próprio", "SIS (seriado)"],
-    cursos: ["Engenharias (EST)", "Engenharia de Computação", "Sistemas de Informação"],
+    cursos: ["Engenharia de Computação", "Sistemas de Informação", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia Civil", "Engenharia de Produção"],
     taxa: 80,
     periodo: [{ etapa: "Provas", quando: "dezembro (confira)" }],
     dicas: [],
@@ -770,7 +771,7 @@ export const EXAMES: Exame[] = [
     resumo: "A UFAM recebe alunos pelo PSC (seriado) e pelo Sisu. No Sisu 2026, Computação na UFAM teve 2.103 inscritos para 56 vagas.",
     formato: "PSC: provas ao fim de cada série do ensino médio. Sisu: nota do Enem.",
     ingresso: ["PSC (seriado)", "Sisu"],
-    cursos: ["Computação", "Engenharia da Computação", "Engenharias", "Sistemas de Informação"],
+    cursos: ["Engenharia da Computação", "Engenharia de Software", "Ciência da Computação", "Sistemas de Informação", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia Civil", "Engenharia de Produção"],
     taxa: 0,
     periodo: [{ etapa: "PSC 3ª etapa", quando: "fim do ano (confira)" }],
     dicas: ["Use o simulador Sisu desta plataforma com o filtro AM para ver o histórico da UFAM."],
@@ -778,6 +779,10 @@ export const EXAMES: Exame[] = [
     eventos: [],
   },
 ];
+
+const EXAMES_OCULTOS = new Set(["fatec"]);
+export const EXAMES: Exame[] = EXAMES_TODOS.filter((e) => !EXAMES_OCULTOS.has(e.id));
+
 
 export const EXAMES_POR_ID: Record<string, Exame> = Object.fromEntries(EXAMES.map((e) => [e.id, e]));
 

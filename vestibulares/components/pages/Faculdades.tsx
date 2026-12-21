@@ -164,7 +164,7 @@ export function Faculdades() {
                     <Link href="/sisu" className="mt-1.5 inline-block text-[12.5px] font-medium text-accent-text hover:underline">Ver todos no simulador →</Link>
                   </div>
                 )}
-                {i.sisu && r && r.n === 0 && <p className="mt-3 rounded-xl bg-surface-2 p-3 text-[12.5px] text-ink-3">Não ofertou cursos de tecnologia no Sisu {ult}.</p>}
+                {i.sisu && r && r.n === 0 && <p className="mt-3 rounded-xl bg-surface-2 p-3 text-[12.5px] text-ink-3">Não ofertou nenhum dos seus cursos no Sisu {ult}.</p>}
                 {i.bolsas && <p className="mt-3 text-[12.5px] text-ink-2"><span className="font-medium">Bolsas:</span> {i.bolsas}</p>}
                 <div className="mt-auto flex flex-wrap gap-2 pt-4">
                   <LinkButton href={i.site} className="h-8 px-2.5 text-[13px]"><IconExternal size={14} /> Site</LinkButton>

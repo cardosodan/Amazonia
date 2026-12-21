@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ENEM_UNICAMP, FONTE_ENEM_UNICAMP, MANUAL_ENEM_UNICAMP } from "@/data/enemUnicamp";
 import { INSTITUICOES, temBolsa, type Instituicao } from "@/data/instituicoes";
 import { mediaEnem, notasDoSisu } from "@/lib/dominio";
+import { cursoDoSite } from "@/lib/cursos";
 import { numero } from "@/lib/format";
 import {
   AREAS, atendeMinimos, carregarBase, chance, corteAC, notaPonderada, notasCompletas, porFolga,
@@ -157,7 +158,7 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
           <p className="text-[12.5px] text-ink-3">Corte = nota da última pessoa aprovada na chamada regular do Sisu {ult}, ampla concorrência. Cotas: veja o Sisu.</p>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Chip ativo={area === "todas"} onClick={() => setArea("todas")}>Todas as áreas</Chip>
+          <Chip ativo={area === "todas"} onClick={() => setArea("todas")}>Todos os cursos</Chip>
           {Object.entries(AREAS).map(([k, v]) => <Chip key={k} ativo={area === k} onClick={() => setArea(k)}>{v}</Chip>)}
         </div>
       </Card>
@@ -175,7 +176,7 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
                       <span className="font-display text-[18px] font-semibold text-ink">{u.ies}</span>
                       <span className="truncate text-[13px] text-ink-3">{u.nome}</span>
                     </p>
-                    <p className="text-[12.5px] text-ink-3">{u.cidades.slice(0, 3).join(", ")}{u.cidades.length > 3 ? ` +${u.cidades.length - 3}` : ""} · {u.linhas.length} cursos de tecnologia{cortes.length ? ` · cortes de ${numero(Math.min(...cortes), 0)} a ${numero(Math.max(...cortes), 0)}` : ""}</p>
+                    <p className="text-[12.5px] text-ink-3">{u.cidades.slice(0, 3).join(", ")}{u.cidades.length > 3 ? ` +${u.cidades.length - 3}` : ""} · {u.linhas.length} curso{u.linhas.length > 1 ? "s" : ""} no Sisu{cortes.length ? ` · cortes de ${numero(Math.min(...cortes), 0)} a ${numero(Math.max(...cortes), 0)}` : ""}</p>
                   </div>
                   <div className="flex shrink-0 flex-wrap items-center gap-2">
                     {completas && (
@@ -239,7 +240,7 @@ function SaoPaulo({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
   const escola = estado.perfil.escola;
   const elegivel = escola === "publica";
   const completas = notasCompletas(notas);
-  const linhas = ENEM_UNICAMP.map((c) => {
+  const linhas = ENEM_UNICAMP.filter((c) => cursoDoSite(c.curso.replace(/\s*\(.*\)\s*$/, "")) != null).map((c) => {
     const sua = notaPonderada(notas, c.pesos);
     const corte = c.notas[2026]?.[0] ?? null;
     const margem = sua != null && corte != null ? sua - corte : null;

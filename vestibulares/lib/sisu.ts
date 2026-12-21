@@ -1,3 +1,4 @@
+import { CURSOS_SITE, cursoDoSite } from "./cursos";
 import type { NotasEnem } from "./types";
 import type { Tom } from "./dominio";
 
@@ -36,18 +37,8 @@ export interface BaseSisu {
   cursos: CursoOficial[];
 }
 
-export const AREAS: Record<string, string> = {
-  computacao: "Computação",
-  software: "Software & Sistemas",
-  "dados-ia": "Dados & IA",
-  eletrica: "Elétrica, Eletrônica & Automação",
-  mecanica: "Mecânica, Produção & Aero",
-  civil: "Civil, Ambiental & Minas",
-  quimica: "Química, Materiais & Energia",
-  agraria: "Agrárias",
-  interdisciplinar: "Interdisciplinar (C&T)",
-  "outras-eng": "Outras engenharias",
-};
+/** "Áreas" do site = os oito cursos escolhidos (lib/cursos.ts). */
+export const AREAS: Record<string, string> = CURSOS_SITE;
 
 export const AREAS_NOTAS: { chave: keyof NotasEnem; rotulo: string; curto: string }[] = [
   { chave: "ling", rotulo: "Linguagens", curto: "LC" },
@@ -125,6 +116,14 @@ export function carregarBase(): Promise<BaseSisu> {
     promessa = fetch(URL_BASE).then((r) => {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r.json() as Promise<BaseSisu>;
+    }).then((b) => {
+      // Os dados completos ficam no arquivo; o site mostra só os oito cursos.
+      const cursos: CursoOficial[] = [];
+      for (const c of b.cursos) {
+        const k = cursoDoSite(c.curso, c.grau);
+        if (k) cursos.push({ ...c, area: k });
+      }
+      return { ...b, cursos };
     });
     promessa.catch(() => { promessa = null; });
   }

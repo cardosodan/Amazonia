@@ -7,6 +7,7 @@
  * imprensa. A edição 2027 de cada olimpíada ainda não tinha datas na pesquisa
  * (21/12/2026), então as janelas de 2027 são ESTIMADAS a partir de 2026.
  */
+import { cursoDoSite } from "@/lib/cursos";
 import type { Janela } from "@/lib/types";
 
 export type AreaOlimpiada = "matematica" | "fisica" | "informatica" | "quimica" | "astronomia" | "biologia" | "ciencias" | "robotica" | "humanas";
@@ -59,7 +60,7 @@ export const OLIMPIADAS: Olimpiada[] = [
     site: "https://www.obm.org.br", quemInscreve: "A escola inscreve (alunos de escola pública também chegam pela OBMEP)",
     janelas: [],
     sobre: "A olimpíada de matemática mais pesada do país. Medalhas da OBM abrem caminho para a IMO e a Olimpíada Ibero-americana.",
-    dica: "É aceita em praticamente todas as engenharias e na computação da Unicamp. Vale muito a pena.",
+    dica: "É aceita em todos os seus cursos na Unicamp. Vale muito a pena.",
   },
   {
     id: "obmep", sigla: "OBMEP", nome: "Olimpíada Brasileira de Matemática das Escolas Públicas", area: "matematica",
@@ -67,14 +68,14 @@ export const OLIMPIADAS: Olimpiada[] = [
     janelas: est("2026-03-16", "2026-02-04"),
     provas: "2026: 1ª fase em 9/jun, 2ª fase em 17/out, premiados em 15/dez.",
     sobre: "A maior olimpíada do Brasil, em duas fases. Escolas privadas também participam, mas na Unicamp ela entra na coluna \"Escola Pública\".",
-    dica: "Na Unicamp, OBMEP tem a mesma pontuação de uma olimpíada \"afim\" (metade de uma brasileira como OBM ou OBF).",
+    dica: "Na Unicamp vale para Eng. Elétrica, Mecânica, Civil, Produção e SI, com a mesma pontuação de uma afim (metade de uma OBM ou OBF). Não vale para Ciência e Eng. de Computação.",
   },
   {
     id: "obf", sigla: "OBF", nome: "Olimpíada Brasileira de Física", area: "fisica",
     site: "https://www.sbfisica.org.br", quemInscreve: "A escola inscreve",
     janelas: est("2026-05-13"),
     sobre: "Organizada pela Sociedade Brasileira de Física, em três fases. Medalhistas podem ir para a IPhO e a Ibero-americana de Física.",
-    dica: "Aceita em quase todas as engenharias da Unicamp (em Ciência e Eng. de Computação conta como afim). Junto com a OBM, é a que mais abre portas.",
+    dica: "Aceita em Eng. Elétrica, Mecânica, Civil, Produção e SI na Unicamp (em Ciência e Eng. de Computação conta como afim). Junto com a OBM, é a que mais abre portas.",
   },
   {
     id: "obfep", sigla: "OBFEP", nome: "Olimpíada Brasileira de Física das Escolas Públicas", area: "fisica",
@@ -82,14 +83,14 @@ export const OLIMPIADAS: Olimpiada[] = [
     janelas: est("2026-05-25", undefined, "Prazo divulgado para escolas de Alagoas; confira o prazo do seu estado."),
     provas: "2026: 1ª fase em 12/ago, 2ª fase em 31/out.",
     sobre: "Versão da OBF só para escolas públicas.",
-    dica: "Se você é de escola pública, é uma das mais acessíveis e vale para quase todas as engenharias da Unicamp.",
+    dica: "Se você é de escola pública, vale para Eng. Elétrica, Mecânica e Produção na Unicamp.",
   },
   {
     id: "obi", sigla: "OBI", nome: "Olimpíada Brasileira de Informática", area: "informatica",
     site: "https://olimpiada.ic.unicamp.br", quemInscreve: "A escola inscreve (um professor coordena)",
     janelas: [],
     sobre: "Programação e lógica, em três fases (local, estadual e nacional). Medalhistas podem ir para a IOI.",
-    dica: "Essencial para Ciência e Engenharia de Computação na Unicamp, que aceitam só ouro e prata nas nacionais.",
+    dica: "Essencial para Ciência e Eng. de Computação na Unicamp, que aceitam só ouro e prata nas nacionais. Também vale para Elétrica, Mecânica, Civil e SI.",
   },
   {
     id: "obq", sigla: "OBQ", nome: "Olimpíada Brasileira de Química", area: "quimica",
@@ -97,7 +98,7 @@ export const OLIMPIADAS: Olimpiada[] = [
     janelas: est("2026-05-29", "2026-04-06", "Inscrições nas seletivas estaduais."),
     provas: "2026: prova nacional em 28/ago.",
     sobre: "Começa nas olimpíadas estaduais de química; os melhores vão para a fase nacional. Medalhistas podem ir para a IChO.",
-    dica: "Vale para Eng. Química, Civil, Agrícola e Ambiental; é \"afim\" em Elétrica e Telecomunicações.",
+    dica: "Vale para Eng. Civil e é \"afim\" em Eng. Elétrica na Unicamp.",
   },
   {
     id: "oba", sigla: "OBA", nome: "Olimpíada Brasileira de Astronomia e Astronáutica", area: "astronomia",
@@ -105,14 +106,14 @@ export const OLIMPIADAS: Olimpiada[] = [
     janelas: est("2026-05-01", "2026-02-23"),
     provas: "2026: prova única em 15/mai, na própria escola.",
     sobre: "Prova única e rápida, feita na escola. Medalhistas podem disputar vaga na IOAA.",
-    dica: "Na Unicamp entra como \"afim\" no Curso 51 (Física/Matemática), em Sistemas de Informação e em ADS.",
+    dica: "Na Unicamp entra como \"afim\" em Sistemas de Informação.",
   },
   {
     id: "onc", sigla: "ONC", nome: "Olimpíada Nacional de Ciências", area: "ciencias",
     site: "https://www.onciencias.org", quemInscreve: "A escola inscreve",
     janelas: est("2026-08-10"),
     sobre: "Mistura física, química, biologia, astronomia e história da ciência.",
-    dica: "Vale para Eng. de Alimentos e entra como \"afim\" em Eng. Civil na Unicamp.",
+    dica: "Na Unicamp entra como \"afim\" em Eng. Civil.",
   },
   {
     id: "obr", sigla: "OBR", nome: "Olimpíada Brasileira de Robótica (modalidade teórica)", area: "robotica",
@@ -120,28 +121,28 @@ export const OLIMPIADAS: Olimpiada[] = [
     janelas: est("2026-06-12", "2026-03-12", "Modalidade teórica (a prática fechava em 30/abr)."),
     provas: "2026: 1ª fase de 8 a 12/jun, 2ª fase de 11 a 13/ago.",
     sobre: "Só a modalidade teórica conta para a Unicamp.",
-    dica: "Vale direto para Eng. Civil, Estatística, SI e ADS, e como \"afim\" em Elétrica, Mecânica, Controle e Automação e Telecom.",
+    dica: "Vale direto para Eng. Civil e SI, e como \"afim\" em Elétrica e Mecânica na Unicamp.",
   },
   {
     id: "canguru", sigla: "Canguru", nome: "Canguru de Matemática Brasil", area: "matematica",
     site: "https://www.cangurudematematicabrasil.com.br", quemInscreve: "A escola inscreve",
     janelas: [],
     sobre: "Prova internacional de matemática com questões de raciocínio.",
-    dica: "Na Unicamp vale para Eng. de Alimentos e como \"afim\" em Eng. Civil.",
+    dica: "Na Unicamp entra como \"afim\" em Eng. Civil.",
   },
   {
     id: "omu", sigla: "OMU", nome: "Olimpíada de Matemática da Unicamp", area: "matematica",
     quemInscreve: "Confira no regulamento",
     janelas: [],
     sobre: "Olimpíada de matemática organizada pela própria Unicamp.",
-    dica: "Aceita em Eng. Ambiental, Telecomunicações, Transportes, Alimentos, SI, ADS e no Curso 51.",
+    dica: "Na Unicamp vale para Sistemas de Informação.",
   },
   {
     id: "obb", sigla: "OBB", nome: "Olimpíada Brasileira de Biologia", area: "biologia",
     site: "https://olimpiadadebiologia.butantan.gov.br", quemInscreve: "A escola inscreve",
     janelas: [],
     sobre: "Biologia em várias fases; medalhistas podem ir para a IBO.",
-    dica: "Entre as engenharias da Unicamp, vale para Ambiental e Alimentos.",
+    dica: "Não vale para nenhum dos seus cursos na Unicamp.",
   },
   {
     id: "onhb", sigla: "ONHB", nome: "Olimpíada Nacional em História do Brasil", area: "humanas",
@@ -149,7 +150,7 @@ export const OLIMPIADAS: Olimpiada[] = [
     janelas: [],
     provas: "2026: 1ª fase de 4 a 9/mai (on-line, em equipe).",
     sobre: "Organizada pela Unicamp, feita em equipe e on-line.",
-    dica: "Não vale para engenharias na Unicamp, mas a Unesp e a USP aceitam em vários cursos.",
+    dica: "Não vale para os seus cursos na Unicamp.",
   },
   {
     id: "obl", sigla: "OBL", nome: "Olimpíada Brasileira de Linguística", area: "humanas",
@@ -199,8 +200,8 @@ export type CursoVO = {
 
 const OURO_PRATA = "Só ouro e prata nas olimpíadas nacionais";
 
-/** Cursos de engenharia, computação e exatas do Quadro de Vagas Olímpicas 2027 da Unicamp. */
-export const CURSOS_VO_UNICAMP: CursoVO[] = [
+/** Cursos de engenharia, computação e exatas do Quadro de Vagas Olímpicas 2027 da Unicamp (completo). */
+export const CURSOS_VO_UNICAMP_TODOS: CursoVO[] = [
   { curso: "Ciência da Computação (Noturno)", vagas: 5, aceitas: ["IOI", "IMO", "EGOI", "IPhO", "OII", "OBI", "OBM"], afins: ["IChO", "IOAA", "OBF"], obs: OURO_PRATA },
   { curso: "Engenharia de Computação (Integral)", vagas: 9, aceitas: ["IOI", "IMO", "EGOI", "IPhO", "OII", "OBI", "OBM"], afins: ["IChO", "IOAA", "OBF"], obs: OURO_PRATA },
   { curso: "Engenharia Elétrica (Integral)", vagas: 7, aceitas: ["IMO", "IPhO", "IOI", "OIM", "OIbF", "OII", "OBM", "OBF", "OBI", "OBMEP", "OBFEP"], afins: ["OBR", "IChO", "IOAA", "OBQ"] },
@@ -222,6 +223,10 @@ export const CURSOS_VO_UNICAMP: CursoVO[] = [
   { curso: "Análise e Desenv. de Sistemas (Noturno)", vagas: 5, aceitas: ["IOI", "IMO", "IPhO", "IOAA", "OII", "OIM", "OIbF", "OBI", "OBM", "OBF", "OMU", "OBR", "OBMEP"], afins: ["OBA"] },
   { curso: "Estatística (Integral)", vagas: 7, aceitas: ["IMO", "IPhO", "IOI", "IChO", "OIM", "OIbF", "OII", "OBM", "OBF", "OBI", "OBQ", "OBR", "OBMEP"], obs: "OBMEP só ouro e prata" },
 ];
+
+/** Só os cursos que aparecem no site (lib/cursos.ts). */
+export const CURSOS_VO_UNICAMP = CURSOS_VO_UNICAMP_TODOS.filter((c) => cursoDoSite(c.curso.replace(/\s*\(.*\)\s*$/, "")) != null);
+
 
 /** Cursos da Unicamp (desta lista) que aceitam a olimpíada, separando aceita direta x afim. */
 export function cursosQueAceitam(sigla: string) {

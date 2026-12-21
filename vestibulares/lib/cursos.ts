@@ -1,0 +1,45 @@
+/**
+ * Cursos que aparecem no site. Os dados completos continuam guardados
+ * (data/*); o site só mostra estes oito. Faculdades sem nenhum deles
+ * entram com a alternativa mais próxima (Ciências Contábeis; senão
+ * Administração ou Direito). O gerador do Sisu só traz Contábeis delas.
+ * Para trazer outro curso de volta, acrescente-o aqui.
+ */
+export const CURSOS_SITE = {
+  "eng-computacao": "Eng. de Computação",
+  software: "Eng. de Software",
+  cc: "Ciência da Computação",
+  si: "Sistemas de Informação",
+  eletrica: "Eng. Elétrica",
+  mecanica: "Eng. Mecânica",
+  civil: "Eng. Civil",
+  producao: "Eng. de Produção",
+  /** Alternativa só para faculdades sem nenhum dos oito (hoje, a Unifesp). */
+  contabeis: "Ciências Contábeis",
+} as const;
+
+export type CursoSite = keyof typeof CURSOS_SITE;
+
+function norm(s: string) {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Qual dos oito cursos é este (pelo nome oficial), ou null se não for nenhum.
+ * Aceita ênfases e habilitações ("Engenharia Elétrica - Eletrônica",
+ * "Engenharia de Produção Mecânica"). Licenciatura e tecnólogo ficam de fora.
+ */
+export function cursoDoSite(nome: string, grau?: string): CursoSite | null {
+  if (grau && /licenciatura|tecnol/i.test(norm(grau))) return null;
+  const n = norm(nome).replace(/^abi - /, "");
+  if (/^engenharia de produc/.test(n)) return "producao";
+  if (/^engenharia civil/.test(n)) return "civil";
+  if (/^engenharia eletrica/.test(n)) return "eletrica";
+  if (/^engenharia mecanica/.test(n)) return "mecanica";
+  if (/^engenharia (de|da) computacao|^engenharia eletronica e de computacao/.test(n)) return "eng-computacao";
+  if (/engenharia de software/.test(n)) return "software";
+  if (/^ciencias? (da|de) computacao/.test(n)) return "cc";
+  if (/^sistemas de informacao/.test(n)) return "si";
+  if (/^ciencias contabeis/.test(n)) return "contabeis";
+  return null;
+}

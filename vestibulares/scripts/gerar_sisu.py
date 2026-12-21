@@ -64,6 +64,16 @@ def area_de(curso_norm: str) -> str:
     return "outras-eng"
 
 
+# Faculdades sem nenhum dos cursos do site: entra a alternativa mais próxima
+# (Ciências Contábeis; se não houver, Administração ou Direito).
+ALTERNATIVAS = {"UNIFESP": re.compile(r"^CIENCIAS CONTABEIS")}
+
+
+def eh_alternativa(sigla, curso, grau) -> bool:
+    rx = ALTERNATIVAS.get(str(sigla or "").strip().upper())
+    return bool(rx and rx.search(norm(curso)) and "LICENCIATURA" not in norm(grau))
+
+
 def eh_tech(curso, grau) -> bool:
     c, g = norm(curso), norm(grau)
     return bool(INCLUIR.search(c)) and not EXCLUIR.search(g) and not EXCLUIR.search(c)
@@ -181,7 +191,7 @@ def main() -> None:
         anos.append(ano)
         print("lendo notas", ano)
         for r in linhas(caminho):
-            if not eh_tech(r.get("NO_CURSO"), r.get("DS_GRAU")):
+            if not (eh_tech(r.get("NO_CURSO"), r.get("DS_GRAU")) or eh_alternativa(r.get("SG_IES"), r.get("NO_CURSO"), r.get("DS_GRAU"))):
                 continue
             if excluida(r.get("SG_IES"), r.get("NO_IES")):
                 continue

@@ -88,12 +88,12 @@ export function Olimpiadas() {
           valor={filtro}
           onChange={setFiltro}
           opcoes={[
-            { valor: "engenharia", rotulo: "Valem para engenharia" },
+            { valor: "engenharia", rotulo: "Valem para os meus cursos" },
             { valor: "todas", rotulo: `Todas (${OLIMPIADAS.length})` },
             { valor: "sigo", rotulo: `Sigo (${seguidas.size})` },
           ]}
         />
-        <p className="text-[12.5px] text-ink-3">&quot;Valem para engenharia&quot; = aceitas em algum curso de engenharia ou computação da Unicamp 2027.</p>
+        <p className="text-[12.5px] text-ink-3">&quot;Valem para os meus cursos&quot; = aceitas em algum dos seus cursos na Unicamp 2027.</p>
       </div>
       <div className="mb-5 flex flex-wrap gap-2">
         <Chip ativo={area === "todas"} onClick={() => setArea("todas")}>Todas as áreas</Chip>
@@ -128,11 +128,11 @@ export function Olimpiadas() {
                 <div className="mt-auto pt-3">
                   {diretos.length + afins.length > 0 ? (
                     <p className="text-[12px] text-ink-2">
-                      <b className="text-ink">{diretos.length + afins.length}</b> curso{diretos.length + afins.length > 1 ? "s" : ""} de exatas na Unicamp
+                      <b className="text-ink">{diretos.length + afins.length}</b> curso{diretos.length + afins.length > 1 ? "s" : ""} seu{diretos.length + afins.length > 1 ? "s" : ""} na Unicamp
                       {pontos != null && <span className="text-ink-3"> · ouro = {pontos} pts</span>}
                     </p>
                   ) : (
-                    <p className="text-[12px] text-ink-3">Não vale para engenharia na Unicamp</p>
+                    <p className="text-[12px] text-ink-3">Não vale para os seus cursos na Unicamp</p>
                   )}
                 </div>
               </button>
@@ -260,7 +260,7 @@ function Detalhe({ o, seguindo }: { o: Olimpiada; seguindo: boolean }) {
       <section className="rounded-[20px] border border-line bg-surface p-4">
         <h3 className="font-display text-[15px] font-bold">Vale para quais cursos da Unicamp (2027)</h3>
         {diretos.length + afins.length === 0 ? (
-          <p className="mt-1 text-[13.5px] text-ink-3">Não aparece em nenhum curso de engenharia, computação ou exatas da Unicamp.</p>
+          <p className="mt-1 text-[13.5px] text-ink-3">Não vale para nenhum dos seus cursos na Unicamp.</p>
         ) : (
           <>
             {pontos != null && <p className="mt-1 text-[13px] text-ink-3">Ouro nacional vale {pontos} pontos{afins.length && !diretos.length ? " (olimpíada afim)" : ""}.</p>}
@@ -292,7 +292,7 @@ function TabelaUnicamp() {
     <Card className="mt-8">
       <CardHeader
         titulo="O que cada curso da Unicamp aceita"
-        sub="Vagas Olímpicas 2027, em ordem de prioridade. Em cinza, as olimpíadas afins (menos pontos)."
+        sub="Seus cursos nas Vagas Olímpicas 2027, em ordem de prioridade. Tracejadas: olimpíadas afins (menos pontos)."
         acao={<LinkButton href={QUADRO_VAGAS_UNICAMP}><IconExternal size={15} /> Quadro oficial</LinkButton>}
       />
       <ul className="divide-y divide-line">
