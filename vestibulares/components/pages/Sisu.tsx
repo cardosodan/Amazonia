@@ -41,7 +41,7 @@ export function Sisu() {
   const [cat, setCat] = useState("");
   const [atuais, setAtuais] = useState(true);
   const [soAlcance, setSoAlcanco] = useState(false);
-  const [ordem, setOrdem] = useState<Ordem>("margem");
+  const [ordem, setOrdem] = useState<Ordem>("corte-desc");
   const [limite, setLimite] = useState(PAGINA);
   const [aberto, setAberto] = useState<CursoOficial | null>(null);
 
@@ -158,8 +158,8 @@ export function Sisu() {
                 <option value="Área Básica de Ingresso (ABI)">Área básica (ABI)</option>
               </Select>
               <Select aria-label="Ordenar" value={ordem} onChange={(e) => setOrdem(e.target.value as Ordem)}>
-                <option value="margem" disabled={!temNotas}>Melhor margem</option>
                 <option value="corte-desc">Maior nota de corte</option>
+                <option value="margem" disabled={!temNotas}>Maior folga (sua nota − corte)</option>
                 <option value="corte-asc">Menor nota de corte</option>
                 <option value="concorrencia">Mais candidatos/vaga</option>
                 <option value="tendencia">Corte subindo mais rápido</option>
@@ -468,7 +468,7 @@ function Favoritos({ linhas, anos, onAbrir, onFav, temNotas }: { linhas: Linha[]
   if (!linhas.length) {
     return <Vazio icone={<IconStar size={28} />} titulo="Sua lista está vazia" texto="Na aba Explorar, toque na estrela dos cursos que te interessam para comparar lado a lado aqui." />;
   }
-  const ordenadas = [...linhas].sort((a, b) => (b.margem ?? -999) - (a.margem ?? -999));
+  const ordenadas = [...linhas].sort((a, b) => (b.corte ?? 0) - (a.corte ?? 0));
   const ultimos = anos.slice(-5);
   return (
     <Card padded={false} className="overflow-x-auto">

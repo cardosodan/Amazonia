@@ -113,7 +113,8 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
     }
     return lista.sort((a, b) =>
       completas
-        ? b.passa.length - a.passa.length || (b.melhor?.corte ?? 0) - (a.melhor?.corte ?? 0)
+        ? // Primeiro onde você passa, da nota de corte mais alta (curso mais disputado que passa) para a mais baixa
+          Number(b.passa.length > 0) - Number(a.passa.length > 0) || (b.melhor?.corte ?? 0) - (a.melhor?.corte ?? 0)
         : TOP_SISU.indexOf(a.ies) - TOP_SISU.indexOf(b.ies) || a.ies.localeCompare(b.ies));
   }, [base, ult, area, escopo, notas, completas, soFoco, focoSisu]);
 
