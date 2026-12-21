@@ -11,7 +11,7 @@ import { dataCurta, dinheiro, hojeISO, normalizar } from "@/lib/format";
 import { janelasDe, melhorSituacao, situacao, DIAS_BREVE, type Situacao } from "@/lib/inscricoes";
 import { atualizar, useEstado } from "@/lib/store";
 import type { AppState, Exame } from "@/lib/types";
-import { IconCheck, IconExternal, IconMedal, IconPlus, IconSearch } from "../icons";
+import { IconCheck, IconExternal, IconPlus, IconSearch } from "../icons";
 import { Aviso, Badge, Button, Carregando, Chip, cx, Input, LinkButton, PageHeader, Painel, Segmented, Stat, Vazio } from "../ui";
 
 type Grupo = "nacional" | "publica" | "privada" | "exterior" | "custom";
@@ -25,7 +25,6 @@ interface Bloco {
   exames: Exame[];
   inst?: Instituicao;
   site: string;
-  olimpica: boolean;
   sit: Situacao;
   porExame: { exame: Exame; sit: Situacao }[];
 }
@@ -42,12 +41,11 @@ const NACIONAIS = ["enem", "sisu", "prouni", "fies"];
 
 function montarBlocos(estado: AppState): Bloco[] {
   const sit = (e: Exame) => situacao(janelasDe(e, estado.acompanhamentos[e.id]));
-  const bloco = (b: Omit<Bloco, "sit" | "porExame" | "olimpica">): Bloco => {
+  const bloco = (b: Omit<Bloco, "sit" | "porExame">): Bloco => {
     const porExame = b.exames.map((exame) => ({ exame, sit: sit(exame) }));
     return {
       ...b,
       porExame,
-      olimpica: b.exames.some((e) => e.categoria === "olimpica"),
       sit: melhorSituacao(porExame.map((p) => p.sit)),
     };
   };
@@ -84,7 +82,7 @@ export function Inscricoes() {
   const params = useSearchParams();
   const selecionado = params.get("f");
   const [filtro, setFiltro] = useState<Filtro>("todas");
-  const [grupo, setGrupo] = useState<Grupo | "olimpica" | "bolsa" | "todos">("todos");
+  const [grupo, setGrupo] = useState<Grupo | "bolsa" | "todos">("todos");
   const [busca, setBusca] = useState("");
 
   const abrir = useCallback((id: string | null) => {
@@ -101,7 +99,7 @@ export function Inscricoes() {
   const lista = blocos
     .filter((b) =>
       (filtro === "todas" || (filtro === "abertas" ? b.sit.tipo === "aberta" : b.sit.tipo === "aberta" || b.sit.tipo === "breve")) &&
-      (grupo === "todos" || (grupo === "olimpica" ? b.olimpica : grupo === "bolsa" ? !!b.inst && seloInstituicao(b.inst).rotulo === "Bolsa" : b.grupo === grupo)) &&
+      (grupo === "todos" || (grupo === "bolsa" ? !!b.inst && seloInstituicao(b.inst).rotulo === "Bolsa" : b.grupo === grupo)) &&
       (!q || normalizar(`${b.sigla} ${b.nome} ${b.local} ${b.exames.map((e) => e.nome).join(" ")} ${b.inst?.cursos.join(" ") ?? ""}`).includes(q)))
     .sort((a, b) => a.sit.ordem - b.sit.ordem || (a.sit.janela?.ini ?? a.sit.janela?.fim ?? "9").localeCompare(b.sit.janela?.ini ?? b.sit.janela?.fim ?? "9") || a.sigla.localeCompare(b.sigla));
   const aberto = blocos.find((b) => b.id === selecionado) ?? null;
@@ -114,17 +112,16 @@ export function Inscricoes() {
         sub={`Um quadro para cada faculdade e programa. A situação é calculada pelas datas de hoje (${dataCurta(hojeISO())}). Datas marcadas como estimadas ainda não saíram em edital: confirme sempre no site oficial antes de se planejar.`}
       />
 
-      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Stat rotulo="Abertas agora" valor={abertas.length} tom={abertas.length ? "sucesso" : undefined} detalhe={abertas.slice(0, 3).map((b) => b.sigla).join(", ") || "Nenhuma hoje"} />
         <Stat rotulo={`Abrem em até ${DIAS_BREVE} dias`} valor={breve.length} tom={breve.length ? "alerta" : undefined} detalhe={breve.slice(0, 3).map((b) => b.sigla).join(", ") || "—"} />
         <Stat rotulo="Faculdades e programas" valor={blocos.length} detalhe="Públicas, privadas e exterior" />
-        <Stat rotulo="Vagas olímpicas" valor={blocos.filter((b) => b.olimpica).length} detalhe="USP, Unicamp, Unesp e UFCG" />
       </div>
 
       {abertas.some((b) => b.porExame.some((p) => p.sit.tipo === "aberta" && p.exame.id !== "sisu" && p.sit.janela?.ciclo.includes("2027"))) && (
         <div className="mb-5">
           <Aviso tom="info">
-            Algumas inscrições abertas agora são do <b>ingresso 2027</b> e usam o Enem 2026, como Enem-USP e as vagas olímpicas. Se você fez o Enem 2026 como concluinte ou tem medalhas em olimpíadas, ainda dá tempo. Seu ciclo principal (provas em 2027) aparece como &quot;Ingresso 2028&quot;.
+            Algumas inscrições abertas agora são do <b>ingresso 2027</b> e usam o Enem 2026, como o Enem-USP. Se você fez o Enem 2026 como concluinte, ainda dá tempo. Seu ciclo principal (provas em 2027) aparece como &quot;Ingresso 2028&quot;.
           </Aviso>
         </div>
       )}
@@ -150,11 +147,10 @@ export function Inscricoes() {
           ["publica", "Públicas"],
           ["privada", "Particulares"],
           ["bolsa", "Particulares com bolsa"],
-          ["olimpica", "Vagas olímpicas"],
           ["nacional", "Programas nacionais"],
           ["exterior", "Exterior"],
           ...(estado.examesCustom.length ? [["custom", "Personalizados"]] : []),
-        ] as [Grupo | "olimpica" | "bolsa" | "todos", string][]).map(([v, r]) => (
+        ] as [Grupo | "bolsa" | "todos", string][]).map(([v, r]) => (
           <Chip key={v} ativo={grupo === v} onClick={() => setGrupo(v)}>{r}</Chip>
         ))}
       </div>
@@ -193,7 +189,6 @@ function Quadro({ b, acompanhado, onClick }: { b: Bloco; acompanhado: boolean; o
         <div className="flex items-start justify-between gap-2">
           <span className="font-display truncate text-[21px] font-extrabold leading-tight tracking-[-0.03em] text-ink">{b.sigla}</span>
           <span className="flex shrink-0 items-center gap-1">
-            {b.olimpica && <IconMedal size={15} className="text-warn" aria-label="Tem vagas olímpicas" />}
             {acompanhado && <IconCheck size={15} className="text-accent" aria-label="Você acompanha" />}
           </span>
         </div>
@@ -220,7 +215,6 @@ function Quadro({ b, acompanhado, onClick }: { b: Bloco; acompanhado: boolean; o
 
 function rotuloCurto(e: Exame, b: Bloco) {
   if (e.id === "sisu" && b.grupo !== "nacional") return "Sisu";
-  if (e.categoria === "olimpica") return "Vagas olímpicas";
   if (e.id.startsWith("enem-")) return e.nome;
   if (b.grupo === "nacional") return e.formato.split(".")[0];
   return e.nome.replace(/\s\d{4}(\/\d)?/, "").replace(` (${b.sigla})`, "");

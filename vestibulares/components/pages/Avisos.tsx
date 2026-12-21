@@ -138,7 +138,7 @@ export function Avisos() {
               >
                 <IconBell size={16} /> {ocupado ? "Ativando…" : "Ativar avisos neste aparelho"}
               </Button>
-              {ativos.length === 0 && <p className="mt-2 text-[12.5px] text-inv-ink/60">Acompanhe algum vestibular ou siga uma olimpíada primeiro.</p>}
+              {ativos.length === 0 && <p className="mt-2 text-[12.5px] text-inv-ink/60">Acompanhe algum vestibular primeiro.</p>}
             </>
           )}
         </Card>
@@ -189,7 +189,7 @@ export function Avisos() {
           <Chip ativo={cfg.durante !== false} onClick={() => atualizar((s) => { s.avisos.durante = s.avisos.durante === false; })}>Toda semana enquanto estiver aberto</Chip>
         </div>
         <p className="mt-2 text-[12.5px] text-ink-3">
-          Para inscrições e fases de olimpíada, os dias acima valem antes de abrir e antes de fechar. Quando você marca um vestibular como inscrito, os avisos da inscrição dele param.
+          Para inscrições, os dias acima valem antes de abrir e antes de fechar. Quando você marca um vestibular como inscrito, os avisos da inscrição dele param.
         </p>
         <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3">
           <Stat rotulo="Datas importantes" valor={ativos.length} />
@@ -201,7 +201,7 @@ export function Avisos() {
       <Card className="mt-4">
         <CardHeader titulo="Como os avisos vão chegar" sub="Os próximos avisos, com o texto que aparece no celular. Chegam às 8h (horário de Manaus)." />
         {lista.length === 0 ? (
-          <Vazio titulo="Nenhum aviso programado" texto="Acompanhe vestibulares ou siga olimpíadas para receber avisos." />
+          <Vazio titulo="Nenhum aviso programado" texto="Acompanhe vestibulares para receber avisos." />
         ) : (
           <ul className="divide-y divide-line">
             {(verAvisos ? lista : lista.slice(0, 8)).map((l) => (
@@ -223,10 +223,10 @@ export function Avisos() {
       <Card className="mt-4">
         <CardHeader
           titulo="Próximas datas"
-          sub={<>Vêm dos vestibulares que você acompanha em <Link href="/vestibulares" className="underline">Vestibulares</Link>, das olimpíadas que você segue e das suas tarefas com data. Silencie o que não quiser receber.</>}
+          sub={<>Vêm dos vestibulares que você acompanha em <Link href="/vestibulares" className="underline">Vestibulares</Link> e das suas tarefas com data. Silencie o que não quiser receber.</>}
         />
         {visiveis.length === 0 ? (
-          <Vazio titulo="Nada por aqui ainda" texto="Acompanhe vestibulares, siga olimpíadas ou crie tarefas com data no Painel." />
+          <Vazio titulo="Nada por aqui ainda" texto="Acompanhe vestibulares ou crie tarefas com data no Painel." />
         ) : (
           <ul className="divide-y divide-line">
             {mostrados.map((c) => {

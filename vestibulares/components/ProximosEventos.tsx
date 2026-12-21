@@ -40,13 +40,13 @@ export function ProximosEventos({ estado }: { estado: AppState }) {
   const [visao, setVisao] = useState<Visao>("categorias");
   const todos = compromissos(estado);
   const urgentes = todos.filter((c) => ehUrgente(c)).slice(0, 4);
-  const grupos = CATEGORIAS_EVENTO.map((g) => ({ ...g, itens: todos.filter((c) => categoriaDe(c, estado) === g.id) })).filter((g) => g.itens.length);
+  const grupos = CATEGORIAS_EVENTO.map((g) => ({ ...g, itens: todos.filter((c) => categoriaDe(c) === g.id) })).filter((g) => g.itens.length);
 
   return (
     <Card className="mt-4">
       <CardHeader
         titulo="Próximos eventos"
-        sub={`${todos.length} datas de tudo que você acompanha: vestibulares, vagas olímpicas, olimpíadas e tarefas.`}
+        sub={`${todos.length} datas de tudo que você acompanha: vestibulares e tarefas.`}
         acao={
           <div className="flex flex-wrap items-center gap-2">
             <Segmented<Visao> valor={visao} onChange={setVisao} opcoes={[{ valor: "categorias", rotulo: "Por categoria" }, { valor: "ordem", rotulo: "Em ordem" }]} />
@@ -56,7 +56,7 @@ export function ProximosEventos({ estado }: { estado: AppState }) {
       />
 
       {todos.length === 0 ? (
-        <Vazio titulo="Nada por aqui" texto="Acompanhe vestibulares ou siga olimpíadas para preencher seus próximos eventos." />
+        <Vazio titulo="Nada por aqui" texto="Acompanhe vestibulares para preencher seus próximos eventos." />
       ) : visao === "ordem" ? (
         <ul className="divide-y divide-line">{todos.slice(0, 14).map((c) => <Linha key={c.id} c={c} />)}</ul>
       ) : (

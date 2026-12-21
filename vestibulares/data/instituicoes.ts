@@ -120,7 +120,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   },
   {
     id: "fgv-emap", nome: "FGV (Fundação Getulio Vargas)", sigla: "FGV", tipo: "privada", cidade: "São Paulo / Rio de Janeiro", uf: "SP", regiao: "Sudeste",
-    ingresso: ["Vestibular próprio", "Enem", "Olimpíadas"], custo: 4,
+    ingresso: ["Vestibular próprio", "Enem"], custo: 4,
     cursos: ["Administração (EAESP, São Paulo)", "Direito (FGV Direito SP e Rio)"],
     destaque: "A FGV não tem nenhum dos seus 8 cursos nem Ciências Contábeis. As alternativas são Administração na EAESP e Direito, ambos entre os mais fortes do país.",
     bolsas: "Bolsas e crédito educativo próprios da FGV.",
@@ -159,24 +159,24 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   // ---------------------------------------------------------------- públicas com vestibular próprio
   {
     id: "usp", nome: "Universidade de São Paulo", sigla: "USP", tipo: "estadual", cidade: "São Paulo / São Carlos / Lorena", uf: "SP", regiao: "Sudeste",
-    ingresso: ["Fuvest", "Vagas olímpicas", "Provão Paulista (escola pública SP)"], custo: 0,
+    ingresso: ["Fuvest", "Enem-USP", "Provão Paulista (escola pública SP)"], custo: 0,
     cursos: ["Eng. de Computação", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "A Poli e o ICMC estão entre as melhores escolas de engenharia e computação da América Latina. A USP saiu do Sisu depois de 2022.",
-    site: "https://www.usp.br", exames: ["fuvest", "enem-usp", "olimpicas-usp"], sisu: ["USP"],
+    site: "https://www.usp.br", exames: ["fuvest", "enem-usp"], sisu: ["USP"],
   },
   {
     id: "unicamp", nome: "Unicamp", sigla: "Unicamp", tipo: "estadual", cidade: "Campinas / Limeira", uf: "SP", regiao: "Sudeste",
-    ingresso: ["Vestibular Comvest", "Enem-Unicamp", "Vagas olímpicas"], custo: 0,
+    ingresso: ["Vestibular Comvest", "Enem-Unicamp"], custo: 0,
     cursos: ["Eng. de Computação", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Instituto de Computação e FEEC de ponta, em um polo de tecnologia.",
-    site: "https://www.unicamp.br", exames: ["unicamp", "enem-unicamp", "olimpicas"],
+    site: "https://www.unicamp.br", exames: ["unicamp", "enem-unicamp"],
   },
   {
     id: "unesp", nome: "Unesp", sigla: "Unesp", tipo: "estadual", cidade: "Vários campi", uf: "SP", regiao: "Sudeste",
     ingresso: ["Vestibular Vunesp"], custo: 0,
     cursos: ["Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Muitos campi no interior de SP, com custo de vida bem menor que na capital.",
-    site: "https://www.unesp.br", exames: ["unesp", "olimpicas-unesp"],
+    site: "https://www.unesp.br", exames: ["unesp"],
   },
   {
     id: "fatec", nome: "Fatec (Centro Paula Souza)", sigla: "Fatec", tipo: "estadual", cidade: "Dezenas de cidades", uf: "SP", regiao: "Sudeste",
@@ -284,8 +284,8 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     id: "ufc", nome: "Universidade Federal do Ceará", sigla: "UFC", tipo: "federal", cidade: "Fortaleza", uf: "CE", regiao: "Nordeste",
     ingresso: ["Sisu"], custo: 0,
     cursos: ["Eng. de Computação", "Eng. de Software", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
-    destaque: "Centro de Tecnologia grande, com campus de engenharia também em Sobral, Crateús, Quixadá e Russas. Tem vagas olímpicas (seleção própria em janeiro, sem Enem).",
-    site: "https://www.ufc.br", exames: ["sisu", "olimpicas-ufc"], sisu: ["UFC"],
+    destaque: "Centro de Tecnologia grande, com campus de engenharia também em Sobral, Crateús, Quixadá e Russas.",
+    site: "https://www.ufc.br", exames: ["sisu"], sisu: ["UFC"],
   },
   {
     id: "ufpr", nome: "Universidade Federal do Paraná", sigla: "UFPR", tipo: "federal", cidade: "Curitiba", uf: "PR", regiao: "Sul",
@@ -331,17 +331,17 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   },
   {
     id: "ufms", nome: "Universidade Federal de Mato Grosso do Sul", sigla: "UFMS", tipo: "federal", cidade: "Campo Grande", uf: "MS", regiao: "Centro-Oeste",
-    ingresso: ["Sisu", "Olimpíadas"], custo: 0,
+    ingresso: ["Sisu"], custo: 0,
     cursos: ["Eng. de Computação", "Eng. de Software", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Civil", "Eng. de Produção"],
-    destaque: "Faculdade de Computação forte em Campo Grande. Tem vagas extras para olimpíadas, sem prova e com inscrição gratuita (novembro a fevereiro). Até a participação na OBMEP conta.",
-    site: "https://www.ufms.br", exames: ["sisu", "olimpicas-ufms"], sisu: ["UFMS"],
+    destaque: "Faculdade de Computação forte em Campo Grande.",
+    site: "https://www.ufms.br", exames: ["sisu"], sisu: ["UFMS"],
   },
   {
     id: "ufcg", nome: "Universidade Federal de Campina Grande", sigla: "UFCG", tipo: "federal", cidade: "Campina Grande", uf: "PB", regiao: "Nordeste",
     ingresso: ["Sisu"], custo: 0,
     cursos: ["Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
-    destaque: "Computação e Engenharia Elétrica de destaque nacional. Tem vagas olímpicas: em 2027 são 9 em Computação e 10 em Elétrica, só para medalhistas.",
-    site: "https://portal.ufcg.edu.br", exames: ["sisu", "olimpicas-ufcg"], sisu: ["UFCG"],
+    destaque: "Computação e Engenharia Elétrica de destaque nacional.",
+    site: "https://portal.ufcg.edu.br", exames: ["sisu"], sisu: ["UFCG"],
   },
   {
     id: "unifesp", nome: "Universidade Federal de São Paulo", sigla: "Unifesp", tipo: "federal", cidade: "Osasco", uf: "SP", regiao: "Sudeste",

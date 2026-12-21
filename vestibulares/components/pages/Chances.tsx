@@ -260,7 +260,7 @@ function SaoPaulo({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
             <Aviso tom="info">O Enem-Unicamp é só para quem fez todo o ensino médio em escola pública (com ou sem cota PPI), PcD ou pessoas trans. Pelo seu perfil, você pode concorrer no segmento escola pública.</Aviso>
           ) : (
             <Aviso tom="perigo">
-              O Enem-Unicamp é só para quem fez todo o ensino médio em <b>escola pública</b>, PcD ou pessoas trans. Pelo seu perfil (escola {escola.startsWith("privada") ? "privada" : escola}), você não pode usar esta via. A tabela fica como referência. Para a Unicamp, seus caminhos são o <b>Vestibular Unicamp</b> e as <b>Vagas Olímpicas</b>.
+              O Enem-Unicamp é só para quem fez todo o ensino médio em <b>escola pública</b>, PcD ou pessoas trans. Pelo seu perfil (escola {escola.startsWith("privada") ? "privada" : escola}), você não pode usar esta via. A tabela fica como referência. Para a Unicamp, seu caminho é o <b>Vestibular Unicamp</b>.
             </Aviso>
           )}
         </div>
@@ -310,7 +310,6 @@ function SaoPaulo({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
         </Aviso>
         <div className="mt-4 flex flex-wrap gap-2">
           <LinkButton href="https://www.fuvest.br/enem-usp/" variante="primario"><IconExternal size={15} /> Enem-USP na Fuvest</LinkButton>
-          <LinkButton href="https://www.fuvest.br/olimpiadas"><IconExternal size={15} /> Vagas Olímpicas USP</LinkButton>
           <Link href="/inscricoes/?f=usp" className="inline-flex h-10 items-center rounded-xl px-3.5 text-[14px] font-medium text-accent-text hover:bg-accent-soft">Datas de inscrição da USP</Link>
         </div>
       </Card>

@@ -1,7 +1,6 @@
 import type { Acompanhamento, AppState, Exame, Status } from "@/lib/types";
 import { hojeISO, uid } from "@/lib/format";
 import { ACOMPANHADOS_INICIAIS, EXAMES_POR_ID } from "./exames";
-import { OLIMPIADAS } from "./olimpiadas";
 
 export function criarAcompanhamento(exame: Exame, status: Status = "planejado"): Acompanhamento {
   const checklist = exame.checklist ?? [
@@ -27,7 +26,7 @@ export function criarAcompanhamento(exame: Exame, status: Status = "planejado"):
 
 export function avisosPadrao(): AppState["avisos"] {
   return {
-    tipos: ["inscricao-inicio", "inscricao-fim", "pagamento", "prova", "resultado", "matricula", "olimpiada", "tarefa"],
+    tipos: ["inscricao-inicio", "inscricao-fim", "pagamento", "prova", "resultado", "matricula", "tarefa"],
     antecedencias: [7, 1, 0],
     durante: true,
     silenciados: [],
@@ -35,18 +34,15 @@ export function avisosPadrao(): AppState["avisos"] {
   };
 }
 
-/** Olimpíadas com alguma data (inscrição ou prova): seguidas para receber avisos. */
-const OLIMPIADAS_COM_DATA = OLIMPIADAS.filter((o) => o.janelas.length > 0 || (o.fases?.length ?? 0) > 0).map((o) => o.id);
-
-/** Vestibulares e olimpíadas que passam a ser acompanhados por quem já usava o site. */
-const MIGRACOES: { id: string; exames: string[]; olimpiadas?: string[] }[] = [
-  { id: "vo-ufc-ufms", exames: ["olimpicas-ufc", "olimpicas-ufms"] },
-  { id: "avisos-olimpiadas", exames: [], olimpiadas: OLIMPIADAS_COM_DATA },
-  // só ficaram olimpíadas para quem já terminou o ensino médio
-  { id: "olimpiadas-adultos", exames: [], olimpiadas: OLIMPIADAS_COM_DATA },
+/** Vestibulares que passam a ser acompanhados por quem já usava o site. */
+const MIGRACOES: { id: string; exames: string[] }[] = [
+  // as olimpíadas e as vagas olímpicas saíram do site
+  { id: "sem-olimpiadas", exames: [] },
 ];
 
-const IDS_OLIMPIADAS = new Set(OLIMPIADAS.map((o) => o.id));
+/** Vestibulares que saíram do site: somem do que você acompanha. */
+const EXAMES_REMOVIDOS = ["olimpicas", "olimpicas-usp", "olimpicas-unesp", "olimpicas-ufcg", "olimpicas-ufc", "olimpicas-ufms"];
+const TIPOS_AVISO_VALIDOS = new Set(avisosPadrao().tipos);
 
 export function estadoInicial(): AppState {
   const acompanhamentos: AppState["acompanhamentos"] = {};
@@ -79,7 +75,6 @@ export function estadoInicial(): AppState {
     },
     faculdadesFavoritas: [],
     prouniCortes: {},
-    olimpiadas: [...OLIMPIADAS_COM_DATA],
     migracoes: MIGRACOES.map((m) => m.id),
     avisos: avisosPadrao(),
     tarefas: [
@@ -96,21 +91,24 @@ export function migrar(bruto: unknown): AppState {
   if (!bruto || typeof bruto !== "object") return base;
   const s = bruto as Partial<AppState>;
   const acompanhamentos = { ...(s.acompanhamentos ?? base.acompanhamentos) };
+  for (const id of EXAMES_REMOVIDOS) delete acompanhamentos[id];
   const migracoes = [...(s.migracoes ?? [])];
-  // olimpíadas que saíram do site não ficam na lista de seguidas
-  const olimpiadas = (s.olimpiadas ?? []).filter((id) => IDS_OLIMPIADAS.has(id));
   for (const m of MIGRACOES) {
     if (migracoes.includes(m.id)) continue;
-    for (const id of m.olimpiadas ?? []) if (!olimpiadas.includes(id)) olimpiadas.push(id);
     for (const id of m.exames) {
       const ex = EXAMES_POR_ID[id];
       if (ex && !acompanhamentos[id]) acompanhamentos[id] = criarAcompanhamento(ex, "interesse");
     }
     migracoes.push(m.id);
   }
+  // campo antigo das olimpíadas seguidas: não é mais usado
+  const { olimpiadas: _antigo, ...resto } = s as Partial<AppState> & { olimpiadas?: unknown };
+  void _antigo;
+  const avisos = { ...base.avisos, ...(s.avisos ?? {}), push: { ...base.avisos.push, ...(s.avisos?.push ?? {}) } };
+  avisos.tipos = avisos.tipos.filter((t) => TIPOS_AVISO_VALIDOS.has(t));
   return {
     ...base,
-    ...s,
+    ...resto,
     migracoes,
     versao: 1,
     perfil: { ...base.perfil, ...(s.perfil ?? {}) },
@@ -120,8 +118,7 @@ export function migrar(bruto: unknown): AppState {
     simulados: s.simulados ?? [],
     faculdadesFavoritas: s.faculdadesFavoritas ?? [],
     prouniCortes: s.prouniCortes ?? {},
-    olimpiadas,
-    avisos: { ...base.avisos, ...(s.avisos ?? {}), push: { ...base.avisos.push, ...(s.avisos?.push ?? {}) } },
+    avisos,
     tarefas: s.tarefas ?? base.tarefas,
   };
 }

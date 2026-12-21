@@ -1,7 +1,6 @@
 import type { AppState, TipoAviso, TipoEvento } from "./types";
 import { exameDe, todosEventos } from "./dominio";
 import { hojeISO, parseISO, toISO } from "./format";
-import { OLIMPIADAS } from "@/data/olimpiadas";
 
 /** Algo com data que pode gerar aviso: prazo, prova, resultado, tarefa… */
 export interface Compromisso {
@@ -18,7 +17,7 @@ export interface Compromisso {
   /** Vestibular de origem, quando houver. */
   exameId?: string;
   /**
-   * Quando a data abre ou fecha um período (inscrição ou fase de olimpíada).
+   * Quando a data abre ou fecha um período de inscrição.
    * Serve para escrever avisos como "falta 1 semana para abrir a inscrição".
    */
   marco?: {
@@ -52,7 +51,6 @@ export const TIPOS_AVISO: Record<TipoAviso, string> = {
   prova: "Provas",
   resultado: "Resultados",
   matricula: "Matrícula",
-  olimpiada: "Olimpíadas que você segue (inscrições e provas)",
   tarefa: "Suas tarefas com data e lembretes",
 };
 
@@ -95,12 +93,6 @@ function diasEntre(de: string, ate: string) {
 
 /** Status em que a inscrição já foi feita. */
 const JA_INSCRITO = ["inscrito", "pago", "prova-feita", "aprovado", "espera"];
-
-/** "Edição 2027" vira "OBMEP 2027"; "Edição 2027.1" vira "OBGP 2027.1". */
-function nomeEdicao(sigla: string, ciclo: string) {
-  const ano = ciclo.match(/20\d\d(\.\d)?/)?.[0];
-  return ano ? `${sigla} ${ano}` : sigla;
-}
 
 /** Todos os compromissos futuros (de hoje em diante) do que você acompanha. */
 export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] {
@@ -169,27 +161,6 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
       const marco = { quem, oque: "a inscrição", inscricao: true, feito: JA_INSCRITO.includes(a.status) };
       if (j.ini) add({ ...base, id: `jan:${a.exameId}:${j.ciclo}:ini`, tipo: "inscricao-inicio", data: j.ini, titulo: `${quem}: inscrições abrem`, marco: { ...marco, papel: "abre", par: j.fim } }, `${a.exameId}|inscricao-inicio|${j.ini}`);
       add({ ...base, id: `jan:${a.exameId}:${j.ciclo}:fim`, tipo: "inscricao-fim", data: j.fim, titulo: `${quem}: último dia de inscrição`, marco: { ...marco, papel: "fecha", par: j.ini } }, `${a.exameId}|inscricao-fim|${j.fim}`);
-    }
-  }
-
-  for (const o of OLIMPIADAS.filter((x) => estado.olimpiadas.includes(x.id))) {
-    for (const j of o.janelas) {
-      const quem = nomeEdicao(o.sigla, j.ciclo);
-      const base = { tipo: "olimpiada" as const, origem: o.sigla, confirmada: j.confirmada, url: `/olimpiadas/?o=${o.id}` };
-      const marco = { quem, oque: "a inscrição", inscricao: true };
-      if (j.ini) add({ ...base, id: `olimp:${o.id}:${j.ciclo}:ini`, data: j.ini, titulo: `${quem}: inscrições abrem`, marco: { ...marco, papel: "abre", par: j.fim } }, `olimp:${o.id}:${j.ini}:ini`);
-      add({ ...base, id: `olimp:${o.id}:${j.ciclo}:fim`, data: j.fim, titulo: `${quem}: último dia de inscrição`, marco: { ...marco, papel: "fecha", par: j.ini } }, `olimp:${o.id}:${j.fim}:fim`);
-    }
-    for (const f of o.fases ?? []) {
-      const quem = nomeEdicao(o.sigla, f.ciclo);
-      const base = { tipo: "olimpiada" as const, origem: o.sigla, confirmada: f.confirmada, url: `/olimpiadas/?o=${o.id}` };
-      const marco = { quem, oque: `a ${f.titulo}`, inscricao: false };
-      if (f.fim) {
-        add({ ...base, id: `fase:${o.id}:${f.ciclo}:${f.titulo}:ini`, data: f.ini, titulo: `${quem}: começa a ${f.titulo}`, marco: { ...marco, papel: "abre", par: f.fim } }, `fase:${o.id}:${f.ini}:ini`);
-        add({ ...base, id: `fase:${o.id}:${f.ciclo}:${f.titulo}:fim`, data: f.fim, titulo: `${quem}: termina a ${f.titulo}`, marco: { ...marco, papel: "fecha", par: f.ini } }, `fase:${o.id}:${f.fim}:fim`);
-      } else {
-        add({ ...base, id: `fase:${o.id}:${f.ciclo}:${f.titulo}`, data: f.ini, titulo: `${quem}: ${f.titulo}`, marco: { ...marco, papel: "abre" } }, `fase:${o.id}:${f.ini}`);
-      }
     }
   }
 
@@ -302,20 +273,16 @@ export function assinaturaCalendario(estado: AppState) {
   return assinatura({ c: compromissosAtivos(estado).map((c) => [c.id, c.data, c.titulo, c.confirmada]), a: estado.avisos.antecedencias });
 }
 
-export type CategoriaEvento = "atencao" | "inscricoes" | "provas" | "vagas-olimpicas" | "olimpiadas" | "resultados" | "tarefas";
+export type CategoriaEvento = "atencao" | "inscricoes" | "provas" | "resultados" | "tarefas";
 
 export const CATEGORIAS_EVENTO: { id: Exclude<CategoriaEvento, "atencao">; rotulo: string; sub: string }[] = [
   { id: "inscricoes", rotulo: "Inscrições e taxas", sub: "Quando abre, quando fecha, quando pagar" },
   { id: "provas", rotulo: "Provas", sub: "Dias de prova dos vestibulares" },
-  { id: "vagas-olimpicas", rotulo: "Vagas olímpicas", sub: "Seleções para quem tem medalha" },
-  { id: "olimpiadas", rotulo: "Olimpíadas", sub: "Inscrições e provas das olimpíadas que você segue" },
   { id: "resultados", rotulo: "Resultados e matrícula", sub: "Listas, chamadas e matrícula" },
   { id: "tarefas", rotulo: "Lembretes e metas", sub: "Suas tarefas e lembretes dos vestibulares" },
 ];
 
-export function categoriaDe(c: Compromisso, estado: AppState): Exclude<CategoriaEvento, "atencao"> {
-  if (c.exameId && exameDe(estado, c.exameId)?.categoria === "olimpica") return "vagas-olimpicas";
-  if (c.tipo === "olimpiada") return "olimpiadas";
+export function categoriaDe(c: Compromisso): Exclude<CategoriaEvento, "atencao"> {
   if (c.tipo === "prova") return "provas";
   if (c.tipo === "resultado" || c.tipo === "matricula") return "resultados";
   if (c.tipo === "tarefa") return "tarefas";
@@ -325,5 +292,5 @@ export function categoriaDe(c: Compromisso, estado: AppState): Exclude<Categoria
 /** O que mais pede ação: prazos finais e provas nos próximos 30 dias, e tudo que acontece em até 7 dias. */
 export function ehUrgente(c: Compromisso, hoje = hojeISO()) {
   const n = Math.round((parseISO(c.data).getTime() - parseISO(hoje).getTime()) / 86_400_000);
-  return n <= 7 || (n <= 30 && (c.tipo === "inscricao-fim" || c.tipo === "prova" || c.tipo === "pagamento" || c.tipo === "olimpiada"));
+  return n <= 7 || (n <= 30 && (c.tipo === "inscricao-fim" || c.tipo === "prova" || c.tipo === "pagamento"));
 }

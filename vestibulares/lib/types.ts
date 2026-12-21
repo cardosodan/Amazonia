@@ -4,7 +4,6 @@ export type Categoria =
   | "privada"
   | "tecnologia"
   | "internacional"
-  | "olimpica"
   | "local";
 
 /** Janela de inscrição publicada (ou estimada) de um ciclo específico. */
@@ -188,8 +187,6 @@ export interface AppState {
   tarefas: Tarefa[];
   /** Notas de corte do ProUni anotadas por você (id da instituição → nota). */
   prouniCortes: Record<string, number | null>;
-  /** Olimpíadas que a pessoa quer acompanhar (ids de data/olimpiadas). */
-  olimpiadas: string[];
   avisos: ConfigAvisos;
   /** Novidades já aplicadas ao estado salvo (para não reaplicar). */
   migracoes?: string[];
@@ -198,7 +195,7 @@ export interface AppState {
 }
 
 /** Que tipo de compromisso gera aviso. */
-export type TipoAviso = "inscricao-inicio" | "inscricao-fim" | "pagamento" | "prova" | "resultado" | "matricula" | "olimpiada" | "tarefa";
+export type TipoAviso = "inscricao-inicio" | "inscricao-fim" | "pagamento" | "prova" | "resultado" | "matricula" | "tarefa";
 
 export interface ConfigAvisos {
   tipos: TipoAviso[];
