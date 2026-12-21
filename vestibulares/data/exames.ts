@@ -729,11 +729,11 @@ const EXAMES_TODOS: Exame[] = [
   },
   {
     id: "olimpicas-ufms",
-    nome: "Olimpíadas do Conhecimento UFMS",
+    nome: "Vagas Olímpicas UFMS",
     instituicao: "UFMS",
     categoria: "olimpica",
     cidades: ["Campo Grande – MS", "outros campi da UFMS"],
-    resumo: "Vagas extras da UFMS para quem tem resultado em olimpíadas do conhecimento. Sem prova e com inscrição gratuita. A janela é longa: de novembro a fevereiro.",
+    resumo: "Processo \"Olimpíadas do Conhecimento\": vagas extras da UFMS para quem tem resultado em olimpíadas. Sem prova e com inscrição gratuita. A janela é longa: de novembro a fevereiro.",
     formato: "Sem prova: classificação pelas premiações informadas. As vagas são adicionais às dos outros processos seletivos da UFMS.",
     ingresso: ["Olimpíadas"],
     cursos: ["Confira no anexo I do edital quais dos seus cursos têm vaga"],

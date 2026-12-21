@@ -130,7 +130,6 @@ export function Painel() {
       <ProximosEventos estado={estado} />
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <div className="contents">
           <Card>
             <CardHeader titulo="Tarefas" sub={`${pendentes.length} pendentes`} />
             <form
@@ -175,12 +174,12 @@ export function Painel() {
                 const lista = acomp.filter((a) => a.status === st);
                 if (!lista.length) return null;
                 return (
-                  <div key={st} className="flex items-center gap-3">
-                    <span className="w-28 shrink-0 text-[13px] text-ink-2">{STATUS[st].rotulo}</span>
+                  <div key={st} className="flex items-start gap-3">
+                    <span className="mt-0.5 w-24 shrink-0 text-[13px] text-ink-2 sm:w-28">{STATUS[st].rotulo}</span>
                     <div className="flex min-w-0 flex-1 flex-wrap gap-1">
                       {lista.map((a) => (
-                        <Link key={a.exameId} href={`/vestibulares/?id=${a.exameId}`}>
-                          <Badge tom={STATUS[st].tom}>{exameDe(estado, a.exameId)?.nome ?? a.exameId}</Badge>
+                        <Link key={a.exameId} href={`/vestibulares/?id=${a.exameId}`} className="min-w-0 max-w-full">
+                          <Badge tom={STATUS[st].tom} className="max-w-full truncate">{exameDe(estado, a.exameId)?.nome ?? a.exameId}</Badge>
                         </Link>
                       ))}
                     </div>
@@ -189,7 +188,6 @@ export function Painel() {
               })}
             </div>
           </Card>
-        </div>
       </div>
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">
