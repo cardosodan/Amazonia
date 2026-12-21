@@ -120,13 +120,13 @@ export function Faculdades() {
       {lista.length === 0 ? (
         <Vazio titulo="Nenhuma faculdade com esses filtros" />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div className="cascata grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {lista.map((i) => {
             const r = resumoSisu(base, i.sisu);
             const fav = favs.has(i.id);
             const emComp = comparar.includes(i.id);
             return (
-              <Card key={i.id} className="flex flex-col">
+              <Card key={i.id} className="levanta flex h-full flex-col">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-display text-[16px] font-semibold leading-snug">{i.nome}</p>

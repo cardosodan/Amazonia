@@ -12,7 +12,7 @@ import { dataLonga, dataMedia, diasAte, dinheiro, hojeISO, numero, uid } from "@
 import type { AppState, Status } from "@/lib/types";
 import { EventoLinha } from "../EventoLinha";
 import { IconAlert, IconChart, IconPlus, IconTarget, IconTrash } from "../icons";
-import { Aviso, Badge, Button, Card, CardHeader, Carregando, Checkbox, Input, PageHeader, Progresso, Stat, Vazio } from "../ui";
+import { Aviso, Badge, Button, Card, CardHeader, Carregando, Checkbox, Contador, Input, PageHeader, Stat, Vazio } from "../ui";
 
 export function Painel() {
   const estado = useEstado();
@@ -52,32 +52,40 @@ export function Painel() {
       />
 
       <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
-        <Card className="relative overflow-hidden">
-          <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-accent-soft opacity-70" />
-          <div className="relative">
-            <p className="text-[13px] font-semibold text-accent-text">Contagem para o Enem 2027</p>
+        <Card tom="verde" className="relative overflow-hidden">
+          <svg aria-hidden viewBox="0 0 200 200" className="pointer-events-none absolute -right-10 -top-10 size-56 opacity-25 gira">
+            {Array.from({ length: 12 }, (_, i) => (
+              <rect key={i} x="96" y="8" width="8" height="64" rx="4" fill="currentColor" transform={`rotate(${i * 30} 100 100)`} />
+            ))}
+          </svg>
+          <div className="relative flex h-full flex-col">
+            <p className="text-[11.5px] font-bold uppercase tracking-[0.14em] opacity-70">Contagem para o Enem 2027</p>
             {diasEnem != null ? (
               <>
-                <p className="font-display tnum mt-2 text-[64px] font-semibold leading-none text-ink">
-                  {diasEnem}
-                  <span className="ml-2 text-[20px] font-medium text-ink-3">dias</span>
+                <p className="font-display tnum mt-4 text-[84px] font-extrabold leading-[0.85] tracking-[-0.05em] md:text-[104px]">
+                  <Contador valor={diasEnem} />
+                  <span className="ml-2 text-[22px] font-bold tracking-tight">dias</span>
                 </p>
-                <p className="mt-2 text-[14px] text-ink-2">
+                <p className="mt-3 text-[14px] font-medium">
                   1º dia em {dataMedia(enemProva!.data)}
-                  {!enemProva!.confirmada && <Badge className="ml-2">data estimada</Badge>}
+                  {!enemProva!.confirmada && <span className="ml-2 rounded-full bg-black/10 px-2 py-0.5 text-[12px]">data estimada</span>}
                 </p>
-                <Progresso pct={pctAno} className="mt-5" />
-                <p className="mt-1.5 text-[12px] text-ink-3">{pctAno}% do caminho desde 1º de janeiro</p>
+                <div className="mt-auto pt-6">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-black/15" role="progressbar" aria-valuenow={pctAno} aria-valuemin={0} aria-valuemax={100}>
+                    <div className="cresce h-full rounded-full bg-accent-ink" style={{ width: `${pctAno}%` }} />
+                  </div>
+                  <p className="mt-1.5 text-[12px] font-medium opacity-70">{pctAno}% do caminho desde 1º de janeiro</p>
+                </div>
               </>
             ) : (
-              <p className="mt-2 text-[14px] text-ink-2">Acompanhe o Enem em Vestibulares para ver a contagem.</p>
+              <p className="mt-2 text-[14px]">Acompanhe o Enem em Vestibulares para ver a contagem.</p>
             )}
           </div>
         </Card>
 
         <div className="grid grid-cols-2 gap-4">
-          <Stat rotulo="Vestibulares ativos" valor={ativos.length} detalhe={`${inscritos} com inscrição feita`} />
-          <Stat rotulo="Próximos 30 dias" valor={prox30} detalhe="prazos e provas" tom={prox30 > 0 ? "acento" : undefined} />
+          <Stat rotulo="Vestibulares ativos" valor={<Contador valor={ativos.length} />} detalhe={`${inscritos} com inscrição feita`} />
+          <Stat rotulo="Próximos 30 dias" valor={<Contador valor={prox30} />} detalhe="prazos e provas" tom={prox30 > 0 ? "acento" : undefined} />
           <Stat rotulo="Custo previsto" valor={dinheiro(custo)} detalhe="taxas + viagens (R$)" />
           <Stat rotulo="Último simulado" valor={ultEnem != null ? numero(ultEnem, 0) : ultSat ?? "—"} detalhe={ultEnem != null ? "média Enem" : ultSat ? "SAT" : "registre em Simulados"} />
         </div>

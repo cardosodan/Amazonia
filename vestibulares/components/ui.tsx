@@ -8,9 +8,20 @@ export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
 }
 
-export function Card({ children, className, padded = true }: { children: ReactNode; className?: string; padded?: boolean }) {
+export function Card({ children, className, padded = true, tom = "claro" }: { children: ReactNode; className?: string; padded?: boolean; tom?: "claro" | "escuro" | "verde" }) {
   return (
-    <div className={cx("rounded-2xl border border-line bg-surface shadow-card", padded && "p-5", className)}>{children}</div>
+    <div
+      className={cx(
+        "rounded-[24px]",
+        tom === "claro" && "border border-line bg-surface shadow-card",
+        tom === "escuro" && "bg-inv text-inv-ink",
+        tom === "verde" && "bg-accent text-accent-ink shadow-accent",
+        padded && "p-5 md:p-6",
+        className,
+      )}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -18,7 +29,7 @@ export function CardHeader({ titulo, sub, acao }: { titulo: ReactNode; sub?: Rea
   return (
     <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0 flex-1 basis-56">
-        <h2 className="font-display text-[17px] font-semibold text-ink">{titulo}</h2>
+        <h2 className="font-display text-[18px] font-bold leading-snug">{titulo}</h2>
         {sub && <p className="mt-0.5 text-[13px] text-ink-3">{sub}</p>}
       </div>
       {acao && <div className="max-w-full">{acao}</div>}
@@ -28,11 +39,16 @@ export function CardHeader({ titulo, sub, acao }: { titulo: ReactNode; sub?: Rea
 
 export function PageHeader({ titulo, sub, acao, kicker }: { titulo: ReactNode; sub?: ReactNode; acao?: ReactNode; kicker?: ReactNode }) {
   return (
-    <header className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <header className="mb-7 flex flex-col gap-4 md:mb-9 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
-        {kicker && <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-accent-text">{kicker}</p>}
-        <h1 className="font-display text-[28px] font-semibold leading-tight text-ink md:text-[32px]">{titulo}</h1>
-        {sub && <p className="mt-1.5 max-w-2xl text-[15px] text-ink-2">{sub}</p>}
+        {kicker && (
+          <p className="mb-2 inline-flex items-center gap-2 text-[11.5px] font-bold uppercase tracking-[0.14em] text-ink-3">
+            <span className="size-1.5 rounded-full bg-accent" />
+            {kicker}
+          </p>
+        )}
+        <h1 className="font-display text-[34px] font-extrabold leading-[1.02] tracking-[-0.035em] text-ink md:text-[46px]">{titulo}</h1>
+        {sub && <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink-2 md:text-[16px]">{sub}</p>}
       </div>
       {acao && <div className="flex max-w-full flex-wrap gap-2 md:shrink-0">{acao}</div>}
     </header>
@@ -40,7 +56,7 @@ export function PageHeader({ titulo, sub, acao, kicker }: { titulo: ReactNode; s
 }
 
 const TONS: Record<Tom, string> = {
-  neutro: "bg-surface-2 text-ink-2",
+  neutro: "bg-surface-3 text-ink-2",
   info: "bg-info-soft text-info",
   acento: "bg-accent-soft text-accent-text",
   sucesso: "bg-success-soft text-success",
@@ -59,8 +75,8 @@ export function Badge({ tom = "neutro", children, className }: { tom?: Tom; chil
 
 type BtnVariant = "primario" | "secundario" | "fantasma" | "perigo";
 const BTN: Record<BtnVariant, string> = {
-  primario: "bg-accent text-accent-ink hover:brightness-110 shadow-card",
-  secundario: "border border-line-strong bg-surface text-ink hover:bg-surface-2",
+  primario: "bg-accent font-semibold text-accent-ink shadow-accent hover:-translate-y-px hover:brightness-105",
+  secundario: "border border-line-strong bg-surface text-ink hover:border-ink-3 hover:bg-surface-2",
   fantasma: "text-ink-2 hover:bg-surface-2 hover:text-ink",
   perigo: "border border-line-strong bg-surface text-danger hover:bg-danger-soft",
 };
@@ -75,8 +91,8 @@ export function Button({
     <button
       type="button"
       className={cx(
-        "inline-flex items-center justify-center gap-1.5 rounded-xl font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
-        tamanho === "sm" ? "h-8 px-2.5 text-[13px]" : "h-10 px-3.5 text-[14px]",
+        "inline-flex items-center justify-center gap-1.5 rounded-full font-medium transition duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50",
+        tamanho === "sm" ? "h-8 px-3 text-[13px]" : "h-10 px-4 text-[14px]",
         BTN[variante],
         className,
       )}
@@ -91,7 +107,7 @@ export function LinkButton({ href, children, variante = "secundario", className 
       href={href}
       target="_blank"
       rel="noreferrer"
-      className={cx("inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-3.5 text-[14px] font-medium transition", BTN[variante], className)}
+      className={cx("inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-4 text-[14px] font-medium transition duration-200 active:scale-[0.97]", BTN[variante], className)}
     >
       {children}
     </a>
@@ -109,7 +125,7 @@ export function Field({ label, hint, children, className }: { label: ReactNode; 
 }
 
 const CAMPO =
-  "h-10 w-full rounded-xl border border-line-strong bg-surface px-3 text-[14px] text-ink placeholder:text-ink-3 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
+  "h-11 w-full rounded-2xl border border-line-strong bg-surface px-3.5 text-[14px] text-ink placeholder:text-ink-3 transition focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/20";
 
 export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cx(CAMPO, className)} {...rest} />;
@@ -162,19 +178,19 @@ export function Checkbox({ checked, onChange, label, riscado }: { checked: boole
 
 export function Stat({ rotulo, valor, detalhe, tom }: { rotulo: ReactNode; valor: ReactNode; detalhe?: ReactNode; tom?: Tom }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4 shadow-card">
-      <p className="text-[12.5px] font-medium text-ink-3">{rotulo}</p>
-      <p className={cx("font-display tnum mt-1 text-[26px] font-semibold leading-none", tom === "perigo" ? "text-danger" : tom === "acento" ? "text-accent-text" : "text-ink")}>{valor}</p>
-      {detalhe && <p className="mt-1.5 text-[12.5px] text-ink-3">{detalhe}</p>}
+    <div className={cx("flex flex-col rounded-[24px] p-4 md:p-5", tom === "acento" ? "bg-inv text-inv-ink" : "border border-line bg-surface shadow-card")}>
+      <p className={cx("text-[11.5px] font-bold uppercase tracking-[0.1em]", tom === "acento" ? "text-inv-ink-2" : "text-ink-3")}>{rotulo}</p>
+      <p className={cx("font-display tnum mt-auto pt-3 text-[30px] font-extrabold leading-none tracking-[-0.03em]", tom === "perigo" ? "text-danger" : tom === "acento" ? "text-accent" : "")}>{valor}</p>
+      {detalhe && <p className={cx("mt-1.5 text-[12.5px]", tom === "acento" ? "text-inv-ink-2" : "text-ink-3")}>{detalhe}</p>}
     </div>
   );
 }
 
 export function Vazio({ titulo, texto, acao, icone }: { titulo: ReactNode; texto?: ReactNode; acao?: ReactNode; icone?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line-strong px-6 py-10 text-center">
+    <div className="flex flex-col items-center justify-center rounded-[24px] border border-dashed border-line-strong px-6 py-10 text-center">
       {icone && <div className="mb-3 text-ink-3">{icone}</div>}
-      <p className="font-display text-[16px] font-semibold text-ink">{titulo}</p>
+      <p className="font-display text-[17px] font-bold text-ink">{titulo}</p>
       {texto && <p className="mt-1 max-w-sm text-[14px] text-ink-3">{texto}</p>}
       {acao && <div className="mt-4">{acao}</div>}
     </div>
@@ -183,7 +199,7 @@ export function Vazio({ titulo, texto, acao, icone }: { titulo: ReactNode; texto
 
 export function Segmented<T extends string>({ valor, opcoes, onChange, className }: { valor: T; opcoes: { valor: T; rotulo: ReactNode }[]; onChange: (v: T) => void; className?: string }) {
   return (
-    <div role="tablist" className={cx("inline-flex max-w-full flex-wrap rounded-xl border border-line bg-surface-2 p-0.5", className)}>
+    <div role="tablist" className={cx("inline-flex max-w-full flex-wrap rounded-[20px] bg-surface-2 p-1", className)}>
       {opcoes.map((o) => (
         <button
           key={o.valor}
@@ -192,8 +208,8 @@ export function Segmented<T extends string>({ valor, opcoes, onChange, className
           type="button"
           onClick={() => onChange(o.valor)}
           className={cx(
-            "min-h-8 flex-auto rounded-[10px] px-3 py-1 text-[13px] font-medium transition",
-            valor === o.valor ? "bg-surface text-ink shadow-card" : "text-ink-3 hover:text-ink",
+            "min-h-8 flex-auto rounded-full px-3.5 py-1 text-[13px] font-medium transition duration-200",
+            valor === o.valor ? "bg-ink text-surface shadow-card" : "text-ink-2 hover:text-ink",
           )}
         >
           {o.rotulo}
@@ -210,8 +226,8 @@ export function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: ()
       aria-pressed={ativo}
       onClick={onClick}
       className={cx(
-        "h-8 whitespace-nowrap rounded-full border px-3 text-[13px] font-medium transition",
-        ativo ? "border-accent bg-accent-soft text-accent-text" : "border-line-strong bg-surface text-ink-2 hover:border-ink-3",
+        "h-9 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-medium transition duration-200 active:scale-[0.96]",
+        ativo ? "border-ink bg-ink text-surface" : "border-line-strong bg-surface text-ink-2 hover:border-ink-3 hover:text-ink",
       )}
     >
       {children}
@@ -222,8 +238,8 @@ export function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: ()
 export function Progresso({ pct, tom = "acento", className }: { pct: number; tom?: "acento" | "alerta" | "perigo"; className?: string }) {
   const cor = tom === "perigo" ? "bg-danger" : tom === "alerta" ? "bg-warn" : "bg-accent";
   return (
-    <div className={cx("h-1.5 w-full overflow-hidden rounded-full bg-surface-3", className)} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-      <div className={cx("h-full rounded-full transition-[width]", cor)} style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} />
+    <div className={cx("h-2 w-full overflow-hidden rounded-full bg-surface-3", className)} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+      <div className={cx("cresce h-full rounded-full transition-[width] duration-700", cor)} style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} />
     </div>
   );
 }
@@ -249,17 +265,17 @@ export function Painel({ aberto, onFechar, titulo, children, largura = "max-w-2x
   if (!aberto) return null;
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px]" onClick={onFechar} />
+      <div className="gaveta-fundo absolute inset-0 bg-black/45 backdrop-blur-[3px]" onClick={onFechar} />
       <div
         ref={ref}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={id}
-        className={cx("relative flex h-full w-full flex-col bg-bg shadow-pop outline-none", largura)}
+        className={cx("gaveta relative flex h-full w-full flex-col overflow-hidden bg-bg shadow-pop outline-none sm:my-2 sm:mr-2 sm:h-[calc(100%-1rem)] sm:rounded-[28px]", largura)}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-line bg-surface px-5 py-3.5">
-          <h2 id={id} className="font-display min-w-0 truncate text-[18px] font-semibold">{titulo}</h2>
+        <div className="flex items-center justify-between gap-3 border-b border-line bg-surface px-5 py-4">
+          <h2 id={id} className="font-display min-w-0 truncate text-[19px] font-bold">{titulo}</h2>
           <Button variante="fantasma" tamanho="sm" onClick={onFechar} aria-label="Fechar">
             <IconX />
           </Button>
@@ -286,9 +302,33 @@ export function Carregando() {
 
 export function Aviso({ children, tom = "info", icone }: { children: ReactNode; tom?: Tom; icone?: ReactNode }) {
   return (
-    <div className={cx("flex gap-2.5 rounded-xl px-3.5 py-3 text-[13.5px] leading-relaxed", TONS[tom])}>
+    <div className={cx("flex gap-2.5 rounded-2xl px-4 py-3 text-[13.5px] leading-relaxed", TONS[tom])}>
       {icone && <span className="mt-0.5 shrink-0">{icone}</span>}
       <div className="min-w-0">{children}</div>
     </div>
   );
+}
+
+/** Número que "conta" até o valor ao aparecer (respeita movimento reduzido). */
+export function Contador({ valor, duracao = 900 }: { valor: number; duracao?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.textContent = String(valor);
+      return;
+    }
+    let raf = 0;
+    const t0 = performance.now();
+    const passo = (t: number) => {
+      const p = Math.min(1, (t - t0) / duracao);
+      const e = 1 - Math.pow(1 - p, 4);
+      el.textContent = String(Math.round(valor * e));
+      if (p < 1) raf = requestAnimationFrame(passo);
+    };
+    raf = requestAnimationFrame(passo);
+    return () => cancelAnimationFrame(raf);
+  }, [valor, duracao]);
+  return <span ref={ref}>{valor}</span>;
 }

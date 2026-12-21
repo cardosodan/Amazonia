@@ -1,31 +1,40 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f5f4ef;
+  /* Moldura preta + painel claro, verde vivo de destaque */
+  --frame: #0a0a0b;
+  --frame-ink: #f4f4f2;
+  --frame-ink-2: rgb(244 244 242 / 0.62);
+  --frame-line: rgb(255 255 255 / 0.1);
+  --bg: #f3f3f0;
   --surface: #ffffff;
-  --surface-2: #efede6;
-  --surface-3: #e6e3da;
-  --line: #e1ded4;
-  --line-strong: #cfcbbf;
-  --ink: #1b1a17;
-  --ink-2: #57544b;
-  --ink-3: #8a867b;
-  --accent: #1f6b52;
-  --accent-ink: #ffffff;
-  --accent-soft: #e2efe8;
-  --accent-text: #17583f;
+  --surface-2: #eeeeea;
+  --surface-3: #e3e3de;
+  --line: #e4e4df;
+  --line-strong: #cfcfc8;
+  --ink: #111214;
+  --ink-2: #4d4f55;
+  --ink-3: #82848a;
+  --accent: #1fc47c;
+  --accent-ink: #04140c;
+  --accent-soft: #d9f6e8;
+  --accent-text: #0a7344;
+  --inv: #141517;
+  --inv-ink: #f6f6f4;
+  --inv-ink-2: rgb(246 246 244 / 0.66);
   --info: #2f5fb3;
   --info-soft: #e7eefb;
   --warn: #a95f0b;
   --warn-soft: #fbefdc;
   --danger: #b4321f;
   --danger-soft: #fbe9e5;
-  --success: #2c7a33;
-  --success-soft: #e5f3e3;
+  --success: #17773f;
+  --success-soft: #dff5e8;
   --purple: #7442a8;
   --purple-soft: #f0e8fa;
-  --shadow: 0 1px 2px rgb(27 26 23 / 0.05), 0 1px 1px rgb(27 26 23 / 0.03);
-  --shadow-lg: 0 12px 32px -8px rgb(27 26 23 / 0.18), 0 2px 6px rgb(27 26 23 / 0.06);
+  --shadow: 0 1px 2px rgb(17 18 20 / 0.05), 0 1px 1px rgb(17 18 20 / 0.03);
+  --shadow-lg: 0 18px 40px -12px rgb(17 18 20 / 0.22), 0 3px 8px rgb(17 18 20 / 0.06);
+  --shadow-accent: 0 8px 22px -8px rgb(31 196 124 / 0.65);
   /* Séries de gráfico: paleta de referência validada (skill dataviz), ordem fixa */
   --series-1: #257de0;
   --series-2: #f47230;
@@ -37,31 +46,39 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #111311;
-    --surface: #191c19;
-    --surface-2: #20241f;
-    --surface-3: #2a2f29;
-    --line: #2b302a;
-    --line-strong: #3a4138;
-    --ink: #ecebe5;
-    --ink-2: #b4b1a6;
-    --ink-3: #848176;
-    --accent: #5cbf95;
-    --accent-ink: #0d1f17;
-    --accent-soft: #1b3328;
-    --accent-text: #7fd3ad;
+    --frame: #000000;
+    --frame-ink: #f4f4f2;
+    --frame-ink-2: rgb(244 244 242 / 0.6);
+    --frame-line: rgb(255 255 255 / 0.09);
+    --bg: #0f1011;
+    --surface: #17181a;
+    --surface-2: #1f2023;
+    --surface-3: #292a2e;
+    --line: #26272b;
+    --line-strong: #393a3f;
+    --ink: #f1f1ee;
+    --ink-2: #b5b6b9;
+    --ink-3: #85868b;
+    --accent: #2bd68a;
+    --accent-ink: #03120a;
+    --accent-soft: #123526;
+    --accent-text: #63e2a8;
+    --inv: #232427;
+    --inv-ink: #f6f6f4;
+    --inv-ink-2: rgb(246 246 244 / 0.66);
     --info: #86a8ec;
     --info-soft: #1c2638;
     --warn: #e6a456;
     --warn-soft: #36291a;
     --danger: #ee8a78;
     --danger-soft: #3a211c;
-    --success: #8fd08a;
-    --success-soft: #1d311c;
+    --success: #6fdc9f;
+    --success-soft: #15301f;
     --purple: #c19ae9;
     --purple-soft: #2c2236;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
-    --shadow-lg: 0 16px 40px -8px rgb(0 0 0 / 0.6);
+    --shadow-lg: 0 18px 44px -10px rgb(0 0 0 / 0.7);
+    --shadow-accent: 0 8px 22px -8px rgb(43 214 138 / 0.45);
     --series-1: #338ced;
     --series-2: #e76624;
     --series-3: #00a888;
@@ -95,6 +112,14 @@
   --color-success-soft: var(--success-soft);
   --color-purple: var(--purple);
   --color-purple-soft: var(--purple-soft);
+  --color-frame: var(--frame);
+  --color-frame-ink: var(--frame-ink);
+  --color-frame-ink-2: var(--frame-ink-2);
+  --color-frame-line: var(--frame-line);
+  --color-inv: var(--inv);
+  --color-inv-ink: var(--inv-ink);
+  --color-inv-ink-2: var(--inv-ink-2);
+  --shadow-accent: var(--shadow-accent);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-bricolage), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --shadow-card: var(--shadow);
@@ -102,12 +127,12 @@
 }
 
 html {
-  background: var(--bg);
+  background: var(--frame);
   color-scheme: light dark;
 }
 
 body {
-  background: var(--bg);
+  background: var(--frame);
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -116,7 +141,103 @@ body {
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* ---------- Movimento ---------- */
+:root {
+  --ease-saida: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Entrada da página: os blocos sobem em cascata */
+.entra-pagina > * {
+  animation: sobe 620ms var(--ease-saida) both;
+}
+.entra-pagina > *:nth-child(2) { animation-delay: 60ms; }
+.entra-pagina > *:nth-child(3) { animation-delay: 120ms; }
+.entra-pagina > *:nth-child(4) { animation-delay: 180ms; }
+.entra-pagina > *:nth-child(5) { animation-delay: 240ms; }
+.entra-pagina > *:nth-child(n + 6) { animation-delay: 300ms; }
+
+/* Grades de cartões: cada item entra um pouco depois do anterior */
+.cascata > * {
+  animation: sobe 520ms var(--ease-saida) both;
+}
+.cascata > *:nth-child(2) { animation-delay: 35ms; }
+.cascata > *:nth-child(3) { animation-delay: 70ms; }
+.cascata > *:nth-child(4) { animation-delay: 105ms; }
+.cascata > *:nth-child(5) { animation-delay: 140ms; }
+.cascata > *:nth-child(6) { animation-delay: 175ms; }
+.cascata > *:nth-child(7) { animation-delay: 210ms; }
+.cascata > *:nth-child(8) { animation-delay: 245ms; }
+.cascata > *:nth-child(9) { animation-delay: 280ms; }
+.cascata > *:nth-child(10) { animation-delay: 315ms; }
+.cascata > *:nth-child(11) { animation-delay: 350ms; }
+.cascata > *:nth-child(12) { animation-delay: 385ms; }
+.cascata > *:nth-child(13) { animation-delay: 420ms; }
+.cascata > *:nth-child(14) { animation-delay: 455ms; }
+.cascata > *:nth-child(n + 15) { animation-delay: 490ms; }
+
+@keyframes sobe {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Cartão clicável que levanta no hover */
+.levanta {
+  transition: transform 260ms var(--ease-saida), box-shadow 260ms var(--ease-saida), border-color 200ms;
+}
+@media (hover: hover) {
+  .levanta:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+}
+.levanta:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Barras de progresso crescem ao aparecer */
+.cresce {
+  transform-origin: left center;
+  animation: cresce 900ms var(--ease-saida) both;
+  animation-delay: 200ms;
+}
+@keyframes cresce {
+  from { transform: scaleX(0); }
+}
+
+/* Painel lateral */
+.gaveta-fundo { animation: some-entra 220ms ease-out both; }
+.gaveta { animation: gaveta 380ms var(--ease-saida) both; }
+@keyframes some-entra { from { opacity: 0; } }
+@keyframes gaveta { from { transform: translateX(48px); opacity: 0; } }
+
+/* Ponto pulsante (inscrição aberta) */
+.pulso {
+  position: relative;
+}
+.pulso::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: pulso 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes pulso {
+  70%, 100% { transform: scale(2.6); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entra-pagina > *, .cascata > *, .cresce, .gaveta, .gaveta-fundo, .menu-entrada { animation: none !important; }
+  .pulso::after { animation: none; }
+  .levanta, .levanta:hover { transition: none; transform: none; }
 }
 
 .tnum {
@@ -132,20 +253,23 @@ body {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+[role="dialog"]:focus-visible {
+  outline: none;
+}
 
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
   opacity: 0.4;
 }
 
-@keyframes pulso {
+@keyframes esqueleto {
   0%, 100% { opacity: 0.55; }
   50% { opacity: 1; }
 }
 .skeleton {
   background: var(--surface-2);
-  animation: pulso 1.4s ease-in-out infinite;
-  border-radius: 12px;
+  animation: esqueleto 1.4s ease-in-out infinite;
+  border-radius: 20px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -242,3 +366,7 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .menu-entrada { animation: none; }
 }
+
+.gira { animation: gira 48s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .gira { animation: none; } }

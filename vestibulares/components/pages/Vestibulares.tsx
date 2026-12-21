@@ -80,16 +80,16 @@ export function Vestibulares() {
         meus.length === 0 ? (
           <Vazio titulo="Nenhum vestibular aqui" texto="Abra o catálogo e acompanhe os processos que te interessam." acao={<Button onClick={() => setAba("catalogo")}>Abrir catálogo</Button>} />
         ) : (
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <div className="cascata grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {meus.map(({ a, e }) => <CartaoAcompanhado key={a.exameId} a={a} e={e} onAbrir={() => abrir(a.exameId)} />)}
           </div>
         )
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div className="cascata grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {catalogo.map((e) => {
             const acompanhando = !!estado.acompanhamentos[e.id];
             return (
-              <Card key={e.id} className="flex flex-col">
+              <Card key={e.id} className="levanta flex flex-col">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-display truncate text-[16px] font-semibold">{e.nome}</p>

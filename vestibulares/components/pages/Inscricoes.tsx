@@ -162,7 +162,7 @@ export function Inscricoes() {
       {lista.length === 0 ? (
         <Vazio titulo="Nada com esse filtro" texto="Tente outro filtro ou limpe a busca." />
       ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+        <ul key={`${filtro}-${lista.length}`} className="cascata grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {lista.map((b) => <Quadro key={b.id} b={b} acompanhado={b.exames.some((e) => estado.acompanhamentos[e.id] && (b.grupo === "nacional" || !NACIONAIS.includes(e.id)))} onClick={() => abrir(b.id)} />)}
         </ul>
       )}
@@ -186,12 +186,12 @@ function Quadro({ b, acompanhado, onClick }: { b: Bloco; acompanhado: boolean; o
         type="button"
         onClick={onClick}
         className={cx(
-          "flex h-full w-full flex-col rounded-2xl border bg-surface p-3.5 text-left transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-sm focus-visible:outline-2 focus-visible:outline-accent",
+          "levanta flex h-full w-full flex-col rounded-[22px] border bg-surface p-4 text-left focus-visible:outline-2 focus-visible:outline-accent",
           BORDA[b.sit.tipo] ?? "border-line",
         )}
       >
         <div className="flex items-start justify-between gap-2">
-          <span className="font-display truncate text-[19px] font-semibold leading-tight text-ink">{b.sigla}</span>
+          <span className="font-display truncate text-[21px] font-extrabold leading-tight tracking-[-0.03em] text-ink">{b.sigla}</span>
           <span className="flex shrink-0 items-center gap-1">
             {b.olimpica && <IconMedal size={15} className="text-warn" aria-label="Tem vagas olímpicas" />}
             {acompanhado && <IconCheck size={15} className="text-accent" aria-label="Você acompanha" />}
@@ -199,7 +199,10 @@ function Quadro({ b, acompanhado, onClick }: { b: Bloco; acompanhado: boolean; o
         </div>
         <p className="mt-0.5 line-clamp-1 text-[12.5px] text-ink-3">{b.local}</p>
         <div className="mt-3">
-          <Badge tom={b.sit.tom}>{b.sit.rotulo}</Badge>
+          <Badge tom={b.sit.tom}>
+            {b.sit.tipo === "aberta" && <span className="pulso size-1.5 rounded-full bg-current" aria-hidden />}
+            {b.sit.rotulo}
+          </Badge>
         </div>
         <p className="mt-2 line-clamp-2 text-[12px] leading-snug text-ink-3">
           {b.exames.length
