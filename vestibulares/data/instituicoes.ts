@@ -255,13 +255,6 @@ export const INSTITUICOES: Instituicao[] = [
     destaque: "No Sisu 2026 ofereceu poucas vagas de tecnologia, entre elas Inteligência Artificial. A maior parte entra por PAS e vestibular.",
     site: "https://www.unb.br", exames: ["sisu"], sisu: ["UNB"],
   },
-  {
-    id: "cefetmg", nome: "CEFET-MG", sigla: "CEFET-MG", tipo: "federal", cidade: "Belo Horizonte e interior", uf: "MG", regiao: "Sudeste",
-    ingresso: ["Sisu"], custo: 0,
-    cursos: ["Eng. de Computação", "Eng. Mecatrônica", "Eng. Elétrica", "Eng. de Materiais"],
-    destaque: "Tradição em educação tecnológica.",
-    site: "https://www.cefetmg.br", exames: ["sisu"], sisu: ["CEFET/MG"],
-  },
   // ---------------------------------------------------------------- Manaus
   {
     id: "ufam", nome: "UFAM", sigla: "UFAM", tipo: "federal", cidade: "Manaus", uf: "AM", regiao: "Norte",
@@ -375,13 +368,6 @@ export const INSTITUICOES: Instituicao[] = [
     cursos: ["Ciência da Computação", "Engenharias"],
     destaque: "Estadual do Rio. Parte das vagas de tecnologia aparece no Sisu; confira também o vestibular estadual próprio.",
     site: "https://www.uerj.br", exames: ["sisu"], sisu: ["UERJ"],
-  },
-  {
-    id: "cefetrj", nome: "CEFET/RJ Celso Suckow da Fonseca", sigla: "CEFET-RJ", tipo: "federal", cidade: "Rio de Janeiro", uf: "RJ", regiao: "Sudeste",
-    ingresso: ["Sisu"], custo: 0,
-    cursos: ["Ciência da Computação", "Engenharias"],
-    destaque: "Tradição em engenharia e ensino técnico no Rio.",
-    site: "https://www.cefet-rj.br", exames: ["sisu"], sisu: ["CEFET/RJ"],
   },
   {
     id: "ufes", nome: "Universidade Federal do Espírito Santo", sigla: "UFES", tipo: "federal", cidade: "Vitória", uf: "ES", regiao: "Sudeste",

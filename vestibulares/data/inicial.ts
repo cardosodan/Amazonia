@@ -48,6 +48,7 @@ export function estadoInicial(): AppState {
     sisu: {
       fonte: "manual",
       notas: { ling: null, hum: null, nat: null, mat: null, red: null },
+      acertos: { ling: null, hum: null, nat: null, mat: null },
       favoritos: [],
       cursosCustom: [],
       ajustes: {},
@@ -72,7 +73,7 @@ export function migrar(bruto: unknown): AppState {
     ...s,
     versao: 1,
     perfil: { ...base.perfil, ...(s.perfil ?? {}) },
-    sisu: { ...base.sisu, ...(s.sisu ?? {}), notas: { ...base.sisu.notas, ...(s.sisu?.notas ?? {}) } },
+    sisu: { ...base.sisu, ...(s.sisu ?? {}), notas: { ...base.sisu.notas, ...(s.sisu?.notas ?? {}) }, acertos: { ...base.sisu.acertos, ...(s.sisu?.acertos ?? {}) } },
     acompanhamentos: s.acompanhamentos ?? base.acompanhamentos,
     examesCustom: s.examesCustom ?? [],
     simulados: s.simulados ?? [],

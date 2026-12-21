@@ -23,7 +23,7 @@ type Aba = "publicas" | "sp" | "prouni";
 const TOP_SISU = [
   "UFRJ", "UFMG", "UFRGS", "UFSC", "UFPE", "UNB", "UFSCAR", "UFABC", "UNIFESP", "UFPR", "UFC", "UFBA",
   "UTFPR", "UNIFEI", "UFF", "UFV", "UFU", "UFG", "UFRN", "UFCG", "UFPB", "UFES", "UFSM", "UFJF",
-  "UERJ", "CEFET/MG", "CEFET/RJ", "UFOP", "UFAM",
+  "UERJ", "UFOP", "UFAM",
 ];
 
 function abaInicial(inst: string | null): Aba {

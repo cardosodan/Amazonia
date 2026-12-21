@@ -110,12 +110,22 @@ export interface NotasEnem {
 
 export type Area = keyof NotasEnem;
 
+/** Quantidade de acertos por área (0–45). A redação continua em nota. */
+export interface Acertos {
+  ling: number | null;
+  hum: number | null;
+  nat: number | null;
+  mat: number | null;
+}
+
 export interface Simulado {
   id: string;
   data: string;
   tipo: "enem" | "sat" | "outro";
   nome: string;
   enem?: NotasEnem;
+  /** Quando o simulado foi lançado por acertos, guarda os acertos originais. */
+  acertos?: Acertos;
   sat?: { ebrw: number | null; math: number | null };
   outro?: { acertos: number | null; total: number | null };
   obs: string;
@@ -166,7 +176,9 @@ export interface AppState {
   examesCustom: Exame[];
   simulados: Simulado[];
   sisu: {
-    fonte: "manual" | "ultimo" | "melhor";
+    fonte: "manual" | "acertos" | "ultimo" | "melhor";
+    /** Acertos (0–45) por área, para estimar a nota pela TRI. */
+    acertos: Acertos;
     notas: NotasEnem;
     favoritos: string[];
     cursosCustom: CursoSisu[];

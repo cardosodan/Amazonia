@@ -5,7 +5,8 @@ import { atualizar, useEstado } from "@/lib/store";
 import { mediaEnem, totalSat } from "@/lib/dominio";
 import { dataCurta, dataMedia, hojeISO, numero, uid } from "@/lib/format";
 import { AREAS_NOTAS } from "@/lib/sisu";
-import type { NotasEnem, Simulado } from "@/lib/types";
+import type { Acertos, NotasEnem, Simulado } from "@/lib/types";
+import { notaPorAcertos, notasDeAcertos } from "@/lib/acertos";
 import { GraficoLinhas } from "../charts";
 import { IconPlus, IconTrash } from "../icons";
 import { Button, Card, CardHeader, Carregando, Field, Input, NumberInput, PageHeader, Segmented, Stat, Textarea, Vazio } from "../ui";
@@ -18,6 +19,8 @@ export function Simulados() {
   const [nome, setNome] = useState("");
   const [data, setData] = useState(hojeISO());
   const [enem, setEnem] = useState<NotasEnem>(VAZIO);
+  const [modoEnem, setModoEnem] = useState<"notas" | "acertos">("notas");
+  const [acertos, setAcertos] = useState<Acertos>({ ling: null, hum: null, nat: null, mat: null });
   const [sat, setSat] = useState<{ ebrw: number | null; math: number | null }>({ ebrw: null, math: null });
   const [outro, setOutro] = useState<{ acertos: number | null; total: number | null }>({ acertos: null, total: null });
   const [obs, setObs] = useState("");
@@ -40,10 +43,12 @@ export function Simulados() {
       tipo,
       nome: nome.trim() || (tipo === "enem" ? "Simulado Enem" : tipo === "sat" ? "Practice SAT" : "Simulado"),
       obs: obs.trim(),
-      ...(tipo === "enem" ? { enem } : tipo === "sat" ? { sat } : { outro }),
+      ...(tipo === "enem"
+        ? modoEnem === "acertos" ? { enem: notasDeAcertos(acertos, enem.red), acertos } : { enem }
+        : tipo === "sat" ? { sat } : { outro }),
     };
     atualizar((st) => { st.simulados.push(s); });
-    setNome(""); setEnem(VAZIO); setSat({ ebrw: null, math: null }); setOutro({ acertos: null, total: null }); setObs("");
+    setNome(""); setEnem(VAZIO); setAcertos({ ling: null, hum: null, nat: null, mat: null }); setSat({ ebrw: null, math: null }); setOutro({ acertos: null, total: null }); setObs("");
   };
 
   const series = [
@@ -94,13 +99,29 @@ export function Simulados() {
               <Field label="Data"><Input type="date" value={data} onChange={(e) => setData(e.target.value)} required /></Field>
             </div>
             {tipo === "enem" && (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {AREAS_NOTAS.map((a) => (
-                  <Field key={a.chave} label={a.rotulo.replace("Ciências da ", "").replace("Ciências ", "")}>
-                    <NumberInput value={enem[a.chave]} min={0} max={1000} step={0.1} onChange={(v) => setEnem((x) => ({ ...x, [a.chave]: v }))} />
-                  </Field>
-                ))}
-              </div>
+              <>
+                <Segmented<"notas" | "acertos"> valor={modoEnem} onChange={setModoEnem} opcoes={[{ valor: "notas", rotulo: "Notas TRI" }, { valor: "acertos", rotulo: "Acertos (0–45)" }]} />
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {AREAS_NOTAS.map((a) => {
+                    const rot = a.rotulo.replace("Ciências da ", "").replace("Ciências ", "");
+                    if (modoEnem === "acertos" && a.chave !== "red") {
+                      const k = a.chave;
+                      const est = notaPorAcertos(k, acertos[k]);
+                      return (
+                        <Field key={k} label={rot} hint={est ? `≈ nota ${numero(est.nota, 0)}` : "acertos"}>
+                          <NumberInput value={acertos[k]} min={0} max={45} step={1} onChange={(v) => setAcertos((x) => ({ ...x, [k]: v == null ? null : Math.max(0, Math.min(45, Math.round(v))) }))} />
+                        </Field>
+                      );
+                    }
+                    return (
+                      <Field key={a.chave} label={rot} hint={modoEnem === "acertos" ? "nota de 0 a 1000" : undefined}>
+                        <NumberInput value={enem[a.chave]} min={0} max={1000} step={0.1} onChange={(v) => setEnem((x) => ({ ...x, [a.chave]: v }))} />
+                      </Field>
+                    );
+                  })}
+                </div>
+                {modoEnem === "acertos" && <p className="text-[12px] text-ink-3">A nota de cada área é estimada pela TRI (mediana de quem teve os mesmos acertos no Enem 2020–2025). Os acertos ficam guardados junto.</p>}
+              </>
             )}
             {tipo === "sat" && (
               <div className="grid grid-cols-2 gap-3">
@@ -145,7 +166,8 @@ export function Simulados() {
                       {s.obs && <p className="max-w-xs text-[12.5px] text-ink-3">{s.obs}</p>}
                     </td>
                     <td className="px-2 py-2.5 text-[12.5px] text-ink-2">
-                      {s.enem && AREAS_NOTAS.map((a) => `${a.curto} ${s.enem![a.chave] ?? "—"}`).join(" · ")}
+                      {s.enem && AREAS_NOTAS.map((a) => `${a.curto} ${s.enem![a.chave] != null ? numero(s.enem![a.chave]!, 0) : "—"}`).join(" · ")}
+                      {s.acertos && ` (por acertos: ${(["ling", "hum", "nat", "mat"] as const).map((k) => s.acertos![k] ?? "—").join("/")})`}
                       {s.sat && `R&W ${s.sat.ebrw ?? "—"} · Math ${s.sat.math ?? "—"}`}
                       {s.outro && `${s.outro.acertos ?? "—"} de ${s.outro.total ?? "—"}`}
                     </td>

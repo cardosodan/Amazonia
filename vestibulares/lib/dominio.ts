@@ -1,3 +1,4 @@
+import { notasDeAcertos } from "./acertos";
 import type { Acompanhamento, AppState, Evento, Exame, NotasEnem, Simulado, Status, TipoEvento } from "./types";
 import { EXAMES_POR_ID } from "@/data/exames";
 import { diasAte, hojeISO } from "./format";
@@ -100,6 +101,7 @@ export function notasDoSisu(estado: AppState): NotasEnem {
   if (fonte === "melhor" && enem.length) {
     return [...enem].sort((a, b) => (mediaEnem(b.enem!) ?? 0) - (mediaEnem(a.enem!) ?? 0))[0].enem!;
   }
+  if (fonte === "acertos") return notasDeAcertos(estado.sisu.acertos, notas.red);
   return notas;
 }
 
