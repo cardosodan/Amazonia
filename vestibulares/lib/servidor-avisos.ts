@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { del, get, list, put } from "@vercel/blob";
 import { sendNotification, setVapidDetails, type PushSubscription } from "web-push";
 import { VAPID_PUBLICA } from "./vapid";
@@ -97,12 +97,44 @@ export function hojeManaus(base = new Date()) {
 
 const txt = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
 
+/**
+ * Serviços de notificação dos navegadores (Chrome/Android, Firefox, Safari/iPhone, Edge).
+ * O servidor só manda requisições para eles: um endereço qualquer seria uma porta
+ * para usar o servidor contra outros sites (SSRF).
+ */
+const SERVICOS_PUSH = [/^fcm\.googleapis\.com$/, /^updates\.push\.services\.mozilla\.com$/, /^web\.push\.apple\.com$/, /^[a-z0-9-]+\.push\.apple\.com$/, /^[a-z0-9-]+\.notify\.windows\.com$/];
+
+export function endpointPermitido(endpoint: string) {
+  let u: URL;
+  try {
+    u = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  return u.protocol === "https:" && !u.username && !u.password && (u.port === "" || u.port === "443") && SERVICOS_PUSH.some((r) => r.test(u.hostname));
+}
+
+const BASE64URL = /^[A-Za-z0-9_-]+={0,2}$/;
+
 /** Valida e limpa o que veio do navegador. */
 export function validarSubscription(v: unknown): PushSubscription | null {
   const s = v as { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } } | null;
-  if (!s || typeof s.endpoint !== "string" || !/^https:\/\//.test(s.endpoint) || s.endpoint.length > 1000) return null;
-  if (typeof s.keys?.p256dh !== "string" || typeof s.keys?.auth !== "string") return null;
-  return { endpoint: s.endpoint, keys: { p256dh: txt(s.keys.p256dh, 200), auth: txt(s.keys.auth, 100) } };
+  if (!s || typeof s.endpoint !== "string" || s.endpoint.length > 1000 || !endpointPermitido(s.endpoint)) return null;
+  const { p256dh, auth } = s.keys ?? {};
+  if (typeof p256dh !== "string" || typeof auth !== "string") return null;
+  if (p256dh.length > 200 || auth.length > 100 || !BASE64URL.test(p256dh) || !BASE64URL.test(auth)) return null;
+  return { endpoint: s.endpoint, keys: { p256dh, auth } };
+}
+
+/** Só caminhos dentro do próprio site ("/avisos/"), nunca "//outro-site" ou "https://…". */
+const caminhoInterno = (u: string) => /^\/(?![\/\\])[^\s]*$/.test(u);
+
+/** Compara segredos sem vazar, pelo tempo de resposta, quantos caracteres batem. */
+export function segredoConfere(recebido: string | null, esperado: string | undefined) {
+  if (!recebido || !esperado) return false;
+  const a = createHash("sha256").update(recebido).digest();
+  const b = createHash("sha256").update(esperado).digest();
+  return timingSafeEqual(a, b);
 }
 
 export function validarLembretes(v: unknown): LembreteServidor[] {
@@ -110,5 +142,5 @@ export function validarLembretes(v: unknown): LembreteServidor[] {
   return v
     .slice(0, 1500)
     .map((l) => ({ id: txt(l?.id, 200), quando: txt(l?.quando, 10), titulo: txt(l?.titulo, 160), corpo: txt(l?.corpo, 240), url: txt(l?.url, 200) }))
-    .filter((l) => l.id && /^\d{4}-\d{2}-\d{2}$/.test(l.quando) && l.titulo && l.url.startsWith("/"));
+    .filter((l) => l.id && /^\d{4}-\d{2}-\d{2}$/.test(l.quando) && l.titulo && caminhoInterno(l.url));
 }

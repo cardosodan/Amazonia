@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
   assetPrefix: basePath || undefined,
   trailingSlash: true,
   images: { unoptimized: true },
+  // não anuncia a tecnologia do servidor (cabeçalho X-Powered-By)
+  poweredByHeader: false,
   turbopack: { root: path.resolve(".") },
 };
 

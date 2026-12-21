@@ -19,7 +19,9 @@ self.addEventListener("push", (e) => {
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const alvo = new URL(String(e.notification.data && e.notification.data.url || "/").replace(/^\//, ""), self.registration.scope).href;
+  let alvo = new URL(String(e.notification.data && e.notification.data.url || "/").replace(/^\/+/, ""), self.registration.scope).href;
+  // só abre páginas do próprio site
+  if (new URL(alvo).origin !== self.location.origin) alvo = self.registration.scope;
   e.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((abertas) => {
       for (const c of abertas) {

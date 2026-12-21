@@ -84,7 +84,7 @@ export function NotasCard({ estado, notas }: { estado: AppState; notas: NotasEne
       {porAcertos && (
         <p className="mt-3 text-[12px] leading-relaxed text-ink-3">
           A nota estimada é a mediana das notas oficiais de quem teve o mesmo número de acertos no Enem {ANOS_ACERTOS}, e entre parênteses fica a faixa típica. Na TRI, a nota muda conforme <i>quais</i> questões você acertou: o erro típico é de 15 a 35 pontos por área. Base: microdados do Inep, organizados pelo projeto{" "}
-          <a href="https://github.com/Abuhlaurent/meu-enem" target="_blank" rel="noreferrer" className="text-accent-text underline">Meu ENEM</a>.
+          <a href="https://github.com/Abuhlaurent/meu-enem" target="_blank" rel="noopener noreferrer" className="text-accent-text underline">Meu ENEM</a>.
         </p>
       )}
     </Card>

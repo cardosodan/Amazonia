@@ -293,7 +293,7 @@ function SaoPaulo({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
           </table>
         </div>
         <p className="mt-3 text-[12px] leading-relaxed text-ink-3">
-          A Unicamp calcula a &quot;nota padronizada&quot; pela própria fórmula (artigos 16 a 18 do edital), então a comparação com a sua média ponderada é uma aproximação. Confira os mínimos por área no <a href={MANUAL_ENEM_UNICAMP} target="_blank" rel="noreferrer" className="text-accent-text underline">manual 2027</a>.
+          A Unicamp calcula a &quot;nota padronizada&quot; pela própria fórmula (artigos 16 a 18 do edital), então a comparação com a sua média ponderada é uma aproximação. Confira os mínimos por área no <a href={MANUAL_ENEM_UNICAMP} target="_blank" rel="noopener noreferrer" className="text-accent-text underline">manual 2027</a>.
           {!completas && " Preencha suas notas para ver a margem."}
         </p>
       </Card>
@@ -367,7 +367,7 @@ function ProuniTops({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
                 <Badge tom="roxo">Bolsa</Badge>
               </div>
               <p className="mt-1.5 text-[13.5px] text-ink-2">{i.bolsas}</p>
-              <a href={i.site} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-accent-text">Site oficial <IconExternal size={13} /></a>
+              <a href={i.site} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-accent-text">Site oficial <IconExternal size={13} /></a>
             </li>
           ))}
         </ul>

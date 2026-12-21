@@ -1,24 +1,63 @@
 import { apagarRegistro, caminho, enviar, lerRegistro, salvarRegistro, validarLembretes, validarSubscription } from "@/lib/servidor-avisos";
 
+const LIMITE_CORPO = 400_000;
+
+/** Limite simples por endereço (por instância do servidor): 30 pedidos a cada 10 minutos. */
+const JANELA_MS = 10 * 60 * 1000;
+const MAX_PEDIDOS = 30;
+const pedidos = new Map<string, { inicio: number; n: number }>();
+
+function excedeuLimite(req: Request) {
+  const ip = req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "?";
+  const agora = Date.now();
+  if (pedidos.size > 5000) for (const [k, v] of pedidos) if (agora - v.inicio > JANELA_MS) pedidos.delete(k);
+  const p = pedidos.get(ip);
+  if (!p || agora - p.inicio > JANELA_MS) {
+    pedidos.set(ip, { inicio: agora, n: 1 });
+    return false;
+  }
+  p.n++;
+  return p.n > MAX_PEDIDOS;
+}
+
+/** Só aceita pedidos feitos pelo próprio site (outro site não consegue usar esta rota pelo navegador de alguém). */
+function mesmaOrigem(req: Request) {
+  const origem = req.headers.get("origin");
+  if (!origem) return false;
+  try {
+    return new URL(origem).host === new URL(req.url).host;
+  } catch {
+    return false;
+  }
+}
+
+const SEM_CACHE = { "cache-control": "no-store" };
+
 /**
  * Guarda (ou apaga) a inscrição de notificações deste aparelho e a lista de
  * avisos que ele quer receber. Corpo: { acao: "salvar" | "teste" | "remover", subscription, lembretes }.
  */
 export async function POST(req: Request) {
-  const tamanho = Number(req.headers.get("content-length") ?? 0);
-  if (tamanho > 400_000) return Response.json({ erro: "grande demais" }, { status: 413 });
+  if (!mesmaOrigem(req)) return Response.json({ erro: "origem não permitida" }, { status: 403, headers: SEM_CACHE });
+  if (excedeuLimite(req)) return Response.json({ erro: "muitos pedidos, tente mais tarde" }, { status: 429, headers: SEM_CACHE });
+  if (!(req.headers.get("content-type") ?? "").startsWith("application/json")) return Response.json({ erro: "formato inválido" }, { status: 415, headers: SEM_CACHE });
+  if (Number(req.headers.get("content-length") ?? 0) > LIMITE_CORPO) return Response.json({ erro: "grande demais" }, { status: 413, headers: SEM_CACHE });
+  const texto = await req.text();
+  if (texto.length > LIMITE_CORPO) return Response.json({ erro: "grande demais" }, { status: 413, headers: SEM_CACHE });
   let corpo: { acao?: string; subscription?: unknown; lembretes?: unknown };
   try {
-    corpo = await req.json();
+    corpo = JSON.parse(texto);
   } catch {
-    return Response.json({ erro: "json inválido" }, { status: 400 });
+    return Response.json({ erro: "json inválido" }, { status: 400, headers: SEM_CACHE });
   }
+  if (!corpo || typeof corpo !== "object") return Response.json({ erro: "json inválido" }, { status: 400, headers: SEM_CACHE });
+  if (!["salvar", "teste", "remover"].includes(corpo.acao ?? "")) return Response.json({ erro: "ação inválida" }, { status: 400, headers: SEM_CACHE });
   const sub = validarSubscription(corpo.subscription);
-  if (!sub) return Response.json({ erro: "inscrição inválida" }, { status: 400 });
+  if (!sub) return Response.json({ erro: "inscrição inválida" }, { status: 400, headers: SEM_CACHE });
 
   if (corpo.acao === "remover") {
     await apagarRegistro(sub.endpoint);
-    return Response.json({ ok: true });
+    return Response.json({ ok: true }, { headers: SEM_CACHE });
   }
 
   if (corpo.acao === "teste") {
@@ -28,7 +67,7 @@ export async function POST(req: Request) {
       url: "/avisos/",
       tag: "teste",
     });
-    return Response.json({ ok: r === "ok", resultado: r }, { status: r === "ok" ? 200 : 502 });
+    return Response.json({ ok: r === "ok", resultado: r }, { status: r === "ok" ? 200 : 502, headers: SEM_CACHE });
   }
 
   const lembretes = validarLembretes(corpo.lembretes);
@@ -40,5 +79,5 @@ export async function POST(req: Request) {
     enviados: (anterior?.enviados ?? []).filter((id) => ids.has(id)),
     atualizadoEm: new Date().toISOString(),
   });
-  return Response.json({ ok: true, total: lembretes.length });
+  return Response.json({ ok: true, total: lembretes.length }, { headers: SEM_CACHE });
 }

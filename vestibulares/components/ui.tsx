@@ -101,12 +101,25 @@ export function Button({
   );
 }
 
+/** Só deixa passar links http(s) ou do próprio site (bloqueia "javascript:" e afins vindos de dados importados). */
+export function linkSeguro(href: string | undefined | null): string {
+  if (!href) return "#";
+  const h = href.trim();
+  if (h.startsWith("/") && !h.startsWith("//")) return h;
+  try {
+    const u = new URL(h);
+    return u.protocol === "https:" || u.protocol === "http:" ? u.href : "#";
+  } catch {
+    return "#";
+  }
+}
+
 export function LinkButton({ href, children, variante = "secundario", className }: { href: string; children: ReactNode; variante?: BtnVariant; className?: string }) {
   return (
     <a
-      href={href}
+      href={linkSeguro(href)}
       target="_blank"
-      rel="noreferrer"
+      rel="noopener noreferrer"
       className={cx("inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-4 text-[14px] font-medium transition duration-200 active:scale-[0.97]", BTN[variante], className)}
     >
       {children}

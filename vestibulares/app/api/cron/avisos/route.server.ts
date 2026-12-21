@@ -1,4 +1,4 @@
-import { apagarRegistro, enviar, hojeManaus, lerRegistro, salvarRegistro, todosCaminhos } from "@/lib/servidor-avisos";
+import { apagarRegistro, enviar, hojeManaus, lerRegistro, salvarRegistro, segredoConfere, todosCaminhos } from "@/lib/servidor-avisos";
 
 export const maxDuration = 60;
 
@@ -13,8 +13,8 @@ function menosDias(iso: string, n: number) {
 
 /** Roda uma vez por dia (vercel.json) e manda os avisos do dia. */
 export async function GET(req: Request) {
-  const segredo = process.env.CRON_SECRET;
-  if (!segredo || req.headers.get("authorization") !== `Bearer ${segredo}`) {
+  const auth = req.headers.get("authorization");
+  if (!segredoConfere(auth?.startsWith("Bearer ") ? auth.slice(7) : null, process.env.CRON_SECRET)) {
     return Response.json({ erro: "não autorizado" }, { status: 401 });
   }
   const hoje = hojeManaus();
