@@ -340,7 +340,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     id: "ufcg", nome: "Universidade Federal de Campina Grande", sigla: "UFCG", tipo: "federal", cidade: "Campina Grande", uf: "PB", regiao: "Nordeste",
     ingresso: ["Sisu"], custo: 0,
     cursos: ["Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
-    destaque: "Computação e Engenharia Elétrica de destaque nacional. Tem vagas olímpicas.",
+    destaque: "Computação e Engenharia Elétrica de destaque nacional. Tem vagas olímpicas: em 2027 são 9 em Computação e 10 em Elétrica, só para medalhistas.",
     site: "https://portal.ufcg.edu.br", exames: ["sisu", "olimpicas-ufcg"], sisu: ["UFCG"],
   },
   {
