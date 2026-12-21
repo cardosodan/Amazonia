@@ -74,6 +74,16 @@ MINUSCULAS = {"de", "da", "do", "das", "dos", "e", "em", "para", "a", "o", "com"
 SIGLAS = {"ti", "ia", "ufrj", "ufmg", "usp", "ii", "iii", "iv", "abi", "ead", "bct", "bc&t", "ct", "ifsp", "if", "ufscar"}
 
 
+def excluida(sigla, nome) -> bool:
+    """Fora do site: todos os CEFETs e Institutos Federais."""
+    n = norm(nome)
+    sg = str(sigla or "").strip().upper()
+    return (
+        sg.startswith("CEFET") or sg.startswith("IF")
+        or "INSTITUTO FEDERAL" in n or "CENTRO FEDERAL DE EDUCACAO TECNOLOGICA" in n
+    )
+
+
 def titulo(s) -> str:
     s = re.sub(r"\s+", " ", str(s or "")).strip()
     palavras = []
@@ -172,6 +182,8 @@ def main() -> None:
         print("lendo notas", ano)
         for r in linhas(caminho):
             if not eh_tech(r.get("NO_CURSO"), r.get("DS_GRAU")):
+                continue
+            if excluida(r.get("SG_IES"), r.get("NO_IES")):
                 continue
             cid = inteiro(r.get("CO_IES_CURSO"))
             if not cid:

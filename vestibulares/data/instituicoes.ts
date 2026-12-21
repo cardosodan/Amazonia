@@ -270,13 +270,7 @@ export const INSTITUICOES: Instituicao[] = [
     destaque: "A EST tem parcerias com empresas do Polo Industrial.",
     site: "https://www.uea.edu.br", exames: ["uea"],
   },
-  {
-    id: "ifam", nome: "IFAM", sigla: "IFAM", tipo: "federal", cidade: "Manaus e interior", uf: "AM", regiao: "Norte",
-    ingresso: ["Sisu"], custo: 0,
-    cursos: ["Engenharias", "Tecnólogos em TI"],
-    destaque: "Instituto federal com cursos de tecnologia no Sisu.",
-    site: "https://www.ifam.edu.br", exames: ["sisu"], sisu: ["IFAM"],
-  },
+
   // ---------------------------------------------------------------- mais públicas de ponta (Sisu)
   {
     id: "ufba", nome: "Universidade Federal da Bahia", sigla: "UFBA", tipo: "federal", cidade: "Salvador", uf: "BA", regiao: "Nordeste",

@@ -71,11 +71,11 @@ export const EXAMES: Exame[] = [
     categoria: "nacional",
     cidades: ["Online"],
     resumo:
-      "Seleção unificada para universidades públicas (federais, estaduais e institutos federais) usando a nota do Enem. Sem taxa.",
+      "Seleção unificada para universidades públicas federais e estaduais usando a nota do Enem. Sem taxa.",
     formato:
       "Você escolhe até 2 opções de curso. Sua nota é a média ponderada com os pesos de cada curso. Chamada regular única e depois lista de espera.",
     ingresso: ["Enem"],
-    cursos: ["UFRJ, UFMG, UnB, UFSC, UFABC, Unifesp, institutos federais e mais"],
+    cursos: ["UFRJ, UFMG, UnB, UFSC, UFABC, Unifesp e mais"],
     taxa: 0,
     periodo: [
       { etapa: "Inscrições", quando: "segunda quinzena de janeiro" },
