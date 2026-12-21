@@ -10,7 +10,7 @@ const bricolage = localFont({ src: "./fonts/BricolageGrotesque-latin.woff2", var
 export const metadata: Metadata = {
   title: { default: "Rumo 2027 · Central de vestibulares", template: "%s · Rumo 2027" },
   description:
-    "Planejamento de vestibulares de engenharia e tecnologia: calendário, Sisu com notas de corte oficiais 2019–2026, ProUni, faculdades, simulados e custos.",
+    "Planejamento de vestibulares de engenharia e tecnologia: calendário, Sisu com notas de corte oficiais 2019–2026, ProUni, faculdades, simulados e valores das inscrições.",
   // site para amigos: fora do Google e de outros buscadores
   robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
   referrer: "no-referrer",

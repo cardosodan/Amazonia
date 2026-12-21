@@ -5,7 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import { atualizar, useEstado } from "@/lib/store";
 import { CATEGORIAS, EXAMES } from "@/data/exames";
 import { criarAcompanhamento } from "@/data/inicial";
-import { STATUS, TIPOS_EVENTO, corDoExame, custoTotal, exameDe, progressoChecklist } from "@/lib/dominio";
+import { STATUS, TIPOS_EVENTO, corDoExame, exameDe, progressoChecklist } from "@/lib/dominio";
 import { dataCurta, dinheiro, hojeISO, normalizar, relativo, uid } from "@/lib/format";
 import type { Acompanhamento, AppState, Categoria, Exame, Status, TipoEvento } from "@/lib/types";
 import { IconCheck, IconExternal, IconPlus, IconSearch, IconStar, IconTrash } from "../icons";
@@ -51,7 +51,7 @@ export function Vestibulares() {
       <PageHeader
         kicker="Gerenciar"
         titulo="Vestibulares"
-        sub="Acompanhe cada processo seletivo: status, datas, checklist, custos e anotações. As datas vêm estimadas pelo padrão dos anos anteriores. Confirme quando sair o edital."
+        sub="Acompanhe cada processo seletivo: status, datas, checklist, taxa e anotações. As datas vêm estimadas pelo padrão dos anos anteriores. Confirme quando sair o edital."
         acao={<Button variante="primario" onClick={() => setNovo(true)}><IconPlus size={16} /> Vestibular personalizado</Button>}
       />
 
@@ -132,7 +132,6 @@ function CartaoAcompanhado({ a, e, onAbrir }: { a: Acompanhamento; e: Exame; onA
   const hoje = hojeISO();
   const prox = [...a.eventos].filter((ev) => ev.data >= hoje).sort((x, y) => x.data.localeCompare(y.data))[0];
   const prog = progressoChecklist(a);
-  const custo = custoTotal(a);
   return (
     <button type="button" onClick={onAbrir} className="text-left">
       <Card className="h-full transition hover:border-line-strong hover:shadow-pop">
@@ -160,7 +159,7 @@ function CartaoAcompanhado({ a, e, onAbrir }: { a: Acompanhamento; e: Exame; onA
         </div>
         <div className="mt-4 flex items-center justify-between text-[12.5px] text-ink-3">
           <span>Checklist {prog.feitos}/{prog.total}</span>
-          <span className="tnum">{custo.total > 0 ? dinheiro(custo.total) : "sem custo"}</span>
+          <span className="tnum">{a.taxa ? dinheiro(a.taxa) : a.taxa === 0 ? "gratuita" : "taxa —"}</span>
         </div>
         <Progresso pct={prog.pct} className="mt-1.5" />
         <div className="mt-3 flex gap-0.5 text-warn" aria-label={`Prioridade ${a.prioridade} de 3`}>
@@ -233,7 +232,6 @@ function Detalhe({ estado, exame, onFechar }: { estado: AppState; exame: Exame; 
     );
   }
 
-  const custo = custoTotal(a);
   const eventosOrdenados = [...a.eventos].sort((x, y) => x.data.localeCompare(y.data));
 
   return (
@@ -324,26 +322,14 @@ function Detalhe({ estado, exame, onFechar }: { estado: AppState; exame: Exame; 
         </form>
       </Secao>
 
-      <Secao titulo={`Custos · ${dinheiro(custo.total)}`}>
+      <Secao titulo="Taxa de inscrição">
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label={`Taxa de inscrição${exame.moeda && exame.moeda !== "BRL" ? ` em R$ (referência: ${dinheiro(exame.taxa, exame.moeda)})` : " (R$)"}`}>
+          <Field label={`Valor${exame.moeda && exame.moeda !== "BRL" ? ` em R$ (referência: ${dinheiro(exame.taxa, exame.moeda)})` : " (R$)"}`}>
             <NumberInput value={a.taxa} onChange={(v) => mod((x) => { x.taxa = v; })} min={0} />
           </Field>
           <div className="flex items-end pb-2"><Checkbox checked={a.taxaPaga} onChange={(v) => mod((x) => { x.taxaPaga = v; })} label="Taxa paga" /></div>
-          <Field label="Cidade da prova">
-            <Input value={a.viagem.cidade} onChange={(e) => mod((x) => { x.viagem.cidade = e.target.value; })} />
-          </Field>
-          <Field label="Passagem ida e volta (R$)">
-            <NumberInput value={a.viagem.passagem} onChange={(v) => mod((x) => { x.viagem.passagem = v; })} min={0} />
-          </Field>
-          <Field label="Hospedagem (R$)">
-            <NumberInput value={a.viagem.hospedagem} onChange={(v) => mod((x) => { x.viagem.hospedagem = v; })} min={0} />
-          </Field>
-          <Field label="Outros: transporte, alimentação (R$)">
-            <NumberInput value={a.viagem.outros} onChange={(v) => mod((x) => { x.viagem.outros = v; })} min={0} />
-          </Field>
         </div>
-        <div className="mt-2"><Checkbox checked={a.viagem.pago} onChange={(v) => mod((x) => { x.viagem.pago = v; })} label="Viagem já paga" /></div>
+        {exame.taxaObs && <p className="mt-2 text-[12.5px] text-ink-3">{exame.taxaObs}</p>}
       </Secao>
 
       <Secao titulo="Anotações">

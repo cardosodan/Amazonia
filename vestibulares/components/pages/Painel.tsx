@@ -7,7 +7,7 @@ import { janelasDe, situacao } from "@/lib/inscricoes";
 import Link from "next/link";
 import { useState } from "react";
 import { atualizar, useEstado } from "@/lib/store";
-import { STATUS, conflitos, custoTotal, exameDe, mediaEnem, todosEventos, totalSat } from "@/lib/dominio";
+import { STATUS, conflitos, exameDe, mediaEnem, todosEventos, totalSat } from "@/lib/dominio";
 import { dataLonga, dataMedia, diasAte, dinheiro, hojeISO, numero, uid } from "@/lib/format";
 import type { AppState, Status } from "@/lib/types";
 import { ProximosEventos } from "../ProximosEventos";
@@ -25,7 +25,7 @@ export function Painel() {
   const inscritos = acomp.filter((a) => ["inscrito", "pago", "prova-feita", "aprovado", "espera"].includes(a.status)).length;
   const eventos = todosEventos(estado);
   const prox30 = eventos.filter((e) => e.data >= hoje && diasAte(e.data) <= 30).length;
-  const custo = ativos.reduce((s, a) => s + custoTotal(a).total, 0);
+  const taxas = ativos.reduce((s, a) => s + (a.taxa ?? 0), 0);
   const conf = conflitos(estado);
 
   const enemProva = eventos.find((e) => e.exameId === "enem" && e.tipo === "prova" && e.data >= hoje);
@@ -50,7 +50,7 @@ export function Painel() {
       <PageHeader
         kicker={dataLonga(hoje)}
         titulo={estado.perfil.nome ? `Olá, ${estado.perfil.nome.split(" ")[0]}.` : "Seu ano de vestibulares"}
-        sub="Tudo o que importa para entrar em engenharia ou tecnologia fora de Manaus: prazos, provas, notas de corte e custos."
+        sub="Tudo o que importa para entrar em engenharia ou tecnologia fora de Manaus: prazos, provas, notas de corte e valores das inscrições."
       />
 
       <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
@@ -88,7 +88,7 @@ export function Painel() {
         <div className="grid grid-cols-2 gap-4">
           <Stat rotulo="Vestibulares ativos" valor={<Contador valor={ativos.length} />} detalhe={`${inscritos} com inscrição feita`} />
           <Stat rotulo="Próximos 30 dias" valor={<Contador valor={prox30} />} detalhe="prazos e provas" tom={prox30 > 0 ? "acento" : undefined} />
-          <Stat rotulo="Custo previsto" valor={dinheiro(custo)} detalhe="taxas + viagens (R$)" />
+          <Stat rotulo="Taxas de inscrição" valor={dinheiro(taxas)} detalhe="soma dos que você acompanha" />
           <Stat rotulo="Último simulado" valor={ultEnem != null ? numero(ultEnem, 0) : ultSat ?? "—"} detalhe={ultEnem != null ? "média Enem" : ultSat ? "SAT" : "registre em Simulados"} />
         </div>
       </div>

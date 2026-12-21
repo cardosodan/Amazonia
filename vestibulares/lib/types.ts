@@ -87,13 +87,6 @@ export interface Acompanhamento {
   eventos: Evento[];
   taxa: number | null;
   taxaPaga: boolean;
-  viagem: {
-    cidade: string;
-    passagem: number | null;
-    hospedagem: number | null;
-    outros: number | null;
-    pago: boolean;
-  };
   checklist: ItemChecklist[];
   notas: string;
   criadoEm: string;

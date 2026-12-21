@@ -74,12 +74,6 @@ export function conflitos(estado: AppState): { data: string; eventos: EventoComE
     .map(([data, eventos]) => ({ data, eventos }));
 }
 
-export function custoTotal(a: Acompanhamento) {
-  const taxa = a.taxa ?? 0;
-  const viagem = (a.viagem.passagem ?? 0) + (a.viagem.hospedagem ?? 0) + (a.viagem.outros ?? 0);
-  return { taxa, viagem, total: taxa + viagem };
-}
-
 export function progressoChecklist(a: Acompanhamento) {
   const total = a.checklist.length;
   const feitos = a.checklist.filter((c) => c.feito).length;

@@ -17,7 +17,6 @@ export function criarAcompanhamento(exame: Exame, status: Status = "planejado"):
     eventos: exame.eventos.map((e) => ({ ...e, id: uid("ev"), confirmada: false })),
     taxa: exame.moeda && exame.moeda !== "BRL" ? null : (exame.taxa ?? null),
     taxaPaga: false,
-    viagem: { cidade: exame.cidades[0]?.split(" (")[0] ?? "", passagem: null, hospedagem: null, outros: null, pago: false },
     checklist: checklist.map((texto) => ({ id: uid("ck"), texto, feito: false })),
     notas: "",
     criadoEm: hojeISO(),
@@ -92,6 +91,14 @@ export function migrar(bruto: unknown): AppState {
   const s = bruto as Partial<AppState>;
   const acompanhamentos = { ...(s.acompanhamentos ?? base.acompanhamentos) };
   for (const id of EXAMES_REMOVIDOS) delete acompanhamentos[id];
+  // a parte de viagens saiu do site: o campo antigo é descartado
+  for (const [id, a] of Object.entries(acompanhamentos)) {
+    if (a && typeof a === "object" && "viagem" in a) {
+      const { viagem: _v, ...semViagem } = a as typeof a & { viagem?: unknown };
+      void _v;
+      acompanhamentos[id] = semViagem;
+    }
+  }
   const migracoes = [...(s.migracoes ?? [])];
   for (const m of MIGRACOES) {
     if (migracoes.includes(m.id)) continue;

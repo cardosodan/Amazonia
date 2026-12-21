@@ -66,5 +66,17 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/custos",
+      "destination": "/valores/",
+      "permanent": true
+    },
+    {
+      "source": "/custos/",
+      "destination": "/valores/",
+      "permanent": true
+    }
   ]
 }

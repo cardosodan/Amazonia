@@ -23,7 +23,7 @@ const NAV = [
   { href: "/prouni", rotulo: "ProUni & Fies", icone: IconGift },
   { href: "/faculdades", rotulo: "Faculdades", icone: IconBuilding },
   { href: "/simulados", rotulo: "Simulados", icone: IconChart },
-  { href: "/custos", rotulo: "Custos & viagens", icone: IconWallet },
+  { href: "/valores", rotulo: "Valores das inscrições", icone: IconWallet },
   { href: "/ajustes", rotulo: "Ajustes", icone: IconSettings },
 ] as const;
 
