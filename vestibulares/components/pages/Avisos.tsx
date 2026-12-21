@@ -23,6 +23,7 @@ export function Avisos() {
   const [ocupado, setOcupado] = useState(false);
   const [msg, setMsg] = useState<{ tom: "sucesso" | "perigo" | "info"; texto: string } | null>(null);
   const [verTodos, setVerTodos] = useState(false);
+  const [verAvisos, setVerAvisos] = useState(false);
   const [, setVersao] = useState(0);
   if (!estado) return <Carregando />;
 
@@ -185,12 +186,38 @@ export function Avisos() {
           {ANTECEDENCIAS.map((a) => (
             <Chip key={a.dias} ativo={cfg.antecedencias.includes(a.dias)} onClick={() => alternarDias(a.dias)}>{a.rotulo}</Chip>
           ))}
+          <Chip ativo={cfg.durante !== false} onClick={() => atualizar((s) => { s.avisos.durante = s.avisos.durante === false; })}>Toda semana enquanto estiver aberto</Chip>
         </div>
+        <p className="mt-2 text-[12.5px] text-ink-3">
+          Para inscrições e fases de olimpíada, os dias acima valem antes de abrir e antes de fechar. Quando você marca um vestibular como inscrito, os avisos da inscrição dele param.
+        </p>
         <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3">
           <Stat rotulo="Datas importantes" valor={ativos.length} />
           <Stat rotulo="Avisos programados" valor={lista.length} />
           <Stat rotulo="Próximo aviso" valor={lista[0] ? dataCurta(lista[0].quando) : "—"} detalhe={lista[0] ? quandoTexto(lista[0].quando) : undefined} />
         </div>
+      </Card>
+
+      <Card className="mt-4">
+        <CardHeader titulo="Como os avisos vão chegar" sub="Os próximos avisos, com o texto que aparece no celular. Chegam às 8h (horário de Manaus)." />
+        {lista.length === 0 ? (
+          <Vazio titulo="Nenhum aviso programado" texto="Acompanhe vestibulares ou siga olimpíadas para receber avisos." />
+        ) : (
+          <ul className="divide-y divide-line">
+            {(verAvisos ? lista : lista.slice(0, 8)).map((l) => (
+              <li key={l.id} className="flex gap-3 py-2.5">
+                <p className="tnum w-14 shrink-0 pt-0.5 text-[12.5px] font-semibold text-ink-3">{dataCurta(l.quando)}</p>
+                <div className="min-w-0 flex-1">
+                  <Link href={l.url} className="block text-[14px] font-medium hover:underline">{l.titulo}</Link>
+                  <p className="text-[12.5px] text-ink-3">{l.corpo}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {lista.length > 8 && (
+          <Button tamanho="sm" className="mt-3" onClick={() => setVerAvisos((v) => !v)}>{verAvisos ? "Mostrar menos" : `Ver todos (${lista.length})`}</Button>
+        )}
       </Card>
 
       <Card className="mt-4">

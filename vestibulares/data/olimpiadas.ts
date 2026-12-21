@@ -38,6 +38,8 @@ export type Olimpiada = {
   janelas: Janela[];
   /** Provas do ciclo de referência. */
   provas?: string;
+  /** Provas e fases com data (geram avisos para quem segue a olimpíada). */
+  fases?: Fase[];
   sobre: string;
   /** Dica para quem mira engenharia/computação. */
   dica?: string;
@@ -54,6 +56,32 @@ const est = (fim2026: string, ini2026?: string, obs?: string): Janela[] => [
   },
 ];
 
+export interface Fase {
+  ciclo: string;
+  /** Sem artigo: "1ª fase", "prova nacional". */
+  titulo: string;
+  ini: string;
+  /** Último dia, quando a fase dura mais de um dia. */
+  fim?: string;
+  confirmada: boolean;
+}
+
+/** Mesma semana do ano seguinte (52 semanas depois, mesmo dia da semana). */
+const maisUmAno = (iso: string) => {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 364);
+  return d.toISOString().slice(0, 10);
+};
+
+/** Fase de 2027 estimada pela data de 2026. */
+const fase27 = (titulo: string, ini2026: string, fim2026?: string): Fase => ({
+  ciclo: "Edição 2027",
+  titulo,
+  ini: maisUmAno(ini2026),
+  fim: fim2026 && maisUmAno(fim2026),
+  confirmada: false,
+});
+
 export const OLIMPIADAS: Olimpiada[] = [
   {
     id: "obm", sigla: "OBM", nome: "Olimpíada Brasileira de Matemática", area: "matematica",
@@ -67,6 +95,7 @@ export const OLIMPIADAS: Olimpiada[] = [
     site: "https://www.obmep.org.br", quemInscreve: "A escola inscreve (grátis para escolas públicas; privadas pagam)",
     janelas: est("2026-03-16", "2026-02-04"),
     provas: "2026: 1ª fase em 9/jun, 2ª fase em 17/out, premiados em 15/dez.",
+    fases: [fase27("1ª fase", "2026-06-09"), fase27("2ª fase", "2026-10-17")],
     sobre: "A maior olimpíada do Brasil, em duas fases. Escolas privadas também participam, mas na Unicamp ela entra na coluna \"Escola Pública\".",
     dica: "Na Unicamp vale para Eng. Elétrica, Mecânica, Civil, Produção e SI, com a mesma pontuação de uma afim (metade de uma OBM ou OBF). Não vale para Ciência e Eng. de Computação.",
   },
@@ -82,6 +111,7 @@ export const OLIMPIADAS: Olimpiada[] = [
     site: "https://www.sbfisica.org.br", quemInscreve: "A escola pública inscreve (não há inscrição individual)", soPublica: true,
     janelas: est("2026-05-25", undefined, "Prazo divulgado para escolas de Alagoas; confira o prazo do seu estado."),
     provas: "2026: 1ª fase em 12/ago, 2ª fase em 31/out.",
+    fases: [fase27("1ª fase", "2026-08-12"), fase27("2ª fase", "2026-10-31")],
     sobre: "Versão da OBF só para escolas públicas.",
     dica: "Se você é de escola pública, vale para Eng. Elétrica, Mecânica e Produção na Unicamp.",
   },
@@ -97,6 +127,7 @@ export const OLIMPIADAS: Olimpiada[] = [
     site: "https://www.obquimica.org", quemInscreve: "Pelas seletivas estaduais (a escola inscreve)",
     janelas: est("2026-05-29", "2026-04-06", "Inscrições nas seletivas estaduais."),
     provas: "2026: prova nacional em 28/ago.",
+    fases: [fase27("prova nacional", "2026-08-28")],
     sobre: "Começa nas olimpíadas estaduais de química; os melhores vão para a fase nacional. Medalhistas podem ir para a IChO.",
     dica: "Vale para Eng. Civil e é \"afim\" em Eng. Elétrica na Unicamp.",
   },
@@ -105,6 +136,7 @@ export const OLIMPIADAS: Olimpiada[] = [
     site: "https://www.oba.org.br", quemInscreve: "A escola inscreve",
     janelas: est("2026-05-01", "2026-02-23"),
     provas: "2026: prova única em 15/mai, na própria escola.",
+    fases: [fase27("prova", "2026-05-15")],
     sobre: "Prova única e rápida, feita na escola. Medalhistas podem disputar vaga na IOAA.",
     dica: "Na Unicamp entra como \"afim\" em Sistemas de Informação.",
   },
@@ -120,6 +152,7 @@ export const OLIMPIADAS: Olimpiada[] = [
     site: "https://obr.robocup.org.br", quemInscreve: "Um professor inscreve os alunos",
     janelas: est("2026-06-12", "2026-03-12", "Modalidade teórica (a prática fechava em 30/abr)."),
     provas: "2026: 1ª fase de 8 a 12/jun, 2ª fase de 11 a 13/ago.",
+    fases: [fase27("1ª fase", "2026-06-08", "2026-06-12"), fase27("2ª fase", "2026-08-11", "2026-08-13")],
     sobre: "Só a modalidade teórica conta para a Unicamp.",
     dica: "Vale direto para Eng. Civil e SI, e como \"afim\" em Elétrica e Mecânica na Unicamp.",
   },
@@ -149,6 +182,7 @@ export const OLIMPIADAS: Olimpiada[] = [
     site: "https://www.olimpiadadehistoria.com.br", quemInscreve: "Equipes de 3 alunos com um professor, pela internet",
     janelas: [],
     provas: "2026: 1ª fase de 4 a 9/mai (on-line, em equipe).",
+    fases: [fase27("1ª fase", "2026-05-04", "2026-05-09")],
     sobre: "Organizada pela Unicamp, feita em equipe e on-line.",
     dica: "Não vale para os seus cursos na Unicamp.",
   },
@@ -157,6 +191,7 @@ export const OLIMPIADAS: Olimpiada[] = [
     site: "https://www.seletaeducacao.com.br/obgp", quemInscreve: "Individual pela internet (paga) ou pela escola (escola pública não paga)",
     janelas: [{ ciclo: "Edição 2027.1", fim: "2027-03-10", confirmada: true, obs: "Prova on-line em 17/03/2027, resultado em 24/03. R$ 29 na inscrição individual até 24/01." }],
     provas: "2027.1: prova on-line em 17/03/2027.",
+    fases: [{ ciclo: "Edição 2027.1", titulo: "prova on-line", ini: "2027-03-17", confirmada: true }],
     sobre: "Organizada pela Seleta Educação, com prova on-line. Tem mais de uma edição por ano.",
     dica: "Já valeu nas vagas olímpicas da Unesp (2026, Geografia em Ourinhos) e da UFC (2027). Não está nas listas da Unicamp, da UFMS nem da UFCG e não aparece para engenharia e computação.",
   },

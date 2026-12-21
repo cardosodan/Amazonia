@@ -204,6 +204,8 @@ export interface ConfigAvisos {
   tipos: TipoAviso[];
   /** Quantos dias antes avisar (0 = no próprio dia). */
   antecedencias: number[];
+  /** Lembrete semanal enquanto uma inscrição ou fase está aberta (padrão: sim). */
+  durante?: boolean;
   /** Ids de compromissos silenciados. */
   silenciados: string[];
   /** Notificações no celular/computador (Web Push). */

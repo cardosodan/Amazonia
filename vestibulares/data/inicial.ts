@@ -1,6 +1,7 @@
 import type { Acompanhamento, AppState, Exame, Status } from "@/lib/types";
 import { hojeISO, uid } from "@/lib/format";
 import { ACOMPANHADOS_INICIAIS, EXAMES_POR_ID } from "./exames";
+import { OLIMPIADAS } from "./olimpiadas";
 
 export function criarAcompanhamento(exame: Exame, status: Status = "planejado"): Acompanhamento {
   const checklist = exame.checklist ?? [
@@ -28,13 +29,20 @@ export function avisosPadrao(): AppState["avisos"] {
   return {
     tipos: ["inscricao-inicio", "inscricao-fim", "pagamento", "prova", "resultado", "matricula", "olimpiada", "tarefa"],
     antecedencias: [7, 1, 0],
+    durante: true,
     silenciados: [],
     push: { ativo: false },
   };
 }
 
-/** Vestibulares que passam a ser acompanhados por quem já usava o site. */
-const MIGRACOES: { id: string; exames: string[] }[] = [{ id: "vo-ufc-ufms", exames: ["olimpicas-ufc", "olimpicas-ufms"] }];
+/** Olimpíadas com alguma data (inscrição ou prova): seguidas para receber avisos. */
+const OLIMPIADAS_COM_DATA = OLIMPIADAS.filter((o) => o.janelas.length > 0 || (o.fases?.length ?? 0) > 0).map((o) => o.id);
+
+/** Vestibulares e olimpíadas que passam a ser acompanhados por quem já usava o site. */
+const MIGRACOES: { id: string; exames: string[]; olimpiadas?: string[] }[] = [
+  { id: "vo-ufc-ufms", exames: ["olimpicas-ufc", "olimpicas-ufms"] },
+  { id: "avisos-olimpiadas", exames: [], olimpiadas: OLIMPIADAS_COM_DATA },
+];
 
 export function estadoInicial(): AppState {
   const acompanhamentos: AppState["acompanhamentos"] = {};
@@ -67,7 +75,7 @@ export function estadoInicial(): AppState {
     },
     faculdadesFavoritas: [],
     prouniCortes: {},
-    olimpiadas: [],
+    olimpiadas: [...OLIMPIADAS_COM_DATA],
     migracoes: MIGRACOES.map((m) => m.id),
     avisos: avisosPadrao(),
     tarefas: [
@@ -85,8 +93,10 @@ export function migrar(bruto: unknown): AppState {
   const s = bruto as Partial<AppState>;
   const acompanhamentos = { ...(s.acompanhamentos ?? base.acompanhamentos) };
   const migracoes = [...(s.migracoes ?? [])];
+  const olimpiadas = [...(s.olimpiadas ?? [])];
   for (const m of MIGRACOES) {
     if (migracoes.includes(m.id)) continue;
+    for (const id of m.olimpiadas ?? []) if (!olimpiadas.includes(id)) olimpiadas.push(id);
     for (const id of m.exames) {
       const ex = EXAMES_POR_ID[id];
       if (ex && !acompanhamentos[id]) acompanhamentos[id] = criarAcompanhamento(ex, "interesse");
@@ -105,7 +115,7 @@ export function migrar(bruto: unknown): AppState {
     simulados: s.simulados ?? [],
     faculdadesFavoritas: s.faculdadesFavoritas ?? [],
     prouniCortes: s.prouniCortes ?? {},
-    olimpiadas: s.olimpiadas ?? [],
+    olimpiadas,
     avisos: { ...base.avisos, ...(s.avisos ?? {}), push: { ...base.avisos.push, ...(s.avisos?.push ?? {}) } },
     tarefas: s.tarefas ?? base.tarefas,
   };
