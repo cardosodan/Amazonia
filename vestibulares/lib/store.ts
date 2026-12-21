@@ -12,7 +12,12 @@ function ler(): AppState {
   if (cache) return cache;
   try {
     const bruto = window.localStorage.getItem(CHAVE);
-    cache = bruto ? migrar(JSON.parse(bruto)) : estadoInicial();
+    const salvo = bruto ? JSON.parse(bruto) : null;
+    cache = salvo ? migrar(salvo) : estadoInicial();
+    // novidades aplicadas agora (ex.: vestibular novo acompanhado): grava já, para os ids ficarem fixos
+    if (salvo && (salvo.migracoes?.length ?? 0) !== (cache.migracoes?.length ?? 0)) {
+      window.localStorage.setItem(CHAVE, JSON.stringify(cache));
+    }
   } catch {
     cache = estadoInicial();
   }

@@ -21,6 +21,8 @@ const PROCESSOS_VO: { exame: string; inst: string; nome: string }[] = [
   { exame: "olimpicas-usp", inst: "usp", nome: "USP" },
   { exame: "olimpicas-unesp", inst: "unesp", nome: "Unesp" },
   { exame: "olimpicas-ufcg", inst: "ufcg", nome: "UFCG" },
+  { exame: "olimpicas-ufc", inst: "ufc", nome: "UFC" },
+  { exame: "olimpicas-ufms", inst: "ufms", nome: "UFMS" },
 ];
 
 type Filtro = "todas" | "engenharia" | "sigo";
@@ -183,7 +185,7 @@ function VagasAbertas({ estado }: { estado: AppState }) {
         <Link href="/inscricoes/" className="text-[13px] font-medium text-accent hover:underline">Ver todas as inscrições</Link>
       </div>
       <p className="mt-1 text-[13px] text-inv-ink-2">Para usar medalhas que você já tem. Estas são do ingresso 2027.</p>
-      <ul className="cascata mt-4 grid grid-cols-2 gap-2.5 md:grid-cols-4">
+      <ul className="cascata mt-4 grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-6">
         {itens.map((i) => (
           <li key={i.exame}>
             <Link href={`/inscricoes/?f=${i.inst}`} className="levanta flex h-full flex-col rounded-2xl bg-white/[0.06] p-3.5 hover:bg-white/[0.1]">

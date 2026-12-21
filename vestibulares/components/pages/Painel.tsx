@@ -7,12 +7,12 @@ import { janelasDe, situacao } from "@/lib/inscricoes";
 import Link from "next/link";
 import { useState } from "react";
 import { atualizar, useEstado } from "@/lib/store";
-import { STATUS, conflitos, custoTotal, exameDe, mediaEnem, proximosEventos, todosEventos, totalSat } from "@/lib/dominio";
+import { STATUS, conflitos, custoTotal, exameDe, mediaEnem, todosEventos, totalSat } from "@/lib/dominio";
 import { dataLonga, dataMedia, diasAte, dinheiro, hojeISO, numero, uid } from "@/lib/format";
 import type { AppState, Status } from "@/lib/types";
-import { EventoLinha } from "../EventoLinha";
+import { ProximosEventos } from "../ProximosEventos";
 import { IconAlert, IconChart, IconPlus, IconTarget, IconTrash } from "../icons";
-import { Aviso, Badge, Button, Card, CardHeader, Carregando, Checkbox, Contador, Input, PageHeader, Stat, Vazio } from "../ui";
+import { Aviso, Badge, Button, Card, CardHeader, Carregando, Checkbox, Contador, Input, PageHeader, Stat } from "../ui";
 
 export function Painel() {
   const estado = useEstado();
@@ -26,7 +26,6 @@ export function Painel() {
   const eventos = todosEventos(estado);
   const prox30 = eventos.filter((e) => e.data >= hoje && diasAte(e.data) <= 30).length;
   const custo = ativos.reduce((s, a) => s + custoTotal(a).total, 0);
-  const estimadas = eventos.filter((e) => !e.confirmada && e.data >= hoje).length;
   const conf = conflitos(estado);
 
   const enemProva = eventos.find((e) => e.exameId === "enem" && e.tipo === "prova" && e.data >= hoje);
@@ -128,21 +127,10 @@ export function Painel() {
 
       <InscricoesAbertas estado={estado} />
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.35fr_1fr]">
-        <Card>
-          <CardHeader
-            titulo="Próximos prazos"
-            sub={estimadas > 0 ? `${estimadas} datas ainda são estimadas. Confirme quando sair o edital.` : "Todas as datas confirmadas."}
-            acao={<Link href="/calendario" className="text-[13px] font-medium text-accent-text hover:underline">Ver calendário</Link>}
-          />
-          {proximosEventos(estado, 8).length === 0 ? (
-            <Vazio titulo="Nada por aqui" texto="Acompanhe vestibulares para preencher seus prazos." />
-          ) : (
-            <div className="-mx-2">{proximosEventos(estado, 8).map((ev) => <EventoLinha key={ev.id} ev={ev} />)}</div>
-          )}
-        </Card>
+      <ProximosEventos estado={estado} />
 
-        <div className="space-y-4">
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <div className="contents">
           <Card>
             <CardHeader titulo="Tarefas" sub={`${pendentes.length} pendentes`} />
             <form

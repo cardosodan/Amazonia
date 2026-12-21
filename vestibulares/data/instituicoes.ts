@@ -284,8 +284,8 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     id: "ufc", nome: "Universidade Federal do Ceará", sigla: "UFC", tipo: "federal", cidade: "Fortaleza", uf: "CE", regiao: "Nordeste",
     ingresso: ["Sisu"], custo: 0,
     cursos: ["Eng. de Computação", "Eng. de Software", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
-    destaque: "Centro de Tecnologia grande, com campus de engenharia também em Sobral, Crateús, Quixadá e Russas.",
-    site: "https://www.ufc.br", exames: ["sisu"], sisu: ["UFC"],
+    destaque: "Centro de Tecnologia grande, com campus de engenharia também em Sobral, Crateús, Quixadá e Russas. Tem vagas olímpicas (seleção própria em janeiro, sem Enem).",
+    site: "https://www.ufc.br", exames: ["sisu", "olimpicas-ufc"], sisu: ["UFC"],
   },
   {
     id: "ufpr", nome: "Universidade Federal do Paraná", sigla: "UFPR", tipo: "federal", cidade: "Curitiba", uf: "PR", regiao: "Sul",
@@ -328,6 +328,13 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     cursos: ["Eng. de Computação", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Instituto Metrópole Digital (IMD), referência em TI no Nordeste.",
     site: "https://www.ufrn.br", exames: ["sisu"], sisu: ["UFRN"],
+  },
+  {
+    id: "ufms", nome: "Universidade Federal de Mato Grosso do Sul", sigla: "UFMS", tipo: "federal", cidade: "Campo Grande", uf: "MS", regiao: "Centro-Oeste",
+    ingresso: ["Sisu", "Olimpíadas"], custo: 0,
+    cursos: ["Eng. de Computação", "Eng. de Software", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Civil", "Eng. de Produção"],
+    destaque: "Faculdade de Computação forte em Campo Grande. Tem vagas extras para olimpíadas, sem prova e com inscrição gratuita (novembro a fevereiro).",
+    site: "https://www.ufms.br", exames: ["sisu", "olimpicas-ufms"], sisu: ["UFMS"],
   },
   {
     id: "ufcg", nome: "Universidade Federal de Campina Grande", sigla: "UFCG", tipo: "federal", cidade: "Campina Grande", uf: "PB", regiao: "Nordeste",

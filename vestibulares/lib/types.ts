@@ -191,6 +191,8 @@ export interface AppState {
   /** Olimpíadas que a pessoa quer acompanhar (ids de data/olimpiadas). */
   olimpiadas: string[];
   avisos: ConfigAvisos;
+  /** Novidades já aplicadas ao estado salvo (para não reaplicar). */
+  migracoes?: string[];
   /** Data (ISO) do último backup exportado ou link de transferência gerado. */
   ultimoBackup?: string;
 }

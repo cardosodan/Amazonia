@@ -15,6 +15,8 @@ export interface Compromisso {
   confirmada: boolean;
   /** Caminho dentro do site para abrir ao tocar no aviso. */
   url: string;
+  /** Vestibular de origem, quando houver. */
+  exameId?: string;
 }
 
 /** Um aviso pronto para disparar num dia específico. */
@@ -93,6 +95,7 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
         origem: ev.exameNome,
         confirmada: ev.confirmada,
         url: `/vestibulares/?id=${encodeURIComponent(ev.exameId)}`,
+        exameId: ev.exameId,
       },
       `${ev.exameId}|${tipo}|${ev.data}`,
     );
@@ -103,7 +106,10 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
     if (["aprovado", "nao-aprovado", "desistiu"].includes(a.status)) continue;
     const ex = exameDe(estado, a.exameId);
     for (const j of ex?.janelas ?? []) {
-      const base = { origem: ex!.nome, confirmada: j.confirmada, url: `/inscricoes/?f=${encodeURIComponent(a.exameId)}` };
+      // janelas de ciclos anteriores ao seu ingresso (ex.: "Sisu 2027" para quem entra em 2028) não servem para você
+      const ano = Number(j.ciclo.match(/20\d\d/)?.[0]);
+      if (ano && ano < estado.perfil.anoIngresso) continue;
+      const base = { origem: ex!.nome, confirmada: j.confirmada, url: `/inscricoes/?f=${encodeURIComponent(a.exameId)}`, exameId: a.exameId };
       // "Sisu 2027" já diz o nome; "Ingresso 2027.1" precisa do nome do vestibular junto
       const primeiro = ex!.nome.split(/[\s(]/)[0].toLowerCase();
       const quem = j.ciclo.toLowerCase().includes(primeiro) ? j.ciclo : `${ex!.nome} (${j.ciclo})`;
@@ -171,4 +177,30 @@ export function assinatura(valor: unknown): string {
 
 export function assinaturaCalendario(estado: AppState) {
   return assinatura({ c: compromissosAtivos(estado).map((c) => [c.id, c.data, c.titulo, c.confirmada]), a: estado.avisos.antecedencias });
+}
+
+export type CategoriaEvento = "atencao" | "inscricoes" | "provas" | "vagas-olimpicas" | "olimpiadas" | "resultados" | "tarefas";
+
+export const CATEGORIAS_EVENTO: { id: Exclude<CategoriaEvento, "atencao">; rotulo: string; sub: string }[] = [
+  { id: "inscricoes", rotulo: "Inscrições e taxas", sub: "Quando abre, quando fecha, quando pagar" },
+  { id: "provas", rotulo: "Provas", sub: "Dias de prova dos vestibulares" },
+  { id: "vagas-olimpicas", rotulo: "Vagas olímpicas", sub: "Seleções para quem tem medalha" },
+  { id: "olimpiadas", rotulo: "Olimpíadas", sub: "Inscrições das olimpíadas que você segue" },
+  { id: "resultados", rotulo: "Resultados e matrícula", sub: "Listas, chamadas e matrícula" },
+  { id: "tarefas", rotulo: "Lembretes e metas", sub: "Suas tarefas e lembretes dos vestibulares" },
+];
+
+export function categoriaDe(c: Compromisso, estado: AppState): Exclude<CategoriaEvento, "atencao"> {
+  if (c.exameId && exameDe(estado, c.exameId)?.categoria === "olimpica") return "vagas-olimpicas";
+  if (c.tipo === "olimpiada") return "olimpiadas";
+  if (c.tipo === "prova") return "provas";
+  if (c.tipo === "resultado" || c.tipo === "matricula") return "resultados";
+  if (c.tipo === "tarefa") return "tarefas";
+  return "inscricoes";
+}
+
+/** O que mais pede ação: prazos finais e provas nos próximos 30 dias, e tudo que acontece em até 7 dias. */
+export function ehUrgente(c: Compromisso, hoje = hojeISO()) {
+  const n = Math.round((parseISO(c.data).getTime() - parseISO(hoje).getTime()) / 86_400_000);
+  return n <= 7 || (n <= 30 && (c.tipo === "inscricao-fim" || c.tipo === "prova" || c.tipo === "pagamento" || c.tipo === "olimpiada"));
 }

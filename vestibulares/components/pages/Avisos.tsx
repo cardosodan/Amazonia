@@ -114,7 +114,7 @@ export function Avisos() {
               <ol className="list-decimal space-y-1 pl-5">
                 <li>Abra este site no <strong>Safari</strong>.</li>
                 <li>Toque em <strong>Compartilhar</strong> (o quadrado com a seta) e depois em <strong>Adicionar à Tela de Início</strong>.</li>
-                <li>Abra o <strong>Rumo 2027</strong> pelo ícone novo, volte nesta página e toque em ativar.</li>
+                <li>Abra o <strong>Rumo 2027</strong> pelo ícone novo, volte nesta página e toque em <strong>Ativar avisos neste aparelho</strong>. Um aviso de teste chega na hora.</li>
               </ol>
             </div>
           ) : suporte === "bloqueado" ? (

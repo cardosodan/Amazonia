@@ -33,6 +33,9 @@ export function avisosPadrao(): AppState["avisos"] {
   };
 }
 
+/** Vestibulares que passam a ser acompanhados por quem já usava o site. */
+const MIGRACOES: { id: string; exames: string[] }[] = [{ id: "vo-ufc-ufms", exames: ["olimpicas-ufc", "olimpicas-ufms"] }];
+
 export function estadoInicial(): AppState {
   const acompanhamentos: AppState["acompanhamentos"] = {};
   for (const { id, status } of ACOMPANHADOS_INICIAIS) {
@@ -65,6 +68,7 @@ export function estadoInicial(): AppState {
     faculdadesFavoritas: [],
     prouniCortes: {},
     olimpiadas: [],
+    migracoes: MIGRACOES.map((m) => m.id),
     avisos: avisosPadrao(),
     tarefas: [
       { id: uid("t"), texto: "Montar cronograma de estudos de 2027", feito: false },
@@ -79,13 +83,24 @@ export function migrar(bruto: unknown): AppState {
   const base = estadoInicial();
   if (!bruto || typeof bruto !== "object") return base;
   const s = bruto as Partial<AppState>;
+  const acompanhamentos = { ...(s.acompanhamentos ?? base.acompanhamentos) };
+  const migracoes = [...(s.migracoes ?? [])];
+  for (const m of MIGRACOES) {
+    if (migracoes.includes(m.id)) continue;
+    for (const id of m.exames) {
+      const ex = EXAMES_POR_ID[id];
+      if (ex && !acompanhamentos[id]) acompanhamentos[id] = criarAcompanhamento(ex, "interesse");
+    }
+    migracoes.push(m.id);
+  }
   return {
     ...base,
     ...s,
+    migracoes,
     versao: 1,
     perfil: { ...base.perfil, ...(s.perfil ?? {}) },
     sisu: { ...base.sisu, ...(s.sisu ?? {}), notas: { ...base.sisu.notas, ...(s.sisu?.notas ?? {}) }, acertos: { ...base.sisu.acertos, ...(s.sisu?.acertos ?? {}) } },
-    acompanhamentos: s.acompanhamentos ?? base.acompanhamentos,
+    acompanhamentos,
     examesCustom: s.examesCustom ?? [],
     simulados: s.simulados ?? [],
     faculdadesFavoritas: s.faculdadesFavoritas ?? [],
