@@ -41,6 +41,9 @@ export function Painel() {
 
   const pipeline: Status[] = ["interesse", "planejado", "inscrito", "pago", "prova-feita", "aprovado", "espera"];
   const pendentes = estado.tarefas.filter((t) => !t.feito);
+  const temDados = estado.simulados.length > 0 || acomp.some((a) => a.status !== "planejado" && a.status !== "interesse") || estado.sisu.favoritos.length > 0;
+  const diasSemBackup = estado.ultimoBackup ? -diasAte(estado.ultimoBackup) : null;
+  const lembrarBackup = temDados && (diasSemBackup == null || diasSemBackup >= 21);
   const feitas = estado.tarefas.filter((t) => t.feito);
 
   return (
@@ -102,6 +105,23 @@ export function Painel() {
               </span>
             ))}
             {conf.length > 3 && ` e mais ${conf.length - 3}`}. Datas estimadas podem mudar. Confirme quando os editais saírem.
+          </Aviso>
+        </div>
+      )}
+
+      {lembrarBackup && (
+        <div className="mt-4">
+          <Aviso tom="info">
+            {diasSemBackup == null ? "Você ainda não fez backup dos seus dados." : `Seu último backup foi há ${diasSemBackup} dias.`}{" "}
+            Se trocar de celular ou limpar o navegador, perde tudo. <Link href="/ajustes" className="font-semibold underline">Fazer backup agora</Link>
+          </Aviso>
+        </div>
+      )}
+
+      {!estado.avisos.push.ativo && !estado.avisos.hashCalendario && (
+        <div className="mt-4">
+          <Aviso tom="acento">
+            Quer ser lembrado dos prazos? <Link href="/avisos" className="font-semibold underline">Ligue os avisos</Link> no celular ou no seu Google Agenda.
           </Aviso>
         </div>
       )}

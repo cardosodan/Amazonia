@@ -7,8 +7,9 @@ import { useEstado } from "@/lib/store";
 import { proximaProva } from "@/lib/dominio";
 import { dataCurta, diasAte } from "@/lib/format";
 import { cx } from "./ui";
+import { SincronizarAvisos } from "./SincronizarAvisos";
 import {
-  IconBuilding, IconCalendar, IconChart, IconClipboard, IconCompass, IconGift, IconHome, IconList, IconMedal, IconSettings, IconTarget, IconWallet, IconX,
+  IconBell, IconBuilding, IconCalendar, IconChart, IconClipboard, IconCompass, IconGift, IconHome, IconList, IconMedal, IconSettings, IconTarget, IconWallet, IconX,
 } from "./icons";
 
 const NAV = [
@@ -16,6 +17,7 @@ const NAV = [
   { href: "/inscricoes", rotulo: "Inscrições", icone: IconClipboard },
   { href: "/vestibulares", rotulo: "Vestibulares", icone: IconList },
   { href: "/calendario", rotulo: "Calendário", icone: IconCalendar },
+  { href: "/avisos", rotulo: "Avisos", icone: IconBell },
   { href: "/chances", rotulo: "Onde eu passo", icone: IconCompass },
   { href: "/olimpiadas", rotulo: "Olimpíadas", icone: IconMedal },
   { href: "/sisu", rotulo: "Sisu & notas de corte", icone: IconTarget },
@@ -151,6 +153,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="mx-1.5 min-h-[calc(100dvh-4rem)] rounded-[26px] bg-bg lg:mx-0 lg:min-h-[calc(100dvh-1.5rem)] lg:rounded-[30px]">
         <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 md:px-8 md:pt-10">
           <div key={pathname} className="entra-pagina">{children}</div>
+          <SincronizarAvisos />
         </main>
       </div>
     </div>

@@ -137,7 +137,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   {
     id: "ibmec", nome: "Ibmec", sigla: "Ibmec", tipo: "privada", cidade: "Rio de Janeiro / SP / BH / Brasília", uf: "RJ", regiao: "Sudeste",
     ingresso: ["Vestibular agendado", "Enem", "Histórico escolar"], custo: 3,
-    cursos: ["Eng. de Produção", "Eng. de Computação", "Ciência da Computação (varia por campus)"],
+    cursos: ["Eng. de Produção", "Eng. de Computação", "Eng. de Software"],
     destaque: "Vários campi e vestibular agendado ao longo do ano.",
     bolsas: "Bolsas por desempenho no vestibular ou no Enem.",
     site: "https://www.ibmec.br", exames: ["ibmec"],
@@ -210,8 +210,8 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   {
     id: "ufabc", nome: "UFABC", sigla: "UFABC", tipo: "federal", cidade: "Santo André / São Bernardo", uf: "SP", regiao: "Sudeste",
     ingresso: ["Sisu"], custo: 0,
-    cursos: [],
-    destaque: "Você entra no BC&T e escolhe a engenharia ou a Computação depois. Fica na Grande SP.",
+    cursos: ["BC&T (entrada para Ciência da Computação, Eng. de Informação e Eng. de Gestão)"],
+    destaque: "Não se entra direto no curso: você entra no Bacharelado em Ciência e Tecnologia (BC&T) pelo Sisu e, durante ele, escolhe a graduação. Dos seus cursos, dá para seguir para Ciência da Computação; Eng. de Informação é a mais parecida com Computação e Eng. de Gestão, com Produção. Fica na Grande SP.",
     site: "https://www.ufabc.edu.br", exames: ["sisu"], sisu: ["UFABC"],
   },
   {

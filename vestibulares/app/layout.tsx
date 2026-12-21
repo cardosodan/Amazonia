@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   title: { default: "Rumo 2027 · Central de vestibulares", template: "%s · Rumo 2027" },
   description:
     "Planejamento de vestibulares de engenharia e tecnologia: calendário, Sisu com notas de corte oficiais 2019–2026, ProUni, faculdades, simulados e custos.",
+  appleWebApp: { capable: true, title: "Rumo 2027", statusBarStyle: "black-translucent" },
+  icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/icone-192.png`, apple: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/apple-touch-icon.png` },
 };
 
 export const viewport: Viewport = {

@@ -1,4 +1,5 @@
 import type { EventoComExame } from "./dominio";
+import type { Compromisso } from "./avisos";
 import { TIPOS_EVENTO } from "./dominio";
 
 function esc(t: string) {
@@ -52,4 +53,66 @@ export function baixarArquivo(nome: string, conteudo: string, tipo: string) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Alarme às 8h do dia (d dias antes) para um evento de dia inteiro. */
+function gatilho(d: number) {
+  return d === 0 ? "PT8H" : `-PT${d * 24 - 8}H`;
+}
+
+/**
+ * Calendário com os compromissos que você escolheu na página Avisos, cada um
+ * com alarmes nas antecedências escolhidas. Os UIDs são estáveis: importar de
+ * novo atualiza os eventos em vez de duplicar (no Google Agenda).
+ */
+export function gerarICSAvisos(itens: Compromisso[], antecedencias: number[], site: string): string {
+  const agora = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  const linhas = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Rumo 2027//Avisos//PT-BR",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "X-WR-CALNAME:Rumo 2027 (avisos)",
+    "X-WR-TIMEZONE:America/Manaus",
+  ];
+  for (const c of itens) {
+    const titulo = `${c.titulo}${c.confirmada ? "" : " (estimada)"}`;
+    linhas.push(
+      "BEGIN:VEVENT",
+      `UID:${c.id.replace(/[^\w.:-]/g, "-")}@rumo2027`,
+      `DTSTAMP:${agora}`,
+      `DTSTART;VALUE=DATE:${c.data.replace(/-/g, "")}`,
+      `DTEND;VALUE=DATE:${proximoDia(c.data)}`,
+      `SUMMARY:${esc(titulo)}`,
+      `DESCRIPTION:${esc(`${c.confirmada ? "Data confirmada." : "Data estimada: confira no site oficial."}\nAbrir no Rumo 2027: ${site}${c.url}`)}`,
+      `URL:${site}${c.url}`,
+      "TRANSP:TRANSPARENT",
+    );
+    for (const d of antecedencias) {
+      linhas.push("BEGIN:VALARM", `TRIGGER:${gatilho(d)}`, "ACTION:DISPLAY", `DESCRIPTION:${esc(titulo)}`, "END:VALARM");
+    }
+    linhas.push("END:VEVENT");
+  }
+  linhas.push("END:VCALENDAR");
+  return dobrar(linhas).join("\r\n");
+}
+
+/** Quebra linhas com mais de 75 octetos, como pede a RFC 5545. */
+function dobrar(linhas: string[]) {
+  const enc = new TextEncoder();
+  return linhas.map((l) => {
+    if (enc.encode(l).length <= 75) return l;
+    const partes: string[] = [];
+    let atual = "";
+    for (const ch of l) {
+      if (enc.encode(atual + ch).length > (partes.length ? 74 : 75)) {
+        partes.push(atual);
+        atual = "";
+      }
+      atual += ch;
+    }
+    partes.push(atual);
+    return partes.join("\r\n ");
+  });
 }

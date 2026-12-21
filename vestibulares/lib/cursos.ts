@@ -16,6 +16,8 @@ export const CURSOS_SITE = {
   producao: "Eng. de Produção",
   /** Alternativa só para faculdades sem nenhum dos oito (hoje, a Unifesp). */
   contabeis: "Ciências Contábeis",
+  /** Porta de entrada da UFABC: depois do BC&T a pessoa escolhe Computação ou uma engenharia. */
+  bct: "BC&T da UFABC",
 } as const;
 
 export type CursoSite = keyof typeof CURSOS_SITE;
@@ -29,7 +31,7 @@ function norm(s: string) {
  * Aceita ênfases e habilitações ("Engenharia Elétrica - Eletrônica",
  * "Engenharia de Produção Mecânica"). Licenciatura e tecnólogo ficam de fora.
  */
-export function cursoDoSite(nome: string, grau?: string): CursoSite | null {
+export function cursoDoSite(nome: string, grau?: string, ies?: string): CursoSite | null {
   if (grau && /licenciatura|tecnol/i.test(norm(grau))) return null;
   const n = norm(nome).replace(/^abi - /, "");
   if (/^engenharia de produc/.test(n)) return "producao";
@@ -41,5 +43,6 @@ export function cursoDoSite(nome: string, grau?: string): CursoSite | null {
   if (/^ciencias? (da|de) computacao/.test(n)) return "cc";
   if (/^sistemas de informacao/.test(n)) return "si";
   if (/^ciencias contabeis/.test(n)) return "contabeis";
+  if (ies === "UFABC" && /ciencia e tecnologia/.test(n)) return "bct";
   return null;
 }

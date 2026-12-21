@@ -190,4 +190,22 @@ export interface AppState {
   prouniCortes: Record<string, number | null>;
   /** Olimpíadas que a pessoa quer acompanhar (ids de data/olimpiadas). */
   olimpiadas: string[];
+  avisos: ConfigAvisos;
+  /** Data (ISO) do último backup exportado ou link de transferência gerado. */
+  ultimoBackup?: string;
+}
+
+/** Que tipo de compromisso gera aviso. */
+export type TipoAviso = "inscricao-inicio" | "inscricao-fim" | "pagamento" | "prova" | "resultado" | "matricula" | "olimpiada" | "tarefa";
+
+export interface ConfigAvisos {
+  tipos: TipoAviso[];
+  /** Quantos dias antes avisar (0 = no próprio dia). */
+  antecedencias: number[];
+  /** Ids de compromissos silenciados. */
+  silenciados: string[];
+  /** Notificações no celular/computador (Web Push). */
+  push: { ativo: boolean; hashEnviado?: string; enviadoEm?: string };
+  /** Assinatura dos compromissos na última exportação para o calendário. */
+  hashCalendario?: string;
 }

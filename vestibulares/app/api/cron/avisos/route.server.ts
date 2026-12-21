@@ -1,0 +1,53 @@
+import { apagarRegistro, enviar, hojeManaus, lerRegistro, salvarRegistro, todosCaminhos } from "@/lib/servidor-avisos";
+
+export const maxDuration = 60;
+
+/** Dias de tolerância: se o cron falhar um dia, o aviso ainda sai no seguinte. */
+const TOLERANCIA = 2;
+
+function menosDias(iso: string, n: number) {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Roda uma vez por dia (vercel.json) e manda os avisos do dia. */
+export async function GET(req: Request) {
+  const segredo = process.env.CRON_SECRET;
+  if (!segredo || req.headers.get("authorization") !== `Bearer ${segredo}`) {
+    return Response.json({ erro: "não autorizado" }, { status: 401 });
+  }
+  const hoje = hojeManaus();
+  const limite = menosDias(hoje, TOLERANCIA);
+  let enviados = 0;
+  let removidos = 0;
+
+  for (const p of await todosCaminhos()) {
+    const reg = await lerRegistro(p);
+    if (!reg) continue;
+    const jaFoi = new Set(reg.enviados);
+    const devidos = reg.lembretes.filter((l) => l.quando <= hoje && l.quando >= limite && !jaFoi.has(l.id));
+    if (!devidos.length) continue;
+
+    const notificacoes =
+      devidos.length <= 4
+        ? devidos.map((l) => ({ titulo: l.titulo, corpo: l.corpo, url: l.url, tag: l.id }))
+        : [{ titulo: `Você tem ${devidos.length} avisos hoje`, corpo: devidos.slice(0, 4).map((l) => l.titulo).join(" · "), url: "/avisos/", tag: `resumo-${hoje}` }];
+
+    let expirou = false;
+    for (const n of notificacoes) {
+      const r = await enviar(reg.subscription, n);
+      if (r === "expirada") { expirou = true; break; }
+      if (r === "ok") enviados++;
+    }
+    if (expirou) {
+      await apagarRegistro(reg.subscription.endpoint);
+      removidos++;
+      continue;
+    }
+    for (const l of devidos) jaFoi.add(l.id);
+    const ids = new Set(reg.lembretes.map((l) => l.id));
+    await salvarRegistro({ ...reg, enviados: [...jaFoi].filter((id) => ids.has(id)) });
+  }
+  return Response.json({ hoje, enviados, removidos });
+}

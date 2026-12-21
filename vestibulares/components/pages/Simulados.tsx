@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { atualizar, useEstado } from "@/lib/store";
 import { mediaEnem, totalSat } from "@/lib/dominio";
 import { dataCurta, dataMedia, hojeISO, numero, uid } from "@/lib/format";
-import { AREAS_NOTAS } from "@/lib/sisu";
-import type { Acertos, NotasEnem, Simulado } from "@/lib/types";
+import { AREAS_NOTAS, type CursoOficial, atendeMinimos, carregarBase, corteAC, notaPonderada } from "@/lib/sisu";
+import type { Acertos, AppState, NotasEnem, Simulado } from "@/lib/types";
 import { notaPorAcertos, notasDeAcertos } from "@/lib/acertos";
 import { GraficoLinhas } from "../charts";
 import { IconPlus, IconTrash } from "../icons";
-import { Button, Card, CardHeader, Carregando, Field, Input, NumberInput, PageHeader, Segmented, Stat, Textarea, Vazio } from "../ui";
+import { Aviso, Button, Card, CardHeader, Carregando, Field, Input, NumberInput, PageHeader, Segmented, Select, Stat, Textarea, Vazio } from "../ui";
 
 const VAZIO: NotasEnem = { ling: null, hum: null, nat: null, mat: null, red: null };
 
@@ -75,6 +76,7 @@ export function Simulados() {
               <GraficoLinhas rotulosX={enemSims.map((s) => dataCurta(s.data))} series={series} altura={260} rotuloAcessivel="Notas dos simulados Enem por área ao longo do tempo" />
             ) : <Vazio titulo="Sem simulados Enem" texto="Use o formulário ao lado." />}
           </Card>
+          <CompararCurso estado={estado} sims={enemSims} />
           {satSims.length > 0 && (
             <Card>
               <CardHeader titulo="Evolução no SAT" sub="Total de 400 a 1600" />
@@ -189,5 +191,89 @@ export function Simulados() {
         )}
       </Card>
     </>
+  );
+}
+
+const AREA_CURTA: Record<string, string> = { ling: "Linguagens", hum: "Humanas", nat: "Natureza", mat: "Matemática", red: "Redação" };
+
+/** Seus simulados recalculados com os pesos de um curso da sua lista do Sisu, contra a nota de corte dele. */
+function CompararCurso({ estado, sims }: { estado: AppState; sims: Simulado[] }) {
+  const [cursos, setCursos] = useState<CursoOficial[] | null>(null);
+  const [escolhido, setEscolhido] = useState<string>("");
+  const favs = estado.sisu.favoritos;
+
+  useEffect(() => {
+    if (!favs.length) return;
+    carregarBase()
+      .then((b) => setCursos(b.cursos.filter((c) => favs.includes(String(c.id)))))
+      .catch(() => setCursos([]));
+  }, [favs]);
+
+  if (!favs.length) {
+    return (
+      <Card>
+        <CardHeader titulo="Quanto falta para o seu curso" />
+        <p className="text-[13.5px] text-ink-2">Marque cursos com a estrela em <Link href="/sisu" className="font-semibold underline">Sisu</Link> (Minha lista) e aqui aparece a sua evolução com os pesos de cada um, comparada com a nota de corte.</p>
+      </Card>
+    );
+  }
+  if (!cursos) return <Card><p className="text-[13.5px] text-ink-3">Carregando seus cursos…</p></Card>;
+  if (!cursos.length) return null;
+
+  const c = cursos.find((x) => String(x.id) === escolhido) ?? cursos[0];
+  const corte = corteAC(c);
+  const notas = sims.map((s) => notaPonderada(s.enem!, c.pesos));
+  const validas = notas.filter((x): x is number => x != null);
+  const ultima = validas.length ? validas[validas.length - 1] : null;
+  const falta = ultima != null && corte != null ? ultima - corte : null;
+  const ultimoSim = [...sims].reverse().find((s) => notaPonderada(s.enem!, c.pesos) != null);
+  const minimos = ultimoSim ? atendeMinimos(ultimoSim.enem!, c) : null;
+  const soma = c.pesos.reduce((a, b) => a + b, 0) || 1;
+  const rende = AREAS_NOTAS.map((a, i) => ({ area: AREA_CURTA[a.chave], ganho: (10 * c.pesos[i]) / soma, peso: c.pesos[i] })).sort((a, b) => b.ganho - a.ganho);
+
+  return (
+    <Card>
+      <CardHeader
+        titulo="Quanto falta para o seu curso"
+        sub="Seus simulados recalculados com os pesos do curso, contra a última nota de corte (ampla concorrência)."
+      />
+      <Field label="Curso da sua lista" className="mb-4">
+        <Select value={String(c.id)} onChange={(e) => setEscolhido(e.target.value)}>
+          {cursos.map((x) => <option key={x.id} value={x.id}>{x.ies} · {x.curso} ({x.turno}) · {x.cidade}</option>)}
+        </Select>
+      </Field>
+      <div className="grid grid-cols-3 gap-3">
+        <Stat rotulo="Sua última nota" valor={ultima != null ? numero(ultima, 1) : "—"} detalhe="com os pesos" />
+        <Stat rotulo={`Corte ${c.ult ?? ""}`} valor={corte != null ? numero(corte, 1) : "—"} />
+        <Stat rotulo={falta != null && falta >= 0 ? "Folga" : "Faltam"} valor={falta != null ? numero(Math.abs(falta), 1) : "—"} detalhe="pontos" tom={falta != null && falta >= 0 ? "acento" : undefined} />
+      </div>
+      {validas.length > 0 && (
+        <div className="mt-4">
+          <GraficoLinhas
+            rotulosX={sims.map((s) => dataCurta(s.data))}
+            series={[
+              { nome: "Sua nota", cor: "var(--series-1)", valores: notas },
+              { nome: `Corte ${c.ult ?? ""}`, cor: "var(--series-2)", valores: sims.map(() => corte) },
+            ]}
+            altura={220}
+            rotuloAcessivel={`Sua nota com os pesos de ${c.curso} na ${c.ies} em cada simulado, comparada com a nota de corte`}
+          />
+        </div>
+      )}
+      {validas.length === 0 && <p className="mt-3 text-[13px] text-ink-3">Registre um simulado Enem com as 5 notas para ver a comparação.</p>}
+      {minimos && !minimos.ok && <div className="mt-3"><Aviso tom="alerta">No último simulado você ficou abaixo da nota mínima exigida: {minimos.faltas.join(", ")}.</Aviso></div>}
+      <div className="mt-4 rounded-2xl bg-surface-2 p-4">
+        <p className="text-[13.5px] font-semibold">Onde estudar rende mais neste curso</p>
+        <p className="mt-0.5 text-[12.5px] text-ink-3">Quanto 10 pontos a mais em cada prova sobem a sua nota final aqui (pesos {c.pesos.join(" / ")}).{rende[0].ganho === rende[rende.length - 1].ganho && " Aqui os pesos são iguais: todas as provas valem o mesmo."}</p>
+        <ul className="mt-2 grid gap-1.5 sm:grid-cols-5">
+          {rende.map((r) => (
+            <li key={r.area} className={r.ganho === rende[0].ganho && rende[0].ganho !== rende[rende.length - 1].ganho ? "rounded-xl bg-accent-soft px-3 py-2 text-accent-text" : "rounded-xl bg-surface px-3 py-2"}>
+              <p className="text-[12px]">{r.area}</p>
+              <p className="tnum text-[16px] font-bold">+{numero(r.ganho, 1)}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Card>
   );
 }

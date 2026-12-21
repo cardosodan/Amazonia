@@ -120,7 +120,7 @@ export function carregarBase(): Promise<BaseSisu> {
       // Os dados completos ficam no arquivo; o site mostra só os oito cursos.
       const cursos: CursoOficial[] = [];
       for (const c of b.cursos) {
-        const k = cursoDoSite(c.curso, c.grau);
+        const k = cursoDoSite(c.curso, c.grau, c.ies);
         if (k) cursos.push({ ...c, area: k });
       }
       return { ...b, cursos };

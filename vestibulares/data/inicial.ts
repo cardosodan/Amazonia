@@ -24,6 +24,15 @@ export function criarAcompanhamento(exame: Exame, status: Status = "planejado"):
   };
 }
 
+export function avisosPadrao(): AppState["avisos"] {
+  return {
+    tipos: ["inscricao-inicio", "inscricao-fim", "pagamento", "prova", "resultado", "matricula", "olimpiada", "tarefa"],
+    antecedencias: [7, 1, 0],
+    silenciados: [],
+    push: { ativo: false },
+  };
+}
+
 export function estadoInicial(): AppState {
   const acompanhamentos: AppState["acompanhamentos"] = {};
   for (const { id, status } of ACOMPANHADOS_INICIAIS) {
@@ -56,6 +65,7 @@ export function estadoInicial(): AppState {
     faculdadesFavoritas: [],
     prouniCortes: {},
     olimpiadas: [],
+    avisos: avisosPadrao(),
     tarefas: [
       { id: uid("t"), texto: "Montar cronograma de estudos de 2027", feito: false },
       { id: uid("t"), texto: "Fazer o 1º simulado Enem completo e registrar aqui", feito: false },
@@ -81,6 +91,7 @@ export function migrar(bruto: unknown): AppState {
     faculdadesFavoritas: s.faculdadesFavoritas ?? [],
     prouniCortes: s.prouniCortes ?? {},
     olimpiadas: s.olimpiadas ?? [],
+    avisos: { ...base.avisos, ...(s.avisos ?? {}), push: { ...base.avisos.push, ...(s.avisos?.push ?? {}) } },
     tarefas: s.tarefas ?? base.tarefas,
   };
 }
