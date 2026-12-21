@@ -1,0 +1,179 @@
+export type Categoria =
+  | "nacional"
+  | "publica"
+  | "privada"
+  | "tecnologia"
+  | "internacional"
+  | "olimpica"
+  | "local";
+
+/** Janela de inscrição publicada (ou estimada) de um ciclo específico. */
+export interface Janela {
+  ciclo: string;
+  /** ISO; ausente quando só o prazo final foi divulgado. */
+  ini?: string;
+  fim: string;
+  confirmada: boolean;
+  obs?: string;
+}
+
+export type TipoEvento =
+  | "inscricao-inicio"
+  | "inscricao-fim"
+  | "pagamento"
+  | "prova"
+  | "resultado"
+  | "matricula"
+  | "outro";
+
+export interface Evento {
+  id: string;
+  tipo: TipoEvento;
+  titulo: string;
+  /** YYYY-MM-DD */
+  data: string;
+  /** HH:MM opcional */
+  hora?: string;
+  /** false = data estimada a partir de ciclos anteriores */
+  confirmada: boolean;
+}
+
+export interface Exame {
+  id: string;
+  nome: string;
+  instituicao: string;
+  categoria: Categoria;
+  cidades: string[];
+  resumo: string;
+  formato: string;
+  ingresso: string[];
+  cursos: string[];
+  taxa?: number;
+  moeda?: "BRL" | "USD" | "EUR";
+  taxaObs?: string;
+  periodo: { etapa: string; quando: string }[];
+  dicas: string[];
+  site: string;
+  eventos: Omit<Evento, "id" | "confirmada">[];
+  checklist?: string[];
+  custom?: boolean;
+  /** Janelas de inscrição de ciclos que não estão em `eventos` (ex.: o ciclo atual). */
+  janelas?: Janela[];
+  /** Quem pode se inscrever, quando há restrição (escola pública, medalhistas…). */
+  quemPode?: string;
+}
+
+export type Status =
+  | "interesse"
+  | "planejado"
+  | "inscrito"
+  | "pago"
+  | "prova-feita"
+  | "aprovado"
+  | "espera"
+  | "nao-aprovado"
+  | "desistiu";
+
+export interface ItemChecklist {
+  id: string;
+  texto: string;
+  feito: boolean;
+}
+
+export interface Acompanhamento {
+  exameId: string;
+  status: Status;
+  prioridade: 1 | 2 | 3;
+  curso: string;
+  eventos: Evento[];
+  taxa: number | null;
+  taxaPaga: boolean;
+  viagem: {
+    cidade: string;
+    passagem: number | null;
+    hospedagem: number | null;
+    outros: number | null;
+    pago: boolean;
+  };
+  checklist: ItemChecklist[];
+  notas: string;
+  criadoEm: string;
+}
+
+export interface NotasEnem {
+  ling: number | null;
+  hum: number | null;
+  nat: number | null;
+  mat: number | null;
+  red: number | null;
+}
+
+export type Area = keyof NotasEnem;
+
+export interface Simulado {
+  id: string;
+  data: string;
+  tipo: "enem" | "sat" | "outro";
+  nome: string;
+  enem?: NotasEnem;
+  sat?: { ebrw: number | null; math: number | null };
+  outro?: { acertos: number | null; total: number | null };
+  obs: string;
+}
+
+export type Pesos = Record<Area, number>;
+
+export interface CursoSisu {
+  id: string;
+  ies: string;
+  iesNome: string;
+  cidade: string;
+  uf: string;
+  regiao: string;
+  curso: string;
+  grau: string;
+  turno: string;
+  pesos: Pesos;
+  corte: number;
+  /** "modelo" = estimativa gerada; "usuario" = digitado/importado por você */
+  fonte: "modelo" | "usuario";
+  notaMinima?: number;
+  redacaoMinima?: number;
+}
+
+export interface Tarefa {
+  id: string;
+  texto: string;
+  data?: string;
+  feito: boolean;
+}
+
+export interface Perfil {
+  nome: string;
+  cidadeOrigem: string;
+  anoIngresso: number;
+  cursosInteresse: string[];
+  escola: "publica" | "privada-bolsa-integral" | "privada-bolsa-parcial" | "privada";
+  rendaFamiliar: number | null;
+  pessoasFamilia: number | null;
+  salarioMinimo: number;
+}
+
+export interface AppState {
+  versao: 1;
+  perfil: Perfil;
+  acompanhamentos: Record<string, Acompanhamento>;
+  examesCustom: Exame[];
+  simulados: Simulado[];
+  sisu: {
+    fonte: "manual" | "ultimo" | "melhor";
+    notas: NotasEnem;
+    favoritos: string[];
+    cursosCustom: CursoSisu[];
+    ajustes: Record<string, { corte?: number; pesos?: Pesos }>;
+  };
+  faculdadesFavoritas: string[];
+  tarefas: Tarefa[];
+  /** Notas de corte do ProUni anotadas por você (id da instituição → nota). */
+  prouniCortes: Record<string, number | null>;
+}

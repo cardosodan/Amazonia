@@ -1,0 +1,83 @@
+import type { Acompanhamento, AppState, Exame, Status } from "@/lib/types";
+import { hojeISO, uid } from "@/lib/format";
+import { ACOMPANHADOS_INICIAIS, EXAMES_POR_ID } from "./exames";
+
+export function criarAcompanhamento(exame: Exame, status: Status = "planejado"): Acompanhamento {
+  const checklist = exame.checklist ?? [
+    "Ler o edital completo",
+    "Fazer a inscrição",
+    "Pagar a taxa (ou pedir isenção)",
+    "Conferir o local de prova",
+  ];
+  return {
+    exameId: exame.id,
+    status,
+    prioridade: 2,
+    curso: "",
+    eventos: exame.eventos.map((e) => ({ ...e, id: uid("ev"), confirmada: false })),
+    taxa: exame.moeda && exame.moeda !== "BRL" ? null : (exame.taxa ?? null),
+    taxaPaga: false,
+    viagem: { cidade: exame.cidades[0]?.split(" (")[0] ?? "", passagem: null, hospedagem: null, outros: null, pago: false },
+    checklist: checklist.map((texto) => ({ id: uid("ck"), texto, feito: false })),
+    notas: "",
+    criadoEm: hojeISO(),
+  };
+}
+
+export function estadoInicial(): AppState {
+  const acompanhamentos: AppState["acompanhamentos"] = {};
+  for (const { id, status } of ACOMPANHADOS_INICIAIS) {
+    const exame = EXAMES_POR_ID[id];
+    if (exame) acompanhamentos[id] = criarAcompanhamento(exame, status);
+  }
+  return {
+    versao: 1,
+    perfil: {
+      nome: "",
+      cidadeOrigem: "Manaus – AM",
+      anoIngresso: 2028,
+      cursosInteresse: ["Ciência da Computação", "Engenharia de Computação", "Engenharia de Software"],
+      escola: "privada",
+      rendaFamiliar: null,
+      pessoasFamilia: null,
+      salarioMinimo: 1621,
+    },
+    acompanhamentos,
+    examesCustom: [],
+    simulados: [],
+    sisu: {
+      fonte: "manual",
+      notas: { ling: null, hum: null, nat: null, mat: null, red: null },
+      favoritos: [],
+      cursosCustom: [],
+      ajustes: {},
+    },
+    faculdadesFavoritas: [],
+    prouniCortes: {},
+    tarefas: [
+      { id: uid("t"), texto: "Montar cronograma de estudos de 2027", feito: false },
+      { id: uid("t"), texto: "Fazer o 1º simulado Enem completo e registrar aqui", feito: false },
+      { id: uid("t"), texto: "Escolher a data do 1º SAT", feito: false },
+    ],
+  };
+}
+
+/** Garante que um estado salvo (ou importado) tenha todos os campos atuais. */
+export function migrar(bruto: unknown): AppState {
+  const base = estadoInicial();
+  if (!bruto || typeof bruto !== "object") return base;
+  const s = bruto as Partial<AppState>;
+  return {
+    ...base,
+    ...s,
+    versao: 1,
+    perfil: { ...base.perfil, ...(s.perfil ?? {}) },
+    sisu: { ...base.sisu, ...(s.sisu ?? {}), notas: { ...base.sisu.notas, ...(s.sisu?.notas ?? {}) } },
+    acompanhamentos: s.acompanhamentos ?? base.acompanhamentos,
+    examesCustom: s.examesCustom ?? [],
+    simulados: s.simulados ?? [],
+    faculdadesFavoritas: s.faculdadesFavoritas ?? [],
+    prouniCortes: s.prouniCortes ?? {},
+    tarefas: s.tarefas ?? base.tarefas,
+  };
+}

@@ -1,0 +1,132 @@
+import type { NotasEnem } from "./types";
+import type { Tom } from "./dominio";
+
+/** Linha do histórico: [vagasTotais, inscricoesTotais, vagasAC, corteAC|null, inscricoesAC] */
+export type LinhaHist = [number, number, number, number | null, number];
+/** Modalidade no ano mais recente: [idRotulo, vagas, corte|null, inscricoes, bonus%?] */
+export type LinhaMod = [number, number, number | null, number, number?];
+
+export interface CursoOficial {
+  id: number;
+  ies: string;
+  iesNome: string;
+  cat: string;
+  campus: string;
+  cidade: string;
+  uf: string;
+  reg: string;
+  curso: string;
+  grau: string;
+  turno: string;
+  area: string;
+  pesos: [number, number, number, number, number];
+  min: [number, number, number, number, number, number];
+  pesosAno: number;
+  semestres?: number;
+  h: Record<string, LinhaHist>;
+  ult: number | null;
+  m?: LinhaMod[];
+}
+
+export interface BaseSisu {
+  geradoEm: string;
+  fonte: string;
+  anos: number[];
+  mods: string[];
+  cursos: CursoOficial[];
+}
+
+export const AREAS: Record<string, string> = {
+  computacao: "Computação",
+  software: "Software & Sistemas",
+  "dados-ia": "Dados & IA",
+  eletrica: "Elétrica, Eletrônica & Automação",
+  mecanica: "Mecânica, Produção & Aero",
+  civil: "Civil, Ambiental & Minas",
+  quimica: "Química, Materiais & Energia",
+  agraria: "Agrárias",
+  interdisciplinar: "Interdisciplinar (C&T)",
+  "outras-eng": "Outras engenharias",
+};
+
+export const AREAS_NOTAS: { chave: keyof NotasEnem; rotulo: string; curto: string }[] = [
+  { chave: "ling", rotulo: "Linguagens", curto: "LC" },
+  { chave: "hum", rotulo: "Ciências Humanas", curto: "CH" },
+  { chave: "nat", rotulo: "Ciências da Natureza", curto: "CN" },
+  { chave: "mat", rotulo: "Matemática", curto: "MT" },
+  { chave: "red", rotulo: "Redação", curto: "RED" },
+];
+
+export function notasCompletas(n: NotasEnem): n is { [K in keyof NotasEnem]: number } {
+  return AREAS_NOTAS.every((a) => n[a.chave] != null);
+}
+
+export function notaPonderada(n: NotasEnem, pesos: number[]): number | null {
+  if (!notasCompletas(n)) return null;
+  const v = [n.ling, n.hum, n.nat, n.mat, n.red];
+  const soma = pesos.reduce((s, p) => s + p, 0) || 1;
+  return v.reduce((s, x, i) => s + x * pesos[i], 0) / soma;
+}
+
+export function corteAC(c: CursoOficial, ano?: number): number | null {
+  const a = ano ?? c.ult;
+  if (a == null) return null;
+  return c.h[String(a)]?.[3] ?? null;
+}
+
+export function concorrenciaAC(c: CursoOficial, ano?: number): number | null {
+  const a = ano ?? c.ult;
+  const l = a != null ? c.h[String(a)] : undefined;
+  if (!l || !l[2]) return null;
+  return l[4] / l[2];
+}
+
+/** Tendência linear (pontos/ano) da nota de corte AC, usando os anos disponíveis. */
+export function tendencia(c: CursoOficial): { porAno: number; n: number } | null {
+  const pts = Object.entries(c.h)
+    .map(([a, l]) => [Number(a), l[3]] as const)
+    .filter((p): p is readonly [number, number] => p[1] != null);
+  if (pts.length < 3) return null;
+  const mx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+  const my = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+  const num = pts.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0);
+  const den = pts.reduce((s, p) => s + (p[0] - mx) ** 2, 0);
+  return den ? { porAno: num / den, n: pts.length } : null;
+}
+
+export function atendeMinimos(n: NotasEnem, c: CursoOficial): { ok: boolean; faltas: string[] } {
+  if (!notasCompletas(n)) return { ok: true, faltas: [] };
+  const v = [n.ling, n.hum, n.nat, n.mat, n.red];
+  const faltas: string[] = [];
+  v.forEach((x, i) => {
+    if (c.min[i] && x < c.min[i]) faltas.push(`${AREAS_NOTAS[i].curto} mín. ${c.min[i]}`);
+  });
+  const media = v.reduce((s, x) => s + x, 0) / 5;
+  if (c.min[5] && media < c.min[5]) faltas.push(`média mín. ${c.min[5]}`);
+  return { ok: faltas.length === 0, faltas };
+}
+
+export type Chance = { rotulo: string; tom: Tom; ordem: number };
+
+export function chance(margem: number | null): Chance {
+  if (margem == null) return { rotulo: "—", tom: "neutro", ordem: 9 };
+  if (margem >= 20) return { rotulo: "Alta", tom: "sucesso", ordem: 0 };
+  if (margem >= 0) return { rotulo: "Boa", tom: "acento", ordem: 1 };
+  if (margem >= -15) return { rotulo: "No limite", tom: "alerta", ordem: 2 };
+  if (margem >= -40) return { rotulo: "Difícil", tom: "perigo", ordem: 3 };
+  return { rotulo: "Muito difícil", tom: "perigo", ordem: 4 };
+}
+
+export const URL_BASE = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/data/sisu-tech.json`;
+
+let promessa: Promise<BaseSisu> | null = null;
+export function carregarBase(): Promise<BaseSisu> {
+  if (!promessa) {
+    promessa = fetch(URL_BASE).then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json() as Promise<BaseSisu>;
+    });
+    promessa.catch(() => { promessa = null; });
+  }
+  return promessa;
+}

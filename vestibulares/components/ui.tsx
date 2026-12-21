@@ -1,0 +1,294 @@
+"use client";
+
+import { useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import type { Tom } from "@/lib/dominio";
+import { IconX } from "./icons";
+
+export function cx(...c: (string | false | null | undefined)[]) {
+  return c.filter(Boolean).join(" ");
+}
+
+export function Card({ children, className, padded = true }: { children: ReactNode; className?: string; padded?: boolean }) {
+  return (
+    <div className={cx("rounded-2xl border border-line bg-surface shadow-card", padded && "p-5", className)}>{children}</div>
+  );
+}
+
+export function CardHeader({ titulo, sub, acao }: { titulo: ReactNode; sub?: ReactNode; acao?: ReactNode }) {
+  return (
+    <div className="mb-4 flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <h2 className="font-display text-[17px] font-semibold text-ink">{titulo}</h2>
+        {sub && <p className="mt-0.5 text-[13px] text-ink-3">{sub}</p>}
+      </div>
+      {acao && <div className="shrink-0">{acao}</div>}
+    </div>
+  );
+}
+
+export function PageHeader({ titulo, sub, acao, kicker }: { titulo: ReactNode; sub?: ReactNode; acao?: ReactNode; kicker?: ReactNode }) {
+  return (
+    <header className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="min-w-0">
+        {kicker && <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-accent-text">{kicker}</p>}
+        <h1 className="font-display text-[28px] font-semibold leading-tight text-ink md:text-[32px]">{titulo}</h1>
+        {sub && <p className="mt-1.5 max-w-2xl text-[15px] text-ink-2">{sub}</p>}
+      </div>
+      {acao && <div className="flex shrink-0 flex-wrap gap-2">{acao}</div>}
+    </header>
+  );
+}
+
+const TONS: Record<Tom, string> = {
+  neutro: "bg-surface-2 text-ink-2",
+  info: "bg-info-soft text-info",
+  acento: "bg-accent-soft text-accent-text",
+  sucesso: "bg-success-soft text-success",
+  alerta: "bg-warn-soft text-warn",
+  perigo: "bg-danger-soft text-danger",
+  roxo: "bg-purple-soft text-purple",
+};
+
+export function Badge({ tom = "neutro", children, className }: { tom?: Tom; children: ReactNode; className?: string }) {
+  return (
+    <span className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[12px] font-medium", TONS[tom], className)}>
+      {children}
+    </span>
+  );
+}
+
+type BtnVariant = "primario" | "secundario" | "fantasma" | "perigo";
+const BTN: Record<BtnVariant, string> = {
+  primario: "bg-accent text-accent-ink hover:brightness-110 shadow-card",
+  secundario: "border border-line-strong bg-surface text-ink hover:bg-surface-2",
+  fantasma: "text-ink-2 hover:bg-surface-2 hover:text-ink",
+  perigo: "border border-line-strong bg-surface text-danger hover:bg-danger-soft",
+};
+
+export function Button({
+  variante = "secundario",
+  tamanho = "md",
+  className,
+  ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variante?: BtnVariant; tamanho?: "sm" | "md" }) {
+  return (
+    <button
+      type="button"
+      className={cx(
+        "inline-flex items-center justify-center gap-1.5 rounded-xl font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
+        tamanho === "sm" ? "h-8 px-2.5 text-[13px]" : "h-10 px-3.5 text-[14px]",
+        BTN[variante],
+        className,
+      )}
+      {...rest}
+    />
+  );
+}
+
+export function LinkButton({ href, children, variante = "secundario", className }: { href: string; children: ReactNode; variante?: BtnVariant; className?: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className={cx("inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-3.5 text-[14px] font-medium transition", BTN[variante], className)}
+    >
+      {children}
+    </a>
+  );
+}
+
+export function Field({ label, hint, children, className }: { label: ReactNode; hint?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <label className={cx("flex flex-col gap-1.5", className)}>
+      <span className="text-[13px] font-medium text-ink-2">{label}</span>
+      {children}
+      {hint && <span className="text-[12px] text-ink-3">{hint}</span>}
+    </label>
+  );
+}
+
+const CAMPO =
+  "h-10 w-full rounded-xl border border-line-strong bg-surface px-3 text-[14px] text-ink placeholder:text-ink-3 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
+
+export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
+  return <input className={cx(CAMPO, className)} {...rest} />;
+}
+
+export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select className={cx(CAMPO, "appearance-none bg-[length:16px] bg-[right_10px_center] bg-no-repeat pr-8", className)} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }} {...rest}>
+      {children}
+    </select>
+  );
+}
+
+export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea className={cx(CAMPO, "h-auto min-h-[96px] py-2.5 leading-relaxed", className)} {...rest} />;
+}
+
+/** Campo numérico que aceita vazio (null) e vírgula decimal. */
+export function NumberInput({
+  value,
+  onChange,
+  className,
+  ...rest
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange"> & { value: number | null; onChange: (v: number | null) => void }) {
+  return (
+    <input
+      type="number"
+      inputMode="decimal"
+      className={cx(CAMPO, "tnum", className)}
+      value={value ?? ""}
+      onChange={(e) => {
+        const t = e.target.value;
+        if (t === "") return onChange(null);
+        const n = Number(t);
+        onChange(Number.isFinite(n) ? n : null);
+      }}
+      {...rest}
+    />
+  );
+}
+
+export function Checkbox({ checked, onChange, label, riscado }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode; riscado?: boolean }) {
+  return (
+    <label className="group flex cursor-pointer items-start gap-2.5 py-1">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-[18px] shrink-0 cursor-pointer rounded accent-[var(--accent)]" />
+      <span className={cx("text-[14px] leading-snug", checked && riscado ? "text-ink-3 line-through" : "text-ink")}>{label}</span>
+    </label>
+  );
+}
+
+export function Stat({ rotulo, valor, detalhe, tom }: { rotulo: ReactNode; valor: ReactNode; detalhe?: ReactNode; tom?: Tom }) {
+  return (
+    <div className="rounded-2xl border border-line bg-surface p-4 shadow-card">
+      <p className="text-[12.5px] font-medium text-ink-3">{rotulo}</p>
+      <p className={cx("font-display tnum mt-1 text-[26px] font-semibold leading-none", tom === "perigo" ? "text-danger" : tom === "acento" ? "text-accent-text" : "text-ink")}>{valor}</p>
+      {detalhe && <p className="mt-1.5 text-[12.5px] text-ink-3">{detalhe}</p>}
+    </div>
+  );
+}
+
+export function Vazio({ titulo, texto, acao, icone }: { titulo: ReactNode; texto?: ReactNode; acao?: ReactNode; icone?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line-strong px-6 py-10 text-center">
+      {icone && <div className="mb-3 text-ink-3">{icone}</div>}
+      <p className="font-display text-[16px] font-semibold text-ink">{titulo}</p>
+      {texto && <p className="mt-1 max-w-sm text-[14px] text-ink-3">{texto}</p>}
+      {acao && <div className="mt-4">{acao}</div>}
+    </div>
+  );
+}
+
+export function Segmented<T extends string>({ valor, opcoes, onChange, className }: { valor: T; opcoes: { valor: T; rotulo: ReactNode }[]; onChange: (v: T) => void; className?: string }) {
+  return (
+    <div role="tablist" className={cx("inline-flex rounded-xl border border-line bg-surface-2 p-0.5", className)}>
+      {opcoes.map((o) => (
+        <button
+          key={o.valor}
+          role="tab"
+          aria-selected={valor === o.valor}
+          type="button"
+          onClick={() => onChange(o.valor)}
+          className={cx(
+            "h-8 rounded-[10px] px-3 text-[13px] font-medium transition",
+            valor === o.valor ? "bg-surface text-ink shadow-card" : "text-ink-3 hover:text-ink",
+          )}
+        >
+          {o.rotulo}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={ativo}
+      onClick={onClick}
+      className={cx(
+        "h-8 whitespace-nowrap rounded-full border px-3 text-[13px] font-medium transition",
+        ativo ? "border-accent bg-accent-soft text-accent-text" : "border-line-strong bg-surface text-ink-2 hover:border-ink-3",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function Progresso({ pct, tom = "acento", className }: { pct: number; tom?: "acento" | "alerta" | "perigo"; className?: string }) {
+  const cor = tom === "perigo" ? "bg-danger" : tom === "alerta" ? "bg-warn" : "bg-accent";
+  return (
+    <div className={cx("h-1.5 w-full overflow-hidden rounded-full bg-surface-3", className)} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+      <div className={cx("h-full rounded-full transition-[width]", cor)} style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} />
+    </div>
+  );
+}
+
+/** Painel lateral (drawer) acessível. */
+export function Painel({ aberto, onFechar, titulo, children, largura = "max-w-2xl" }: { aberto: boolean; onFechar: () => void; titulo: ReactNode; children: ReactNode; largura?: string }) {
+  const id = useId();
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!aberto) return;
+    const anterior = document.activeElement as HTMLElement | null;
+    ref.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onFechar();
+    document.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+      anterior?.focus();
+    };
+  }, [aberto, onFechar]);
+  if (!aberto) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end">
+      <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px]" onClick={onFechar} />
+      <div
+        ref={ref}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={id}
+        className={cx("relative flex h-full w-full flex-col bg-bg shadow-pop outline-none", largura)}
+      >
+        <div className="flex items-center justify-between gap-3 border-b border-line bg-surface px-5 py-3.5">
+          <h2 id={id} className="font-display min-w-0 truncate text-[18px] font-semibold">{titulo}</h2>
+          <Button variante="fantasma" tamanho="sm" onClick={onFechar} aria-label="Fechar">
+            <IconX />
+          </Button>
+        </div>
+        <div className="flex-1 overflow-y-auto px-5 py-5">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export function Carregando() {
+  return (
+    <div className="space-y-4" aria-busy="true" aria-label="Carregando">
+      <div className="skeleton h-10 w-64" />
+      <div className="grid gap-4 md:grid-cols-3">
+        <div className="skeleton h-28" />
+        <div className="skeleton h-28" />
+        <div className="skeleton h-28" />
+      </div>
+      <div className="skeleton h-72" />
+    </div>
+  );
+}
+
+export function Aviso({ children, tom = "info", icone }: { children: ReactNode; tom?: Tom; icone?: ReactNode }) {
+  return (
+    <div className={cx("flex gap-2.5 rounded-xl px-3.5 py-3 text-[13.5px] leading-relaxed", TONS[tom])}>
+      {icone && <span className="mt-0.5 shrink-0">{icone}</span>}
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}

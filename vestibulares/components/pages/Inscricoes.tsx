@@ -1,0 +1,340 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useMemo, useState } from "react";
+import { EXAMES } from "@/data/exames";
+import { INSTITUICOES, seloInstituicao, type Instituicao } from "@/data/instituicoes";
+import { criarAcompanhamento } from "@/data/inicial";
+import { exameDe } from "@/lib/dominio";
+import { dataCurta, dinheiro, hojeISO, normalizar } from "@/lib/format";
+import { janelasDe, melhorSituacao, situacao, DIAS_BREVE, type Situacao } from "@/lib/inscricoes";
+import { atualizar, useEstado } from "@/lib/store";
+import type { AppState, Exame } from "@/lib/types";
+import { IconCheck, IconExternal, IconMedal, IconPlus, IconSearch } from "../icons";
+import { Aviso, Badge, Button, Carregando, Chip, cx, Input, LinkButton, PageHeader, Painel, Segmented, Stat, Vazio } from "../ui";
+
+type Grupo = "nacional" | "publica" | "privada" | "exterior" | "custom";
+
+interface Bloco {
+  id: string;
+  sigla: string;
+  nome: string;
+  local: string;
+  grupo: Grupo;
+  exames: Exame[];
+  inst?: Instituicao;
+  site: string;
+  olimpica: boolean;
+  sit: Situacao;
+  porExame: { exame: Exame; sit: Situacao }[];
+}
+
+const GRUPO_ROTULO: Record<Grupo, string> = {
+  nacional: "Nacional",
+  publica: "Pública",
+  privada: "Privada",
+  exterior: "Exterior",
+  custom: "Personalizado",
+};
+
+const NACIONAIS = ["enem", "sisu", "prouni", "fies"];
+
+function montarBlocos(estado: AppState): Bloco[] {
+  const sit = (e: Exame) => situacao(janelasDe(e, estado.acompanhamentos[e.id]));
+  const bloco = (b: Omit<Bloco, "sit" | "porExame" | "olimpica">): Bloco => {
+    const porExame = b.exames.map((exame) => ({ exame, sit: sit(exame) }));
+    return {
+      ...b,
+      porExame,
+      olimpica: b.exames.some((e) => e.categoria === "olimpica"),
+      sit: melhorSituacao(porExame.map((p) => p.sit)),
+    };
+  };
+  const out: Bloco[] = [];
+  for (const id of NACIONAIS) {
+    const e = EXAMES.find((x) => x.id === id);
+    if (e) out.push(bloco({ id: e.id, sigla: e.nome.split(" ")[0], nome: e.nome, local: "Nacional · online", grupo: "nacional", exames: [e], site: e.site }));
+  }
+  for (const inst of INSTITUICOES) {
+    const exames = (inst.exames ?? []).map((id) => exameDe(estado, id)).filter((e): e is Exame => !!e);
+    out.push(bloco({
+      id: inst.id,
+      sigla: inst.sigla,
+      nome: inst.nome,
+      local: inst.uf.length === 2 && inst.regiao !== "Exterior" ? `${inst.cidade} – ${inst.uf}` : inst.cidade,
+      grupo: inst.tipo === "privada" ? "privada" : inst.tipo === "internacional" ? "exterior" : "publica",
+      exames,
+      inst,
+      site: inst.site,
+    }));
+  }
+  for (const e of estado.examesCustom) {
+    out.push(bloco({ id: e.id, sigla: e.nome, nome: e.instituicao, local: e.cidades.join(", "), grupo: "custom", exames: [e], site: e.site }));
+  }
+  return out;
+}
+
+type Filtro = "todas" | "abertas" | "breve";
+
+export function Inscricoes() {
+  const estado = useEstado();
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const selecionado = params.get("f");
+  const [filtro, setFiltro] = useState<Filtro>("todas");
+  const [grupo, setGrupo] = useState<Grupo | "olimpica" | "bolsa" | "todos">("todos");
+  const [busca, setBusca] = useState("");
+
+  const abrir = useCallback((id: string | null) => {
+    router.replace(id ? `${pathname}?f=${encodeURIComponent(id)}` : pathname, { scroll: false });
+  }, [pathname, router]);
+
+  const blocos = useMemo(() => (estado ? montarBlocos(estado) : []), [estado]);
+
+  if (!estado) return <Carregando />;
+
+  const abertas = blocos.filter((b) => b.sit.tipo === "aberta");
+  const breve = blocos.filter((b) => b.sit.tipo === "breve");
+  const q = normalizar(busca);
+  const lista = blocos
+    .filter((b) =>
+      (filtro === "todas" || (filtro === "abertas" ? b.sit.tipo === "aberta" : b.sit.tipo === "aberta" || b.sit.tipo === "breve")) &&
+      (grupo === "todos" || (grupo === "olimpica" ? b.olimpica : grupo === "bolsa" ? !!b.inst && seloInstituicao(b.inst).rotulo === "Bolsa" : b.grupo === grupo)) &&
+      (!q || normalizar(`${b.sigla} ${b.nome} ${b.local} ${b.exames.map((e) => e.nome).join(" ")} ${b.inst?.cursos.join(" ") ?? ""}`).includes(q)))
+    .sort((a, b) => a.sit.ordem - b.sit.ordem || (a.sit.janela?.ini ?? a.sit.janela?.fim ?? "9").localeCompare(b.sit.janela?.ini ?? b.sit.janela?.fim ?? "9") || a.sigla.localeCompare(b.sigla));
+  const aberto = blocos.find((b) => b.id === selecionado) ?? null;
+
+  return (
+    <>
+      <PageHeader
+        kicker="Inscrições"
+        titulo="Onde as inscrições estão abertas"
+        sub={`Um quadro para cada faculdade e programa. A situação é calculada pelas datas de hoje (${dataCurta(hojeISO())}). Datas marcadas como estimadas ainda não saíram em edital: confirme sempre no site oficial antes de se planejar.`}
+      />
+
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat rotulo="Abertas agora" valor={abertas.length} tom={abertas.length ? "sucesso" : undefined} detalhe={abertas.slice(0, 3).map((b) => b.sigla).join(", ") || "Nenhuma hoje"} />
+        <Stat rotulo={`Abrem em até ${DIAS_BREVE} dias`} valor={breve.length} tom={breve.length ? "alerta" : undefined} detalhe={breve.slice(0, 3).map((b) => b.sigla).join(", ") || "—"} />
+        <Stat rotulo="Faculdades e programas" valor={blocos.length} detalhe="Públicas, privadas e exterior" />
+        <Stat rotulo="Vagas olímpicas" valor={blocos.filter((b) => b.olimpica).length} detalhe="USP, Unicamp, Unesp e UFCG" />
+      </div>
+
+      {abertas.some((b) => b.porExame.some((p) => p.sit.tipo === "aberta" && p.exame.id !== "sisu" && p.sit.janela?.ciclo.includes("2027"))) && (
+        <div className="mb-5">
+          <Aviso tom="info">
+            Algumas inscrições abertas agora são do <b>ingresso 2027</b> e usam o Enem 2026, como Enem-USP e as vagas olímpicas. Se você fez o Enem 2026 como concluinte ou tem medalhas em olimpíadas, ainda dá tempo. Seu ciclo principal (provas em 2027) aparece como &quot;Ingresso 2028&quot;.
+          </Aviso>
+        </div>
+      )}
+
+      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <Segmented<Filtro>
+          valor={filtro}
+          onChange={setFiltro}
+          opcoes={[
+            { valor: "todas", rotulo: "Todas" },
+            { valor: "abertas", rotulo: `Abertas (${abertas.length})` },
+            { valor: "breve", rotulo: "Abertas e em breve" },
+          ]}
+        />
+        <label className="relative block lg:w-72">
+          <IconSearch size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
+          <Input aria-label="Buscar faculdade" placeholder="Buscar faculdade, cidade ou curso" value={busca} onChange={(e) => setBusca(e.target.value)} className="pl-9" />
+        </label>
+      </div>
+      <div className="mb-5 flex flex-wrap gap-2">
+        {([
+          ["todos", "Todas"],
+          ["publica", "Públicas"],
+          ["privada", "Particulares"],
+          ["bolsa", "Particulares com bolsa"],
+          ["olimpica", "Vagas olímpicas"],
+          ["nacional", "Programas nacionais"],
+          ["exterior", "Exterior"],
+          ...(estado.examesCustom.length ? [["custom", "Personalizados"]] : []),
+        ] as [Grupo | "olimpica" | "bolsa" | "todos", string][]).map(([v, r]) => (
+          <Chip key={v} ativo={grupo === v} onClick={() => setGrupo(v)}>{r}</Chip>
+        ))}
+      </div>
+
+      {lista.length === 0 ? (
+        <Vazio titulo="Nada com esse filtro" texto="Tente outro filtro ou limpe a busca." />
+      ) : (
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+          {lista.map((b) => <Quadro key={b.id} b={b} acompanhado={b.exames.some((e) => estado.acompanhamentos[e.id] && (b.grupo === "nacional" || !NACIONAIS.includes(e.id)))} onClick={() => abrir(b.id)} />)}
+        </ul>
+      )}
+
+      <Painel aberto={!!aberto} onFechar={() => abrir(null)} titulo={aberto ? aberto.nome : ""}>
+        {aberto && <Detalhe b={aberto} estado={estado} />}
+      </Painel>
+    </>
+  );
+}
+
+const BORDA: Partial<Record<Situacao["tipo"], string>> = {
+  aberta: "border-success/50",
+  breve: "border-warn/50",
+};
+
+function Quadro({ b, acompanhado, onClick }: { b: Bloco; acompanhado: boolean; onClick: () => void }) {
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onClick}
+        className={cx(
+          "flex h-full w-full flex-col rounded-2xl border bg-surface p-3.5 text-left transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-sm focus-visible:outline-2 focus-visible:outline-accent",
+          BORDA[b.sit.tipo] ?? "border-line",
+        )}
+      >
+        <div className="flex items-start justify-between gap-2">
+          <span className="font-display truncate text-[19px] font-semibold leading-tight text-ink">{b.sigla}</span>
+          <span className="flex shrink-0 items-center gap-1">
+            {b.olimpica && <IconMedal size={15} className="text-warn" aria-label="Tem vagas olímpicas" />}
+            {acompanhado && <IconCheck size={15} className="text-accent" aria-label="Você acompanha" />}
+          </span>
+        </div>
+        <p className="mt-0.5 line-clamp-1 text-[12.5px] text-ink-3">{b.local}</p>
+        <div className="mt-3">
+          <Badge tom={b.sit.tom}>{b.sit.rotulo}</Badge>
+        </div>
+        <p className="mt-2 line-clamp-2 text-[12px] leading-snug text-ink-3">
+          {b.exames.length
+            ? b.exames.map((e) => rotuloCurto(e, b)).join(" · ")
+            : b.inst?.ingresso.join(" · ")}
+        </p>
+        <span className="mt-auto flex items-center gap-1.5 pt-2.5">
+          {b.inst ? (() => { const s = seloInstituicao(b.inst); return <Badge tom={s.tom} className="uppercase tracking-wide text-[10.5px]">{s.rotulo}</Badge>; })()
+            : <span className="text-[11.5px] font-medium text-ink-3">{GRUPO_ROTULO[b.grupo]}</span>}
+        </span>
+      </button>
+    </li>
+  );
+}
+
+function rotuloCurto(e: Exame, b: Bloco) {
+  if (e.id === "sisu" && b.grupo !== "nacional") return "Sisu";
+  if (e.categoria === "olimpica") return "Vagas olímpicas";
+  if (e.id.startsWith("enem-")) return e.nome;
+  if (b.grupo === "nacional") return e.formato.split(".")[0];
+  return e.nome.replace(/\s\d{4}(\/\d)?/, "").replace(` (${b.sigla})`, "");
+}
+
+function Detalhe({ b, estado }: { b: Bloco; estado: AppState }) {
+  const temSisu = !!b.inst?.sisu?.length;
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center gap-2">
+        {b.inst && (() => { const s = seloInstituicao(b.inst); return <Badge tom={s.tom}>{s.rotulo}</Badge>; })()}
+        <Badge tom={b.sit.tom}>{b.sit.rotulo}</Badge>
+        <span className="text-[13px] text-ink-3">{b.local}</span>
+      </div>
+      {b.inst?.destaque && <p className="text-[14px] leading-relaxed text-ink-2">{b.inst.destaque}</p>}
+
+      {b.porExame.length === 0 && (
+        <Aviso tom="neutro">
+          Ainda não temos o calendário desta faculdade cadastrado. Formas de ingresso: <b>{b.inst?.ingresso.join(", ")}</b>. Veja as datas no site oficial e, se quiser, cadastre um vestibular personalizado em Vestibulares.
+        </Aviso>
+      )}
+
+      {b.porExame.map(({ exame, sit }) => (
+        <Processo key={exame.id} exame={exame} sit={sit} estado={estado} via={exame.id === "sisu" && b.grupo !== "nacional"} />
+      ))}
+
+      {b.inst?.bolsas && (
+        <div>
+          <h3 className="mb-1 text-[13px] font-semibold uppercase tracking-wide text-ink-3">Bolsas</h3>
+          <p className="text-[14px] text-ink-2">{b.inst.bolsas}</p>
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-2 border-t border-line pt-4">
+        <LinkButton href={b.site} variante="primario"><IconExternal size={15} /> Site oficial</LinkButton>
+        {(temSisu || b.id === "unicamp" || b.id === "usp" || b.inst?.ingresso.includes("ProUni")) && (
+          <Link href={`/chances/?inst=${b.id}`} className="inline-flex h-10 items-center rounded-xl border border-line bg-surface px-3.5 text-[14px] font-medium text-ink hover:border-line-strong">
+            Ver se eu passo aqui
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Processo({ exame, sit, estado, via }: { exame: Exame; sit: Situacao; estado: AppState; via: boolean }) {
+  const janelas = janelasDe(exame, estado.acompanhamentos[exame.id]);
+  const acomp = estado.acompanhamentos[exame.id];
+  const bloqueado = exame.id === "enem-unicamp" && estado.perfil.escola !== "publica";
+  return (
+    <section className="rounded-2xl border border-line bg-surface-2 p-4">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 className="text-[15.5px] font-semibold text-ink">{via ? "Entrada pelo Sisu (nota do Enem)" : exame.nome}</h3>
+          <p className="mt-0.5 text-[13px] text-ink-3">{via ? "As vagas desta universidade são preenchidas pelo Sisu. A inscrição é única, no site do MEC." : exame.resumo}</p>
+        </div>
+        <Badge tom={sit.tom}>{sit.rotulo}</Badge>
+      </div>
+
+      {exame.quemPode && (
+        <div className="mt-3">
+          <Aviso tom={bloqueado ? "perigo" : "neutro"}>
+            <b>Quem pode:</b> {exame.quemPode}
+            {bloqueado && <> Pelo seu perfil (escola {estado.perfil.escola.startsWith("privada") ? "privada" : estado.perfil.escola}), você não se encaixa. Ajuste em Ajustes, se estiver errado.</>}
+          </Aviso>
+        </div>
+      )}
+
+      {janelas.length > 0 && (
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full text-[13.5px]">
+            <thead>
+              <tr className="text-left text-[12px] text-ink-3">
+                <th className="py-1 pr-3 font-medium">Ciclo</th>
+                <th className="py-1 pr-3 font-medium">Inscrições</th>
+                <th className="py-1 font-medium">Data</th>
+              </tr>
+            </thead>
+            <tbody>
+              {janelas.map((j, i) => (
+                <tr key={i} className="border-t border-line align-top">
+                  <td className="py-1.5 pr-3 text-ink-2">{j.ciclo}</td>
+                  <td className="tnum py-1.5 pr-3 text-ink">
+                    {j.ini ? `${dataCurta(j.ini)} → ${dataCurta(j.fim)}` : `até ${dataCurta(j.fim)}`} <span className="text-ink-3">{j.fim.slice(0, 4)}</span>
+                    {j.obs && <p className="text-[12px] text-ink-3">{j.obs}</p>}
+                  </td>
+                  <td className="py-1.5"><Badge tom={j.confirmada ? "sucesso" : "neutro"}>{j.confirmada ? "Confirmada" : "Estimada"}</Badge></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-2">
+        <span>
+          Taxa:{" "}
+          <b className="text-ink">
+            {exame.taxa == null ? "—" : exame.taxa === 0 ? "grátis" : exame.moeda && exame.moeda !== "BRL" ? `${exame.moeda} ${exame.taxa}` : dinheiro(exame.taxa)}
+          </b>
+          {exame.taxa ? " (aprox.)" : ""}
+        </span>
+        {exame.taxaObs && <span className="text-ink-3">{exame.taxaObs}</span>}
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-2">
+        <LinkButton href={exame.site} className="h-9 text-[13.5px]"><IconExternal size={14} /> {via ? "Site do Sisu" : "Página da inscrição"}</LinkButton>
+        {acomp ? (
+          <Link href={`/vestibulares/?id=${exame.id}`} className="inline-flex h-9 items-center rounded-xl px-3 text-[13.5px] font-medium text-accent-text hover:bg-accent-soft">
+            <IconCheck size={14} className="mr-1" /> No seu plano · editar datas
+          </Link>
+        ) : (
+          <Button tamanho="sm" onClick={() => atualizar((s) => { s.acompanhamentos[exame.id] = criarAcompanhamento(exame, "interesse"); })}>
+            <IconPlus size={14} /> Acompanhar
+          </Button>
+        )}
+      </div>
+    </section>
+  );
+}
