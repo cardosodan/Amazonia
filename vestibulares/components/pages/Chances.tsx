@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ENEM_UNICAMP, FONTE_ENEM_UNICAMP, MANUAL_ENEM_UNICAMP } from "@/data/enemUnicamp";
+import { ENEM_USP, FONTE_ENEM_USP_2025, FONTE_ENEM_USP_2026, MODALIDADES_USP, POSICAO_USP, RESOLUCAO_ENEM_USP_2027, type ModalidadeUsp } from "@/data/enemUsp";
 import { INSTITUICOES, temBolsa, type Instituicao } from "@/data/instituicoes";
 import { mediaEnem, notasDoSisu } from "@/lib/dominio";
 import { cursoDoSite } from "@/lib/cursos";
@@ -305,14 +306,74 @@ function SaoPaulo({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
           <li>• Usa só o Enem do ano anterior. Treineiro não participa. Taxa de R$ 50.</li>
           <li>• Inscrições do ingresso 2027: 08/12/2026 a 08/01/2027. Primeira chamada prevista para 26/01/2027.</li>
         </ul>
-        <Aviso tom="neutro">
-          Ainda não puxamos as notas mínimas do Enem-USP: o site da Fuvest serve um certificado de segurança incompleto, e o download automático foi bloqueado. A Fuvest publica a &quot;Relação de notas mínimas&quot; de cada chamada na página do Enem-USP.
-        </Aviso>
+        <EnemUsp estado={estado} notas={notas} />
         <div className="mt-4 flex flex-wrap gap-2">
           <LinkButton href="https://www.fuvest.br/enem-usp/" variante="primario"><IconExternal size={15} /> Enem-USP na Fuvest</LinkButton>
           <Link href="/inscricoes/?f=usp" className="inline-flex h-10 items-center rounded-xl px-3.5 text-[14px] font-medium text-accent-text hover:bg-accent-soft">Datas de inscrição da USP</Link>
         </div>
       </Card>
+    </div>
+  );
+}
+
+function EnemUsp({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
+  const publica = estado.perfil.escola === "publica";
+  const [mod, setMod] = useState<ModalidadeUsp>(publica ? "EP-L3" : "AC");
+  const pos = POSICAO_USP[mod];
+  const completas = notasCompletas(notas);
+  const temPesos = ENEM_USP.every((c) => c.pesos);
+  const linhas = ENEM_USP.map((c) => {
+    const corte = c.c2026[pos];
+    const sua = c.pesos ? notaPonderada(notas, c.pesos) : null;
+    const margem = sua != null && corte != null ? sua - corte : null;
+    return { ...c, corte, ant: c.c2025?.[pos] ?? null, sua, margem, ch: chance(margem) };
+  }).sort((a, b) => (completas && temPesos ? porFolga(a, b) : (a.corte ?? Infinity) - (b.corte ?? Infinity)));
+  const info = MODALIDADES_USP.find((m) => m.id === mod)!;
+
+  return (
+    <div className="mb-4">
+      <div className="mb-2 flex flex-wrap gap-2">
+        {MODALIDADES_USP.map((m) => <Chip key={m.id} ativo={mod === m.id} onClick={() => setMod(m.id)}>{m.rotulo}</Chip>)}
+      </div>
+      <p className="mb-3 text-[12.5px] text-ink-3">
+        {info.descricao}
+        {mod !== "AC" && !publica && " Pelo seu perfil (sem ensino médio todo em escola pública), sua modalidade é a Ampla."}
+      </p>
+      <div className="overflow-x-auto">
+        <table className="tabela-cards w-full min-w-[640px] text-[13.5px]">
+          <thead>
+            <tr className="text-left text-[12px] text-ink-3">
+              <th className="py-2 pr-3 font-medium">Curso</th>
+              <th className="px-2 py-2 text-right font-medium">1ª chamada 2026</th>
+              <th className="px-2 py-2 text-right font-medium">7ª chamada 2025</th>
+              {temPesos && <th className="px-2 py-2 text-right font-medium">Sua nota</th>}
+              {temPesos && <th className="px-2 py-2 text-right font-medium">Margem</th>}
+              {temPesos && <th className="py-2 pl-2 font-medium">Chance</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {linhas.map((l) => (
+              <tr key={l.codigoUsp} className="border-t border-line align-top">
+                <td className="py-2 pr-3 text-ink">{l.curso}<span className="block text-[11.5px] text-ink-3">{l.unidade} · {l.turno}</span></td>
+                <td data-label="1ª chamada 2026" className="tnum px-2 py-2 text-right font-semibold">{l.corte != null ? numero(l.corte, 2) : "—"}</td>
+                <td data-label="7ª chamada 2025" className="tnum px-2 py-2 text-right text-ink-2">{l.ant != null ? numero(l.ant, 2) : "—"}</td>
+                {temPesos && <td data-label="Sua nota" className="tnum px-2 py-2 text-right">{l.sua != null ? numero(l.sua, 2) : "—"}</td>}
+                {temPesos && <td className={cx("tnum px-2 py-2 text-right", l.margem == null ? "" : l.margem >= 0 ? "text-success" : "text-danger")}>{l.margem != null ? `${l.margem >= 0 ? "+" : ""}${numero(l.margem, 1)}` : "—"}</td>}
+                {temPesos && <td data-label="Chance" className="py-2 pl-2">{l.corte == null ? <Badge>Sem chamado</Badge> : <Badge tom={l.ch.tom}>{l.ch.rotulo}</Badge>}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-3 text-[12px] leading-relaxed text-ink-3">
+        Ponto final mínimo de quem foi chamado para matrícula, nos PDFs oficiais da Fuvest:{" "}
+        <a href={FONTE_ENEM_USP_2026} target="_blank" rel="noopener noreferrer" className="text-accent-text underline">1ª chamada 2026</a> e{" "}
+        <a href={FONTE_ENEM_USP_2025} target="_blank" rel="noopener noreferrer" className="text-accent-text underline">7ª chamada 2025</a>.
+        A 1ª chamada é a nota mais alta; ela cai nas chamadas seguintes.{" "}
+        {temPesos
+          ? "Sua nota usa os pesos de cada curso da resolução do Enem-USP."
+          : <>O ponto final usa pesos diferentes em cada curso (Anexo II da <a href={RESOLUCAO_ENEM_USP_2027} target="_blank" rel="noopener noreferrer" className="text-accent-text underline">resolução do Enem-USP 2027</a>), por isso ainda não dá para comparar com a sua nota.</>}
+      </p>
     </div>
   );
 }

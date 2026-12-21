@@ -617,7 +617,7 @@ const EXAMES_TODOS: Exame[] = [
     dicas: [
       "Edição 2027 (confirmada pela Fuvest): inscrições de 08/12/2026 a 08/01/2027, com taxa de R$ 50 paga até 11/01/2027, e 1ª chamada em 26/01/2027.",
       "Quem também faz a Fuvest precisa manter os mesmos cursos, na mesma ordem.",
-      "As notas mínimas de cada chamada são publicadas pela Fuvest.",
+      "As notas mínimas de cada chamada são publicadas pela Fuvest. As de 2025 e 2026 estão na página Onde eu passo, aba Unicamp e USP.",
     ],
     site: "https://www.fuvest.br/enem-usp/",
     janelas: [{ ciclo: "Ingresso 2027", ini: "2026-12-08", fim: "2027-01-08", confirmada: true }],
