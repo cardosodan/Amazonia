@@ -338,7 +338,7 @@ function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: B
       <section className="rounded-2xl border border-line bg-surface p-4">
         <h3 className="font-display mb-3 text-[15px] font-semibold">Pesos oficiais (Sisu {c.pesosAno}) e sua conta</h3>
         <div className="overflow-x-auto">
-          <table className="w-full text-[13.5px]">
+          <table className="tabela-cards w-full text-[13.5px] tabela-justa">
             <thead>
               <tr className="text-left text-[12px] text-ink-3">
                 <th className="pb-2 font-medium">Área</th>
@@ -354,19 +354,19 @@ function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: B
                 return (
                   <tr key={a.chave} className="border-t border-line">
                     <td className="py-1.5">{a.rotulo}</td>
-                    <td className="py-1.5 text-right font-semibold">{numero(c.pesos[i], c.pesos[i] % 1 ? 1 : 0)}</td>
-                    <td className="py-1.5 text-right text-ink-2">{c.min[i] || "—"}</td>
-                    <td className={cx("py-1.5 text-right", n != null && c.min[i] && n < c.min[i] ? "text-danger" : "")}>{fmtNota(n)}</td>
-                    <td className="py-1.5 text-right text-ink-2">{n != null ? numero((n * c.pesos[i]) / somaPesos, 1) : "—"}</td>
+                    <td data-label="Peso" className="py-1.5 text-right font-semibold">{numero(c.pesos[i], c.pesos[i] % 1 ? 1 : 0)}</td>
+                    <td data-label="Mínima" className="py-1.5 text-right text-ink-2">{c.min[i] || "—"}</td>
+                    <td data-label="Sua nota" className={cx("py-1.5 text-right", n != null && c.min[i] && n < c.min[i] ? "text-danger" : "")}>{fmtNota(n)}</td>
+                    <td data-label="Contribuição" className="py-1.5 text-right text-ink-2">{n != null ? numero((n * c.pesos[i]) / somaPesos, 1) : "—"}</td>
                   </tr>
                 );
               })}
               <tr className="border-t border-line-strong font-semibold">
                 <td className="py-1.5">Média ponderada</td>
-                <td className="py-1.5 text-right">{numero(somaPesos, somaPesos % 1 ? 1 : 0)}</td>
-                <td className="py-1.5 text-right text-ink-2">{c.min[5] ? `média ≥ ${c.min[5]}` : "—"}</td>
-                <td />
-                <td className="py-1.5 text-right">{fmtNota(sua)}</td>
+                <td data-label="Soma dos pesos" className="py-1.5 text-right">{numero(somaPesos, somaPesos % 1 ? 1 : 0)}</td>
+                <td data-label="Mínima" className="py-1.5 text-right text-ink-2">{c.min[5] ? `média ≥ ${c.min[5]}` : "—"}</td>
+                <td className="max-sm:hidden" />
+                <td data-label="Sua média" className="py-1.5 text-right">{fmtNota(sua)}</td>
               </tr>
             </tbody>
           </table>
@@ -393,7 +393,7 @@ function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: B
           <GraficoBarras rotulosX={anos.map(String)} valores={concs} rotuloAcessivel={`Candidatos por vaga de ${c.curso} na ${c.ies} por ano`} />
         </div>
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-[13px]">
+          <table className="tabela-cards w-full text-[13px] tabela-justa">
             <thead>
               <tr className="text-left text-[12px] text-ink-3">
                 <th className="pb-2 font-medium">Ano</th>
@@ -411,12 +411,12 @@ function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: B
                 return (
                   <tr key={a} className="border-t border-line">
                     <td className="py-1.5 font-medium">{a}</td>
-                    <td className="py-1.5 text-right">{l[0]}</td>
-                    <td className="py-1.5 text-right">{l[1].toLocaleString("pt-BR")}</td>
-                    <td className="py-1.5 text-right">{l[2]}</td>
-                    <td className="py-1.5 text-right">{l[4].toLocaleString("pt-BR")}</td>
-                    <td className="py-1.5 text-right">{l[2] ? numero(l[4] / l[2], 1) : "—"}</td>
-                    <td className="py-1.5 text-right font-semibold">{fmtNota(l[3])}</td>
+                    <td data-label="Vagas" className="py-1.5 text-right">{l[0]}</td>
+                    <td data-label="Inscrições" className="py-1.5 text-right">{l[1].toLocaleString("pt-BR")}</td>
+                    <td data-label="Vagas AC" className="py-1.5 text-right">{l[2]}</td>
+                    <td data-label="Inscrições AC" className="py-1.5 text-right">{l[4].toLocaleString("pt-BR")}</td>
+                    <td data-label="Cand./vaga AC" className="py-1.5 text-right">{l[2] ? numero(l[4] / l[2], 1) : "—"}</td>
+                    <td data-label="Corte AC" className="py-1.5 text-right font-semibold">{fmtNota(l[3])}</td>
                   </tr>
                 );
               })}
@@ -431,7 +431,7 @@ function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: B
           <h3 className="font-display mb-1 text-[15px] font-semibold">Todas as modalidades no Sisu {c.ult}</h3>
           <p className="mb-3 text-[13px] text-ink-3">Cotas da Lei 12.711 e ações afirmativas da própria instituição. Bônus regional, quando existe, aparece em %.</p>
           <div className="overflow-x-auto">
-            <table className="w-full text-[13px]">
+            <table className="tabela-cards w-full text-[13px] tabela-justa">
               <thead>
                 <tr className="text-left text-[12px] text-ink-3">
                   <th className="pb-2 font-medium">Modalidade</th>
@@ -444,14 +444,14 @@ function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: B
               <tbody className="tnum">
                 {c.m.map((m, i) => (
                   <tr key={i} className="border-t border-line align-top">
-                    <td className="max-w-[340px] py-1.5 pr-3 text-ink-2">
+                    <td className="py-1.5 pr-3 text-ink-2 sm:max-w-[340px]">
                       {base.mods[m[0]]}
                       {m[4] ? <Badge tom="info" className="ml-1">bônus {m[4]}%</Badge> : null}
                     </td>
-                    <td className="py-1.5 pl-3 text-right">{m[1]}</td>
-                    <td className="py-1.5 pl-3 text-right">{m[3].toLocaleString("pt-BR")}</td>
-                    <td className="py-1.5 pl-3 text-right">{m[1] ? numero(m[3] / m[1], 1) : "—"}</td>
-                    <td className="py-1.5 pl-3 text-right font-semibold">{m[2] != null ? numero(m[2], 2) : <span className="font-normal text-ink-3">sem corte</span>}</td>
+                    <td data-label="Vagas" className="py-1.5 pl-3 text-right">{m[1]}</td>
+                    <td data-label="Inscrições" className="py-1.5 pl-3 text-right">{m[3].toLocaleString("pt-BR")}</td>
+                    <td data-label="Cand./vaga" className="py-1.5 pl-3 text-right">{m[1] ? numero(m[3] / m[1], 1) : "—"}</td>
+                    <td data-label="Corte" className="py-1.5 pl-3 text-right font-semibold">{m[2] != null ? numero(m[2], 2) : <span className="font-normal text-ink-3">sem corte</span>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -472,7 +472,7 @@ function Favoritos({ linhas, anos, onAbrir, onFav, temNotas }: { linhas: Linha[]
   const ultimos = anos.slice(-5);
   return (
     <Card padded={false} className="overflow-x-auto">
-      <table className="w-full min-w-[860px] text-[13.5px]">
+      <table className="tabela-cards w-full min-w-[860px] text-[13.5px]">
         <thead className="bg-surface-2 text-left text-[12px] text-ink-3">
           <tr>
             <th className="px-4 py-2.5 font-medium">Curso</th>
@@ -495,11 +495,11 @@ function Favoritos({ linhas, anos, onAbrir, onFav, temNotas }: { linhas: Linha[]
                   </button>
                 </div>
               </td>
-              {ultimos.map((a) => <td key={a} className="px-2 py-2.5 text-right text-ink-2">{fmtNota(l.c.h[String(a)]?.[3])}</td>)}
-              <td className="px-2 py-2.5 text-right"><Tendencia t={l.tend} /></td>
-              <td className="px-2 py-2.5 text-right text-ink-2">{l.conc != null ? numero(l.conc, 1) : "—"}</td>
-              <td className="px-2 py-2.5 text-right font-semibold">{fmtNota(l.sua)}</td>
-              <td className="px-4 py-2.5 text-right">
+              {ultimos.map((a) => <td key={a} data-label={`Corte ${a}`} className="px-2 py-2.5 text-right text-ink-2">{fmtNota(l.c.h[String(a)]?.[3])}</td>)}
+              <td data-label="Tendência" className="px-2 py-2.5 text-right"><Tendencia t={l.tend} /></td>
+              <td data-label="Cand./vaga" className="px-2 py-2.5 text-right text-ink-2">{l.conc != null ? numero(l.conc, 1) : "—"}</td>
+              <td data-label="Sua nota" className="px-2 py-2.5 text-right font-semibold">{fmtNota(l.sua)}</td>
+              <td data-label="Chance" data-full className="px-4 py-2.5 text-right">
                 {temNotas ? <Badge tom={l.ch.tom}>{l.ch.rotulo}{l.margem != null ? ` (${l.margem > 0 ? "+" : ""}${numero(l.margem, 0)})` : ""}</Badge> : "—"}
               </td>
             </tr>
@@ -546,7 +546,7 @@ function Panorama({ base, linhas, temNotas, onAbrir }: { base: BaseSisu; linhas:
       <Card>
         <CardHeader titulo="Por área" sub={temNotas ? "Quantos cursos estão ao seu alcance hoje (margem ≥ 0 e mínimos atendidos) e quanto sua nota rende com os pesos de cada área." : "Digite suas notas acima para ver quantos cursos estão ao seu alcance em cada área."} />
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[620px] text-[13.5px]">
+          <table className="tabela-cards w-full min-w-[620px] text-[13.5px] tabela-justa">
             <thead className="text-left text-[12px] text-ink-3">
               <tr>
                 <th className="pb-2 font-medium">Área</th>
@@ -560,10 +560,10 @@ function Panorama({ base, linhas, temNotas, onAbrir }: { base: BaseSisu; linhas:
               {resumoAreas.map((r) => (
                 <tr key={r.k} className="border-t border-line">
                   <td className="py-2"><button type="button" className={cx("text-left hover:underline", r.k === area && "font-semibold text-accent-text")} onClick={() => setArea(r.k)}>{r.v}</button></td>
-                  <td className="py-2 text-right">{r.n}</td>
-                  <td className="py-2 text-right">{fmtNota(r.med)}</td>
-                  <td className="py-2 text-right">{fmtNota(r.pond)}</td>
-                  <td className="py-2 text-right font-semibold">{temNotas ? `${r.alcance} (${Math.round((r.alcance / r.n) * 100)}%)` : "—"}</td>
+                  <td data-label={`Cursos ${ultimo}`} className="py-2 text-right">{r.n}</td>
+                  <td data-label="Corte mediano" className="py-2 text-right">{fmtNota(r.med)}</td>
+                  <td data-label="Sua nota (pesos)" className="py-2 text-right">{fmtNota(r.pond)}</td>
+                  <td data-label="Ao alcance" className="py-2 text-right font-semibold">{temNotas ? `${r.alcance} (${Math.round((r.alcance / r.n) * 100)}%)` : "—"}</td>
                 </tr>
               ))}
             </tbody>

@@ -147,7 +147,7 @@ export function Simulados() {
           <div className="px-5 pb-5"><Vazio titulo="Nenhum simulado ainda" /></div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-[13.5px]">
+            <table className="tabela-cards w-full min-w-[720px] text-[13.5px]">
               <thead className="bg-surface-2 text-left text-[12px] text-ink-3">
                 <tr>
                   <th className="px-5 py-2 font-medium">Data</th>
@@ -161,22 +161,22 @@ export function Simulados() {
                 {todos.map((s) => (
                   <tr key={s.id} className="border-t border-line align-top">
                     <td className="whitespace-nowrap px-5 py-2.5 text-ink-2">{dataMedia(s.data)}</td>
-                    <td className="px-2 py-2.5">
+                    <td data-full className="px-2 py-2.5 !text-left">
                       <p className="font-medium">{s.nome}</p>
                       {s.obs && <p className="max-w-xs text-[12.5px] text-ink-3">{s.obs}</p>}
                     </td>
-                    <td className="px-2 py-2.5 text-[12.5px] text-ink-2">
+                    <td data-full className="px-2 py-2.5 !text-left text-[12.5px] text-ink-2">
                       {s.enem && AREAS_NOTAS.map((a) => `${a.curto} ${s.enem![a.chave] != null ? numero(s.enem![a.chave]!, 0) : "—"}`).join(" · ")}
                       {s.acertos && ` (por acertos: ${(["ling", "hum", "nat", "mat"] as const).map((k) => s.acertos![k] ?? "—").join("/")})`}
                       {s.sat && `R&W ${s.sat.ebrw ?? "—"} · Math ${s.sat.math ?? "—"}`}
                       {s.outro && `${s.outro.acertos ?? "—"} de ${s.outro.total ?? "—"}`}
                     </td>
-                    <td className="px-2 py-2.5 text-right font-semibold">
+                    <td data-label="Resultado" className="px-2 py-2.5 text-right font-semibold">
                       {s.enem && (mediaEnem(s.enem) != null ? numero(mediaEnem(s.enem), 1) : "incompleto")}
                       {s.sat && (totalSat(s) ?? "—")}
                       {s.outro && (s.outro.acertos != null && s.outro.total ? `${Math.round((s.outro.acertos / s.outro.total) * 100)}%` : "—")}
                     </td>
-                    <td className="px-5 py-2.5 text-right">
+                    <td className="px-5 py-2.5 text-right max-sm:justify-end">
                       <Button tamanho="sm" variante="fantasma" aria-label="Excluir simulado" onClick={() => { if (confirm("Excluir este simulado?")) atualizar((st) => { st.simulados = st.simulados.filter((x) => x.id !== s.id); }); }}>
                         <IconTrash size={15} />
                       </Button>

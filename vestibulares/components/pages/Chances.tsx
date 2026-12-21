@@ -23,7 +23,7 @@ type Aba = "publicas" | "sp" | "prouni";
 const TOP_SISU = [
   "UFRJ", "UFMG", "UFRGS", "UFSC", "UFPE", "UNB", "UFSCAR", "UFABC", "UNIFESP", "UFPR", "UFC", "UFBA",
   "UTFPR", "UNIFEI", "UFF", "UFV", "UFU", "UFG", "UFRN", "UFCG", "UFPB", "UFES", "UFSM", "UFJF",
-  "UERJ", "UFOP", "UFAM",
+  "UERJ", "UEMG", "UFOP", "UFAM",
 ];
 
 function abaInicial(inst: string | null): Aba {
@@ -180,7 +180,7 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
                       </Badge>
                     )}
                     {completas && u.melhor && (
-                      <span className="max-w-[340px] truncate text-[12.5px] text-ink-2">
+                      <span className="min-w-0 text-[12.5px] text-ink-2 sm:max-w-[340px] sm:truncate">
                         {u.passa.length ? "Mais disputado que passa: " : "Mais perto: "}{u.melhor.c.curso}
                         {u.melhor.margem != null && <b className={cx("tnum ml-1", u.melhor.margem >= 0 ? "text-success" : "text-danger")}>{u.melhor.margem >= 0 ? "+" : ""}{numero(u.melhor.margem, 1)}</b>}
                       </span>
@@ -190,7 +190,7 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
                 </button>
                 {aberta && (
                   <div className="overflow-x-auto border-t border-line">
-                    <table className="w-full min-w-[640px] text-[13.5px]">
+                    <table className="tabela-cards w-full min-w-[640px] text-[13.5px]">
                       <thead>
                         <tr className="text-left text-[12px] text-ink-3">
                           <th className="px-4 py-2 font-medium">Curso</th>
@@ -205,11 +205,11 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
                         {u.linhas.map((l) => (
                           <tr key={l.c.id} className="border-t border-line">
                             <td className="px-4 py-2 text-ink">{l.c.curso}<span className="block text-[12px] text-ink-3">{l.c.grau} · {l.c.turno}</span></td>
-                            <td className="px-2 py-2 text-ink-2">{l.c.cidade}</td>
-                            <td className="tnum px-2 py-2 text-right">{l.sua != null ? numero(l.sua, 1) : "—"}</td>
-                            <td className="tnum px-2 py-2 text-right font-semibold">{l.corte != null ? numero(l.corte, 1) : "—"}</td>
-                            <td className={cx("tnum px-2 py-2 text-right", l.margem == null ? "" : l.margem >= 0 ? "text-success" : "text-danger")}>{l.margem != null ? `${l.margem >= 0 ? "+" : ""}${numero(l.margem, 1)}` : "—"}</td>
-                            <td className="px-4 py-2">
+                            <td data-label="Cidade" data-full className="px-2 py-2 text-ink-2">{l.c.cidade}</td>
+                            <td data-label="Sua nota" className="tnum px-2 py-2 text-right">{l.sua != null ? numero(l.sua, 1) : "—"}</td>
+                            <td data-label={`Corte ${ult}`} className="tnum px-2 py-2 text-right font-semibold">{l.corte != null ? numero(l.corte, 1) : "—"}</td>
+                            <td data-label="Margem" className={cx("tnum px-2 py-2 text-right", l.margem == null ? "" : l.margem >= 0 ? "text-success" : "text-danger")}>{l.margem != null ? `${l.margem >= 0 ? "+" : ""}${numero(l.margem, 1)}` : "—"}</td>
+                            <td data-label="Chance" className="px-4 py-2">
                               {!l.ok ? <Badge tom="perigo">Abaixo do mínimo</Badge> : <Badge tom={l.ch.tom}>{l.ch.rotulo}</Badge>}
                               {!l.ok && <span className="block text-[11.5px] text-ink-3">{l.faltas.join(", ")}</span>}
                             </td>
@@ -260,7 +260,7 @@ function SaoPaulo({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
           )}
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-[13.5px]">
+          <table className="tabela-cards w-full min-w-[720px] text-[13.5px]">
             <thead>
               <tr className="text-left text-[12px] text-ink-3">
                 <th className="py-2 pr-3 font-medium">Curso</th>
@@ -277,11 +277,11 @@ function SaoPaulo({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
               {linhas.map((l) => (
                 <tr key={l.curso} className="border-t border-line align-top">
                   <td className="py-2 pr-3 text-ink">{l.curso}<span className="block text-[11.5px] text-ink-3">Mínimos: {l.minimos}</span></td>
-                  {[2024, 2025, 2026].map((a) => <td key={a} className={cx("tnum px-2 py-2 text-right", a === 2026 && "font-semibold")}>{l.notas[a]?.[0] != null ? numero(l.notas[a][0]!, 1) : "—"}</td>)}
-                  <td className="tnum px-2 py-2 text-right text-ink-2">{l.notas[2026]?.[1] != null ? numero(l.notas[2026][1]!, 1) : "—"}</td>
-                  <td className="tnum px-2 py-2 text-right">{l.sua != null ? numero(l.sua, 1) : "—"}</td>
+                  {[2024, 2025, 2026].map((a) => <td key={a} data-label={String(a)} className={cx("tnum px-2 py-2 text-right", a === 2026 && "font-semibold")}>{l.notas[a]?.[0] != null ? numero(l.notas[a][0]!, 1) : "—"}</td>)}
+                  <td data-label="PPI 2026" className="tnum px-2 py-2 text-right text-ink-2">{l.notas[2026]?.[1] != null ? numero(l.notas[2026][1]!, 1) : "—"}</td>
+                  <td data-label="Sua nota" className="tnum px-2 py-2 text-right">{l.sua != null ? numero(l.sua, 1) : "—"}</td>
                   <td className={cx("tnum px-2 py-2 text-right", l.margem == null ? "" : l.margem >= 0 ? "text-success" : "text-danger")}>{l.margem != null ? `${l.margem >= 0 ? "+" : ""}${numero(l.margem, 1)}` : "—"}</td>
-                  <td className="py-2 pl-2">{l.corte == null ? <Badge>Curso novo</Badge> : <Badge tom={l.ch.tom}>{l.ch.rotulo}</Badge>}</td>
+                  <td data-label="Chance" className="py-2 pl-2">{l.corte == null ? <Badge>Curso novo</Badge> : <Badge tom={l.ch.tom}>{l.ch.rotulo}</Badge>}</td>
                 </tr>
               ))}
             </tbody>

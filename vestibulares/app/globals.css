@@ -151,3 +151,94 @@ input[type="number"]::-webkit-outer-spin-button {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Celular: itens de grid/flex podem encolher (evita texto "truncate" alargar a página) */
+:where(main .grid) > * {
+  min-width: 0;
+}
+main {
+  overflow-x: clip;
+}
+
+/* Tabelas que viram cartões no celular: cada <td> leva data-label */
+@media (max-width: 639px) {
+  table.tabela-cards {
+    min-width: 0;
+    display: block;
+  }
+  table.tabela-cards thead {
+    display: none;
+  }
+  table.tabela-cards tbody {
+    display: block;
+  }
+  table.tabela-cards tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 14px;
+    padding: 12px 16px;
+  }
+  table.tabela-cards td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+    text-align: right;
+  }
+  table.tabela-cards td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--ink-3);
+    font-size: 12px;
+    font-weight: 400;
+    text-align: left;
+  }
+  table.tabela-cards td:first-child,
+  table.tabela-cards td[data-full] {
+    grid-column: 1 / -1;
+  }
+  table.tabela-cards td:first-child {
+    display: block;
+    padding-bottom: 2px;
+    text-align: left;
+    font-weight: 500;
+  }
+  table.tabela-cards td:first-child::before,
+  table.tabela-cards td:not([data-label])::before {
+    content: none;
+  }
+}
+@media (max-width: 639px) {
+  table.tabela-cards th {
+    grid-column: 1 / -1;
+    width: auto;
+    padding: 0;
+    text-align: left;
+  }
+  table.tabela-cards td[data-stack] {
+    grid-column: 1 / -1;
+    display: block;
+    text-align: left;
+  }
+  table.tabela-cards td[data-stack]::before {
+    display: block;
+  }
+}
+@media (max-width: 639px) {
+  table.tabela-cards.tabela-justa tr {
+    padding: 10px 0;
+  }
+}
+
+.menu-entrada {
+  animation: menu-entrada 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes menu-entrada {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-entrada { animation: none; }
+}

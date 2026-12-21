@@ -69,7 +69,7 @@ export function Vestibulares() {
           <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nome, curso, cidade…" className="pl-9" aria-label="Buscar" />
         </div>
       </div>
-      <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
+      <div className="mb-5 flex flex-wrap gap-2">
         <Chip ativo={cat === "todas"} onClick={() => setCat("todas")}>Todas</Chip>
         {(Object.keys(CATEGORIAS) as Categoria[]).map((c) => (
           <Chip key={c} ativo={cat === c} onClick={() => setCat(c)}>{CATEGORIAS[c]}</Chip>

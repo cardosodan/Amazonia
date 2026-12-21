@@ -370,6 +370,13 @@ export const INSTITUICOES: Instituicao[] = [
     site: "https://www.uerj.br", exames: ["sisu"], sisu: ["UERJ"],
   },
   {
+    id: "uemg", nome: "Universidade do Estado de Minas Gerais", sigla: "UEMG", tipo: "estadual", cidade: "João Monlevade / Divinópolis / Ituiutaba / Passos", uf: "MG", regiao: "Sudeste",
+    ingresso: ["Sisu"], custo: 0,
+    cursos: ["Eng. de Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção", "Eng. de Minas / Metalúrgica", "Sistemas de Informação"],
+    destaque: "Estadual de Minas com vagas de engenharia no Sisu, espalhadas por unidades no interior (João Monlevade é o polo de engenharias).",
+    site: "https://www.uemg.br", exames: ["sisu"], sisu: ["UEMG"],
+  },
+  {
     id: "ufes", nome: "Universidade Federal do Espírito Santo", sigla: "UFES", tipo: "federal", cidade: "Vitória", uf: "ES", regiao: "Sudeste",
     ingresso: ["Sisu"], custo: 0,
     cursos: ["Ciência da Computação", "Eng. de Computação", "Engenharias"],

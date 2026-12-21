@@ -89,12 +89,14 @@ export function Faculdades() {
       </Card>
 
       {comp.length > 0 && (
-        <Card className="mb-4 overflow-x-auto">
+        <Card className="mb-4 overflow-x-auto max-sm:p-0">
+          <div className="max-sm:px-5 max-sm:pt-5">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-display text-[17px] font-semibold">Comparando {comp.length}</h2>
             <Button tamanho="sm" variante="fantasma" onClick={() => setComparar([])}>Limpar</Button>
           </div>
-          <table className="w-full min-w-[640px] text-[13.5px]">
+          </div>
+          <table className="tabela-cards w-full min-w-[640px] text-[13.5px]">
             <tbody>
               {[
                 ["Cidade", (i: Instituicao) => `${i.cidade} – ${i.uf}`],
@@ -107,7 +109,7 @@ export function Faculdades() {
               ].map(([rot, fn]) => (
                 <tr key={rot as string} className="border-t border-line align-top">
                   <th className="w-36 py-2 pr-3 text-left font-medium text-ink-3">{rot as string}</th>
-                  {comp.map((i) => <td key={i.id} className="py-2 pr-3 text-ink">{(fn as (i: Instituicao) => string)(i)}</td>)}
+                  {comp.map((i) => <td key={i.id} data-label={i.sigla} data-stack className="py-2 pr-3 text-ink">{(fn as (i: Instituicao) => string)(i)}</td>)}
                 </tr>
               ))}
             </tbody>

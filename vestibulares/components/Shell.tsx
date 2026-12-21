@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useEstado } from "@/lib/store";
 import { proximaProva } from "@/lib/dominio";
 import { dataCurta, diasAte } from "@/lib/format";
 import { cx } from "./ui";
 import {
-  IconBuilding, IconCalendar, IconChart, IconClipboard, IconCompass, IconGift, IconHome, IconList, IconSettings, IconTarget, IconWallet,
+  IconBuilding, IconCalendar, IconChart, IconClipboard, IconCompass, IconGift, IconHome, IconList, IconSettings, IconTarget, IconWallet, IconX,
 } from "./icons";
 
 const NAV = [
@@ -45,6 +45,63 @@ function ProximaProva() {
         {!prova.confirmada && <span className="text-ink-3"> · estimada</span>}
       </p>
     </Link>
+  );
+}
+
+function TopoMobile({ pathname }: { pathname: string }) {
+  // o menu fica aberto só na página em que foi aberto (fecha sozinho ao navegar)
+  const [abertoEm, setAbertoEm] = useState<string | null>(null);
+  const aberto = abertoEm === pathname;
+  const setAberto = (v: boolean | ((x: boolean) => boolean)) =>
+    setAbertoEm((typeof v === "function" ? v(aberto) : v) ? pathname : null);
+  const atual = NAV.find((n) => ativo(pathname, n.href));
+  useEffect(() => {
+    if (!aberto) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setAbertoEm(null);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [aberto]);
+  return (
+    <div className="sticky top-0 z-40 lg:hidden">
+      <div className="flex h-14 items-center gap-2.5 border-b border-line bg-surface/90 px-4 backdrop-blur-md">
+        <Link href="/" className="flex min-w-0 items-center gap-2.5">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent font-display text-[14px] font-bold text-accent-ink">R</span>
+          <span className="truncate font-display text-[16px] font-semibold">Rumo 2027</span>
+        </Link>
+        <button
+          type="button"
+          onClick={() => setAberto((v) => !v)}
+          aria-expanded={aberto}
+          aria-controls="menu-mobile"
+          className="ml-auto flex h-9 items-center gap-2 rounded-full border border-line-strong bg-surface px-3.5 text-[13.5px] font-medium text-ink"
+        >
+          {aberto ? <IconX size={16} /> : <span aria-hidden className="flex w-4 flex-col gap-[3px]"><span className="h-0.5 rounded bg-current" /><span className="h-0.5 rounded bg-current" /><span className="h-0.5 rounded bg-current" /></span>}
+          <span className="max-w-[9.5rem] truncate">{aberto ? "Fechar" : atual?.rotulo ?? "Menu"}</span>
+        </button>
+      </div>
+      {aberto && (
+        <>
+          <div className="fixed inset-0 top-14 bg-black/25 backdrop-blur-[2px]" onClick={() => setAberto(false)} aria-hidden />
+          <nav id="menu-mobile" aria-label="Principal" className="menu-entrada absolute inset-x-0 top-14 grid max-h-[calc(100dvh-3.5rem)] grid-cols-2 gap-1.5 overflow-y-auto border-b border-line bg-surface p-3 shadow-pop">
+            {NAV.map(({ href, rotulo, icone: Icone }) => (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setAberto(false)}
+                aria-current={ativo(pathname, href) ? "page" : undefined}
+                className={cx(
+                  "flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2 text-[14px] font-medium leading-tight",
+                  ativo(pathname, href) ? "bg-accent-soft text-accent-text" : "bg-surface-2 text-ink-2",
+                )}
+              >
+                <Icone size={17} />
+                <span className="min-w-0">{rotulo}</span>
+              </Link>
+            ))}
+          </nav>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -86,27 +143,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Topo (mobile) */}
-      <div className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur lg:hidden">
-        <div className="flex items-center gap-2.5 px-4 pt-3">
-          <span className="grid size-8 place-items-center rounded-lg bg-accent font-display text-[14px] font-bold text-accent-ink">R</span>
-          <span className="font-display text-[16px] font-semibold">Rumo 2027</span>
-        </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none]" aria-label="Principal">
-          {NAV.map(({ href, rotulo }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={ativo(pathname, href) ? "page" : undefined}
-              className={cx(
-                "flex h-8 shrink-0 items-center rounded-full px-3 text-[13px] font-medium",
-                ativo(pathname, href) ? "bg-accent text-accent-ink" : "bg-surface-2 text-ink-2",
-              )}
-            >
-              {rotulo}
-            </Link>
-          ))}
-        </nav>
-      </div>
+      <TopoMobile pathname={pathname} />
 
       <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 md:px-8 md:pt-9">{children}</main>
     </div>

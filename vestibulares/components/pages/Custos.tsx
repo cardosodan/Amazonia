@@ -91,7 +91,7 @@ export function Custos() {
           <div className="p-5"><Vazio titulo="Nenhum vestibular acompanhado" /></div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-[13.5px]">
+            <table className="tabela-cards w-full min-w-[720px] text-[13.5px]">
               <thead className="bg-surface-2 text-left text-[12px] text-ink-3">
                 <tr>
                   <th className="px-5 py-2.5 font-medium">Vestibular</th>
@@ -106,11 +106,11 @@ export function Custos() {
                 {linhas.map(({ a, e, c, proxProva }) => (
                   <tr key={a.exameId} className="border-t border-line">
                     <td className="px-5 py-2.5"><Link href={`/vestibulares/?id=${a.exameId}`} className="font-medium hover:underline">{e?.nome ?? a.exameId}</Link><p className="text-[12px] text-ink-3">{a.viagem.cidade || "—"}</p></td>
-                    <td className="px-2 py-2.5 text-ink-2">{proxProva ? `${dataCurta(proxProva.data)}${proxProva.confirmada ? "" : " (est.)"}` : "—"}</td>
-                    <td className="px-2 py-2.5 text-right">{a.taxa != null ? dinheiro(a.taxa) : e?.moeda && e.moeda !== "BRL" && e.taxa ? <span className="text-ink-3">≈ {dinheiro(e.taxa, e.moeda)}</span> : "—"}</td>
-                    <td className="px-2 py-2.5 text-right">{c.viagem ? dinheiro(c.viagem) : "—"}</td>
-                    <td className="px-2 py-2.5 text-right font-semibold">{dinheiro(c.total)}</td>
-                    <td className="px-5 py-2.5 text-right">
+                    <td data-label="Próxima prova" data-full className="px-2 py-2.5 text-ink-2">{proxProva ? `${dataCurta(proxProva.data)}${proxProva.confirmada ? "" : " (est.)"}` : "—"}</td>
+                    <td data-label="Taxa" className="px-2 py-2.5 text-right">{a.taxa != null ? dinheiro(a.taxa) : e?.moeda && e.moeda !== "BRL" && e.taxa ? <span className="text-ink-3">≈ {dinheiro(e.taxa, e.moeda)}</span> : "—"}</td>
+                    <td data-label="Viagem" className="px-2 py-2.5 text-right">{c.viagem ? dinheiro(c.viagem) : "—"}</td>
+                    <td data-label="Total" className="px-2 py-2.5 text-right font-semibold">{dinheiro(c.total)}</td>
+                    <td data-label="Situação" className="px-5 py-2.5 text-right">
                       {c.total === 0 ? <Badge>sem custo</Badge> : (a.taxaPaga || !c.taxa) && (a.viagem.pago || !c.viagem) ? <Badge tom="sucesso">pago</Badge> : <Badge tom="alerta">pendente</Badge>}
                     </td>
                   </tr>

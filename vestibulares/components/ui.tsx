@@ -16,12 +16,12 @@ export function Card({ children, className, padded = true }: { children: ReactNo
 
 export function CardHeader({ titulo, sub, acao }: { titulo: ReactNode; sub?: ReactNode; acao?: ReactNode }) {
   return (
-    <div className="mb-4 flex items-start justify-between gap-3">
-      <div className="min-w-0">
+    <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+      <div className="min-w-0 flex-1 basis-56">
         <h2 className="font-display text-[17px] font-semibold text-ink">{titulo}</h2>
         {sub && <p className="mt-0.5 text-[13px] text-ink-3">{sub}</p>}
       </div>
-      {acao && <div className="shrink-0">{acao}</div>}
+      {acao && <div className="max-w-full">{acao}</div>}
     </div>
   );
 }
@@ -34,7 +34,7 @@ export function PageHeader({ titulo, sub, acao, kicker }: { titulo: ReactNode; s
         <h1 className="font-display text-[28px] font-semibold leading-tight text-ink md:text-[32px]">{titulo}</h1>
         {sub && <p className="mt-1.5 max-w-2xl text-[15px] text-ink-2">{sub}</p>}
       </div>
-      {acao && <div className="flex shrink-0 flex-wrap gap-2">{acao}</div>}
+      {acao && <div className="flex max-w-full flex-wrap gap-2 md:shrink-0">{acao}</div>}
     </header>
   );
 }
@@ -183,7 +183,7 @@ export function Vazio({ titulo, texto, acao, icone }: { titulo: ReactNode; texto
 
 export function Segmented<T extends string>({ valor, opcoes, onChange, className }: { valor: T; opcoes: { valor: T; rotulo: ReactNode }[]; onChange: (v: T) => void; className?: string }) {
   return (
-    <div role="tablist" className={cx("inline-flex rounded-xl border border-line bg-surface-2 p-0.5", className)}>
+    <div role="tablist" className={cx("inline-flex max-w-full flex-wrap rounded-xl border border-line bg-surface-2 p-0.5", className)}>
       {opcoes.map((o) => (
         <button
           key={o.valor}
@@ -192,7 +192,7 @@ export function Segmented<T extends string>({ valor, opcoes, onChange, className
           type="button"
           onClick={() => onChange(o.valor)}
           className={cx(
-            "h-8 rounded-[10px] px-3 text-[13px] font-medium transition",
+            "min-h-8 flex-auto rounded-[10px] px-3 py-1 text-[13px] font-medium transition",
             valor === o.valor ? "bg-surface text-ink shadow-card" : "text-ink-3 hover:text-ink",
           )}
         >
