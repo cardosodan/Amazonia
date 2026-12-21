@@ -153,6 +153,21 @@ export const OLIMPIADAS: Olimpiada[] = [
     dica: "Não vale para os seus cursos na Unicamp.",
   },
   {
+    id: "obgp", sigla: "OBGP", nome: "Olimpíada Brasileira de Geopolítica", area: "humanas",
+    site: "https://www.seletaeducacao.com.br/obgp", quemInscreve: "Individual pela internet (paga) ou pela escola (escola pública não paga)",
+    janelas: [{ ciclo: "Edição 2027.1", fim: "2027-03-10", confirmada: true, obs: "Prova on-line em 17/03/2027, resultado em 24/03. R$ 29 na inscrição individual até 24/01." }],
+    provas: "2027.1: prova on-line em 17/03/2027.",
+    sobre: "Organizada pela Seleta Educação, com prova on-line. Tem mais de uma edição por ano.",
+    dica: "Já valeu nas vagas olímpicas da Unesp (2026, Geografia em Ourinhos) e da UFC (2027). Não aparece nas listas para engenharia e computação.",
+  },
+  {
+    id: "obs", sigla: "OBS", nome: "Olimpíada Brasileira de Sociologia", area: "humanas",
+    site: "https://olimpiadadesociologia.com.br", quemInscreve: "Equipes de 3 alunos, pela plataforma Olimpo (IFCE)",
+    janelas: est("2026-03-12"),
+    sobre: "Primeira edição em 2026, para 8º e 9º ano e ensino médio, em equipes de três.",
+    dica: "A UFC aceita nas vagas olímpicas de 2027 (60 a 200 pontos, de menção honrosa a ouro), por exemplo em Ciências do Mar. Não aparece nas listas para engenharia e computação.",
+  },
+  {
     id: "obl", sigla: "OBL", nome: "Olimpíada Brasileira de Linguística", area: "humanas",
     quemInscreve: "Confira no regulamento",
     janelas: [],
