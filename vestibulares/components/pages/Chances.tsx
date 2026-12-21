@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ENEM_UNICAMP, FONTE_ENEM_UNICAMP, MANUAL_ENEM_UNICAMP } from "@/data/enemUnicamp";
-import { ENEM_USP, FONTE_ENEM_USP_2025, FONTE_ENEM_USP_2026, MODALIDADES_USP, POSICAO_USP, RESOLUCAO_ENEM_USP_2027, type ModalidadeUsp } from "@/data/enemUsp";
+import { ENEM_USP, FONTE_ENEM_USP_2025, FONTE_ENEM_USP_2026, FONTE_ENEM_USP_2026_C3, MODALIDADES_USP, POSICAO_USP, RESOLUCAO_ENEM_USP_2027, type ModalidadeUsp } from "@/data/enemUsp";
 import { INSTITUICOES, temBolsa, type Instituicao } from "@/data/instituicoes";
 import { mediaEnem, notasDoSisu } from "@/lib/dominio";
 import { cursoDoSite } from "@/lib/cursos";
@@ -323,12 +323,16 @@ function EnemUsp({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
   const completas = notasCompletas(notas);
   const linhas = ENEM_USP.map((c) => {
     const corte = c.c2026[pos];
+    const corte3 = c.c2026c3[pos];
     const sua = notaPonderada(notas, c.pesos);
-    const margem = sua != null && corte != null ? sua - corte : null;
+    const margem1 = sua != null && corte != null ? sua - corte : null;
+    // a chance e a ordem usam a 3ª chamada (a última chamada regular de 2026)
+    const ref = corte3 ?? corte;
+    const margem = sua != null && ref != null ? sua - ref : null;
     const v = [notas.ling, notas.hum, notas.nat, notas.mat, notas.red];
     const faltas = completas ? c.minimos.flatMap((m, i) => (v[i]! < m ? [`${AREAS_NOTAS[i].curto} mín. ${m}`] : [])) : [];
-    return { ...c, corte, ant: c.c2025?.[pos] ?? null, sua, margem, ok: faltas.length === 0, faltas, ch: chance(margem) };
-  }).sort((a, b) => (completas ? porFolga(a, b) : (a.corte ?? Infinity) - (b.corte ?? Infinity)));
+    return { ...c, corte, corte3, ant: c.c2025?.[pos] ?? null, sua, margem1, margem, ok: faltas.length === 0, faltas, ch: chance(margem) };
+  }).sort((a, b) => (completas ? porFolga(a, b) : ((a.corte3 ?? a.corte) ?? Infinity) - ((b.corte3 ?? b.corte) ?? Infinity)));
   const info = MODALIDADES_USP.find((m) => m.id === mod)!;
 
   return (
@@ -341,14 +345,16 @@ function EnemUsp({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
         {mod !== "AC" && !publica && " Pelo seu perfil (sem ensino médio todo em escola pública), sua modalidade é a Ampla."}
       </p>
       <div className="overflow-x-auto">
-        <table className="tabela-cards w-full min-w-[820px] text-[13.5px]">
+        <table className="tabela-cards w-full min-w-[960px] text-[13.5px]">
           <thead>
             <tr className="text-left text-[12px] text-ink-3">
               <th className="py-2 pr-3 font-medium">Curso</th>
               <th className="px-2 py-2 text-right font-medium">1ª chamada 2026</th>
+              <th className="px-2 py-2 text-right font-medium">3ª chamada 2026</th>
               <th className="px-2 py-2 text-right font-medium">7ª chamada 2025</th>
               <th className="px-2 py-2 text-right font-medium">Sua nota</th>
-              <th className="px-2 py-2 text-right font-medium">Margem</th>
+              <th className="px-2 py-2 text-right font-medium">Margem na 1ª</th>
+              <th className="px-2 py-2 text-right font-medium">Margem na 3ª</th>
               <th className="py-2 pl-2 font-medium">Chance</th>
             </tr>
           </thead>
@@ -356,12 +362,14 @@ function EnemUsp({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
             {linhas.map((l) => (
               <tr key={l.codigoUsp} className="border-t border-line align-top">
                 <td className="py-2 pr-3 text-ink">{l.curso}<span className="block text-[11.5px] text-ink-3">{l.unidade} · {l.turno}</span><span className="block text-[11.5px] text-ink-3">Pesos: {["LC", "CH", "CN", "MT", "Red"].map((r, i) => `${r} ${String(l.pesos[i]).replace(".", ",")}`).join(" · ")}</span></td>
-                <td data-label="2026 · 1ª" className="tnum px-2 py-2 text-right font-semibold">{l.corte != null ? numero(l.corte, 2) : "—"}</td>
+                <td data-label="2026 · 1ª" className="tnum px-2 py-2 text-right">{l.corte != null ? numero(l.corte, 2) : "—"}</td>
+                <td data-label="2026 · 3ª" className="tnum px-2 py-2 text-right font-semibold">{l.corte3 != null ? numero(l.corte3, 2) : "—"}</td>
                 <td data-label="2025 · 7ª" className="tnum px-2 py-2 text-right text-ink-2">{l.ant != null ? numero(l.ant, 2) : "—"}</td>
                 <td data-label="Sua nota" className="tnum px-2 py-2 text-right">{l.sua != null ? numero(l.sua, 2) : "—"}</td>
-                <td data-label="Margem" className={cx("tnum px-2 py-2 text-right", l.margem == null ? "" : l.margem >= 0 ? "text-success" : "text-danger")}>{l.margem != null ? `${l.margem >= 0 ? "+" : ""}${numero(l.margem, 1)}` : "—"}</td>
+                <td data-label="Margem 1ª" className={cx("tnum px-2 py-2 text-right", l.margem1 == null ? "" : l.margem1 >= 0 ? "text-success" : "text-danger")}>{l.margem1 != null ? `${l.margem1 >= 0 ? "+" : ""}${numero(l.margem1, 1)}` : "—"}</td>
+                <td data-label="Margem 3ª" className={cx("tnum px-2 py-2 text-right", l.margem == null ? "" : l.margem >= 0 ? "text-success" : "text-danger")}>{l.margem != null ? `${l.margem >= 0 ? "+" : ""}${numero(l.margem, 1)}` : "—"}</td>
                 <td data-label="Chance" className="py-2 pl-2">
-                  {l.corte == null ? <Badge>Sem chamado</Badge> : !l.ok ? <Badge tom="perigo">Abaixo do mínimo</Badge> : <Badge tom={l.ch.tom}>{l.ch.rotulo}</Badge>}
+                  {(l.corte3 ?? l.corte) == null ? <Badge>Sem chamado</Badge> : !l.ok ? <Badge tom="perigo">Abaixo do mínimo</Badge> : <Badge tom={l.ch.tom}>{l.ch.rotulo}</Badge>}
                   {!l.ok && <span className="block text-[11.5px] text-danger">{l.faltas.join(", ")}</span>}
                 </td>
               </tr>
@@ -371,9 +379,10 @@ function EnemUsp({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
       </div>
       <p className="mt-3 text-[12px] leading-relaxed text-ink-3">
         Ponto final mínimo de quem foi chamado para matrícula, nos PDFs oficiais da Fuvest:{" "}
-        <a href={FONTE_ENEM_USP_2026} target="_blank" rel="noopener noreferrer" className="text-accent-text underline">1ª chamada 2026</a> e{" "}
-        <a href={FONTE_ENEM_USP_2025} target="_blank" rel="noopener noreferrer" className="text-accent-text underline">7ª chamada 2025</a>.
-        A 1ª chamada é a nota mais alta; ela cai nas chamadas seguintes.{" "}
+        <a href={FONTE_ENEM_USP_2026} target="_blank" rel="noopener noreferrer" className="text-accent-text underline">1ª</a> e{" "}
+        <a href={FONTE_ENEM_USP_2026_C3} target="_blank" rel="noopener noreferrer" className="text-accent-text underline">3ª chamadas de 2026</a> e{" "}
+        <a href={FONTE_ENEM_USP_2025} target="_blank" rel="noopener noreferrer" className="text-accent-text underline">7ª chamada de 2025</a>.
+        A nota cai a cada chamada. A chance e a ordem usam a 3ª chamada de 2026, a última chamada regular; a lista de espera pode descer mais (em 2025 houve 7 chamadas).{" "}
         Sua nota é a média ponderada com os pesos e as notas mínimas de cada curso do Anexo II da{" "}
         <a href={RESOLUCAO_ENEM_USP_2027} target="_blank" rel="noopener noreferrer" className="text-accent-text underline">resolução do Enem-USP 2027</a>.
         As notas de corte são de anos anteriores, que podem ter usado pesos um pouco diferentes: trate a margem como estimativa.
