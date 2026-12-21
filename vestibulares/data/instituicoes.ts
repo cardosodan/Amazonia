@@ -104,6 +104,28 @@ export const INSTITUICOES: Instituicao[] = [
     site: "https://lsb.edu.br", exames: ["link"],
   },
   {
+    id: "salvadorarena", nome: "Faculdade Engenheiro Salvador Arena", sigla: "Salvador Arena", tipo: "privada", cidade: "São Bernardo do Campo", uf: "SP", regiao: "Sudeste",
+    ingresso: ["Processo seletivo próprio (Vunesp)"], custo: 0,
+    cursos: ["Eng. de Computação", "Eng. de Controle e Automação", "Eng. de Alimentos"],
+    destaque: "Faculdade privada 100% gratuita, mantida pela Fundação Salvador Arena, com cursos no grupo de excelência do MEC. Cerca de 40 vagas por curso a cada semestre.",
+    bolsas: "Ensino gratuito para todos os alunos.",
+    site: "https://www.faculdadesalvadorarena.org.br", exames: ["salvadorarena"],
+  },
+  {
+    id: "pucminas", nome: "PUC Minas", sigla: "PUC Minas", tipo: "privada", cidade: "Belo Horizonte", uf: "MG", regiao: "Sudeste",
+    ingresso: ["Vestibular próprio", "Enem", "ProUni", "Fies"], custo: 3,
+    cursos: ["Ciência da Computação", "Eng. de Software", "Engenharias"],
+    destaque: "Grande oferta de engenharias e computação em BH.",
+    site: "https://www.pucminas.br",
+  },
+  {
+    id: "puccamp", nome: "PUC-Campinas", sigla: "PUC-Campinas", tipo: "privada", cidade: "Campinas", uf: "SP", regiao: "Sudeste",
+    ingresso: ["Vestibular próprio", "Enem", "ProUni", "Fies"], custo: 3,
+    cursos: ["Ciência da Computação", "Eng. de Computação", "Engenharias"],
+    destaque: "Campinas é polo de tecnologia, perto da Unicamp e de centros de pesquisa.",
+    site: "https://www.puc-campinas.edu.br",
+  },
+  {
     id: "fgv-emap", nome: "FGV EMAp (Escola de Matemática Aplicada)", sigla: "FGV", tipo: "privada", cidade: "Rio de Janeiro", uf: "RJ", regiao: "Sudeste",
     ingresso: ["Vestibular próprio", "Enem", "Olimpíadas"], custo: 4,
     cursos: ["Ciência de Dados e Inteligência Artificial", "Matemática Aplicada"],
