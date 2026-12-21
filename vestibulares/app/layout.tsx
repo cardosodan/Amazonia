@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { Shell } from "@/components/Shell";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], weight: ["500", "600", "700"] });
+// Fontes incluídas no projeto (subconjunto latin, licença OFL) para o build não depender da rede.
+const inter = localFont({ src: "./fonts/Inter-latin.woff2", variable: "--font-inter", weight: "100 900", display: "swap" });
+const bricolage = localFont({ src: "./fonts/BricolageGrotesque-latin.woff2", variable: "--font-bricolage", weight: "500 700", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Rumo 2027 · Central de vestibulares", template: "%s · Rumo 2027" },

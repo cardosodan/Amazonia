@@ -1,0 +1,3 @@
+Inter (Rasmus Andersson) e Bricolage Grotesque (Mathieu Triay) são distribuídas
+sob a SIL Open Font License 1.1: https://openfontlicense.org
+Arquivos obtidos do Google Fonts (subconjunto latin).
