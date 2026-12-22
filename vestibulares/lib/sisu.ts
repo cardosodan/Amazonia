@@ -1,3 +1,4 @@
+import { ACESSO_ENEM_UNB } from "@/data/unb";
 import { CURSOS_SITE, cursoDoSite } from "./cursos";
 import { campusNoSite } from "./locais";
 import type { NotasEnem } from "./types";
@@ -28,6 +29,10 @@ export interface CursoOficial {
   h: Record<string, LinhaHist>;
   ult: number | null;
   m?: LinhaMod[];
+  /** Sisu 2027, do termo de adesão da universidade: vagas [total, 1º semestre, 2º semestre, ampla]. */
+  v27?: [number | null, number | null, number | null, number | null];
+  /** Corte de outra seleção da mesma universidade, para cursos que ainda não têm corte recente no Sisu. */
+  ref?: { valor: number; nome: string };
 }
 
 export interface BaseSisu {
@@ -35,6 +40,8 @@ export interface BaseSisu {
   fonte: string;
   anos: number[];
   mods: string[];
+  /** Universidades com pesos, mínimos e vagas de 2027 já conferidos no termo de adesão. */
+  termos27?: string[];
   cursos: CursoOficial[];
 }
 
@@ -121,10 +128,20 @@ export function carregarBase(): Promise<BaseSisu> {
       // Os dados completos ficam no arquivo; o site mostra só os oito cursos,
       // nas capitais, em SP e no RJ, ou nas universidades muito conhecidas.
       const cursos: CursoOficial[] = [];
+      const ultimo = b.anos[b.anos.length - 1];
       for (const c of b.cursos) {
         if (!campusNoSite(c.ies, c.cidade, c.uf)) continue;
         const k = cursoDoSite(c.curso, c.grau, c.ies);
-        if (k) cursos.push({ ...c, area: k });
+        if (!k) continue;
+        // Volta (ou estreia) no Sisu em 2027: cortes de anos atrás não valem mais como referência.
+        const semCorte = !!c.v27 && c.ult !== ultimo;
+        const ae = semCorte ? ACESSO_ENEM_UNB.find((x) => x.sisuId === c.id) : undefined;
+        cursos.push({
+          ...c,
+          area: k,
+          ...(semCorte ? { h: {}, ult: null, m: undefined } : {}),
+          ...(ae ? { ref: ae.refSisu ?? { valor: ae.corte, nome: "Acesso Enem 2026" } } : {}),
+        });
       }
       return { ...b, cursos };
     });

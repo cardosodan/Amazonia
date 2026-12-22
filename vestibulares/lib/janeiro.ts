@@ -2,7 +2,8 @@ import { EXAMES } from "@/data/exames";
 import type { AppState, TipoEvento } from "./types";
 
 /**
- * Datas do ingresso em 2027, para quem fez o Enem 2026: Enem-USP, resultado do
+ * Datas do ingresso em 2027, para quem fez o Enem 2026: Enem-USP, Unesp-Enem,
+ * PSS Enem da UFPR, Unifap, resultado do
  * Enem, Sisu 2027, ProUni 2027/1 e Acesso Enem da UnB. Alimentam o quadro "Janeiro decisivo", o
  * calendário e os avisos. As inscrições vêm de `janelas` (data/exames.ts).
  */
@@ -36,6 +37,21 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
       { ...base, id: "j27-usp-taxa", tipo: "pagamento", titulo: "Último dia para pagar a taxa", data: "2027-01-11" },
       { ...base, id: "j27-usp-res", tipo: "resultado", titulo: "1ª chamada", data: "2027-01-26" },
     );
+  }
+  for (const [exame, chave, nome, inst, taxa, res] of [
+    ["unifap-enem", "j27-unifap", "Unifap 2027 (Enem)", "unifap", null, null],
+    ["unesp-enem", "j27-unesp", "Unesp-Enem 2027", "unesp", "2027-01-15", "2027-01-27"],
+    ["pss-enem-ufpr", "j27-ufpr", "PSS Enem UFPR 2027", "ufpr", null, "2027-01-26"],
+  ] as const) {
+    const j = janela(exame, "Ingresso 2027");
+    if (!j) continue;
+    const base = { exameId: chave, exameNome: nome, confirmada: j.confirmada, url: `/inscricoes/?f=${inst}` };
+    out.push(
+      { ...base, id: `${chave}-ini`, tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: j.ini! },
+      { ...base, id: `${chave}-fim`, tipo: "inscricao-fim", titulo: "Fim das inscrições", data: j.fim },
+    );
+    if (taxa) out.push({ ...base, id: `${chave}-taxa`, tipo: "pagamento", titulo: "Último dia para pagar a taxa", data: taxa });
+    if (res) out.push({ ...base, id: `${chave}-res`, tipo: "resultado", titulo: chave === "j27-ufpr" ? "Resultado preliminar" : "1ª chamada", data: res });
   }
   out.push({ id: "j27-enem-res", exameId: "j27-enem", exameNome: "Enem 2026", tipo: "resultado", titulo: "Resultado do Enem 2026", data: RESULTADO_ENEM, confirmada: true, url: "/chances/" });
   const sisu = janela("sisu", "Sisu 2027");

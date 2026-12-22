@@ -173,10 +173,10 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   },
   {
     id: "unesp", nome: "Unesp", sigla: "Unesp", tipo: "estadual", cidade: "Vários campi", uf: "SP", regiao: "Sudeste",
-    ingresso: ["Vestibular Vunesp"], custo: 0,
+    ingresso: ["Vestibular Vunesp", "Unesp-Enem"], custo: 0,
     cursos: ["Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Muitos campi no interior de SP, com custo de vida bem menor que na capital.",
-    site: "https://www.unesp.br", exames: ["unesp"],
+    site: "https://www.unesp.br", exames: ["unesp-enem", "unesp"],
   },
   {
     id: "fatec", nome: "Fatec (Centro Paula Souza)", sigla: "Fatec", tipo: "estadual", cidade: "Dezenas de cidades", uf: "SP", regiao: "Sudeste",
@@ -216,10 +216,10 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   },
   {
     id: "utfpr", nome: "UTFPR", sigla: "UTFPR", tipo: "federal", cidade: "Curitiba e mais 12 campi", uf: "PR", regiao: "Sul",
-    ingresso: ["Sisu", "Vestibular próprio"], custo: 0,
+    ingresso: ["Sisu", "MaisENEM", "Vestibular próprio"], custo: 0,
     cursos: ["Eng. de Computação", "Eng. de Software", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Universidade tecnológica com o maior número de cursos de tecnologia no Sisu.",
-    site: "https://www.utfpr.edu.br", exames: ["sisu"], sisu: ["UTFPR"],
+    site: "https://www.utfpr.edu.br", exames: ["sisu", "maisenem-utfpr"], sisu: ["UTFPR"],
   },
   {
     id: "ufscar", nome: "UFSCar", sigla: "UFSCar", tipo: "federal", cidade: "São Carlos / Sorocaba", uf: "SP", regiao: "Sudeste",
@@ -282,10 +282,10 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   },
   {
     id: "ufpr", nome: "Universidade Federal do Paraná", sigla: "UFPR", tipo: "federal", cidade: "Curitiba", uf: "PR", regiao: "Sul",
-    ingresso: ["Sisu", "Vestibular próprio"], custo: 0,
+    ingresso: ["Sisu", "PSS Enem", "Vestibular próprio"], custo: 0,
     cursos: ["Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção", "Eng. de Software (Jandaia do Sul)"],
     destaque: "Setor de Tecnologia tradicional em Curitiba, polo de software do Sul.",
-    site: "https://www.ufpr.br", exames: ["sisu"], sisu: ["UFPR"],
+    site: "https://www.ufpr.br", exames: ["pss-enem-ufpr", "sisu"], sisu: ["UFPR"],
   },
   {
     id: "uff", nome: "Universidade Federal Fluminense", sigla: "UFF", tipo: "federal", cidade: "Niterói", uf: "RJ", regiao: "Sudeste",
@@ -406,6 +406,13 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     cursos: ["Ciência da Computação", "Sistemas de Informação", "Eng. de Computação", "Eng. Civil", "Eng. Elétrica", "Eng. Mecânica", "Eng. de Produção (Abaetetuba/Capanema)"],
     destaque: "Não usa o Sisu: tem processo seletivo próprio com a nota do Enem, e a inscrição fecha em novembro, antes de sair a nota. Confira no edital os cursos e as vagas de cada ano.",
     site: "https://ufpa.br", exames: ["ufpa"],
+  },
+  {
+    id: "unifap", nome: "Universidade Federal do Amapá", sigla: "Unifap", tipo: "federal", cidade: "Macapá", uf: "AP", regiao: "Norte",
+    ingresso: ["Processo seletivo próprio (nota do Enem)"], custo: 0,
+    cursos: ["Ciência da Computação", "Eng. Civil", "Eng. Elétrica"],
+    destaque: "Não oferta estes cursos no Sisu desde 2023: tem processo seletivo próprio e gratuito com a nota do Enem, e a inscrição fecha em dezembro.",
+    site: "https://www.unifap.br", exames: ["unifap-enem"],
   },
   {
     id: "ufs", nome: "Universidade Federal de Sergipe", sigla: "UFS", tipo: "federal", cidade: "São Cristóvão (Grande Aracaju)", uf: "SE", regiao: "Nordeste",

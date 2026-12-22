@@ -29,6 +29,14 @@ function passos(): Passo[] {
   const prouni = janela("prouni", "ProUni 2027/1");
   const out: Passo[] = [];
   if (usp) out.push({ titulo: "Enem-USP: inscrição fecha", ini: usp.fim, nota: "Usa a nota do Enem 2026", confirmada: usp.confirmada, href: "/inscricoes/?f=usp" });
+  for (const [exame, titulo, nota] of [
+    ["unifap-enem", "Unifap: inscrição fecha", "Grátis, pela nota do Enem"],
+    ["unesp-enem", "Unesp-Enem: inscrição fecha", "Não gasta o Sisu"],
+    ["pss-enem-ufpr", "UFPR (PSS Enem): inscrição fecha", "Grátis, não gasta o Sisu"],
+  ]) {
+    const j = janela(exame, "Ingresso 2027");
+    if (j && j.fim >= hojeISO()) out.push({ titulo, ini: j.fim, nota, confirmada: j.confirmada, href: "/chances/?aba=fora" });
+  }
   out.push({ titulo: "Resultado do Enem 2026", ini: RESULTADO_ENEM, nota: "Previsão do Inep", confirmada: true, href: "/chances/" });
   if (sisu) out.push({ titulo: "Inscrições do Sisu 2027", ini: sisu.ini!, fim: sisu.fim, nota: "Até 2 opções de curso", confirmada: sisu.confirmada, href: "/sisu/" });
   if (prouni) out.push({ titulo: "Inscrições do ProUni 2027/1", ini: prouni.ini!, fim: prouni.fim, nota: "Bolsas nas particulares", confirmada: prouni.confirmada, href: "/prouni/" });

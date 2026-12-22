@@ -9,6 +9,12 @@ import { atualizar } from "@/lib/store";
 import type { AppState, NotasEnem } from "@/lib/types";
 import { Aviso, Card, CardHeader, Field, NumberInput, Segmented } from "./ui";
 
+/** "Ciências da Natureza" não cabe em três colunas no celular: lá vira só "Natureza". */
+function RotuloArea({ nome }: { nome: string }) {
+  const curto = nome.replace(/^Ciências (da )?/, "");
+  return curto === nome ? <>{nome}</> : <><span className="sm:hidden">{curto}</span><span className="max-sm:hidden">{nome}</span></>;
+}
+
 /**
  * Notas do Enem usadas nos simuladores. Quatro jeitos de informar: a nota
  * oficial, a quantidade de acertos (estimada pela TRI), o último ou o melhor
@@ -44,13 +50,13 @@ export function NotasCard({ estado, notas }: { estado: AppState; notas: NotasEne
       {(fonte === "ultimo" || fonte === "melhor") && !temSim && (
         <div className="mb-3"><Aviso tom="alerta">Você ainda não registrou simulados Enem completos. Registre em Simulados ou digite as notas.</Aviso></div>
       )}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-3 gap-x-2.5 gap-y-3 sm:gap-3 lg:grid-cols-6">
         {AREAS_NOTAS.map((a) => {
           if (porAcertos && a.chave !== "red") {
             const k = a.chave;
             const est = notaPorAcertos(k, estado.sisu.acertos[k]);
             return (
-              <Field key={k} label={a.rotulo} hint={est ? <>≈ nota <b className="tnum text-ink">{numero(est.nota, 0)}</b> <span className="tnum">({numero(est.min, 0)}–{numero(est.max, 0)})</span></> : "acertos, de 0 a 45"}>
+              <Field key={k} label={<RotuloArea nome={a.rotulo} />} hint={est ? <>≈ nota <b className="tnum text-ink">{numero(est.nota, 0)}</b> <span className="tnum">({numero(est.min, 0)}–{numero(est.max, 0)})</span></> : "acertos, de 0 a 45"}>
                 <NumberInput
                   value={estado.sisu.acertos[k]}
                   min={0}
@@ -63,7 +69,7 @@ export function NotasCard({ estado, notas }: { estado: AppState; notas: NotasEne
             );
           }
           return (
-            <Field key={a.chave} label={a.rotulo} hint={porAcertos ? "nota de 0 a 1000" : undefined}>
+            <Field key={a.chave} label={<RotuloArea nome={a.rotulo} />} hint={porAcertos ? "nota de 0 a 1000" : undefined}>
               <NumberInput
                 value={porAcertos ? estado.sisu.notas.red : notas[a.chave]}
                 min={0}

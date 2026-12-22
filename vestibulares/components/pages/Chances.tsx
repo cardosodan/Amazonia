@@ -19,11 +19,12 @@ import type { AppState, NotasEnem } from "@/lib/types";
 import { IconCopy, IconExternal, IconStar } from "../icons";
 import { avisar } from "../Toasts";
 import { copiar } from "@/lib/compartilhar";
+import { ForaDoSisu } from "../ForaDoSisu";
 import { UnB } from "../UnB";
 import { NotasCard } from "../NotasCard";
-import { Aviso, Badge, Button, Card, CardHeader, Carregando, Chip, cx, LinkButton, NumberInput, PageHeader, Segmented, Stat } from "../ui";
+import { Aviso, Badge, Button, Card, CardHeader, Carregando, Chip, cx, LinkButton, NumberInput, PageHeader, Segmented, Select, Stat } from "../ui";
 
-type Aba = "publicas" | "sp" | "prouni";
+type Aba = "publicas" | "fora" | "sp" | "prouni";
 
 /**
  * Universidades públicas de ponta (siglas do Sisu): as 50 públicas mais bem
@@ -34,7 +35,8 @@ const RUF_POR_SISU = new Map<string, number>();
 for (const r of RUF_2025) for (const s of (r.id === "usp" ? [] : INSTITUICOES.find((i) => i.id === r.id)?.sisu ?? [])) RUF_POR_SISU.set(s, r.publica);
 const TOP_SISU = [...RUF_POR_SISU.keys()];
 
-function abaInicial(inst: string | null): Aba {
+function abaInicial(inst: string | null, aba: string | null): Aba {
+  if (aba === "fora" || aba === "sp" || aba === "prouni") return aba;
   if (!inst) return "publicas";
   if (inst === "unicamp" || inst === "usp") return "sp";
   const i = INSTITUICOES.find((x) => x.id === inst);
@@ -45,7 +47,7 @@ export function Chances() {
   const estado = useEstado();
   const params = useSearchParams();
   const inst = params.get("inst");
-  const [aba, setAba] = useState<Aba>(() => abaInicial(inst));
+  const [aba, setAba] = useState<Aba>(() => abaInicial(inst, params.get("aba")));
   const [base, setBase] = useState<BaseSisu | null>(null);
   const [erro, setErro] = useState(false);
 
@@ -69,12 +71,14 @@ export function Chances() {
         onChange={setAba}
         opcoes={[
           { valor: "publicas", rotulo: "Federais e estaduais (Sisu)" },
+          { valor: "fora", rotulo: "Sem gastar o Sisu" },
           { valor: "sp", rotulo: "Unicamp e USP" },
           { valor: "prouni", rotulo: "ProUni nas particulares" },
         ]}
       />
 
       {aba === "publicas" && (erro ? <Aviso tom="perigo">Não foi possível carregar a base do Sisu. Recarregue a página.</Aviso> : base ? <Publicas base={base} notas={notas} foco={inst} /> : <Carregando />)}
+      {aba === "fora" && <ForaDoSisu notas={notas} irPara={setAba} />}
       {aba === "sp" && <SaoPaulo estado={estado} notas={notas} />}
       {aba === "prouni" && <ProuniTops estado={estado} notas={notas} />}
     </>
@@ -92,6 +96,8 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
   const [area, setArea] = useState<string>("todas");
   const [abertas, setAbertas] = useState<Set<string>>(() => new Set(focoSisu ?? []));
   const [soFoco, setSoFoco] = useState(!!focoSisu);
+  /** Quantas universidades aparecem de cada vez. */
+  const [limite, setLimite] = useState(15);
   /** Só a UnB na tela: os totais e a legenda do Sisu não valem para ela. */
   const soUnB = soFoco && foco === "unb";
   const completas = notasCompletas(notas);
@@ -200,7 +206,11 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
             {escopo === "top" && <> &ldquo;De ponta&rdquo; = as 50 públicas mais bem colocadas no <a href={FONTE_RUF} target="_blank" rel="noopener noreferrer" className="underline">RUF 2025</a> que tinham algum dos seus cursos no Sisu {ult}. RUF #n = posição entre as públicas.</>}
           </p>}
         </div>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <Select aria-label="Curso" className="mt-3 md:hidden" value={area} onChange={(e) => setArea(e.target.value)}>
+          <option value="todas">Todos os cursos</option>
+          {Object.entries(AREAS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </Select>
+        <div className="mt-3 flex flex-wrap gap-2 max-md:hidden">
           <Chip ativo={area === "todas"} onClick={() => setArea("todas")}>Todos os cursos</Chip>
           {Object.entries(AREAS).map(([k, v]) => <Chip key={k} ativo={area === k} onClick={() => setArea(k)}>{v}</Chip>)}
         </div>
@@ -209,7 +219,7 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
       {(!soFoco || soUnB) && <UnB notas={notas} area={area} aberta={foco === "unb"} />}
 
       <ul className="space-y-3">
-        {unis.map((u) => {
+        {unis.slice(0, limite).map((u) => {
           const aberta = abertas.has(u.ies);
           const cortes = u.linhas.map((l) => l.corte).filter((x): x is number => x != null);
           return (
@@ -293,6 +303,11 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
           );
         })}
       </ul>
+      {unis.length > limite && (
+        <div className="flex justify-center">
+          <Button onClick={() => setLimite((n) => n + 15)}>Mostrar mais ({unis.length - limite} restantes)</Button>
+        </div>
+      )}
     </div>
   );
 }

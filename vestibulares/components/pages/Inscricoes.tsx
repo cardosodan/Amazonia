@@ -76,6 +76,9 @@ function montarBlocos(estado: AppState): Bloco[] {
 
 type Filtro = "todas" | "abertas" | "breve";
 
+/** Quantos quadros aparecem de cada vez. */
+const PAGINA = 24;
+
 export function Inscricoes() {
   const estado = useEstado();
   const router = useRouter();
@@ -85,6 +88,7 @@ export function Inscricoes() {
   const [filtro, setFiltro] = useState<Filtro>("todas");
   const [grupo, setGrupo] = useState<Grupo | "bolsa" | "aqui" | "todos">("todos");
   const [busca, setBusca] = useState("");
+  const [pagina, setPagina] = useState({ filtro: "", n: PAGINA });
 
   const abrir = useCallback((id: string | null) => {
     router.replace(id ? `${pathname}?f=${encodeURIComponent(id)}` : pathname, { scroll: false });
@@ -103,6 +107,9 @@ export function Inscricoes() {
       (grupo === "todos" || (grupo === "aqui" ? b.exames.some((e) => e.prova === "manaus" || e.prova === "online" || e.ingresso.some((i) => /enem/i.test(i))) : grupo === "bolsa" ? !!b.inst && seloInstituicao(b.inst).rotulo === "Bolsa" : b.grupo === grupo)) &&
       (!q || normalizar(`${b.sigla} ${b.nome} ${b.local} ${b.exames.map((e) => e.nome).join(" ")} ${b.inst?.cursos.join(" ") ?? ""}`).includes(q)))
     .sort((a, b) => a.sit.ordem - b.sit.ordem || (a.sit.janela?.ini ?? a.sit.janela?.fim ?? "9").localeCompare(b.sit.janela?.ini ?? b.sit.janela?.fim ?? "9") || a.sigla.localeCompare(b.sigla));
+  // mudou o filtro: volta para a primeira página
+  const chave = `${filtro}|${grupo}|${busca}`;
+  const limite = pagina.filtro === chave ? pagina.n : PAGINA;
   const aberto = blocos.find((b) => b.id === selecionado) ?? null;
 
   return (
@@ -161,8 +168,13 @@ export function Inscricoes() {
         <Vazio titulo="Nada com esse filtro" texto="Tente outro filtro ou limpe a busca." />
       ) : (
         <ul key={`${filtro}-${lista.length}`} className="cascata grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-          {lista.map((b) => <Quadro key={b.id} b={b} acompanhado={b.exames.some((e) => estado.acompanhamentos[e.id] && (b.grupo === "nacional" || !NACIONAIS.includes(e.id)))} onClick={() => abrir(b.id)} />)}
+          {lista.slice(0, limite).map((b) => <Quadro key={b.id} b={b} acompanhado={b.exames.some((e) => estado.acompanhamentos[e.id] && (b.grupo === "nacional" || !NACIONAIS.includes(e.id)))} onClick={() => abrir(b.id)} />)}
         </ul>
+      )}
+      {lista.length > limite && (
+        <div className="mt-4 flex justify-center">
+          <Button onClick={() => setPagina({ filtro: chave, n: limite + PAGINA })}>Mostrar mais ({lista.length - limite} restantes)</Button>
+        </div>
       )}
 
       <Painel aberto={!!aberto} onFechar={() => abrir(null)} titulo={aberto ? aberto.nome : ""}>

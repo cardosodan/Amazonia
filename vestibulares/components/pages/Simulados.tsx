@@ -223,7 +223,8 @@ function CompararCurso({ estado, sims }: { estado: AppState; sims: Simulado[] })
   if (!cursos.length) return null;
 
   const c = cursos.find((x) => String(x.id) === escolhido) ?? cursos[0];
-  const corte = corteAC(c);
+  const corte = corteAC(c) ?? c.ref?.valor ?? null;
+  const nomeCorte = c.ref ? c.ref.nome : `Corte ${c.ult ?? ""}`;
   const notas = sims.map((s) => notaPonderada(s.enem!, c.pesos));
   const validas = notas.filter((x): x is number => x != null);
   const ultima = validas.length ? validas[validas.length - 1] : null;
@@ -246,7 +247,7 @@ function CompararCurso({ estado, sims }: { estado: AppState; sims: Simulado[] })
       </Field>
       <div className="grid grid-cols-3 gap-3">
         <Stat rotulo="Sua última nota" valor={ultima != null ? numero(ultima, 1) : "—"} detalhe="com os pesos" />
-        <Stat rotulo={`Corte ${c.ult ?? ""}`} valor={corte != null ? numero(corte, 1) : "—"} />
+        <Stat rotulo={nomeCorte} valor={corte != null ? numero(corte, 1) : "—"} />
         <Stat rotulo={falta != null && falta >= 0 ? "Folga" : "Faltam"} valor={falta != null ? numero(Math.abs(falta), 1) : "—"} detalhe="pontos" tom={falta != null && falta >= 0 ? "acento" : undefined} />
       </div>
       {validas.length > 0 && (
@@ -255,7 +256,7 @@ function CompararCurso({ estado, sims }: { estado: AppState; sims: Simulado[] })
             rotulosX={sims.map((s) => dataCurta(s.data))}
             series={[
               { nome: "Sua nota", cor: "var(--series-1)", valores: notas },
-              { nome: `Corte ${c.ult ?? ""}`, cor: "var(--series-2)", valores: sims.map(() => corte) },
+              { nome: nomeCorte, cor: "var(--series-2)", valores: sims.map(() => corte) },
             ]}
             altura={220}
             rotuloAcessivel={`Sua nota com os pesos de ${c.curso} na ${c.ies} em cada simulado, comparada com a nota de corte`}

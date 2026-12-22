@@ -64,7 +64,8 @@ export function Sisu() {
     return base.cursos.map((c) => {
       const corte = corteAC(c);
       const sua = notaPonderada(notas, c.pesos);
-      const margem = sua != null && corte != null ? sua - corte : null;
+      const alvo = corte ?? c.ref?.valor ?? null;
+      const margem = sua != null && alvo != null ? sua - alvo : null;
       return { c, corte, sua, margem, conc: concorrenciaAC(c), tend: tendencia(c), ch: chance(margem), min: atendeMinimos(notas, c) };
     });
   }, [base, notas]);
@@ -75,7 +76,7 @@ export function Sisu() {
     const q = normalizar(busca);
     const termos = q.split(/\s+/).filter(Boolean);
     const out = linhas.filter(({ c, margem }) => {
-      if (atuais && c.ult !== ultimoAno) return false;
+      if (atuais && c.ult !== ultimoAno && !c.v27) return false;
       if (areas.length && !areas.includes(c.area)) return false;
       if (regioes.length && !regioes.includes(c.reg)) return false;
       if (uf && c.uf !== uf) return false;
@@ -212,6 +213,11 @@ export function Sisu() {
             <span className="shrink-0">{filtradas.length.toLocaleString("pt-BR")} {filtradas.length === 1 ? "curso" : "cursos"}</span>
             <span>Nota de corte = ampla concorrência, chamada regular {ultimoAno}</span>
           </div>
+          {!!base.termos27?.length && (
+            <p className="mb-3 px-1 text-[12.5px] leading-relaxed text-ink-3">
+              Pesos, mínimos e vagas já de <b>2027</b>, conferidos no termo de adesão: {base.termos27.map((s) => ({ UNB: "UnB", UFPEL: "UFPel" })[s] ?? s).join(", ")}. As outras ainda mostram {ultimoAno}, até o MEC publicar a planilha de 2027.
+            </p>
+          )}
 
           {filtradas.length === 0 ? (
             <Vazio titulo="Nenhum curso com esses filtros" texto="Tente remover algum filtro ou buscar outro termo." />
@@ -300,15 +306,16 @@ function LinhaCurso({ l, fav, onFav, onAbrir, temNotas, ano, media }: { l: Linha
           </p>
           <p className="truncate text-[12.5px] text-ink-3">
             {c.cidade} – {c.uf} · {c.turno} · {c.grau === "Tecnológico" ? "Tecnólogo" : c.grau}
-            {c.ult !== ano && <span className="text-warn"> · último Sisu: {c.ult}</span>}
+            {c.ult != null && c.ult !== ano && <span className="text-warn"> · último Sisu: {c.ult}</span>}
           </p>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             <Pesos p={c.pesos} />
+            {c.ult == null && <span className="text-[12px] text-warn">Novo no Sisu 2027{c.v27?.[3] != null && `: ${c.v27[3]} ${c.v27[3] === 1 ? "vaga" : "vagas"} de ampla`}</span>}
             {l.sua != null && media != null && <span className="tnum text-[12px] font-semibold text-accent-text">pesos: {l.sua >= media ? "+" : ""}{numero(l.sua - media, 1)}</span>}
           </div>
         </div>
         <div className="grid grid-cols-4 gap-3 text-right md:w-[400px]">
-          <div><p className="text-[11px] text-ink-3">Corte {c.ult}</p><p className="tnum text-[14px] font-semibold text-ink">{fmtNota(l.corte)}</p></div>
+          <div><p className="text-[11px] text-ink-3" title={c.ref?.nome}>{c.ult ? `Corte ${c.ult}` : c.ref ? "Ref. 2026" : "Corte"}</p><p className="tnum text-[14px] font-semibold text-ink">{fmtNota(l.corte ?? c.ref?.valor ?? null)}</p></div>
           <div><p className="text-[11px] text-ink-3">Sua nota</p><p className="tnum text-[14px] font-semibold text-ink">{fmtNota(l.sua)}</p></div>
           <div>
             <p className="text-[11px] text-ink-3">Margem</p>
@@ -368,9 +375,12 @@ function QuantoFalta({ falta, pesos, notas, corte }: { falta: number; pesos: num
 function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: BaseSisu; notas: NotasEnem; fav: boolean; onFav: () => void }) {
   const anos = base.anos.filter((a) => c.h[String(a)]);
   const sua = notaPonderada(notas, c.pesos);
-  const corte = corteAC(c);
+  const corte = corteAC(c) ?? c.ref?.valor ?? null;
   const margem = sua != null && corte != null ? sua - corte : null;
   const ch = chance(margem);
+  const ac26 = c.h["2026"]?.[2];
+  const ac27 = c.v27?.[3];
+  const menosVagas = ac26 != null && ac27 != null && ac27 < ac26;
   const t = tendencia(c);
   const minimos = atendeMinimos(notas, c);
   const somaPesos = c.pesos.reduce((s, p) => s + p, 0);
@@ -392,11 +402,20 @@ function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: B
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat rotulo={`Corte AC ${c.ult ?? ""}`} valor={fmtNota(corte)} />
+        <Stat rotulo={c.ult ? `Corte AC ${c.ult}` : c.ref ? `Corte do ${c.ref.nome}` : "Corte AC"} valor={fmtNota(corte)} />
         <Stat rotulo="Sua nota ponderada" valor={fmtNota(sua)} />
         <Stat rotulo="Margem" valor={margem != null ? `${margem > 0 ? "+" : ""}${numero(margem, 1)}` : "—"} detalhe={margem != null ? <Badge tom={ch.tom}>Chance {ch.rotulo.toLowerCase()}</Badge> : "digite suas notas"} />
         <Stat rotulo="Candidatos por vaga (AC)" valor={concorrenciaAC(c) != null ? numero(concorrenciaAC(c), 1) : "—"} />
       </div>
+
+      {c.v27 && c.v27[0] != null && (
+        <Aviso tom={menosVagas || !c.ult ? "alerta" : "info"}>
+          <b>Sisu 2027:</b> {c.v27[0]} vagas{ac27 != null ? `, ${ac27} de ampla concorrência` : ""}{c.v27[1] && c.v27[2] ? ` (${c.v27[1]} no 1º semestre e ${c.v27[2]} no 2º)` : ""}.
+          {menosVagas && ` Em 2026 eram ${ac26} de ampla: com menos vagas, o corte pode subir.`}
+          {!c.ult && c.ref && ` Este curso não estava no Sisu 2026. A referência é o corte do ${c.ref.nome}${c.ref.nome.startsWith("Sisu") ? ", quando as engenharias do câmpus tinham entrada única e a redação pesava menos" : ", a seleção própria da universidade com os mesmos pesos"}. Com poucas vagas de ampla, o corte do Sisu tende a ser mais alto.`}
+          {!c.ult && !c.ref && " Este curso não estava no Sisu 2026, então ainda não tem nota de corte."}
+        </Aviso>
+      )}
 
       {!minimos.ok && (
         <Aviso tom="perigo" icone={<IconAlert size={16} />}>Atenção: suas notas não atingem os mínimos deste curso ({minimos.faltas.join(", ")}). Mesmo acima do corte, a inscrição seria indeferida.</Aviso>
@@ -442,7 +461,7 @@ function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: B
 
       {margem != null && margem < 0 && <QuantoFalta falta={-margem} pesos={c.pesos} notas={notas} corte={corte} />}
 
-      <section className="rounded-2xl border border-line bg-surface p-4">
+      {anos.length > 0 && <section className="rounded-2xl border border-line bg-surface p-4">
         <h3 className="font-display text-[15px] font-semibold">Nota de corte da ampla concorrência, {anos[0]}–{anos[anos.length - 1]}</h3>
         {t && (
           <p className="mt-0.5 text-[13px] text-ink-3">
@@ -493,7 +512,7 @@ function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: B
           </table>
         </div>
         <p className="mt-2 text-[12px] text-ink-3">Até 2023 havia duas edições por ano. Aqui aparece só a 1ª, que é a principal. A partir de 2024 a edição passou a ser única.</p>
-      </section>
+      </section>}
 
       {c.m && c.m.length > 0 && (
         <section className="rounded-2xl border border-line bg-surface p-4">
@@ -638,7 +657,7 @@ function CaixaOpcao({ l, n, temNotas, onAbrir, parciais }: { l: Linha | null; n:
             <span className="block text-[12.5px] text-ink-3">{l.c.cidade} – {l.c.uf} · {l.c.turno}</span>
           </button>
           <div className="mt-auto flex flex-wrap items-center gap-2 pt-3 text-[13px]">
-            <span className="tnum text-ink-2">Corte {fmtNota(l.corte)}</span>
+            <span className="tnum text-ink-2">{l.c.ref ? l.c.ref.nome : "Corte"} {fmtNota(l.corte ?? l.c.ref?.valor ?? null)}</span>
             {temNotas && <span className="tnum text-ink-2">· Sua nota {fmtNota(l.sua)}</span>}
             {temNotas && <Badge tom={l.ch.tom}>{l.ch.rotulo}{l.margem != null ? ` (${l.margem > 0 ? "+" : ""}${numero(l.margem, 1)})` : ""}</Badge>}
             <button type="button" onClick={() => definirOpcao(l.c.id, n)} className="ml-auto text-[12.5px] text-ink-3 hover:text-danger">Tirar</button>
@@ -712,7 +731,7 @@ function Favoritos({ linhas, anos, onAbrir, onFav, temNotas, opcoes }: { linhas:
                   <button type="button" onClick={() => onFav(l.c.id)} className="text-warn" aria-label="Remover da lista"><IconStar size={15} filled /></button>
                   <button type="button" onClick={() => onAbrir(l.c)} className="min-w-0 text-left">
                     <p className="font-semibold text-ink hover:underline"><span className="text-accent-text">{l.c.ies}</span> · {l.c.curso}</p>
-                    <p className="text-[12px] text-ink-3">{l.c.cidade} – {l.c.uf} · {l.c.turno}</p>
+                    <p className="text-[12px] text-ink-3">{l.c.cidade} – {l.c.uf} · {l.c.turno}{l.c.ref && ` · corte do ${l.c.ref.nome}: ${numero(l.c.ref.valor, 1)}`}</p>
                   </button>
                   <span className="ml-auto flex shrink-0 gap-1">
                     {([0, 1] as const).map((n) => {

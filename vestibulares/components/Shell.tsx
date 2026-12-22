@@ -126,9 +126,9 @@ function TopoMobile({ pathname }: { pathname: string }) {
   return (
     <div className="sticky top-0 z-40 bg-frame lg:hidden">
       <div className="flex h-14 items-center gap-2.5 bg-frame/90 px-3.5 text-frame-ink backdrop-blur-md">
-        <Link href="/" className="flex min-w-0 items-center gap-2.5">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <Marca />
-          <span className="truncate font-display text-[17px] font-extrabold">Rumo 2027</span>
+          <span className="whitespace-nowrap font-display text-[17px] font-extrabold">Rumo 2027</span>
         </Link>
         <button
           type="button"
@@ -143,7 +143,7 @@ function TopoMobile({ pathname }: { pathname: string }) {
           onClick={() => setAberto((v) => !v)}
           aria-expanded={aberto}
           aria-controls="menu-mobile"
-          className="flex h-9 items-center gap-2 rounded-full bg-white/10 px-3.5 text-[13.5px] font-medium text-frame-ink transition active:scale-95"
+          className="flex h-9 min-w-0 items-center gap-2 rounded-full bg-white/10 px-3.5 text-[13.5px] font-medium text-frame-ink transition active:scale-95"
         >
           {aberto ? <IconX size={16} /> : <span aria-hidden className="flex w-4 flex-col gap-[3px]"><span className="h-0.5 rounded bg-current" /><span className="h-0.5 rounded bg-current" /><span className="h-0.5 rounded bg-current" /></span>}
           <span className="max-w-[9.5rem] truncate">{aberto ? "Fechar" : atual?.rotulo ?? "Menu"}</span>

@@ -92,6 +92,14 @@ function diasEntre(de: string, ate: string) {
 }
 
 /** Status em que a inscrição já foi feita. */
+/** Eventos de janeiro (lib/janeiro.ts) → vestibular do catálogo, para parar de avisar depois que você se inscreve. */
+const JANEIRO_PARA_EXAME: Record<string, string> = {
+  "j27-usp": "enem-usp",
+  "j27-unb": "acesso-enem-unb",
+  "j27-unesp": "unesp-enem",
+  "j27-ufpr": "pss-enem-ufpr",
+  "j27-unifap": "unifap-enem",
+};
 const JA_INSCRITO = ["inscrito", "pago", "prova-feita", "aprovado", "espera"];
 
 /** Todos os compromissos futuros (de hoje em diante) do que você acompanha. */
@@ -138,7 +146,7 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
               oque: "a inscrição",
               inscricao: true,
               par: parDoEvento.get(`${ev.exameId}:${ev.id}`),
-              feito: JA_INSCRITO.includes(estado.acompanhamentos[{ "j27-usp": "enem-usp", "j27-unb": "acesso-enem-unb" }[ev.exameId] ?? ev.exameId]?.status ?? ""),
+              feito: JA_INSCRITO.includes(estado.acompanhamentos[JANEIRO_PARA_EXAME[ev.exameId] ?? ev.exameId]?.status ?? ""),
             }
           : undefined,
       },

@@ -1,0 +1,140 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { ENEM_USP } from "@/data/enemUsp";
+import { EXAMES } from "@/data/exames";
+import { FORA_DO_SISU, type ProcessoFora } from "@/data/foraSisu";
+import { CURSOS_SITE } from "@/lib/cursos";
+import { dataCurta, diasAte, hojeISO, numero } from "@/lib/format";
+import { notaPonderada, notasCompletas } from "@/lib/sisu";
+import type { NotasEnem } from "@/lib/types";
+import { linhasUnB } from "./UnB";
+import { Aviso, Badge, Card, cx, LinkButton } from "./ui";
+
+function prazo(exame: string, ciclo: string) {
+  const j = EXAMES.find((e) => e.id === exame)?.janelas?.find((x) => x.ciclo === ciclo);
+  if (!j) return null;
+  const hoje = hojeISO();
+  const d = diasAte(j.fim);
+  const aberta = (j.ini ?? j.fim) <= hoje && j.fim >= hoje;
+  return {
+    j, aberta, encerrada: j.fim < hoje,
+    texto: j.fim < hoje ? "Encerrada" : !aberta ? `Abre em ${dataCurta(j.ini!)}${j.confirmada ? "" : " (estimado)"}` : d === 0 ? "Fecha hoje" : d === 1 ? "Fecha amanhã" : `Até ${dataCurta(j.fim)} · ${d} dias`,
+    urgente: aberta && d <= 3,
+  };
+}
+
+/** Aba "Sem gastar o Sisu": seleções das públicas pela nota do Enem com inscrição própria. */
+export function ForaDoSisu({ notas, irPara }: { notas: NotasEnem; irPara: (aba: "sp" | "publicas") => void }) {
+  const completas = notasCompletas(notas);
+  const usp = ENEM_USP.filter((c) => {
+    const sua = notaPonderada(notas, c.pesos);
+    const corte = c.c2026c3[0] ?? c.c2026[0];
+    return sua != null && corte != null && sua >= corte;
+  }).length;
+  const unb = linhasUnB(notas);
+  const unbPassa = unb.filter((l) => (l.margem ?? -1) >= 0).length;
+  const unb2 = unb.filter((l) => l.na2).length;
+  const [ids] = useState(() =>
+    [...FORA_DO_SISU].sort((a, b) => {
+      const [x, y] = [prazo(a.exame, a.ciclo), prazo(b.exame, b.ciclo)];
+      return Number(!a.aceita2026) - Number(!b.aceita2026) || Number(x?.encerrada) - Number(y?.encerrada) || (x?.j.fim ?? "9").localeCompare(y?.j.fim ?? "9");
+    }));
+  return (
+    <div className="space-y-4">
+      <Aviso tom="info">
+        Estas universidades têm inscrição própria pela nota do Enem. Você pode se inscrever em todas e ainda usar as suas 2 opções do Sisu. Só não dá para ficar matriculado em duas públicas ao mesmo tempo: se passar em mais de uma, escolha.
+      </Aviso>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Resumo
+          sigla="USP" titulo="Enem-USP 2027" p={prazo("enem-usp", "Ingresso 2027")}
+          texto="1.500 vagas, 684 de ampla concorrência. Só vale o Enem 2026. Taxa de R$ 50, paga até 11/01. 1ª chamada em 26/01."
+          selo={completas ? (usp ? `Passa em ${usp} de ${ENEM_USP.length}` : "Ainda não passa") : null} bom={usp > 0}
+          acao={() => irPara("sp")} site="https://www.fuvest.br/enem-usp/"
+        />
+        <Resumo
+          sigla="UnB" titulo="Acesso Enem 2027" p={prazo("acesso-enem-unb", "Ingresso 2027/2")}
+          texto="Grátis e online, com vagas só no 2º semestre. O edital de 2027 ainda não saiu: as datas repetem as de 2026."
+          selo={completas ? (unbPassa ? `Passa em ${unbPassa} de ${unb.length}` : "Ainda não passa") : null} extra={unb2 ? `+${unb2} na 2ª chamada` : undefined} bom={unbPassa > 0}
+          acao={() => irPara("publicas")} site="https://www.cebraspe.org.br/vestibulares/"
+        />
+      </div>
+      {ids.map((p) => <Processo key={p.exame} p={p} notas={notas} />)}
+      <p className="text-[12.5px] leading-relaxed text-ink-3">
+        O ProUni também não usa as opções do Sisu: veja a aba <b>ProUni nas particulares</b>. Datas e regras podem mudar por retificação. Confirme no site oficial antes de se inscrever. Todos os prazos também estão em <Link href="/inscricoes/" className="text-accent-text underline">Inscrições</Link>.
+      </p>
+    </div>
+  );
+}
+
+function Resumo({ sigla, titulo, p, texto, selo, extra, bom, acao, site }: { sigla: string; titulo: string; p: ReturnType<typeof prazo>; texto: string; selo: string | null; extra?: string; bom: boolean; acao: () => void; site: string }) {
+  return (
+    <Card className="flex flex-col">
+      <Topo sigla={sigla} titulo={titulo} p={p} />
+      <p className="mt-2 text-[13.5px] leading-relaxed text-ink-2">{texto}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {selo && <Badge tom={bom ? "sucesso" : "neutro"}>{selo} (corte 2026)</Badge>}
+        {extra && <Badge tom="alerta">{extra}</Badge>}
+      </div>
+      <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+        <button type="button" onClick={acao} className="inline-flex h-10 items-center rounded-full bg-ink px-4 text-[14px] font-semibold text-surface transition active:scale-[0.97]">Ver cursos e cortes</button>
+        <LinkButton href={site}>Site oficial</LinkButton>
+      </div>
+    </Card>
+  );
+}
+
+function Topo({ sigla, titulo, p }: { sigla: string; titulo: string; p: ReturnType<typeof prazo> }) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
+      <h3 className="min-w-0">
+        <span className="font-display block text-[20px] font-bold leading-tight text-ink">{sigla}</span>
+        <span className="block text-[13px] text-ink-3">{titulo}</span>
+      </h3>
+      {p && <Badge tom={p.encerrada ? "neutro" : p.urgente ? "perigo" : p.aberta ? "sucesso" : "alerta"}>{p.texto}</Badge>}
+    </div>
+  );
+}
+
+function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
+  const pr = prazo(p.exame, p.ciclo);
+  const sua = p.aceita2026 ? notaPonderada(notas, p.pesos) : null;
+  return (
+    <Card className={cx(pr?.encerrada && "opacity-70")}>
+      <Topo sigla={p.sigla} titulo={p.titulo} p={pr} />
+      {!p.aceita2026 && <div className="mt-3"><Aviso tom="alerta">{p.aviso}</Aviso></div>}
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 text-[13px] sm:grid-cols-4">
+        <div><dt className="text-[12px] text-ink-3">{sua != null ? "Sua nota aqui" : "Enem aceito"}</dt><dd className={cx("tnum text-ink", sua != null ? "font-display text-[20px] font-bold leading-tight" : "font-medium")}>{sua != null ? numero(sua, 1) : p.enem}</dd></div>
+        <div><dt className="text-[12px] text-ink-3">Taxa</dt><dd className="font-medium text-ink">{p.taxa}</dd></div>
+        {sua != null && <div><dt className="text-[12px] text-ink-3">Enem aceito</dt><dd className="font-medium text-ink">{p.enem}</dd></div>}
+        <div><dt className="text-[12px] text-ink-3">Resultado</dt><dd className="font-medium text-ink">{p.resultado}</dd></div>
+      </dl>
+      {!p.aceita2026 && <p className="mt-3 border-t border-line pt-3 text-[13px] text-ink-2"><b>Cursos:</b> {p.cursos.map((c) => `${CURSOS_SITE[c.chave]} (${c.onde})`).join("; ")}.</p>}
+      {p.aceita2026 && <ul className="mt-3 divide-y divide-line border-y border-line text-[13.5px]">
+        {p.cursos.map((c) => {
+          const m = sua != null && c.ref ? sua - c.ref.valor : null;
+          return (
+            <li key={c.curso} className="flex items-start justify-between gap-3 py-2">
+              <span className="min-w-0">
+                <span className="font-medium text-ink">{CURSOS_SITE[c.chave]}</span>
+                <span className="block text-[12.5px] text-ink-3">{c.onde}{c.vagas ? ` · ${c.vagas} vagas${c.ac ? `, ${c.ac} de ampla` : ""}` : ""}</span>
+              </span>
+              {c.ref && (
+                <span className="tnum shrink-0 text-right text-[12.5px] text-ink-3">
+                  {c.ref.nome}: <b className="text-ink">{numero(c.ref.valor, 1)}</b>
+                  {m != null && <span className={cx("block font-semibold", m >= 0 ? "text-success" : "text-danger")}>{m >= 0 ? "+" : ""}{numero(m, 1)}</span>}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>}
+      <p className="mt-3 text-[12.5px] leading-relaxed text-ink-3">{p.regra} {p.aceita2026 && p.aviso}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        {!pr?.encerrada && <LinkButton href={p.inscricao} variante={p.aceita2026 ? "primario" : undefined}>{p.aceita2026 ? "Fazer a inscrição" : "Site oficial"}</LinkButton>}
+        <a href={p.fonte.url} target="_blank" rel="noopener noreferrer" className="text-[12.5px] text-accent-text underline">Fonte: {p.fonte.rotulo}</a>
+      </div>
+    </Card>
+  );
+}
