@@ -47,9 +47,12 @@ export interface ProcessoFora {
   aceita2026: boolean;
   resultado: string;
   aviso?: string;
+  /** O que os cortes de referência significam, quando não há margem calculada. */
+  notaCortes?: string;
   cursos: CursoFora[];
   inscricao: string;
   fonte: { rotulo: string; url: string };
+  fonteCortes?: { rotulo: string; url: string };
 }
 
 export const FORA_DO_SISU: ProcessoFora[] = [
@@ -108,20 +111,37 @@ export const FORA_DO_SISU: ProcessoFora[] = [
   },
   {
     exame: "maisenem-utfpr", ciclo: "Ingresso 2027", inst: "utfpr", sigla: "UTFPR", titulo: "MaisENEM UTFPR 2027/1",
-    pesos: [1, 1, 1, 1, 1], regra: "Média com pesos por curso. Quem fez o vestibular da UTFPR passa na frente de quem usa o Enem.",
+    // Pesos: Anexo II(B) do Edital 65/2026, iguais nos 8 cursos. Cortes: menor nota
+    // dos chamados na ampla, na 1ª chamada de 2026/2 (ou 2025/2, se não houve o curso).
+    pesos: [1, 1, 2, 4, 1], regra: "Matemática vale 4, Natureza vale 2 e as outras valem 1.",
     taxa: "R$ 10 (pagar até 18/01)", enem: "2012 a 2025", aceita2026: false, resultado: "15/02/2027",
-    aviso: "O Enem 2026 não vale aqui. Só serve para quem fez um Enem de 2012 a 2025 já tendo concluído o ensino médio até aquele ano. Guarde para o ano que vem.",
+    aviso: "O Enem 2026 não vale aqui. E só vale um Enem feito no ano em que você terminou o ensino médio ou depois: quem terminou em 2026 não pode usar o de 2025 nem os anteriores (item 4.3 do edital).",
+    notaCortes: "Menor nota chamada na ampla concorrência nas últimas edições. Desta vez deve ser mais difícil: quase todos os cursos têm só 1 vaga de ampla, e quem fez o vestibular da UTFPR passa na frente de quem usa o Enem.",
     cursos: [
-      { curso: "Ciência da Computação", chave: "cc", onde: "Medianeira e Santa Helena", vagas: 7 },
-      { curso: "Engenharia de Computação", chave: "eng-computacao", onde: "Pato Branco", vagas: 2 },
-      { curso: "Engenharia de Software", chave: "software", onde: "Dois Vizinhos", vagas: 2 },
-      { curso: "Sistemas de Informação", chave: "si", onde: "Francisco Beltrão e Londrina", vagas: 4 },
-      { curso: "Engenharia de Produção", chave: "producao", onde: "Londrina e Medianeira", vagas: 4 },
-      { curso: "Engenharia Civil", chave: "civil", onde: "Apucarana, Campo Mourão, Guarapuava, Pato Branco e Toledo", vagas: 18 },
-      { curso: "Engenharia Elétrica", chave: "eletrica", onde: "Apucarana, Cornélio Procópio, Medianeira e Pato Branco", vagas: 8 },
-      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Cornélio Procópio, Guarapuava, Londrina e Pato Branco", vagas: 8 },
+      { curso: "Engenharia de Software", chave: "software", onde: "Dois Vizinhos · Noite", vagas: 2, ac: 1, ref: { valor: 636.23, nome: "2026/2" } },
+      { curso: "Sistemas de Informação", chave: "si", onde: "Londrina · Noite", vagas: 2, ac: 1, ref: { valor: 597.92, nome: "2025/2" } },
+      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Guarapuava · Manhã e tarde", vagas: 2, ac: 1, ref: { valor: 577.64, nome: "2026/2" } },
+      { curso: "Sistemas de Informação", chave: "si", onde: "Francisco Beltrão · Noite", vagas: 2, ac: 1, ref: { valor: 563.88, nome: "2026/2" } },
+      { curso: "Ciência da Computação", chave: "cc", onde: "Santa Helena · Manhã e tarde", vagas: 5, ac: 1, ref: { valor: 546.48, nome: "2026/2" } },
+      { curso: "Engenharia Civil", chave: "civil", onde: "Toledo · Manhã e tarde", vagas: 2, ac: 1, ref: { valor: 504.6, nome: "2026/2" } },
+      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Pato Branco · Manhã e tarde", vagas: 2, ac: 1, ref: { valor: 498.81, nome: "2026/2" } },
+      { curso: "Engenharia Elétrica", chave: "eletrica", onde: "Cornélio Procópio · Manhã e tarde", vagas: 2, ac: 1, ref: { valor: 487.53, nome: "2026/2" } },
+      { curso: "Engenharia Civil", chave: "civil", onde: "Pato Branco · Manhã e tarde", vagas: 2, ac: 1, ref: { valor: 477.36, nome: "2026/2" } },
+      { curso: "Engenharia Civil", chave: "civil", onde: "Apucarana · Manhã e tarde", vagas: 2, ac: 1, ref: { valor: 468.7, nome: "2025/2" } },
+      { curso: "Ciência da Computação", chave: "cc", onde: "Medianeira · Tarde", vagas: 2, ac: 1, ref: { valor: 468.44, nome: "2025/2" } },
+      { curso: "Engenharia Elétrica", chave: "eletrica", onde: "Apucarana · Tarde e noite", vagas: 2, ac: 1, ref: { valor: 468.32, nome: "2026/2" } },
+      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Cornélio Procópio · Manhã e tarde", vagas: 2, ac: 1, ref: { valor: 466.5, nome: "2025/2" } },
+      { curso: "Engenharia Civil", chave: "civil", onde: "Campo Mourão · Tarde e noite", vagas: 10, ac: 2, ref: { valor: 457.61, nome: "2026/2" } },
+      { curso: "Engenharia Civil", chave: "civil", onde: "Guarapuava · Manhã e tarde", vagas: 2, ac: 1, ref: { valor: 449.53, nome: "2025/2" } },
+      { curso: "Engenharia Elétrica", chave: "eletrica", onde: "Pato Branco · Manhã e tarde", vagas: 2, ac: 1, ref: { valor: 446.78, nome: "2026/2" } },
+      { curso: "Engenharia de Produção", chave: "producao", onde: "Medianeira · Manhã", vagas: 2, ac: 1, ref: { valor: 437.04, nome: "2026/2" } },
+      { curso: "Engenharia Elétrica", chave: "eletrica", onde: "Medianeira · Manhã", vagas: 2, ac: 1, ref: { valor: 431.41, nome: "2026/2" } },
+      { curso: "Engenharia de Computação", chave: "eng-computacao", onde: "Pato Branco · Tarde e noite", vagas: 2, ac: 1, ref: { valor: 410.93, nome: "2026/2" } },
+      { curso: "Engenharia de Produção", chave: "producao", onde: "Londrina · Tarde e noite", vagas: 2, ac: 1, ref: { valor: 392.62, nome: "2025/2" } },
+      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Londrina · Manhã e tarde", vagas: 2, ac: 1, ref: { valor: 164.98, nome: "2025/2" } },
     ],
     inscricao: "https://www.utfpr.edu.br/cursos/estudenautfpr/maisenem",
-    fonte: { rotulo: "resumo do Edital nº 65/2026", url: "https://www.pebsp.com/utfpr-oferece-258-vagas-em-80-ofertas-de-curso-em-3-formas-de-ingresso-dcs/" },
+    fonte: { rotulo: "Edital nº 65/2026", url: "https://sei.utfpr.edu.br/sei/publicacoes/controlador_publicacoes.php?acao=publicacao_visualizar&id_documento=6775706&id_orgao_publicacao=0" },
+    fonteCortes: { rotulo: "maiores e menores notas de 2026/2", url: "https://www.utfpr.edu.br/cursos/estudenautfpr/maisenem/edicoes/2026-2/estatisticas" },
   },
 ];

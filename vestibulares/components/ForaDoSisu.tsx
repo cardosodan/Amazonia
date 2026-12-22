@@ -125,9 +125,9 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
         {sua != null && <div><dt className="text-[12px] text-ink-3">Enem aceito</dt><dd className="font-medium text-ink">{p.enem}</dd></div>}
         <div><dt className="text-[12px] text-ink-3">Resultado</dt><dd className="font-medium text-ink">{p.resultado}</dd></div>
       </dl>
-      {!p.aceita2026 && <p className="mt-3 border-t border-line pt-3 text-[13px] text-ink-2"><b>Cursos:</b> {p.cursos.map((c) => `${CURSOS_SITE[c.chave]} (${c.onde})`).join("; ")}.</p>}
+      {p.notaCortes && <p className="mt-3 text-[13px] leading-relaxed text-ink-2"><b>Notas de corte.</b> {p.notaCortes}</p>}
       {p.cursos.some((c) => c.posicao) && <p className="mt-3 text-[13px] text-ink-2"><b>Notas estimadas</b> do último chamado em 2026 na ampla concorrência. A diferença é em relação à última chamada:</p>}
-      {p.aceita2026 && <ul className="mt-3 divide-y divide-line border-y border-line text-[13.5px]">
+      <ul className="mt-3 divide-y divide-line border-y border-line text-[13.5px]">
         {linhas.map(({ c, margem: m }) => {
           const ch = chance(m);
           return (
@@ -136,7 +136,6 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
               <span className="min-w-0">
                 <span className="font-medium text-ink">{CURSOS_SITE[c.chave]}</span>
                 <span className="block text-[12.5px] text-ink-3">{c.onde}{c.vagas ? ` · ${c.vagas} vagas${c.ac ? `, ${c.ac} de ampla` : ""}` : ""}</span>
-                <Pesos p={p.pesos} rotulo="Pesos" className="mt-1.5" />
                 {m != null && (
                   <span className="mt-1 flex flex-wrap gap-1.5">
                     <Badge tom={ch.tom}>{ch.rotulo}</Badge>
@@ -158,6 +157,7 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
                 </span>
               )}
               </div>
+              <Pesos p={p.pesos} rotulo="Pesos" className="mt-1.5" />
               {c.posicao && (
                 <p className="tnum mt-1 text-[12.5px] leading-relaxed text-ink-3">
                   Chamou do {c.posicao.geral[0]}º ao {c.posicao.geral[1]}º de {c.posicao.de}. Escola pública: até o {c.posicao.publica[1]}º{c.estimativa && <> (<b className="text-ink-2">~{c.estimativa.publica}</b>)</>}. Com PPI: até o {c.posicao.ppi[1]}º.
@@ -179,11 +179,12 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
             </li>
           );
         })}
-      </ul>}
+      </ul>
       <p className="mt-3 text-[12.5px] leading-relaxed text-ink-3">{p.regra} {p.aceita2026 && p.aviso}</p>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         {!pr?.encerrada && <LinkButton href={p.inscricao} variante={p.aceita2026 ? "primario" : undefined}>{p.aceita2026 ? "Fazer a inscrição" : "Site oficial"}</LinkButton>}
         <a href={p.fonte.url} target="_blank" rel="noopener noreferrer" className="text-[12.5px] text-accent-text underline">Fonte: {p.fonte.rotulo}</a>
+        {p.fonteCortes && <a href={p.fonteCortes.url} target="_blank" rel="noopener noreferrer" className="text-[12.5px] text-accent-text underline">Cortes: {p.fonteCortes.rotulo}</a>}
       </div>
     </Card>
   );

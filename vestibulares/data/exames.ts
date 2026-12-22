@@ -763,7 +763,7 @@ const EXAMES_TODOS: Exame[] = [
     quemPode: "Quem fez o Enem até o ano anterior ao da inscrição, já tendo concluído o ensino médio naquele ano.",
     periodo: [{ etapa: "Inscrições", quando: "dezembro – janeiro" }, { etapa: "1ª chamada", quando: "fevereiro" }],
     dicas: [
-      "Edição 2027/1: inscrições de 18/12/2026 a 15/01/2027, mas só vale o Enem de 2012 a 2025.",
+      "Edição 2027/1: inscrições de 18/12/2026 a 15/01/2027, mas só vale o Enem de 2012 a 2025, e feito no ano em que você terminou o ensino médio ou depois.",
       "Com o Enem 2026, conte com a próxima edição, se a regra continuar a mesma.",
     ],
     site: "https://www.utfpr.edu.br/cursos/estudenautfpr/maisenem",
