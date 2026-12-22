@@ -190,7 +190,6 @@ function Quadro({ b, acompanhado, onClick }: { b: Bloco; acompanhado: boolean; o
         <div className="flex items-start justify-between gap-2">
           <span className="font-display truncate text-[21px] font-extrabold leading-tight tracking-[-0.03em] text-ink">{b.sigla}</span>
           <span className="flex shrink-0 items-center gap-1">
-            {b.inst && rufDe(b.inst.id) && <span className="tnum whitespace-nowrap rounded-full bg-inv px-1.5 py-px text-[10.5px] font-semibold text-inv-ink" title="Posição entre as universidades públicas no RUF 2025">RUF #{rufDe(b.inst.id)!.publica}</span>}
             {acompanhado && <IconCheck size={15} className="text-accent" aria-label="Você acompanha" />}
           </span>
         </div>
@@ -209,6 +208,7 @@ function Quadro({ b, acompanhado, onClick }: { b: Bloco; acompanhado: boolean; o
         <span className="mt-auto flex items-center gap-1.5 pt-2.5">
           {b.inst ? (() => { const s = seloInstituicao(b.inst); return <Badge tom={s.tom} className="uppercase tracking-wide text-[10.5px]">{s.rotulo}</Badge>; })()
             : <span className="text-[11.5px] font-medium text-ink-3">{GRUPO_ROTULO[b.grupo]}</span>}
+          {b.inst && rufDe(b.inst.id) && <span className="tnum whitespace-nowrap rounded-full bg-inv px-2 py-0.5 text-[10.5px] font-semibold text-inv-ink" title="Posição entre as universidades públicas no RUF 2025">RUF #{rufDe(b.inst.id)!.publica}</span>}
         </span>
       </button>
     </li>
