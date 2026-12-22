@@ -247,7 +247,7 @@ export const FORA_DO_SISU: ProcessoFora[] = [
     pesos: null, regra: "Nota final = média do ensino médio (0 a 10) × 0,75 + redação do Enem (0 a 10) × 0,25. Uma redação 800 vale 2 pontos.",
     taxa: "Grátis", enem: "Qualquer edição desde 2009 (só a redação)", aceita2026: true, resultado: "05/02/2027",
     notaCortes: "É a nota do 10º colocado em 2026/2, em cursos com 9 ou 10 vagas (5 ou 6 de ampla). Naquela edição só contava o histórico, sem a redação. A lista anda depois das desistências.",
-    aviso: "A inscrição fecha em 25/01 às 23h59 de Brasília, depois de sair a nota do Enem 2026 (18/01). Precisa ter terminado o ensino médio até o dia da inscrição e anexar histórico e certificado de conclusão: boletim não serve. A cota de escola pública pede os três anos em escola pública.",
+    aviso: "A inscrição fecha em 25/01 às 23h59 de Brasília, depois de sair a nota do Enem 2026 (18/01). Precisa ter terminado o ensino médio até o dia da inscrição e anexar histórico e certificado de conclusão: boletim não serve. A cota de escola pública pede os três anos em escola pública: bolsa em escola particular não conta.",
     cursos: [
       { curso: "Análise e Desenvolvimento de Sistemas", chave: "ads", onde: "Joinville · Noturno", vagas: 10, ac: 6, chamadas: [{ nome: "10º em 2026/2", valor: 9.43 }] },
       { curso: "Ciência da Computação", chave: "cc", onde: "Joinville · Integral", vagas: 10, ac: 6, chamadas: [{ nome: "10º em 2026/2", valor: 9.14 }] },
