@@ -82,10 +82,10 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   },
   {
     id: "maua", nome: "Instituto Mauá de Tecnologia", sigla: "Mauá", tipo: "privada", cidade: "São Caetano do Sul", uf: "SP", regiao: "Sudeste",
-    ingresso: ["Vestibular próprio", "Enem", "Fies"], custo: 3,
+    ingresso: ["Vestibular próprio", "Enem", "ProUni", "Fies"], custo: 3,
     cursos: ["Eng. de Computação", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Muitos laboratórios e parcerias com a indústria.",
-    bolsas: "Bolsas sociais por renda e bolsas de excelência acadêmica para ingressantes pelo vestibular. Aceita Fies.",
+    bolsas: "Bolsas sociais por renda e bolsas de excelência acadêmica para ingressantes pelo vestibular ou pelo Enem. Entrou no ProUni em 2026/2, com 49 bolsas de 100%. Aceita Fies.",
     site: "https://maua.br", exames: ["maua"],
   },
   {

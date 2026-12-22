@@ -60,10 +60,15 @@ const ESTREIAS_SISU: Record<string, string> = {
   "1750681": "mesmo curso, em Campina Grande: 746,2",
 };
 
-/** Bolsas do ProUni em que só achamos o corte de cota, e o campus ainda não existia em 2025/1. */
+/** Bolsas do ProUni ainda sem corte da ampla publicado. */
 const SEM_CORTE_PROUNI: Record<string, string> = {
   "pu-fei-cc-sao-paulo-liberdade-noturno-100": "Campus novo no ProUni: em 2026 só saiu corte de cota. Para comparar, à tarde, no mesmo campus: 687",
 };
+
+/** Cortes de 2025 em que a cota de 2026 já passou da estimativa: a ampla de hoje deve estar pelo menos nesse valor. */
+const COTA_2026: Record<string, number> = { "pu-puc-sp-cc-sao-paulo-consolacao-matutino-100": 733 };
+
+const SEM_CORTE_MAUA = "A Mauá entrou no ProUni no meio de 2026, com 49 bolsas de 100% somando todos os cursos. O corte não foi publicado, e falta confirmar se ela continua em 2027";
 
 /** Selo do RUF: no Sisu, a posição é entre as públicas; no ProUni, entre todas as universidades. */
 function seloRuf(pos: number | undefined, semRanking: string): ItemPlano["selo"] {
@@ -96,14 +101,16 @@ export function itensProuni(media: number | null, atrasNaFila: boolean, bolsa: 1
   return CORTES_PROUNI.filter((c) => c.bolsa === bolsa).map((c) => {
     const margem = media != null && c.corte != null ? media - c.corte : null;
     // corte de 2025: desconta o quanto os cortes subiram de lá para cá
-    const desconto = (atrasNaFila ? FOLGA_FILA : 0) + (c.ano ? SUBIDA_DESDE_2025 : 0);
+    const cota = COTA_2026[c.id];
+    const subida = !c.ano || !c.corte ? 0 : cota ? cota - c.corte : SUBIDA_DESDE_2025;
+    const desconto = (atrasNaFila ? FOLGA_FILA : 0) + subida;
     return {
       id: c.id, sigla: c.sigla, curso: CURSOS_SITE[c.curso], area: c.curso,
       local: `${c.campus ? `${c.campus}, ` : ""}${c.cidade} – ${c.uf}`, uf: c.uf, capital: CAPITAIS[c.uf] === c.cidade,
       // "Integral" confundiria com a bolsa integral
       turno: c.turno === "Integral" ? "Dia todo" : c.turno, corte: c.corte, corteNome: `Corte ${c.ano ?? 2026}`,
       sua: media, margem, ch: chance(margem == null ? null : margem - desconto), faltas: [],
-      obs: SEM_CORTE_PROUNI[c.id] ?? (c.ano && c.corte ? `Em 2026 só saiu corte de cota. Pela alta média, hoje seria perto de ${c.corte + SUBIDA_DESDE_2025}` : undefined),
+      obs: SEM_CORTE_PROUNI[c.id] ?? (c.sigla === "Mauá" ? SEM_CORTE_MAUA : c.ano && c.corte ? (cota ? `Em 2026 só saiu corte de cota, e ele já foi ${cota}. O da ampla deve estar perto disso ou acima` : `Em 2026 só saiu corte de cota. Pela alta média, hoje seria perto de ${c.corte + subida}`) : undefined),
       selo: seloRuf(RUF_PARTICULARES[c.sigla], "Não entra no RUF"),
     };
   });

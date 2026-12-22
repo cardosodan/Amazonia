@@ -1,6 +1,6 @@
 /**
  * Notas de corte do ProUni 2026/1 na ampla concorrência, nas particulares do site
- * (sem EaD). `corte: null` = só achamos corte de cota.
+ * (sem EaD). `corte: null` = sem corte da ampla publicado.
  * Gerado por scripts/gerar_prouni.py. Não edite à mão.
  */
 export const EDICAO_PROUNI = "2026/1";
@@ -61,6 +61,11 @@ export const CORTES_PROUNI: CorteProuni[] = [
   {"id": "pu-mackenzie-eng-computacao-sao-paulo-higienopolis-vespertino-100", "sigla": "Mackenzie", "curso": "eng-computacao", "campus": "Higienópolis", "cidade": "São Paulo", "uf": "SP", "turno": "Vespertino", "bolsa": 100, "corte": 713},
   {"id": "pu-mackenzie-mecanica-sao-paulo-higienopolis-integral-100", "sigla": "Mackenzie", "curso": "mecanica", "campus": "Higienópolis", "cidade": "São Paulo", "uf": "SP", "turno": "Integral", "bolsa": 100, "corte": 711},
   {"id": "pu-mackenzie-si-barueri-alphaville-noturno-100", "sigla": "Mackenzie", "curso": "si", "campus": "Alphaville", "cidade": "Barueri", "uf": "SP", "turno": "Noturno", "bolsa": 100, "corte": 693},
+  {"id": "pu-maua-cc-sao-caetano-do-sul-matutino-100", "sigla": "Mauá", "curso": "cc", "campus": "", "cidade": "São Caetano do Sul", "uf": "SP", "turno": "Matutino", "bolsa": 100, "corte": null},
+  {"id": "pu-maua-cc-sao-paulo-integral-100", "sigla": "Mauá", "curso": "cc", "campus": "", "cidade": "São Paulo", "uf": "SP", "turno": "Integral", "bolsa": 100, "corte": null},
+  {"id": "pu-maua-eng-computacao-sao-caetano-do-sul-integral-100", "sigla": "Mauá", "curso": "eng-computacao", "campus": "", "cidade": "São Caetano do Sul", "uf": "SP", "turno": "Integral", "bolsa": 100, "corte": null},
+  {"id": "pu-maua-mecanica-sao-caetano-do-sul-integral-100", "sigla": "Mauá", "curso": "mecanica", "campus": "", "cidade": "São Caetano do Sul", "uf": "SP", "turno": "Integral", "bolsa": 100, "corte": null},
+  {"id": "pu-maua-si-sao-caetano-do-sul-matutino-100", "sigla": "Mauá", "curso": "si", "campus": "", "cidade": "São Caetano do Sul", "uf": "SP", "turno": "Matutino", "bolsa": 100, "corte": null},
   {"id": "pu-puc-minas-cc-belo-horizonte-coracao-eucaristico-matutino-100", "sigla": "PUC Minas", "curso": "cc", "campus": "Coração Eucarístico", "cidade": "Belo Horizonte", "uf": "MG", "turno": "Matutino", "bolsa": 100, "corte": 738},
   {"id": "pu-puc-minas-cc-belo-horizonte-lourdes-matutino-100", "sigla": "PUC Minas", "curso": "cc", "campus": "Lourdes", "cidade": "Belo Horizonte", "uf": "MG", "turno": "Matutino", "bolsa": 100, "corte": 730},
   {"id": "pu-puc-minas-eng-computacao-belo-horizonte-coracao-eucaristico-noturno-100", "sigla": "PUC Minas", "curso": "eng-computacao", "campus": "Coração Eucarístico", "cidade": "Belo Horizonte", "uf": "MG", "turno": "Noturno", "bolsa": 100, "corte": 735},

@@ -534,10 +534,14 @@ const EXAMES_TODOS: Exame[] = [
     formato: "Prova online, prova presencial ou nota do Enem.",
     ingresso: ["Vestibular próprio", "Enem"],
     cursos: ["Engenharia de Computação", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia Civil", "Engenharia de Produção", "Ciência da Computação", "Sistemas de Informação"],
-    taxa: 120,
-    taxaObs: "Valor de 2025. Confirme no edital do Vestibular de Verão.",
+    taxa: 130,
+    taxaObs: "Valor das vagas remanescentes de 2027.",
     periodo: [{ etapa: "Prova", quando: "novembro – dezembro" }],
-    dicas: [],
+    dicas: [
+      "Entrou no ProUni no meio de 2026, com 49 bolsas de 100% somando todos os cursos. A continuidade em 2027 ainda não foi confirmada.",
+      "Vagas remanescentes de 2027: inscrição até 25/01/2027 pela nota do Enem 2024, 2025 ou 2026 (média mínima de 500) ou prova online em 26/01. Resultado em 27/01.",
+      "Bolsa social própria: renda de até 1,5 salário mínimo por pessoa e ensino médio em escola pública ou em particular com bolsa. As que sobrarem podem ir para quem entrar pelas vagas remanescentes. Pergunte em bolsas@maua.br antes de pagar a taxa.",
+    ],
     site: "https://maua.br",
     eventos: [
       { tipo: "inscricao-fim", titulo: "Fim das inscrições (prova presencial)", data: dia(2027, 11, 25) },

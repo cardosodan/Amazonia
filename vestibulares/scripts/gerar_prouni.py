@@ -29,6 +29,10 @@ CORTES_2025 = {
     "pu-pucrs-mecanica-porto-alegre--noturno-100": 680,
 }
 
+# A Mauá entrou no ProUni em 2026/2, sem corte publicado. Cursos e turnos: https://maua.br/graduacao/maua-para-todos
+MAUA = [("eng-computacao", "São Caetano do Sul", "Integral"), ("mecanica", "São Caetano do Sul", "Integral"), ("cc", "São Caetano do Sul", "Matutino"),
+        ("si", "São Caetano do Sul", "Matutino"), ("cc", "São Paulo", "Integral")]
+
 CURSOS = {
     "engenharia-de-computacao": "eng-computacao", "engenharia-de-software": "software", "ciencia-da-computacao": "cc",
     "sistemas-de-informacao": "si", "engenharia-mecanica": "mecanica",
@@ -86,12 +90,15 @@ for arq, chave in CURSOS.items():
 for k, v in CORTES_2025.items():
     x = itens[k]
     if x["corte"] is None: x.update(corte=v, ano=2025)
+for chave, cid, turno in MAUA:
+    k = f"pu-maua-{chave}-{slug(cid)}-{slug(turno)}-100"
+    itens[k] = {"id": k, "sigla": "Mauá", "curso": chave, "campus": "", "cidade": cid, "uf": "SP", "turno": turno, "bolsa": 100, "corte": None}
 subida = round(statistics.median(subidas))
 ordem = sorted(itens.values(), key=lambda x: (x["sigla"], x["curso"], -(x["corte"] or 0), x["id"]))
 saida = pathlib.Path(__file__).resolve().parent.parent / "data" / "prouniCortes.ts"
 saida.write_text(f'''/**
  * Notas de corte do ProUni {edicao.replace(".", "/")} na ampla concorrência, nas particulares do site
- * (sem EaD). `corte: null` = só achamos corte de cota.
+ * (sem EaD). `corte: null` = sem corte da ampla publicado.
  * Gerado por scripts/gerar_prouni.py. Não edite à mão.
  */
 export const EDICAO_PROUNI = "{edicao.replace(".", "/")}";
