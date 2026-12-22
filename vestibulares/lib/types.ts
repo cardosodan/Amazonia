@@ -191,6 +191,8 @@ export interface AppState {
   instalarOculto?: boolean;
   /** 1ª e 2ª opção planejadas para o Sisu (ids dos cursos oficiais; "" = vazia). */
   opcoesSisu?: string[];
+  /** Notas de corte parciais anotadas durante a inscrição do Sisu (id do curso → por dia). */
+  parciaisSisu?: Record<string, { data: string; nota: number }[]>;
 }
 
 /** Que tipo de compromisso gera aviso. */

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { atualizar, useEstado } from "@/lib/store";
 import { notasDoSisu } from "@/lib/dominio";
-import { normalizar, numero } from "@/lib/format";
+import { dataCurta, hojeISO, normalizar, numero } from "@/lib/format";
 import {
   AREAS, AREAS_NOTAS, type BaseSisu, type CursoOficial, atendeMinimos, carregarBase, chance, concorrenciaAC, corteAC, notaPonderada,
   notasCompletas, porFolga, tendencia,
@@ -16,7 +16,7 @@ import { GraficoBarras, GraficoLinhas } from "../charts";
 import { IconAlert, IconInfo, IconSearch, IconStar } from "../icons";
 import { avisar } from "../Toasts";
 import {
-  Aviso, Badge, Button, Card, CardHeader, Carregando, Chip, Input, PageHeader, Painel, Segmented, Select, Stat, Vazio, cx,
+  Aviso, Badge, Button, Card, CardHeader, Carregando, Chip, Input, NumberInput, PageHeader, Painel, Segmented, Select, Stat, Vazio, cx,
 } from "../ui";
 
 type Aba = "explorar" | "favoritos" | "panorama";
@@ -217,7 +217,7 @@ export function Sisu() {
 
       {base && aba === "favoritos" && (
         <>
-          <DuasOpcoes linhas={linhas} opcoes={estado.opcoesSisu ?? []} temNotas={temNotas} onAbrir={setAberto} />
+          <DuasOpcoes linhas={linhas} opcoes={estado.opcoesSisu ?? []} temNotas={temNotas} onAbrir={setAberto} parciais={estado.parciaisSisu ?? {}} />
           <Favoritos linhas={linhas.filter((l) => favoritos.has(String(l.c.id)))} anos={base.anos} onAbrir={setAberto} onFav={alternarFav} temNotas={temNotas} opcoes={estado.opcoesSisu ?? []} />
         </>
       )}
@@ -307,6 +307,45 @@ function LinhaCurso({ l, fav, onFav, onAbrir, temNotas, ano }: { l: Linha; fav: 
   );
 }
 
+/**
+ * Quantos pontos faltam para chegar ao corte, área por área: como a média é
+ * ponderada, cada ponto numa área vale peso/soma dos pesos na média.
+ */
+function QuantoFalta({ falta, pesos, notas, corte }: { falta: number; pesos: number[]; notas: NotasEnem; corte: number | null }) {
+  const soma = pesos.reduce((s, p) => s + p, 0);
+  const opcoes = AREAS_NOTAS.map((a, i) => {
+    const atual = notas[a.chave] ?? 0;
+    const precisa = pesos[i] > 0 ? (falta * soma) / pesos[i] : Infinity;
+    return { rotulo: a.rotulo, curto: a.curto, precisa, possivel: atual + precisa <= 1000 };
+  }).sort((a, b) => a.precisa - b.precisa);
+  const max = Math.max(...opcoes.filter((o) => o.possivel).map((o) => o.precisa), falta);
+  return (
+    <section className="rounded-2xl border border-line bg-surface p-4">
+      <h3 className="font-display text-[15px] font-semibold">Quanto falta para o corte</h3>
+      <p className="mt-0.5 text-[13px] text-ink-3">
+        Faltam <b className="tnum text-ink">{numero(falta, 1)}</b> pontos na média ponderada{corte != null ? ` para chegar a ${numero(corte, 1)}` : ""}. Dá para chegar lá subindo uma área só, ou um pouco de tudo:
+      </p>
+      <ul className="mt-3 space-y-2">
+        <li className="grid grid-cols-[6.5rem_1fr_auto] items-center gap-3 text-[13px] sm:grid-cols-[minmax(0,10rem)_1fr_auto]">
+          <span className="font-semibold text-ink">Em todas as áreas</span>
+          <span className="h-2 overflow-hidden rounded-full bg-surface-2"><span className="cresce block h-full rounded-full bg-accent" style={{ width: `${(falta / max) * 100}%` }} /></span>
+          <span className="tnum font-semibold text-ink">+{numero(falta, 0)} em cada</span>
+        </li>
+        {opcoes.map((o) => (
+          <li key={o.rotulo} className="grid grid-cols-[6.5rem_1fr_auto] items-center gap-3 text-[13px] sm:grid-cols-[minmax(0,10rem)_1fr_auto]">
+            <span className="truncate text-ink-2">Só em <span className="sm:hidden">{o.curto}</span><span className="max-sm:hidden">{o.rotulo}</span></span>
+            <span className="h-2 overflow-hidden rounded-full bg-surface-2">
+              {o.possivel && <span className="cresce block h-full rounded-full bg-[var(--series-1)]" style={{ width: `${(o.precisa / max) * 100}%` }} />}
+            </span>
+            <span className={cx("tnum", o.possivel ? "text-ink" : "text-ink-3")}>{o.possivel ? `+${numero(o.precisa, 0)}` : "passaria de 1000"}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-[12px] text-ink-3">Conta com o corte do último Sisu. O corte do próximo pode subir ou descer.</p>
+    </section>
+  );
+}
+
 function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: BaseSisu; notas: NotasEnem; fav: boolean; onFav: () => void }) {
   const anos = base.anos.filter((a) => c.h[String(a)]);
   const sua = notaPonderada(notas, c.pesos);
@@ -381,6 +420,8 @@ function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: B
           </table>
         </div>
       </section>
+
+      {margem != null && margem < 0 && <QuantoFalta falta={-margem} pesos={c.pesos} notas={notas} corte={corte} />}
 
       <section className="rounded-2xl border border-line bg-surface p-4">
         <h3 className="font-display text-[15px] font-semibold">Nota de corte da ampla concorrência, {anos[0]}–{anos[anos.length - 1]}</h3>
@@ -491,7 +532,83 @@ function definirOpcao(id: number, n: 0 | 1) {
   avisar(marcou ? `Marcado como ${n + 1}ª opção` : `${n + 1}ª opção desmarcada`, marcou ? "estrela" : "info");
 }
 
-function CaixaOpcao({ l, n, temNotas, onAbrir }: { l: Linha | null; n: 0 | 1; temNotas: boolean; onAbrir: (c: CursoOficial) => void }) {
+/**
+ * Durante a inscrição do Sisu o MEC mostra, uma vez por dia, a nota de corte
+ * parcial de cada curso. Aqui você anota esses números para ver a tendência.
+ */
+function Parciais({ id, sua, lista }: { id: number; sua: number | null; lista: { data: string; nota: number }[] }) {
+  const [aberto, setAberto] = useState(false);
+  const [valor, setValor] = useState<number | null>(null);
+  const hoje = hojeISO();
+  const ordenada = [...lista].sort((a, b) => a.data.localeCompare(b.data));
+  const ultima = ordenada[ordenada.length - 1];
+  const anotar = () => {
+    if (valor == null || valor < 300 || valor > 1000) { avisar("Digite uma nota entre 300 e 1000.", "info"); return; }
+    atualizar((s) => {
+      const p = { ...(s.parciaisSisu ?? {}) };
+      p[String(id)] = [...(p[String(id)] ?? []).filter((x) => x.data !== hoje), { data: hoje, nota: valor }];
+      s.parciaisSisu = p;
+    });
+    setValor(null);
+    avisar("Nota parcial anotada", "sucesso");
+  };
+  const apagar = (data: string) => atualizar((s) => {
+    const p = { ...(s.parciaisSisu ?? {}) };
+    p[String(id)] = (p[String(id)] ?? []).filter((x) => x.data !== data);
+    s.parciaisSisu = p;
+  });
+  const notas = ordenada.map((x) => x.nota);
+  const [mn, mx] = [Math.min(...notas), Math.max(...notas)];
+  const y = (v: number) => (mx === mn ? 14 : 26 - ((v - mn) / (mx - mn)) * 24);
+
+  return (
+    <div className="mt-3 border-t border-line pt-3">
+      <button type="button" onClick={() => setAberto(!aberto)} aria-expanded={aberto} className="flex w-full items-center gap-2 text-left text-[12.5px]">
+        <span className="min-w-0">
+          <span className="block font-medium text-ink-2">Notas parciais do Sisu{ordenada.length ? ` (${ordenada.length})` : ""}</span>
+          {ultima && (
+            <span className="tnum block text-ink-3">
+              Última: {numero(ultima.nota, 2)} em {dataCurta(ultima.data)}
+              {sua != null && <> · sua margem <b className={sua >= ultima.nota ? "text-success" : "text-danger"}>{sua >= ultima.nota ? "+" : ""}{numero(sua - ultima.nota, 1)}</b></>}
+            </span>
+          )}
+        </span>
+        <span className="ml-auto shrink-0 font-medium text-accent-text">{aberto ? "Fechar" : ordenada.length ? "Ver" : "Anotar"}</span>
+      </button>
+      {aberto && (
+        <div className="mt-2.5 space-y-2.5">
+          <p className="text-[12px] leading-relaxed text-ink-3">Na inscrição do Sisu, o site do MEC mostra todo dia a nota de corte parcial. Anote aqui para acompanhar se ela sobe ou desce.</p>
+          <div className="flex gap-2">
+            <NumberInput value={valor} onChange={setValor} placeholder="Corte parcial de hoje" aria-label="Nota de corte parcial de hoje" className="h-9 min-w-0 flex-1 text-[13.5px]" step="0.01" onKeyDown={(e) => { if (e.key === "Enter") anotar(); }} />
+            <Button tamanho="sm" variante="primario" className="h-9" onClick={anotar}>Anotar</Button>
+          </div>
+          {ordenada.length > 1 && (
+            <svg viewBox={`0 0 ${Math.max(1, ordenada.length - 1) * 40} 28`} preserveAspectRatio="none" className="h-8 w-full overflow-visible" role="img" aria-label="Evolução das notas parciais">
+              <polyline fill="none" stroke="var(--series-1)" strokeWidth="2" vectorEffect="non-scaling-stroke" points={ordenada.map((x, i) => `${i * 40},${y(x.nota)}`).join(" ")} />
+            </svg>
+          )}
+          {ordenada.length > 0 && (
+            <ul className="tnum space-y-1 text-[12.5px]">
+              {ordenada.map((x, i) => {
+                const dif = i > 0 ? x.nota - ordenada[i - 1].nota : null;
+                return (
+                  <li key={x.data} className="flex items-center gap-2">
+                    <span className="w-14 text-ink-3">{dataCurta(x.data)}</span>
+                    <span className="font-semibold text-ink">{numero(x.nota, 2)}</span>
+                    {dif != null && <span className={cx(dif > 0 ? "text-danger" : dif < 0 ? "text-success" : "text-ink-3")}>{dif > 0 ? "▲" : dif < 0 ? "▼" : "="} {numero(Math.abs(dif), 2)}</span>}
+                    <button type="button" onClick={() => apagar(x.data)} className="ml-auto text-ink-3 hover:text-danger" aria-label={`Apagar a nota de ${dataCurta(x.data)}`}>×</button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CaixaOpcao({ l, n, temNotas, onAbrir, parciais }: { l: Linha | null; n: 0 | 1; temNotas: boolean; onAbrir: (c: CursoOficial) => void; parciais: { data: string; nota: number }[] }) {
   return (
     <div className={cx("flex min-h-[8.5rem] flex-col rounded-2xl border p-4", l ? "border-line bg-surface" : "border-dashed border-line-strong bg-surface-2/50")}>
       <p className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-ink-3">{n + 1}ª opção</p>
@@ -507,6 +624,7 @@ function CaixaOpcao({ l, n, temNotas, onAbrir }: { l: Linha | null; n: 0 | 1; te
             {temNotas && <Badge tom={l.ch.tom}>{l.ch.rotulo}{l.margem != null ? ` (${l.margem > 0 ? "+" : ""}${numero(l.margem, 1)})` : ""}</Badge>}
             <button type="button" onClick={() => definirOpcao(l.c.id, n)} className="ml-auto text-[12.5px] text-ink-3 hover:text-danger">Tirar</button>
           </div>
+          <Parciais id={l.c.id} sua={l.sua} lista={parciais} />
         </>
       ) : (
         <p className="mt-2 text-[13px] leading-relaxed text-ink-3">Na tabela abaixo, toque em <b className="text-ink-2">{n + 1}ª</b> no curso que você quer aqui.</p>
@@ -516,7 +634,7 @@ function CaixaOpcao({ l, n, temNotas, onAbrir }: { l: Linha | null; n: 0 | 1; te
 }
 
 /** As duas opções do Sisu lado a lado, com uma leitura rápida da estratégia. */
-function DuasOpcoes({ linhas, opcoes, temNotas, onAbrir }: { linhas: Linha[]; opcoes: string[]; temNotas: boolean; onAbrir: (c: CursoOficial) => void }) {
+function DuasOpcoes({ linhas, opcoes, temNotas, onAbrir, parciais }: { linhas: Linha[]; opcoes: string[]; temNotas: boolean; onAbrir: (c: CursoOficial) => void; parciais: Record<string, { data: string; nota: number }[]> }) {
   const achar = (k?: string) => (k ? linhas.find((l) => String(l.c.id) === k) ?? null : null);
   const [o1, o2] = [achar(opcoes[0]), achar(opcoes[1])];
   const dicas: { tom: "sucesso" | "alerta" | "info"; texto: string }[] = [];
@@ -537,8 +655,8 @@ function DuasOpcoes({ linhas, opcoes, temNotas, onAbrir }: { linhas: Linha[]; op
     <Card className="mb-4">
       <CardHeader titulo="Suas 2 opções do Sisu" sub="No Sisu você escolhe até 2 cursos. Se a nota der para a 1ª, você fica nela; a 2ª só conta se não passar na 1ª." />
       <div className="grid gap-3 md:grid-cols-2">
-        <CaixaOpcao l={o1} n={0} temNotas={temNotas} onAbrir={onAbrir} />
-        <CaixaOpcao l={o2} n={1} temNotas={temNotas} onAbrir={onAbrir} />
+        <CaixaOpcao l={o1} n={0} temNotas={temNotas} onAbrir={onAbrir} parciais={o1 ? parciais[String(o1.c.id)] ?? [] : []} />
+        <CaixaOpcao l={o2} n={1} temNotas={temNotas} onAbrir={onAbrir} parciais={o2 ? parciais[String(o2.c.id)] ?? [] : []} />
       </div>
       {dicas.length > 0 && <div className="mt-3 space-y-2">{dicas.map((d) => <Aviso key={d.texto} tom={d.tom}>{d.texto}</Aviso>)}</div>}
     </Card>
