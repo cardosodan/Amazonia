@@ -50,6 +50,7 @@ export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]
   "j27-uems": ["prouems", "Ingresso 2027"],
   "j27-uffs": ["seletivo-uffs", "Ingresso 2027"],
   "j27-udesc": ["udesc-historico", "Ingresso 2027"],
+  "j27-ibmec": ["ibmec", "Ingresso 2027"],
   "j27-psc": ["ufam", "Ingresso 2027"],
   "j27-uea": ["uea", "Ingresso 2027"],
   "j27-sisu": ["sisu", "Sisu 2027"],
@@ -140,6 +141,7 @@ export const RESULTADOS_2027: Record<string, { nome: string; lista: Resultado[] 
     { data: "2027-02-01", titulo: "Inscrições aceitas", extra: true },
     { data: "2027-02-05", titulo: "Resultado final" },
   ] },
+  "j27-ibmec": { nome: "Ibmec 2027 (bolsa pelo Enem)", lista: [{ data: "2027-01-23", titulo: "Resultado da bolsa", estimada: true }] },
   "j27-sisu": { nome: "Sisu 2027", lista: [{ data: "2027-01-29", titulo: "Resultado da chamada regular" }] },
   "j27-prouni": { nome: "ProUni 2027/1", lista: [
     { data: "2027-02-03", titulo: "1ª chamada", estimada: true },
@@ -194,6 +196,12 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
       { ...base, id: `${chave}-fim`, tipo: "inscricao-fim", titulo: "Fim das inscrições", data: j.fim },
     );
     if (taxa) out.push({ ...base, id: `${chave}-taxa`, tipo: "pagamento", titulo: "Último dia para pagar a taxa", data: taxa });
+  }
+  const ibmec = janela("ibmec", "Ingresso 2027");
+  if (ibmec && (estado.acompanhamentos.ibmec || inscricaoFeita(estado, "ibmec", "Ingresso 2027"))) {
+    const base = { exameId: "j27-ibmec", exameNome: "Ibmec 2027 (bolsa pelo Enem)", confirmada: ibmec.confirmada, url: "/inscricoes/?f=ibmec" };
+    out.push({ ...base, id: "j27-ibmec-fim", tipo: "inscricao-fim", titulo: "Último dia para concorrer à bolsa", data: ibmec.fim });
+    if (inscricaoFeita(estado, "ibmec", "Ingresso 2027")) out.push({ ...base, id: "j27-ibmec-mens", tipo: "pagamento", titulo: "1ª mensalidade, para quem ganhou a bolsa", data: "2027-01-28" });
   }
   out.push({ id: "j27-enem-res", exameId: "j27-enem", exameNome: "Enem 2026", tipo: "resultado", titulo: "Resultado", data: RESULTADO_ENEM, confirmada: true, url: "/chances/" });
   const sisu = janela("sisu", "Sisu 2027");
