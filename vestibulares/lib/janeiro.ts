@@ -25,6 +25,9 @@ function janela(id: string, ciclo: string) {
   return EXAMES.find((e) => e.id === id)?.janelas?.find((j) => j.ciclo === ciclo);
 }
 
+/** Seleções menores: só viram aviso e entram no calendário de quem acompanha, para não encher a lista de todo mundo. */
+const SO_ACOMPANHADOS = ["unifal-remanescentes", "unifesspa-enem", "ufsb-enem", "ufopa-enem", "prouems", "seletivo-uffs"];
+
 export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
   if (estado.avisos.janeiro === false) return [];
   const out: EventoJaneiro[] = [];
@@ -43,17 +46,24 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     ["impa-tech", "j27-impa", "IMPA Tech 2027 (Enem)", "impatech", null, "2027-01-29"],
     ["unesp-enem", "j27-unesp", "Unesp-Enem 2027", "unesp", "2027-01-15", "2027-01-27"],
     ["unir-enem", "j27-unir", "UNIR 2027 (Enem)", "unir", null, "2027-02-04"],
+    ["unifal-remanescentes", "j27-unifal", "Unifal 2027 (histórico escolar)", "unifal", null, "2027-02-15"],
+    ["unifesspa-enem", "j27-unifesspa", "Unifesspa 2027 (Enem)", "unifesspa", null, "2027-01-29"],
+    ["ufsb-enem", "j27-ufsb", "UFSB 2027 (Enem)", "ufsb", null, "2027-01-22"],
+    ["ufopa-enem", "j27-ufopa", "Ufopa 2027 (Enem)", "ufopa", null, "2027-01-25"],
+    ["prouems", "j27-uems", "ProUEMS 2027 (Enem)", "uems", null, "2027-01-27"],
+    ["seletivo-uffs", "j27-uffs", "Seletivo UFFS 2027 (Enem)", "uffs", null, "2027-02-03"],
     ["pss-enem-ufpr", "j27-ufpr", "PSS Enem UFPR 2027", "ufpr", null, "2027-01-26"],
   ] as const) {
     const j = janela(exame, "Ingresso 2027");
     if (!j) continue;
+    if (SO_ACOMPANHADOS.includes(exame) && !estado.acompanhamentos[exame]) continue;
     const base = { exameId: chave, exameNome: nome, confirmada: j.confirmada, url: `/inscricoes/?f=${inst}` };
     out.push(
       { ...base, id: `${chave}-ini`, tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: j.ini! },
       { ...base, id: `${chave}-fim`, tipo: "inscricao-fim", titulo: "Fim das inscrições", data: j.fim },
     );
     if (taxa) out.push({ ...base, id: `${chave}-taxa`, tipo: "pagamento", titulo: "Último dia para pagar a taxa", data: taxa });
-    if (res) out.push({ ...base, id: `${chave}-res`, tipo: "resultado", titulo: chave === "j27-ufpr" ? "Resultado preliminar" : chave === "j27-unir" || chave === "j27-impa" ? "Resultado final" : "1ª chamada", data: res });
+    if (res) out.push({ ...base, id: `${chave}-res`, tipo: "resultado", titulo: chave === "j27-ufpr" ? "Resultado preliminar" : ["j27-unir", "j27-impa", "j27-unifal", "j27-unifesspa", "j27-uems", "j27-uffs"].includes(chave) ? "Resultado final" : "1ª chamada", data: res });
   }
   out.push({ id: "j27-enem-res", exameId: "j27-enem", exameNome: "Enem 2026", tipo: "resultado", titulo: "Resultado do Enem 2026", data: RESULTADO_ENEM, confirmada: true, url: "/chances/" });
   const sisu = janela("sisu", "Sisu 2027");

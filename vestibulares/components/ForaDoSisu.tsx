@@ -68,7 +68,12 @@ export function ForaDoSisu({ notas, irPara }: { notas: NotasEnem; irPara: (aba: 
           acao={() => irPara("publicas")} site="https://www.cebraspe.org.br/vestibulares/"
         />
       </div>
-      {ids.map((p) => <Processo key={p.exame} p={p} notas={notas} />)}
+      {ids.filter((p) => !p.interior).map((p) => <Processo key={p.exame} p={p} notas={notas} />)}
+      <div className="pt-4">
+        <h2 className="font-display text-[22px] font-bold leading-tight text-ink">No interior</h2>
+        <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">Universidades menores, fora das capitais. Várias dão bônus na nota a quem estudou na região.</p>
+      </div>
+      {ids.filter((p) => p.interior).map((p) => <Processo key={p.exame} p={p} notas={notas} />)}
       <p className="text-[12.5px] leading-relaxed text-ink-3">
         O ProUni também não usa as opções do Sisu: veja a aba <b>ProUni nas particulares</b>. Datas e regras podem mudar por retificação. Confirme no site oficial antes de se inscrever. Todos os prazos também estão em <Link href="/inscricoes/" className="text-accent-text underline">Inscrições</Link>.
       </p>
@@ -107,7 +112,7 @@ function Topo({ sigla, titulo, p }: { sigla: string; titulo: string; p: ReturnTy
 
 function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
   const pr = prazo(p.exame, p.ciclo);
-  const sua = p.aceita2026 ? notaPonderada(notas, p.pesos) : null;
+  const sua = p.aceita2026 && p.pesos ? notaPonderada(notas, p.pesos) : null;
   const linhas = p.cursos.map((c) => {
     const corte = c.ref?.valor ?? c.estimativa?.ultima ?? null;
     return { c, corte, margem: sua != null && corte != null ? sua - corte : null };
@@ -157,7 +162,7 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
                 </span>
               )}
               </div>
-              <Pesos p={p.pesos} rotulo="Pesos" className="mt-1.5" />
+              {p.pesos && <Pesos p={p.pesos} rotulo={p.pesosRotulo ?? "Pesos"} className="mt-1.5" />}
               {c.posicao && (
                 <p className="tnum mt-1 text-[12.5px] leading-relaxed text-ink-3">
                   Chamou do {c.posicao.geral[0]}º ao {c.posicao.geral[1]}º de {c.posicao.de}. Escola pública: até o {c.posicao.publica[1]}º{c.estimativa && <> (<b className="text-ink-2">~{c.estimativa.publica}</b>)</>}. Com PPI: até o {c.posicao.ppi[1]}º.
@@ -182,7 +187,7 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
       </ul>
       <p className="mt-3 text-[12.5px] leading-relaxed text-ink-3">{p.regra} {p.aceita2026 && p.aviso}</p>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        {!pr?.encerrada && <LinkButton href={p.inscricao} variante={p.aceita2026 ? "primario" : undefined}>{p.aceita2026 ? "Fazer a inscrição" : "Site oficial"}</LinkButton>}
+        {!pr?.encerrada && p.inscricao !== p.fonte.url && <LinkButton href={p.inscricao} variante={p.aceita2026 ? "primario" : undefined}>{p.aceita2026 ? "Fazer a inscrição" : "Site oficial"}</LinkButton>}
         <a href={p.fonte.url} target="_blank" rel="noopener noreferrer" className="text-[12.5px] text-accent-text underline">Fonte: {p.fonte.rotulo}</a>
         {p.fonteCortes && <a href={p.fonteCortes.url} target="_blank" rel="noopener noreferrer" className="text-[12.5px] text-accent-text underline">Cortes: {p.fonteCortes.rotulo}</a>}
       </div>

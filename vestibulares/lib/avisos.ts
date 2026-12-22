@@ -101,6 +101,12 @@ const JANEIRO_PARA_EXAME: Record<string, string> = {
   "j27-unifap": "unifap-enem",
   "j27-unir": "unir-enem",
   "j27-impa": "impa-tech",
+  "j27-unifal": "unifal-remanescentes",
+  "j27-unifesspa": "unifesspa-enem",
+  "j27-ufsb": "ufsb-enem",
+  "j27-ufopa": "ufopa-enem",
+  "j27-uems": "prouems",
+  "j27-uffs": "seletivo-uffs",
 };
 const JA_INSCRITO = ["inscrito", "pago", "prova-feita", "aprovado", "espera"];
 
