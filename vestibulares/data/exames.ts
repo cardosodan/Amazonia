@@ -684,6 +684,7 @@ const EXAMES_TODOS: Exame[] = [
     dicas: [
       "Edição 2027: inscrições de 23/11/2026 a 14/01/2027, taxa de R$ 20 paga até 15/01, 1ª chamada em 27/01/2027.",
       "É só uma inscrição e um curso por pessoa. São cinco chamadas, até 19/02/2027.",
+      "Em 2026, a ampla concorrência foi só até o 4º a 13º lugar de cada curso de tecnologia. A Unesp não divulga nota de corte.",
     ],
     site: "https://www.vunesp.com.br/VNSP2604",
     janelas: [{ ciclo: "Ingresso 2027", ini: "2026-11-23", fim: "2027-01-14", confirmada: true, obs: "Vale o Enem 2025 ou 2026. Taxa de R$ 20 até 15/01." }],
@@ -711,6 +712,7 @@ const EXAMES_TODOS: Exame[] = [
     dicas: [
       "Edição 2027: inscrições de 11/12/2026 a 22/01/2027, às 17h. Dá para esperar a nota do Enem (18/01) antes de se inscrever.",
       "Os cursos mudam todo ano: entram só os que tiveram sobra de vagas no vestibular.",
+      "Média do último aprovado em 2026 (23 vagas): 743,3 na 1ª chamada e 514,4 na última. Em 2027 são só 5 vagas, então o corte deve subir.",
     ],
     site: "https://servicos.nc.ufpr.br/PortalNC/Concurso?concurso=PSSENEM2027",
     janelas: [{ ciclo: "Ingresso 2027", ini: "2026-12-11", fim: "2027-01-22", confirmada: true, obs: "Vale o Enem de 2022 a 2026. Fecha às 17h." }],

@@ -14,6 +14,13 @@ export interface CursoFora {
   vagas?: number;
   /** Corte que serve de referência, quando existe algum do mesmo curso. */
   ref?: { valor: number; nome: string };
+  /** Nota do último aprovado em cada chamada da edição passada. */
+  chamadas?: { nome: string; valor: number }[];
+  /**
+   * Unesp: a lista oficial traz só a ordem de classificação, sem nota. Posição
+   * geral do último convocado, na 1ª e na última chamada de 2026.
+   */
+  posicao?: { de: number; geral: [number, number]; publica: [number, number]; ppi: [number, number] };
 }
 
 export interface ProcessoFora {
@@ -54,28 +61,41 @@ export const FORA_DO_SISU: ProcessoFora[] = [
     exame: "unesp-enem", ciclo: "Ingresso 2027", inst: "unesp", sigla: "Unesp", titulo: "Unesp-Enem 2027",
     pesos: [2, 1, 1, 2, 2], regra: "Exatas: Linguagens, Matemática e Redação valem 2; Humanas e Natureza valem 1. Média simples mínima de 400.",
     taxa: "R$ 20 (pagar até 15/01)", enem: "2025 ou 2026 (vale a melhor)", aceita2026: true, resultado: "27/01/2027",
-    aviso: "Só dá para escolher um curso, e são poucas vagas em cada um: veja o número no Anexo I da resolução. Não encontramos cortes de edições passadas.",
+    aviso: "Só dá para escolher um curso. A Unesp não divulga nota de corte: a lista oficial de 2026 traz só a ordem de classificação, então mostramos até que posição a 1ª e a última chamada (a 4ª) foram. Depois dela ainda houve uma relação adicional, com as vagas que sobraram.",
     cursos: [
-      { curso: "Ciência da Computação", chave: "cc", onde: "Bauru, Presidente Prudente, Rio Claro e São José do Rio Preto" },
-      { curso: "Sistemas de Informação", chave: "si", onde: "Bauru" },
-      { curso: "Engenharia Elétrica", chave: "eletrica", onde: "Bauru, Guaratinguetá e Ilha Solteira" },
-      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Bauru, Guaratinguetá e Ilha Solteira" },
-      { curso: "Engenharia Civil", chave: "civil", onde: "Bauru, Guaratinguetá e Ilha Solteira" },
-      { curso: "Engenharia de Produção", chave: "producao", onde: "Bauru, Guaratinguetá e Itapeva" },
+      { curso: "Ciência da Computação", chave: "cc", onde: "Bauru · Integral", vagas: 3, ac: 1, posicao: { de: 594, geral: [1, 4], publica: [24, 55], ppi: [143, 178] } },
+      { curso: "Ciência da Computação", chave: "cc", onde: "Rio Claro · Noturno", vagas: 3, ac: 1, posicao: { de: 322, geral: [1, 5], publica: [2, 19], ppi: [16, 56] } },
+      { curso: "Ciência da Computação", chave: "cc", onde: "Rio Claro · Integral", vagas: 3, ac: 1, posicao: { de: 303, geral: [1, 5], publica: [4, 20], ppi: [59, 90] } },
+      { curso: "Sistemas de Informação", chave: "si", onde: "Bauru · Noturno", vagas: 4, ac: 2, posicao: { de: 358, geral: [2, 6], publica: [8, 19], ppi: [107, 124] } },
+      { curso: "Engenharia de Produção", chave: "producao", onde: "Guaratinguetá · Integral", vagas: 3, ac: 1, posicao: { de: 238, geral: [1, 4], publica: [25, 71], ppi: [76, 181] } },
+      { curso: "Ciência da Computação", chave: "cc", onde: "São José do Rio Preto · Integral", vagas: 4, ac: 2, posicao: { de: 452, geral: [2, 8], publica: [28, 48], ppi: [118, 202] } },
+      { curso: "Ciência da Computação", chave: "cc", onde: "Presidente Prudente · Vespertino/noturno", vagas: 4, ac: 2, posicao: { de: 295, geral: [2, 6], publica: [10, 33], ppi: [16, 63] } },
+      { curso: "Engenharia de Produção", chave: "producao", onde: "Bauru · Vespertino/noturno", vagas: 4, ac: 2, posicao: { de: 376, geral: [2, 8], publica: [29, 60], ppi: [86, 207] } },
+      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Bauru · Integral", vagas: 6, ac: 3, posicao: { de: 492, geral: [3, 13], publica: [27, 141], ppi: [116, 244] } },
+      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Guaratinguetá · Integral", vagas: 5, ac: 2, posicao: { de: 254, geral: [2, 8], publica: [35, 67], ppi: [95, 184] } },
+      { curso: "Engenharia Civil", chave: "civil", onde: "Bauru · Integral", vagas: 6, ac: 3, posicao: { de: 329, geral: [3, 12], publica: [44, 89], ppi: [64, 236] } },
+      { curso: "Engenharia Elétrica", chave: "eletrica", onde: "Bauru · Integral", vagas: 6, ac: 3, posicao: { de: 329, geral: [3, 12], publica: [34, 82], ppi: [87, 160] } },
+      { curso: "Engenharia Elétrica", chave: "eletrica", onde: "Guaratinguetá · Integral", vagas: 4, ac: 2, posicao: { de: 172, geral: [2, 8], publica: [17, 36], ppi: [55, 123] } },
+      { curso: "Engenharia Civil", chave: "civil", onde: "Guaratinguetá · Integral", vagas: 4, ac: 2, posicao: { de: 141, geral: [2, 7], publica: [5, 21], ppi: [52, 88] } },
+      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Guaratinguetá · Noturno", vagas: 4, ac: 2, posicao: { de: 156, geral: [2, 8], publica: [17, 18], ppi: [49, 76] } },
+      { curso: "Engenharia Elétrica", chave: "eletrica", onde: "Ilha Solteira · Integral", vagas: 4, ac: 2, posicao: { de: 85, geral: [2, 5], publica: [7, 15], ppi: [22, 63] } },
+      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Ilha Solteira · Integral", vagas: 4, ac: 2, posicao: { de: 116, geral: [2, 8], publica: [15, 30], ppi: [48, 100] } },
+      { curso: "Engenharia Civil", chave: "civil", onde: "Ilha Solteira · Integral", vagas: 4, ac: 2, posicao: { de: 78, geral: [2, 8], publica: [20, 24], ppi: [76, 76] } },
+      { curso: "Engenharia de Produção", chave: "producao", onde: "Itapeva · Vespertino/noturno", vagas: 4, ac: 2, posicao: { de: 82, geral: [2, 9], publica: [7, 33], ppi: [46, 46] } },
     ],
     inscricao: "https://www.vunesp.com.br/VNSP2604",
-    fonte: { rotulo: "resumo da Resolução Unesp nº 27/2026", url: "https://www.pebsp.com/unesp-oferece-726-vagas-em-cursos-de-graduacao-com-ingresso-pelo-enem-dcs/" },
+    fonte: { rotulo: "listas oficiais do Unesp-Enem 2026", url: "https://vestibular.unesp.br/pagina/d7prxa/documentos-unesp-enem-2026" },
   },
   {
     exame: "pss-enem-ufpr", ciclo: "Ingresso 2027", inst: "ufpr", sigla: "UFPR", titulo: "PSS Enem UFPR 2027",
     pesos: [1, 1, 1, 1, 1], regra: "Soma das notas, sem pesos e sem nota mínima. Não tem cotas.",
     taxa: "Grátis", enem: "2022 a 2026 (você escolhe um)", aceita2026: true, resultado: "26/01/2027 (preliminar)",
-    aviso: "A inscrição vai até 22/01 às 17h, depois de sair a nota do Enem (18/01). As vagas vão primeiro para a lista de espera do vestibular indígena. Em 2026, o curso teve só 1 vaga de ampla no Sisu, então o corte de referência é alto.",
+    aviso: "A inscrição vai até 22/01 às 17h, depois de sair a nota do Enem (18/01). As vagas vão primeiro para a lista de espera do vestibular indígena. Atenção: em 2026 eram 23 vagas e a fila andou até o 230º lugar. Em 2027 são só 5. Se ela andar na mesma proporção, para perto do 50º, que em 2026 tinha média 720,2.",
     cursos: [
-      { curso: "Engenharia de Produção", chave: "producao", onde: "Jandaia do Sul · Integral", vagas: 5, ref: { valor: 769.14, nome: "Sisu 2026" } },
+      { curso: "Engenharia de Produção", chave: "producao", onde: "Jandaia do Sul · Integral", vagas: 5, ref: { valor: 743.34, nome: "1ª chamada 2026" }, chamadas: [{ nome: "1ª chamada", valor: 743.34 }, { nome: "1ª complementar", valor: 711.86 }, { nome: "2ª complementar", valor: 645.68 }, { nome: "3ª complementar (última)", valor: 514.4 }] },
     ],
     inscricao: "https://servicos.nc.ufpr.br/PortalNC/Concurso?concurso=PSSENEM2027",
-    fonte: { rotulo: "Edital nº 138/2026", url: "https://servicos.nc.ufpr.br/PortalNC/PublicacaoDocumento?pub=9787" },
+    fonte: { rotulo: "resultados do PSS Enem 2026", url: "https://servicos.nc.ufpr.br/PortalNC/Concurso?concurso=PSS+ENEM+2026" },
   },
   {
     exame: "maisenem-utfpr", ciclo: "Ingresso 2027", inst: "utfpr", sigla: "UTFPR", titulo: "MaisENEM UTFPR 2027/1",

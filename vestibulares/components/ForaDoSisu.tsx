@@ -122,11 +122,13 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
         <div><dt className="text-[12px] text-ink-3">Resultado</dt><dd className="font-medium text-ink">{p.resultado}</dd></div>
       </dl>
       {!p.aceita2026 && <p className="mt-3 border-t border-line pt-3 text-[13px] text-ink-2"><b>Cursos:</b> {p.cursos.map((c) => `${CURSOS_SITE[c.chave]} (${c.onde})`).join("; ")}.</p>}
+      {p.cursos.some((c) => c.posicao) && <p className="mt-3 text-[13px] text-ink-2">Até que lugar da classificação a Unesp chamou em 2026, do curso em que foi mais difícil para o mais fácil:</p>}
       {p.aceita2026 && <ul className="mt-3 divide-y divide-line border-y border-line text-[13.5px]">
         {linhas.map(({ c, margem: m }) => {
           const ch = chance(m);
           return (
-            <li key={c.curso} className="flex items-start justify-between gap-3 py-2">
+            <li key={c.curso + c.onde} className="py-2">
+              <div className="flex items-start justify-between gap-3">
               <span className="min-w-0">
                 <span className="font-medium text-ink">{CURSOS_SITE[c.chave]}</span>
                 <span className="block text-[12.5px] text-ink-3">{c.onde}{c.vagas ? ` · ${c.vagas} vagas${c.ac ? `, ${c.ac} de ampla` : ""}` : ""}</span>
@@ -142,6 +144,29 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
                   {c.ref.nome}: <b className="text-ink">{numero(c.ref.valor, 1)}</b>
                   {m != null && <span className={cx("block font-semibold", m >= 0 ? "text-success" : "text-danger")}>{m >= 0 ? "+" : ""}{numero(m, 1)}</span>}
                 </span>
+              )}
+              {c.posicao && (
+                <span className="tnum shrink-0 text-right text-[12.5px] text-ink-3">
+                  1ª chamada: <b className="text-ink">{c.posicao.geral[0]}º</b>
+                  <span className="block">Última: <b className="text-ink">{c.posicao.geral[1]}º</b> de {c.posicao.de}</span>
+                </span>
+              )}
+              </div>
+              {c.posicao && (
+                <p className="tnum mt-1 text-[12.5px] text-ink-3">Escola pública: {c.posicao.publica[0]}º → {c.posicao.publica[1]}º · com PPI: {c.posicao.ppi[0]}º → {c.posicao.ppi[1]}º</p>
+              )}
+              {c.chamadas && (
+                <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {c.chamadas.map((x) => {
+                    const d = sua != null ? sua - x.valor : null;
+                    return (
+                      <div key={x.nome} className="rounded-xl bg-surface-2 px-3 py-2">
+                        <dt className="text-[12px] leading-tight text-ink-3">{x.nome}</dt>
+                        <dd className="tnum mt-0.5 font-semibold text-ink">{numero(x.valor, 1)}{d != null && <span className={cx("ml-1.5 text-[12.5px]", d >= 0 ? "text-success" : "text-danger")}>{d >= 0 ? "+" : ""}{numero(d, 1)}</span>}</dd>
+                      </div>
+                    );
+                  })}
+                </dl>
               )}
             </li>
           );
