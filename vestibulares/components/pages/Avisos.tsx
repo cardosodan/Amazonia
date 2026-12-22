@@ -175,6 +175,13 @@ export function Avisos() {
 
       <Card className="mt-4">
         <CardHeader titulo="O que avisar" sub="Vale para o celular e para o arquivo do calendário." />
+        <label className="mb-4 flex cursor-pointer items-start gap-3 rounded-2xl bg-surface-2 p-4">
+          <input type="checkbox" className="mt-1 size-4 accent-[var(--accent)]" checked={cfg.janeiro !== false} onChange={(e) => { const v = e.target.checked; atualizar((s) => { s.avisos.janeiro = v; }); }} />
+          <span className="min-w-0">
+            <span className="block text-[14px] font-semibold text-ink">Fiz o Enem 2026: me avise das datas para entrar em 2027</span>
+            <span className="block text-[12.5px] text-ink-3">Enem-USP, resultado do Enem, Sisu 2027, ProUni 2027/1 e Acesso Enem da UnB. Elas também aparecem no Painel e no Calendário.</span>
+          </span>
+        </label>
         <p className="mb-2 text-[12.5px] font-semibold uppercase tracking-wide text-ink-3">Tipos</p>
         <div className="flex flex-wrap gap-1.5">
           {(Object.keys(TIPOS_AVISO) as TipoAviso[]).map((t) => (

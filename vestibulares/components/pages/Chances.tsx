@@ -19,6 +19,7 @@ import type { AppState, NotasEnem } from "@/lib/types";
 import { IconCopy, IconExternal, IconStar } from "../icons";
 import { avisar } from "../Toasts";
 import { copiar } from "@/lib/compartilhar";
+import { UnB } from "../UnB";
 import { NotasCard } from "../NotasCard";
 import { Aviso, Badge, Button, Card, CardHeader, Carregando, Chip, cx, LinkButton, NumberInput, PageHeader, Segmented, Stat } from "../ui";
 
@@ -91,6 +92,8 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
   const [area, setArea] = useState<string>("todas");
   const [abertas, setAbertas] = useState<Set<string>>(() => new Set(focoSisu ?? []));
   const [soFoco, setSoFoco] = useState(!!focoSisu);
+  /** Só a UnB na tela: os totais e a legenda do Sisu não valem para ela. */
+  const soUnB = soFoco && foco === "unb";
   const completas = notasCompletas(notas);
   const ult = base.anos[base.anos.length - 1];
 
@@ -155,7 +158,7 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
   return (
     <div className="space-y-4">
       {!completas && <Aviso tom="alerta">Preencha as 5 notas acima (ou registre um simulado) para ver onde você passa. Enquanto isso, a lista mostra as notas de corte.</Aviso>}
-      {completas && (
+      {completas && !soUnB && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Stat
             rotulo="Cursos em que você passaria"
@@ -186,21 +189,24 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
             </div>
           ) : (
             <Segmented<"top" | "todas">
+              className="shrink-0"
               valor={escopo}
               onChange={setEscopo}
               opcoes={[{ valor: "top", rotulo: `De ponta (${nTop})` }, { valor: "todas", rotulo: "Todas do Sisu" }]}
             />
           )}
-          <p className="text-[12.5px] text-ink-3">
+          {!soUnB && <p className="text-[12.5px] text-ink-3">
             Corte = nota da última pessoa aprovada na chamada regular do Sisu {ult}, ampla concorrência. Cotas: veja o Sisu.
             {escopo === "top" && <> &ldquo;De ponta&rdquo; = as 50 públicas mais bem colocadas no <a href={FONTE_RUF} target="_blank" rel="noopener noreferrer" className="underline">RUF 2025</a> que tinham algum dos seus cursos no Sisu {ult}. RUF #n = posição entre as públicas.</>}
-          </p>
+          </p>}
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           <Chip ativo={area === "todas"} onClick={() => setArea("todas")}>Todos os cursos</Chip>
           {Object.entries(AREAS).map(([k, v]) => <Chip key={k} ativo={area === k} onClick={() => setArea(k)}>{v}</Chip>)}
         </div>
       </Card>
+
+      {(!soFoco || soUnB) && <UnB notas={notas} area={area} aberta={foco === "unb"} />}
 
       <ul className="space-y-3">
         {unis.map((u) => {

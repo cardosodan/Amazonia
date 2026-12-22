@@ -125,7 +125,7 @@ export function Painel() {
         </div>
       )}
 
-      {lembrarBackup && (
+      {lembrarBackup && (estado.boasVindasOculta || diasSemBackup != null) && (
         <div className="mt-4">
           <Aviso tom="info">
             {diasSemBackup == null ? "Você ainda não fez backup dos seus dados." : `Seu último backup foi há ${diasSemBackup} dias.`}{" "}
@@ -134,7 +134,7 @@ export function Painel() {
         </div>
       )}
 
-      {!estado.avisos.push.ativo && !estado.avisos.hashCalendario && (
+      {estado.boasVindasOculta && !estado.avisos.push.ativo && !estado.avisos.hashCalendario && (
         <div className="mt-4">
           <Aviso tom="acento">
             Quer ser lembrado dos prazos? <Link href="/avisos" className="font-semibold underline">Ligue os avisos</Link> no celular ou no seu Google Agenda.

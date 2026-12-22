@@ -22,7 +22,7 @@ export function EventoLinha({ ev, compacto, href }: { ev: EventoComExame; compac
   const tipo = TIPOS_EVENTO[ev.tipo];
   return (
     <Link
-      href={href ?? `/vestibulares/?id=${encodeURIComponent(ev.exameId)}`}
+      href={href ?? ev.url ?? `/vestibulares/?id=${encodeURIComponent(ev.exameId)}`}
       className={cx("flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-surface-2", compacto && "py-1.5")}
     >
       <DataBloco iso={ev.data} cor={ev.cor} />

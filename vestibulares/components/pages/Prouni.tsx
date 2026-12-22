@@ -117,9 +117,11 @@ export function Prouni() {
         </Card>
       </div>
 
+      <div className="mt-4">
       <Aviso tom="neutro" icone={<IconInfo size={16} />}>
         <span className="block">Regras gerais do ProUni (Lei 11.096/2005, alterada pela Lei 14.350/2022). Cada edital pode trazer detalhes novos, como as edições do Enem aceitas e os documentos exigidos. Referência do 1º semestre de 2026: inscrições de 26 a 29/01 e 1ª chamada em 03/02.</span>
       </Aviso>
+      </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card>

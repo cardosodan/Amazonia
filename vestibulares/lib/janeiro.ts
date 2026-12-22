@@ -1,0 +1,68 @@
+import { EXAMES } from "@/data/exames";
+import type { AppState, TipoEvento } from "./types";
+
+/**
+ * Datas do ingresso em 2027, para quem fez o Enem 2026: Enem-USP, resultado do
+ * Enem, Sisu 2027, ProUni 2027/1 e Acesso Enem da UnB. Alimentam o quadro "Janeiro decisivo", o
+ * calendário e os avisos. As inscrições vêm de `janelas` (data/exames.ts).
+ */
+export const RESULTADO_ENEM = "2027-01-18";
+
+export interface EventoJaneiro {
+  id: string;
+  /** Agrupa os eventos do mesmo processo (não é um id do catálogo). */
+  exameId: string;
+  exameNome: string;
+  tipo: TipoEvento;
+  titulo: string;
+  data: string;
+  confirmada: boolean;
+  url: string;
+}
+
+function janela(id: string, ciclo: string) {
+  return EXAMES.find((e) => e.id === id)?.janelas?.find((j) => j.ciclo === ciclo);
+}
+
+export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
+  if (estado.avisos.janeiro === false) return [];
+  const out: EventoJaneiro[] = [];
+  const usp = janela("enem-usp", "Ingresso 2027");
+  if (usp) {
+    const base = { exameId: "j27-usp", exameNome: "Enem-USP 2027", confirmada: usp.confirmada, url: "/inscricoes/?f=usp" };
+    out.push(
+      { ...base, id: "j27-usp-ini", tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: usp.ini! },
+      { ...base, id: "j27-usp-fim", tipo: "inscricao-fim", titulo: "Fim das inscrições", data: usp.fim },
+      { ...base, id: "j27-usp-taxa", tipo: "pagamento", titulo: "Último dia para pagar a taxa", data: "2027-01-11" },
+      { ...base, id: "j27-usp-res", tipo: "resultado", titulo: "1ª chamada", data: "2027-01-26" },
+    );
+  }
+  out.push({ id: "j27-enem-res", exameId: "j27-enem", exameNome: "Enem 2026", tipo: "resultado", titulo: "Resultado do Enem 2026", data: RESULTADO_ENEM, confirmada: true, url: "/chances/" });
+  const sisu = janela("sisu", "Sisu 2027");
+  if (sisu) {
+    const base = { exameId: "j27-sisu", exameNome: "Sisu 2027", confirmada: sisu.confirmada, url: "/sisu/" };
+    out.push(
+      { ...base, id: "j27-sisu-ini", tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: sisu.ini! },
+      { ...base, id: "j27-sisu-fim", tipo: "inscricao-fim", titulo: "Fim das inscrições", data: sisu.fim },
+      { ...base, id: "j27-sisu-res", tipo: "resultado", titulo: "Resultado da chamada regular", data: "2027-01-29" },
+      { ...base, id: "j27-sisu-espera", tipo: "outro", titulo: "Último dia para entrar na lista de espera", data: "2027-02-02" },
+    );
+  }
+  const prouni = janela("prouni", "ProUni 2027/1");
+  if (prouni) {
+    const base = { exameId: "j27-prouni", exameNome: "ProUni 2027/1", confirmada: prouni.confirmada, url: "/prouni/" };
+    out.push(
+      { ...base, id: "j27-prouni-ini", tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: prouni.ini! },
+      { ...base, id: "j27-prouni-fim", tipo: "inscricao-fim", titulo: "Fim das inscrições", data: prouni.fim },
+    );
+  }
+  const unb = janela("acesso-enem-unb", "Ingresso 2027/2");
+  if (unb) {
+    const base = { exameId: "j27-unb", exameNome: "Acesso Enem UnB 2027", confirmada: unb.confirmada, url: "/chances/?inst=unb" };
+    out.push(
+      { ...base, id: "j27-unb-ini", tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: unb.ini! },
+      { ...base, id: "j27-unb-fim", tipo: "inscricao-fim", titulo: "Fim das inscrições", data: unb.fim },
+    );
+  }
+  return out;
+}

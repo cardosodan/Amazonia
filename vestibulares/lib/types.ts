@@ -208,6 +208,8 @@ export interface ConfigAvisos {
   antecedencias: number[];
   /** Lembrete semanal enquanto uma inscrição ou fase está aberta (padrão: sim). */
   durante?: boolean;
+  /** Datas de janeiro de 2027 para quem fez o Enem 2026 (padrão: sim). */
+  janeiro?: boolean;
   /** Ids de compromissos silenciados. */
   silenciados: string[];
   /** Notificações no celular/computador (Web Push). */

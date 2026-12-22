@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { EXAMES } from "@/data/exames";
 import { dataCurta, diasAte, hojeISO } from "@/lib/format";
+import { RESULTADO_ENEM } from "@/lib/janeiro";
 import type { AppState } from "@/lib/types";
 import { Contador, cx } from "./ui";
 
-/** Resultado do Enem 2026: previsão do Inep (ver dica do Enem em data/exames.ts). */
-const RESULTADO_ENEM = "2027-01-18";
 /** Depois disso o quadro some do Painel. */
 const ATE = "2027-02-05";
 
@@ -43,7 +42,7 @@ function passos(): Passo[] {
  */
 export function JaneiroDecisivo({ estado }: { estado: AppState }) {
   const hoje = hojeISO();
-  if (hoje > ATE) return null;
+  if (hoje > ATE || estado.avisos.janeiro === false) return null;
   const lista = passos();
   const diasResultado = diasAte(RESULTADO_ENEM);
   const proximo = lista.find((p) => (p.fim ?? p.ini) >= hoje);

@@ -1,3 +1,4 @@
+import { eventosJaneiro } from "./janeiro";
 import { notasDeAcertos } from "./acertos";
 import type { Acompanhamento, AppState, Evento, Exame, NotasEnem, Simulado, Status, TipoEvento } from "./types";
 import { EXAMES_POR_ID } from "@/data/exames";
@@ -46,6 +47,8 @@ export interface EventoComExame extends Evento {
   exameId: string;
   exameNome: string;
   cor: string;
+  /** Para onde ir ao tocar, quando não é a página do vestibular. */
+  url?: string;
 }
 
 const PALETA = ["#2f7a5f", "#3466b8", "#b4570f", "#8a3fb0", "#b8326b", "#0f7f8c", "#7a6a12", "#5b5bd6", "#a33c2b", "#3d7d2a"];
@@ -73,6 +76,12 @@ export function todosEventos(estado: AppState, incluirInativos = false): EventoC
 export function proximosEventos(estado: AppState, limite = 8): EventoComExame[] {
   const hoje = hojeISO();
   return todosEventos(estado).filter((e) => e.data >= hoje).slice(0, limite);
+}
+
+/** O que você acompanha, mais as datas de janeiro de 2027 (Enem-USP, Enem 2026, Sisu e ProUni). */
+export function eventosComJaneiro(estado: AppState): EventoComExame[] {
+  const jan = eventosJaneiro(estado).map((e) => ({ ...e, cor: corDoExame(e.exameId) }));
+  return [...todosEventos(estado), ...jan].sort((a, b) => a.data.localeCompare(b.data));
 }
 
 /** Provas no mesmo dia (ou dias seguidos em cidades diferentes). */

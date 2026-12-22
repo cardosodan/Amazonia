@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useEstado } from "@/lib/store";
-import { TIPOS_EVENTO, exameDe, todosEventos, type EventoComExame } from "@/lib/dominio";
+import { TIPOS_EVENTO, eventosComJaneiro, exameDe, type EventoComExame } from "@/lib/dominio";
 import { MESES_LONGOS, hojeISO, parseISO, toISO } from "@/lib/format";
 import { baixarArquivo, gerarICS } from "@/lib/ics";
 import type { TipoEvento } from "@/lib/types";
@@ -31,7 +31,7 @@ export function Calendario() {
     const tarefas: EventoComExame[] = estado.tarefas
       .filter((t) => t.data && !t.feito)
       .map((t) => ({ id: `tarefa-${t.id}`, tipo: "outro", titulo: t.texto, data: t.data!, confirmada: true, exameId: TAREFAS, exameNome: "Tarefa", cor: "var(--ink-2)" }));
-    return [...todosEventos(estado), ...tarefas].sort((a, b) => a.data.localeCompare(b.data));
+    return [...eventosComJaneiro(estado), ...tarefas].sort((a, b) => a.data.localeCompare(b.data));
   }, [estado]);
   if (!estado) return <Carregando />;
 

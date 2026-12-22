@@ -5,8 +5,12 @@ import { useEffect, useMemo, useState } from "react";
 import { atualizar, useEstado } from "@/lib/store";
 import { CUSTO_ROTULO, INSTITUICOES, TIPO_ROTULO, seloInstituicao, type Instituicao } from "@/data/instituicoes";
 import { rufDe } from "@/data/ruf";
+import { ACESSO_ENEM_UNB } from "@/data/unb";
+import { linhasUnB } from "../UnB";
 import { EXAMES_POR_ID } from "@/data/exames";
-import { type BaseSisu, carregarBase, corteAC } from "@/lib/sisu";
+import { notasDoSisu } from "@/lib/dominio";
+import { type BaseSisu, atendeMinimos, carregarBase, corteAC, notaPonderada, notasCompletas } from "@/lib/sisu";
+import type { NotasEnem } from "@/lib/types";
 import { normalizar, numero } from "@/lib/format";
 import { IconExternal, IconSearch, IconStar } from "../icons";
 import { Badge, Button, Card, Carregando, Chip, Input, LinkButton, PageHeader, Segmented, Vazio, cx } from "../ui";
@@ -27,6 +31,23 @@ function resumoSisu(base: BaseSisu | null, siglas?: string[]): Resumo | null {
   };
 }
 
+/** Em quantos cursos da universidade a sua nota passa do último corte. */
+function ondePassa(base: BaseSisu | null, notas: NotasEnem, siglas?: string[]): { passa: number; total: number } | null {
+  if (!base || !siglas || !notasCompletas(notas)) return null;
+  // a UnB entra pelo Acesso Enem 2026, mais recente que o Sisu para estes cursos
+  if (siglas.includes("UNB")) {
+    const ls = linhasUnB(notas);
+    return { total: ls.length, passa: ls.filter((l) => (l.margem ?? -1) >= 0).length };
+  }
+  const ult = base.anos[base.anos.length - 1];
+  const cs = base.cursos.filter((c) => siglas.includes(c.ies) && c.ult === ult && corteAC(c) != null);
+  if (!cs.length) return null;
+  return { total: cs.length, passa: cs.filter((c) => (notaPonderada(notas, c.pesos) ?? 0) >= corteAC(c)! && atendeMinimos(notas, c).ok).length };
+}
+
+/** Quantas faculdades aparecem de cada vez. */
+const PAGINA = 24;
+
 const INGRESSOS = ["Sisu", "Enem", "Vestibular próprio", "ProUni", "SAT"];
 
 export function Faculdades() {
@@ -38,6 +59,9 @@ export function Faculdades() {
   const [gratuitas, setGratuitas] = useState(false);
   const [soRuf, setSoRuf] = useState(false);
   const [comparar, setComparar] = useState<string[]>([]);
+  /** No celular os cartões vêm resumidos; estes estão abertos. */
+  const [abertas, setAbertas] = useState<string[]>([]);
+  const [pagina, setPagina] = useState({ filtro: "", n: PAGINA });
 
   useEffect(() => { carregarBase().then(setBase).catch(() => setBase(null)); }, []);
 
@@ -57,6 +81,10 @@ export function Faculdades() {
   if (!estado) return <Carregando />;
   const favs = new Set(estado.faculdadesFavoritas);
   const ult = base?.anos[base.anos.length - 1];
+  const notas = notasDoSisu(estado);
+  // mudou o filtro: volta para a primeira página
+  const filtro = JSON.stringify([busca, tipo, ingresso, gratuitas, soRuf]);
+  const limite = pagina.filtro === filtro ? pagina.n : PAGINA;
   const comp = INSTITUICOES.filter((i) => comparar.includes(i.id));
 
   return (
@@ -127,8 +155,12 @@ export function Faculdades() {
         <Vazio titulo="Nenhuma faculdade com esses filtros" />
       ) : (
         <div className="cascata grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {lista.map((i) => {
+          {lista.slice(0, limite).map((i) => {
             const r = resumoSisu(base, i.sisu);
+            const p = ondePassa(base, notas, i.sisu);
+            const aberta = abertas.includes(i.id);
+            /** Some no celular enquanto o cartão está resumido. */
+            const so = aberta ? "" : "max-md:hidden";
             const fav = favs.has(i.id);
             const emComp = comparar.includes(i.id);
             return (
@@ -157,10 +189,15 @@ export function Faculdades() {
                   <Badge>{CUSTO_ROTULO[i.custo]}</Badge>
                   {i.ingresso.map((g) => <Badge key={g}>{g}</Badge>)}
                 </div>
-                <p className="mt-3 text-[13.5px] text-ink-2">{i.destaque}</p>
-                <p className="mt-2 text-[13px] text-ink-3"><span className="font-medium text-ink-2">Cursos:</span> {i.cursos.join(" · ")}</p>
+                {p && (
+                  <Link href={`/chances/?inst=${i.id}`} className={cx("mt-3 inline-flex self-start rounded-full px-3 py-1 text-[12.5px] font-semibold transition active:scale-[0.97]", p.passa ? "bg-accent-soft text-accent-text" : "bg-surface-2 text-ink-2")}>
+                    {p.passa ? `Você passaria em ${p.passa} de ${p.total} curso${p.total > 1 ? "s" : ""} →` : "Sua nota ainda não passa aqui →"}
+                  </Link>
+                )}
+                <p className={cx("mt-3 text-[13.5px] text-ink-2", !aberta && "max-md:line-clamp-2")}>{i.destaque}</p>
+                <p className={cx("mt-2 text-[13px] text-ink-3", so)}><span className="font-medium text-ink-2">Cursos:</span> {i.cursos.join(" · ")}</p>
                 {r && r.n > 0 && (
-                  <div className="mt-3 rounded-xl bg-surface-2 p-3">
+                  <div className={cx("mt-3 rounded-xl bg-surface-2 p-3", so)}>
                     <p className="text-[12px] font-semibold text-ink-3">Sisu {ult}: {r.n} cursos de engenharia/tecnologia</p>
                     <ul className="mt-1 space-y-0.5">
                       {r.top.map((t) => (
@@ -170,12 +207,29 @@ export function Faculdades() {
                         </li>
                       ))}
                     </ul>
-                    <Link href="/sisu" className="mt-1.5 inline-block text-[12.5px] font-medium text-accent-text hover:underline">Ver todos no simulador →</Link>
+                    <Link href={`/sisu/?q=${encodeURIComponent(i.sisu![0])}`} className="mt-1.5 inline-block text-[12.5px] font-medium text-accent-text hover:underline">Ver todos no simulador →</Link>
                   </div>
                 )}
-                {i.sisu && r && r.n === 0 && <p className="mt-3 rounded-xl bg-surface-2 p-3 text-[12.5px] text-ink-3">Não ofertou nenhum dos seus cursos no Sisu {ult}.</p>}
-                {i.bolsas && <p className="mt-3 text-[12.5px] text-ink-2"><span className="font-medium">Bolsas:</span> {i.bolsas}</p>}
-                <div className="mt-auto flex flex-wrap gap-2 pt-4">
+                {i.id === "unb" && (
+                  <div className={cx("mt-3 rounded-xl bg-surface-2 p-3", so)}>
+                    <p className="text-[12px] font-semibold text-ink-3">Acesso Enem 2026: {ACESSO_ENEM_UNB.length} cursos de engenharia/tecnologia</p>
+                    <ul className="mt-1 space-y-0.5">
+                      {ACESSO_ENEM_UNB.slice(0, 3).map((c) => (
+                        <li key={c.curso} className="flex justify-between gap-2 text-[12.5px]">
+                          <span className="truncate text-ink-2">{c.curso}</span>
+                          <span className="tnum font-semibold text-ink">{numero(c.corte, 1)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <Link href="/chances/?inst=unb" className="mt-1.5 inline-block text-[12.5px] font-medium text-accent-text hover:underline">Ver todos com a minha nota →</Link>
+                  </div>
+                )}
+                {i.sisu && i.id !== "unb" && r && r.n === 0 && <p className={cx("mt-3 rounded-xl bg-surface-2 p-3 text-[12.5px] text-ink-3", so)}>Não ofertou nenhum dos seus cursos no Sisu {ult}.</p>}
+                {i.bolsas && <p className={cx("mt-3 text-[12.5px] text-ink-2", so)}><span className="font-medium">Bolsas:</span> {i.bolsas}</p>}
+                <button type="button" aria-expanded={aberta} aria-label={`${aberta ? "Ver menos de" : "Cursos e detalhes de"} ${i.nome}`} onClick={() => setAbertas((x) => (aberta ? x.filter((y) => y !== i.id) : [...x, i.id]))} className="mt-1 min-h-9 self-start text-[13px] font-semibold text-accent-text md:hidden">
+                  {aberta ? "Ver menos" : "Cursos e detalhes"}
+                </button>
+                <div className={cx("mt-auto flex flex-wrap gap-2 pt-4", so)}>
                   <LinkButton href={i.site} className="h-8 px-2.5 text-[13px]"><IconExternal size={14} /> Site</LinkButton>
                   <Button tamanho="sm" variante={emComp ? "primario" : "secundario"} disabled={!emComp && comparar.length >= 3} onClick={() => setComparar((x) => (emComp ? x.filter((y) => y !== i.id) : [...x, i.id]))}>
                     {emComp ? "Comparando" : "Comparar"}
@@ -189,6 +243,11 @@ export function Faculdades() {
               </Card>
             );
           })}
+        </div>
+      )}
+      {lista.length > limite && (
+        <div className="mt-4 flex justify-center">
+          <Button onClick={() => setPagina({ filtro, n: limite + PAGINA })}>Mostrar mais ({lista.length - limite} restantes)</Button>
         </div>
       )}
       <p className="mt-6 text-[12px] text-ink-3">O custo relativo ($ a $$$$) é só uma comparação entre as instituições, não um preço. Confirme mensalidades e regras de bolsa no site oficial.</p>

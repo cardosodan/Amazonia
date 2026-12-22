@@ -244,10 +244,10 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   },
   {
     id: "unb", nome: "UnB", sigla: "UnB", tipo: "federal", cidade: "Brasília", uf: "DF", regiao: "Centro-Oeste",
-    ingresso: ["PAS", "Vestibular próprio", "Sisu"], custo: 0,
-    cursos: ["Eng. de Computação", "Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
-    destaque: "Novidade: no Sisu 2027 a UnB ampliou a oferta para 1.886 vagas no 1º semestre. Ciência da Computação tem 8. Como quase nenhum desses cursos estava no Sisu 2026, ainda não há corte recente para comparar.",
-    site: "https://www.unb.br", exames: ["sisu"], sisu: ["UNB"],
+    ingresso: ["PAS", "Vestibular próprio", "Sisu", "Acesso Enem"], custo: 0,
+    cursos: ["Eng. de Computação", "Ciência da Computação", "Eng. de Software", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
+    destaque: "Novidade: no Sisu 2027 a UnB ampliou a oferta para 1.886 vagas no 1º semestre. Para o 2º semestre há o Acesso Enem, seleção própria, gratuita e online, só com a nota do Enem.",
+    site: "https://www.unb.br", exames: ["acesso-enem-unb", "sisu"], sisu: ["UNB"],
   },
   // ---------------------------------------------------------------- Manaus
   {

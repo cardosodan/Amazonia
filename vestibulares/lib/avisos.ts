@@ -1,5 +1,5 @@
 import type { AppState, TipoAviso, TipoEvento } from "./types";
-import { exameDe, todosEventos } from "./dominio";
+import { eventosComJaneiro, exameDe } from "./dominio";
 import { hojeISO, parseISO, toISO } from "./format";
 
 /** Algo com data que pode gerar aviso: prazo, prova, resultado, tarefa… */
@@ -104,7 +104,7 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
     out.push(c);
   };
 
-  const eventos = todosEventos(estado);
+  const eventos = eventosComJaneiro(estado);
   /** Para cada evento de inscrição, a outra ponta do mesmo período (se houver). */
   const parDoEvento = new Map<string, string>();
   for (const ev of eventos) {
@@ -129,8 +129,8 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
         titulo: `${ev.exameNome}: ${oQue}${ev.hora ? ` (${ev.hora})` : ""}`,
         origem: ev.exameNome,
         confirmada: ev.confirmada,
-        url: `/vestibulares/?id=${encodeURIComponent(ev.exameId)}`,
-        exameId: ev.exameId,
+        url: ev.url ?? `/vestibulares/?id=${encodeURIComponent(ev.exameId)}`,
+        exameId: ev.url ? undefined : ev.exameId,
         marco: ehInscricao
           ? {
               papel: ev.tipo === "inscricao-inicio" ? "abre" : "fecha",
@@ -138,7 +138,7 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
               oque: "a inscrição",
               inscricao: true,
               par: parDoEvento.get(`${ev.exameId}:${ev.id}`),
-              feito: JA_INSCRITO.includes(estado.acompanhamentos[ev.exameId]?.status ?? ""),
+              feito: JA_INSCRITO.includes(estado.acompanhamentos[{ "j27-usp": "enem-usp", "j27-unb": "acesso-enem-unb" }[ev.exameId] ?? ev.exameId]?.status ?? ""),
             }
           : undefined,
       },

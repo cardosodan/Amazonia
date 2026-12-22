@@ -6,7 +6,7 @@ import { Matricula } from "../Matricula";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { atualizar, useEstado } from "@/lib/store";
-import { notasDoSisu } from "@/lib/dominio";
+import { mediaEnem, notasDoSisu } from "@/lib/dominio";
 import { dataCurta, hojeISO, normalizar, numero } from "@/lib/format";
 import {
   AREAS, AREAS_NOTAS, type BaseSisu, type CursoOficial, atendeMinimos, carregarBase, chance, concorrenciaAC, corteAC, notaPonderada,
@@ -21,7 +21,7 @@ import {
 } from "../ui";
 
 type Aba = "explorar" | "favoritos" | "panorama";
-type Ordem = "margem" | "corte-desc" | "corte-asc" | "concorrencia" | "tendencia" | "nome";
+type Ordem = "margem" | "corte-desc" | "corte-asc" | "concorrencia" | "tendencia" | "pesos" | "nome";
 
 const REGIOES = ["Norte", "Nordeste", "Centro-Oeste", "Sudeste", "Sul"];
 const PAGINA = 40;
@@ -48,6 +48,8 @@ export function Sisu() {
   const [soAlcance, setSoAlcanco] = useState(false);
   const [ordem, setOrdem] = useState<Ordem>("margem");
   const [limite, setLimite] = useState(PAGINA);
+  /** No celular os filtros ficam recolhidos para a lista aparecer logo. */
+  const [verFiltros, setVerFiltros] = useState(false);
   const [aberto, setAberto] = useState<CursoOficial | null>(null);
 
   useEffect(() => {
@@ -93,9 +95,11 @@ export function Sisu() {
       "corte-asc": (a, b) => (a.corte ?? 9999) - (b.corte ?? 9999),
       concorrencia: (a, b) => (b.conc ?? 0) - (a.conc ?? 0),
       tendencia: (a, b) => (b.tend?.porAno ?? -999) - (a.tend?.porAno ?? -999),
+      // a média simples é a mesma para todos, então a maior ponderada é a dos pesos que mais ajudam
+      pesos: (a, b) => (b.sua ?? 0) - (a.sua ?? 0) || (b.margem ?? -999) - (a.margem ?? -999),
       nome: (a, b) => a.c.curso.localeCompare(b.c.curso) || a.c.ies.localeCompare(b.c.ies),
     };
-    const ord = ordem === "margem" && !temNotas ? "corte-desc" : ordem;
+    const ord = (ordem === "margem" || ordem === "pesos") && !temNotas ? "corte-desc" : ordem;
     return out.sort(cmp[ord]);
   }, [linhas, busca, areas, regioes, uf, turno, grau, cat, atuais, soAlcance, ordem, temNotas, ultimoAno]);
 
@@ -111,6 +115,10 @@ export function Sisu() {
     });
     avisar(tinha ? "Removido da sua lista" : "Salvo na sua lista do Sisu", tinha ? "info" : "estrela");
   };
+
+  const nFiltros = areas.length + regioes.length + [uf, turno, grau, cat, soAlcance, !atuais].filter(Boolean).length;
+  const limparFiltros = () => { setAreas([]); setRegioes([]); setUf(""); setTurno(""); setGrau(""); setCat(""); setSoAlcanco(false); setAtuais(true); setLimite(PAGINA); };
+  const classeFiltro = verFiltros ? "" : "max-md:hidden";
 
   const resetPagina = <T,>(fn: (v: T) => void) => (v: T) => { fn(v); setLimite(PAGINA); };
 
@@ -151,15 +159,15 @@ export function Sisu() {
                 <IconSearch size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
                 <Input value={busca} onChange={(e) => { setBusca(e.target.value); setLimite(PAGINA); }} placeholder="Curso, universidade ou cidade (ex.: computação ufrj)" className="pl-9" aria-label="Buscar curso" />
               </div>
-              <Select aria-label="Estado" value={uf} onChange={(e) => resetPagina(setUf)(e.target.value)}>
+              <Select aria-label="Estado" className={classeFiltro} value={uf} onChange={(e) => resetPagina(setUf)(e.target.value)}>
                 <option value="">Todos os estados</option>
                 {ufs.map((u) => <option key={u} value={u}>{u}</option>)}
               </Select>
-              <Select aria-label="Turno" value={turno} onChange={(e) => resetPagina(setTurno)(e.target.value)}>
+              <Select aria-label="Turno" className={classeFiltro} value={turno} onChange={(e) => resetPagina(setTurno)(e.target.value)}>
                 <option value="">Todos os turnos</option>
                 {["Integral", "Matutino", "Vespertino", "Noturno", "EaD"].map((t) => <option key={t}>{t}</option>)}
               </Select>
-              <Select aria-label="Grau" value={grau} onChange={(e) => resetPagina(setGrau)(e.target.value)}>
+              <Select aria-label="Grau" className={classeFiltro} value={grau} onChange={(e) => resetPagina(setGrau)(e.target.value)}>
                 <option value="">Todos os graus</option>
                 <option value="Bacharelado">Bacharelado</option>
                 <option value="Área Básica de Ingresso (ABI)">Área básica (ABI)</option>
@@ -170,15 +178,20 @@ export function Sisu() {
                 <option value="corte-asc">Menor nota de corte</option>
                 <option value="concorrencia">Mais candidatos/vaga</option>
                 <option value="tendencia">Corte subindo mais rápido</option>
+                <option value="pesos" disabled={!temNotas}>Pesos que mais te ajudam</option>
                 <option value="nome">Nome do curso</option>
               </Select>
             </div>
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <div className="mt-3 flex items-center justify-between gap-3 md:hidden">
+              <Button tamanho="sm" onClick={() => setVerFiltros((v) => !v)} aria-expanded={verFiltros}>{verFiltros ? "Esconder filtros" : `Filtros${nFiltros ? ` (${nFiltros})` : ""}`}</Button>
+              {nFiltros > 0 && <button type="button" onClick={limparFiltros} className="min-h-8 text-[13px] font-medium text-accent-text">Limpar</button>}
+            </div>
+            <div className={cx("mt-3 flex flex-wrap gap-1.5", classeFiltro)}>
               {Object.entries(AREAS).map(([k, v]) => (
                 <Chip key={k} ativo={areas.includes(k)} onClick={() => resetPagina(setAreas)(areas.includes(k) ? areas.filter((x) => x !== k) : [...areas, k])}>{v}</Chip>
               ))}
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <div className={cx("mt-2 flex flex-wrap items-center gap-1.5", classeFiltro)}>
               {REGIOES.map((r) => (
                 <Chip key={r} ativo={regioes.includes(r)} onClick={() => resetPagina(setRegioes)(regioes.includes(r) ? regioes.filter((x) => x !== r) : [...regioes, r])}>{r}</Chip>
               ))}
@@ -191,11 +204,12 @@ export function Sisu() {
               </Select>
               <Chip ativo={soAlcance} onClick={() => resetPagina(setSoAlcanco)(!soAlcance)}>Ao meu alcance (≥ −15)</Chip>
               <Chip ativo={!atuais} onClick={() => resetPagina(setAtuais)(!atuais)}>Incluir cursos fora do Sisu {ultimoAno}</Chip>
+              {nFiltros > 0 && <button type="button" onClick={limparFiltros} className="px-2 text-[13px] font-medium text-accent-text hover:underline max-md:hidden">Limpar filtros</button>}
             </div>
           </Card>
 
-          <div className="mb-2 flex items-center justify-between px-1 text-[13px] text-ink-3">
-            <span>{filtradas.length.toLocaleString("pt-BR")} {filtradas.length === 1 ? "curso" : "cursos"}</span>
+          <div className="mb-2 flex items-center justify-between gap-4 px-1 text-[13px] text-ink-3">
+            <span className="shrink-0">{filtradas.length.toLocaleString("pt-BR")} {filtradas.length === 1 ? "curso" : "cursos"}</span>
             <span>Nota de corte = ampla concorrência, chamada regular {ultimoAno}</span>
           </div>
 
@@ -204,7 +218,7 @@ export function Sisu() {
           ) : (
             <Card padded={false} className="divide-y divide-line overflow-hidden">
               {filtradas.slice(0, limite).map((l) => (
-                <LinhaCurso key={l.c.id} l={l} fav={favoritos.has(String(l.c.id))} onFav={() => alternarFav(l.c.id)} onAbrir={() => setAberto(l.c)} temNotas={temNotas} ano={ultimoAno} />
+                <LinhaCurso key={l.c.id} l={l} fav={favoritos.has(String(l.c.id))} onFav={() => alternarFav(l.c.id)} onAbrir={() => setAberto(l.c)} temNotas={temNotas} ano={ultimoAno} media={ordem === "pesos" ? mediaEnem(notas) : null} />
               ))}
             </Card>
           )}
@@ -272,7 +286,7 @@ function Tendencia({ t }: { t: Linha["tend"] }) {
   return <span className={cx("tnum", cls)} title="Tendência linear da nota de corte (ampla concorrência)">{v > 0 ? "▲" : v < 0 ? "▼" : "■"} {numero(Math.abs(v), 1)}/ano</span>;
 }
 
-function LinhaCurso({ l, fav, onFav, onAbrir, temNotas, ano }: { l: Linha; fav: boolean; onFav: () => void; onAbrir: () => void; temNotas: boolean; ano: number }) {
+function LinhaCurso({ l, fav, onFav, onAbrir, temNotas, ano, media }: { l: Linha; fav: boolean; onFav: () => void; onAbrir: () => void; temNotas: boolean; ano: number; /** Média simples, para mostrar o efeito dos pesos (só nessa ordenação). */ media?: number | null }) {
   const { c } = l;
   return (
     <div className="flex items-stretch gap-1 transition hover:bg-surface-2/60">
@@ -288,7 +302,10 @@ function LinhaCurso({ l, fav, onFav, onAbrir, temNotas, ano }: { l: Linha; fav: 
             {c.cidade} – {c.uf} · {c.turno} · {c.grau === "Tecnológico" ? "Tecnólogo" : c.grau}
             {c.ult !== ano && <span className="text-warn"> · último Sisu: {c.ult}</span>}
           </p>
-          <div className="mt-1.5"><Pesos p={c.pesos} /></div>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            <Pesos p={c.pesos} />
+            {l.sua != null && media != null && <span className="tnum text-[12px] font-semibold text-accent-text">pesos: {l.sua >= media ? "+" : ""}{numero(l.sua - media, 1)}</span>}
+          </div>
         </div>
         <div className="grid grid-cols-4 gap-3 text-right md:w-[400px]">
           <div><p className="text-[11px] text-ink-3">Corte {c.ult}</p><p className="tnum text-[14px] font-semibold text-ink">{fmtNota(l.corte)}</p></div>
