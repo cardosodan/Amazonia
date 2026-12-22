@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { atualizar, useEstado } from "@/lib/store";
+import { useEstado } from "@/lib/store";
 import { mediaEnem, notasDoSisu } from "@/lib/dominio";
 import { dinheiro, numero } from "@/lib/format";
-import type { Perfil } from "@/lib/types";
 import { INSTITUICOES } from "@/data/instituicoes";
 import { IconAlert, IconCheck, IconExternal, IconInfo, IconX } from "../icons";
-import { Aviso, Badge, Card, CardHeader, Carregando, Field, LinkButton, NumberInput, PageHeader, Select } from "../ui";
+import { DadosProuni } from "../DadosProuni";
+import { Aviso, Badge, Card, CardHeader, Carregando, LinkButton, PageHeader } from "../ui";
 
 function Linha({ ok, children }: { ok: boolean | null; children: React.ReactNode }) {
   return (
@@ -24,7 +24,6 @@ export function Prouni() {
   const estado = useEstado();
   if (!estado) return <Carregando />;
   const p = estado.perfil;
-  const set = (fn: (x: Perfil) => void) => atualizar((s) => fn(s.perfil));
   const notas = notasDoSisu(estado);
   const media = mediaEnem(notas);
   const percapita = p.rendaFamiliar != null && p.pessoasFamilia ? p.rendaFamiliar / p.pessoasFamilia : null;
@@ -46,30 +45,13 @@ export function Prouni() {
         kicker="Financiar"
         titulo="ProUni, Fies e bolsas"
         sub="Simule se você tem direito a bolsa do ProUni ou ao Fies e conheça as bolsas próprias das faculdades de tecnologia."
+        acao={<Link href="/plano-prouni/" className="inline-flex h-10 items-center rounded-full bg-ink px-4 text-[14px] font-medium text-surface">Escolher meus 2 cursos</Link>}
       />
 
       <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
         <Card>
           <CardHeader titulo="Seus dados" sub="Ficam só no seu navegador." />
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Renda bruta mensal da família (R$)" hint="Some salários, aposentadorias e outras rendas de todos que moram na casa.">
-              <NumberInput value={p.rendaFamiliar} min={0} onChange={(v) => set((x) => { x.rendaFamiliar = v; })} />
-            </Field>
-            <Field label="Pessoas na família" hint="Incluindo você.">
-              <NumberInput value={p.pessoasFamilia} min={1} step={1} onChange={(v) => set((x) => { x.pessoasFamilia = v; })} />
-            </Field>
-            <Field label="Salário mínimo vigente (R$)" hint="Confira o valor do ano da inscrição.">
-              <NumberInput value={p.salarioMinimo} min={0} onChange={(v) => set((x) => { x.salarioMinimo = v ?? 0; })} />
-            </Field>
-            <Field label="Onde você cursa o ensino médio">
-              <Select value={p.escola} onChange={(e) => set((x) => { x.escola = e.target.value as Perfil["escola"]; })}>
-                <option value="publica">Escola pública (todo o ensino médio)</option>
-                <option value="privada-bolsa-integral">Privada com bolsa integral</option>
-                <option value="privada-bolsa-parcial">Privada com bolsa parcial</option>
-                <option value="privada">Privada sem bolsa</option>
-              </Select>
-            </Field>
-          </div>
+          <DadosProuni p={p} />
           <div className="mt-4 grid grid-cols-3 gap-3 rounded-xl bg-surface-2 p-3 text-center">
             <div><p className="text-[12px] text-ink-3">Renda por pessoa</p><p className="tnum font-semibold">{dinheiro(percapita)}</p></div>
             <div><p className="text-[12px] text-ink-3">Em salários mínimos</p><p className="tnum font-semibold">{emSM != null ? numero(emSM, 2) : "—"}</p></div>

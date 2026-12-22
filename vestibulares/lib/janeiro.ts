@@ -206,7 +206,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
   out.push({ id: "j27-enem-res", exameId: "j27-enem", exameNome: "Enem 2026", tipo: "resultado", titulo: "Resultado", data: RESULTADO_ENEM, confirmada: true, url: "/chances/" });
   const sisu = janela("sisu", "Sisu 2027");
   if (sisu) {
-    const base = { exameId: "j27-sisu", exameNome: "Sisu 2027", confirmada: sisu.confirmada, url: "/sisu/" };
+    const base = { exameId: "j27-sisu", exameNome: "Sisu 2027", confirmada: sisu.confirmada, url: "/plano-sisu/" };
     out.push(
       { ...base, id: "j27-sisu-ini", tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: sisu.ini! },
       { ...base, id: "j27-sisu-fim", tipo: "inscricao-fim", titulo: "Fim das inscrições", data: sisu.fim },
@@ -215,7 +215,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
   }
   const prouni = janela("prouni", "ProUni 2027/1");
   if (prouni) {
-    const base = { exameId: "j27-prouni", exameNome: "ProUni 2027/1", confirmada: prouni.confirmada, url: "/prouni/" };
+    const base = { exameId: "j27-prouni", exameNome: "ProUni 2027/1", confirmada: prouni.confirmada, url: "/plano-prouni/" };
     out.push(
       { ...base, id: "j27-prouni-ini", tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: prouni.ini! },
       { ...base, id: "j27-prouni-fim", tipo: "inscricao-fim", titulo: "Fim das inscrições", data: prouni.fim },

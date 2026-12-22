@@ -213,7 +213,13 @@ export interface AppState {
   instalarOculto?: boolean;
   /** 1ª e 2ª opção planejadas para o Sisu (ids dos cursos oficiais; "" = vazia). */
   opcoesSisu?: string[];
-  /** Notas de corte parciais anotadas durante a inscrição do Sisu (id do curso → por dia). */
+  /** 1ª e 2ª opção planejadas para o ProUni (ids de data/prouniCortes.ts; "" = vazia). */
+  opcoesProuni?: string[];
+  /** Cursos do ProUni marcados com a estrela na aba Plano ProUni. */
+  favoritosProuni?: string[];
+  /** Documentos já separados para o ProUni. */
+  docsProuni?: string[];
+  /** Notas de corte parciais anotadas durante a inscrição do Sisu ou do ProUni (id do curso → por dia). */
   parciaisSisu?: Record<string, { data: string; nota: number }[]>;
   /** Itens já separados da lista de documentos da matrícula. */
   matricula?: string[];

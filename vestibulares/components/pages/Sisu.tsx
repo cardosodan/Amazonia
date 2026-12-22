@@ -2,23 +2,26 @@
 
 import { NotasCard } from "../NotasCard";
 import { Matricula } from "../Matricula";
+import { DuasOpcoes, definirOpcao } from "../DuasOpcoes";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { atualizar, useEstado } from "@/lib/store";
 import { mediaEnem, notasDoSisu } from "@/lib/dominio";
-import { dataCurta, hojeISO, normalizar, numero } from "@/lib/format";
+import { normalizar, numero } from "@/lib/format";
 import {
   AREAS, AREAS_NOTAS, type BaseSisu, type CursoOficial, atendeMinimos, carregarBase, chance, concorrenciaAC, corteAC, notaPonderada,
   notasCompletas, porFolga, tendencia,
 } from "@/lib/sisu";
+import { itemSisu } from "@/lib/plano";
 import type { NotasEnem } from "@/lib/types";
 import { GraficoBarras, GraficoLinhas } from "../charts";
 import { IconAlert, IconInfo, IconSearch, IconStar } from "../icons";
 import { avisar } from "../Toasts";
 import { Pesos } from "../Pesos";
 import {
-  Aviso, Badge, Button, Card, CardHeader, Carregando, Chip, Input, NumberInput, PageHeader, Painel, Segmented, Select, Stat, Vazio, cx,
+  Aviso, Badge, Button, Card, CardHeader, Carregando, Chip, Input, PageHeader, Painel, Segmented, Select, Stat, Vazio, cx,
 } from "../ui";
 
 type Aba = "explorar" | "favoritos" | "panorama";
@@ -134,6 +137,7 @@ export function Sisu() {
             ? `${base.cursos.filter((c) => c.ult === ultimoAno).length.toLocaleString("pt-BR")} cursos ofertados no Sisu ${ultimoAno}, com pesos oficiais e histórico de notas de corte, vagas e inscritos de ${base.anos[0]} a ${ultimoAno}.`
             : "Carregando a base oficial do Sisu…"
         }
+        acao={<Link href="/plano-sisu/" className="inline-flex h-10 items-center rounded-full bg-ink px-4 text-[14px] font-medium text-surface">Escolher meus 2 cursos</Link>}
       />
 
       <NotasCard estado={estado} notas={notas} />
@@ -239,7 +243,7 @@ export function Sisu() {
 
       {base && aba === "favoritos" && (
         <>
-          <DuasOpcoes linhas={linhas} opcoes={estado.opcoesSisu ?? []} temNotas={temNotas} onAbrir={setAberto} parciais={estado.parciaisSisu ?? {}} />
+          <DuasOpcoes tipo="sisu" itens={base.cursos.map((c) => itemSisu(c, notas))} opcoes={estado.opcoesSisu ?? []} parciais={estado.parciaisSisu ?? {}} onAbrir={(i) => setAberto(base.cursos.find((c) => String(c.id) === i.id) ?? null)} vazio={(n) => <>Na tabela abaixo, toque em <b className="text-ink-2">{n}ª</b> no curso que você quer aqui.</>} />
           <Favoritos linhas={linhas.filter((l) => favoritos.has(String(l.c.id)))} anos={base.anos} onAbrir={setAberto} onFav={alternarFav} temNotas={temNotas} opcoes={estado.opcoesSisu ?? []} />
           <Matricula estado={estado} />
         </>
@@ -541,158 +545,6 @@ function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: B
   );
 }
 
-/** Marca (ou desmarca) um curso como 1ª (n = 0) ou 2ª (n = 1) opção do Sisu. */
-function definirOpcao(id: number, n: 0 | 1) {
-  const k = String(id);
-  let marcou = false;
-  atualizar((s) => {
-    const o = [...(s.opcoesSisu ?? ["", ""])];
-    while (o.length < 2) o.push("");
-    if (o[n] === k) o[n] = "";
-    else {
-      if (o[1 - n] === k) o[1 - n] = "";
-      o[n] = k;
-      marcou = true;
-    }
-    s.opcoesSisu = o;
-  });
-  avisar(marcou ? `Marcado como ${n + 1}ª opção` : `${n + 1}ª opção desmarcada`, marcou ? "estrela" : "info");
-}
-
-/**
- * Durante a inscrição do Sisu o MEC mostra, uma vez por dia, a nota de corte
- * parcial de cada curso. Aqui você anota esses números para ver a tendência.
- */
-function Parciais({ id, sua, lista }: { id: number; sua: number | null; lista: { data: string; nota: number }[] }) {
-  const [aberto, setAberto] = useState(false);
-  const [valor, setValor] = useState<number | null>(null);
-  const hoje = hojeISO();
-  const ordenada = [...lista].sort((a, b) => a.data.localeCompare(b.data));
-  const ultima = ordenada[ordenada.length - 1];
-  const anotar = () => {
-    if (valor == null || valor < 300 || valor > 1000) { avisar("Digite uma nota entre 300 e 1000.", "info"); return; }
-    atualizar((s) => {
-      const p = { ...(s.parciaisSisu ?? {}) };
-      p[String(id)] = [...(p[String(id)] ?? []).filter((x) => x.data !== hoje), { data: hoje, nota: valor }];
-      s.parciaisSisu = p;
-    });
-    setValor(null);
-    avisar("Nota parcial anotada", "sucesso");
-  };
-  const apagar = (data: string) => atualizar((s) => {
-    const p = { ...(s.parciaisSisu ?? {}) };
-    p[String(id)] = (p[String(id)] ?? []).filter((x) => x.data !== data);
-    s.parciaisSisu = p;
-  });
-  const notas = ordenada.map((x) => x.nota);
-  const [mn, mx] = [Math.min(...notas), Math.max(...notas)];
-  const y = (v: number) => (mx === mn ? 14 : 26 - ((v - mn) / (mx - mn)) * 24);
-
-  return (
-    <div className="mt-3 border-t border-line pt-3">
-      <button type="button" onClick={() => setAberto(!aberto)} aria-expanded={aberto} className="flex w-full items-center gap-2 text-left text-[12.5px]">
-        <span className="min-w-0">
-          <span className="block font-medium text-ink-2">Notas parciais do Sisu{ordenada.length ? ` (${ordenada.length})` : ""}</span>
-          {ultima && (
-            <span className="tnum block text-ink-3">
-              Última: {numero(ultima.nota, 2)} em {dataCurta(ultima.data)}
-              {sua != null && <> · sua margem <b className={sua >= ultima.nota ? "text-success" : "text-danger"}>{sua >= ultima.nota ? "+" : ""}{numero(sua - ultima.nota, 1)}</b></>}
-            </span>
-          )}
-        </span>
-        <span className="ml-auto shrink-0 font-medium text-accent-text">{aberto ? "Fechar" : ordenada.length ? "Ver" : "Anotar"}</span>
-      </button>
-      {aberto && (
-        <div className="mt-2.5 space-y-2.5">
-          <p className="text-[12px] leading-relaxed text-ink-3">Na inscrição do Sisu, o site do MEC mostra todo dia a nota de corte parcial. Anote aqui para acompanhar se ela sobe ou desce.</p>
-          <div className="flex gap-2">
-            <NumberInput value={valor} onChange={setValor} placeholder="Corte parcial de hoje" aria-label="Nota de corte parcial de hoje" className="h-9 min-w-0 flex-1 text-[13.5px]" step="0.01" onKeyDown={(e) => { if (e.key === "Enter") anotar(); }} />
-            <Button tamanho="sm" variante="primario" className="h-9" onClick={anotar}>Anotar</Button>
-          </div>
-          {ordenada.length > 1 && (
-            <svg viewBox={`0 0 ${Math.max(1, ordenada.length - 1) * 40} 28`} preserveAspectRatio="none" className="h-8 w-full overflow-visible" role="img" aria-label="Evolução das notas parciais">
-              <polyline fill="none" stroke="var(--series-1)" strokeWidth="2" vectorEffect="non-scaling-stroke" points={ordenada.map((x, i) => `${i * 40},${y(x.nota)}`).join(" ")} />
-            </svg>
-          )}
-          {ordenada.length > 0 && (
-            <ul className="tnum space-y-1 text-[12.5px]">
-              {ordenada.map((x, i) => {
-                const dif = i > 0 ? x.nota - ordenada[i - 1].nota : null;
-                return (
-                  <li key={x.data} className="flex items-center gap-2">
-                    <span className="w-14 text-ink-3">{dataCurta(x.data)}</span>
-                    <span className="font-semibold text-ink">{numero(x.nota, 2)}</span>
-                    {dif != null && <span className={cx(dif > 0 ? "text-danger" : dif < 0 ? "text-success" : "text-ink-3")}>{dif > 0 ? "▲" : dif < 0 ? "▼" : "="} {numero(Math.abs(dif), 2)}</span>}
-                    <button type="button" onClick={() => apagar(x.data)} className="ml-auto text-ink-3 hover:text-danger" aria-label={`Apagar a nota de ${dataCurta(x.data)}`}>×</button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function CaixaOpcao({ l, n, temNotas, onAbrir, parciais }: { l: Linha | null; n: 0 | 1; temNotas: boolean; onAbrir: (c: CursoOficial) => void; parciais: { data: string; nota: number }[] }) {
-  return (
-    <div className={cx("flex min-h-[8.5rem] flex-col rounded-2xl border p-4", l ? "border-line bg-surface" : "border-dashed border-line-strong bg-surface-2/50")}>
-      <p className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-ink-3">{n + 1}ª opção</p>
-      {l ? (
-        <>
-          <button type="button" onClick={() => onAbrir(l.c)} className="mt-1 text-left">
-            <span className="font-display block text-[17px] font-semibold leading-snug text-ink hover:underline"><span className="text-accent-text">{l.c.ies}</span> · {l.c.curso}</span>
-            <span className="block text-[12.5px] text-ink-3">{l.c.cidade} – {l.c.uf} · {l.c.turno}</span>
-          </button>
-          <div className="mt-auto flex flex-wrap items-center gap-2 pt-3 text-[13px]">
-            <span className="tnum text-ink-2">{l.c.ref ? l.c.ref.nome : "Corte"} {fmtNota(l.corte ?? l.c.ref?.valor ?? null)}</span>
-            {temNotas && <span className="tnum text-ink-2">· Sua nota {fmtNota(l.sua)}</span>}
-            {temNotas && <Badge tom={l.ch.tom}>{l.ch.rotulo}{l.margem != null ? ` (${l.margem > 0 ? "+" : ""}${numero(l.margem, 1)})` : ""}</Badge>}
-            <button type="button" onClick={() => definirOpcao(l.c.id, n)} className="ml-auto text-[12.5px] text-ink-3 hover:text-danger">Tirar</button>
-          </div>
-          <Parciais id={l.c.id} sua={l.sua} lista={parciais} />
-        </>
-      ) : (
-        <p className="mt-2 text-[13px] leading-relaxed text-ink-3">Na tabela abaixo, toque em <b className="text-ink-2">{n + 1}ª</b> no curso que você quer aqui.</p>
-      )}
-    </div>
-  );
-}
-
-/** As duas opções do Sisu lado a lado, com uma leitura rápida da estratégia. */
-function DuasOpcoes({ linhas, opcoes, temNotas, onAbrir, parciais }: { linhas: Linha[]; opcoes: string[]; temNotas: boolean; onAbrir: (c: CursoOficial) => void; parciais: Record<string, { data: string; nota: number }[]> }) {
-  const achar = (k?: string) => (k ? linhas.find((l) => String(l.c.id) === k) ?? null : null);
-  const [o1, o2] = [achar(opcoes[0]), achar(opcoes[1])];
-  const dicas: { tom: "sucesso" | "alerta" | "info"; texto: string }[] = [];
-  const abaixo = temNotas ? [o1, o2].filter((l): l is Linha => !!l && !l.min.ok) : [];
-  for (const l of abaixo)
-    dicas.push({ tom: "alerta", texto: `${l.c.ies} · ${l.c.curso}: sua nota não chega ao mínimo exigido (${l.min.faltas.join(", ")}). Com isso, o Sisu não deixa concorrer nesse curso, mesmo com a média acima do corte.` });
-  if (o1 && o2 && temNotas && !abaixo.length && o1.margem != null && o2.margem != null) {
-    if (o1.margem >= 0 && o2.margem >= 0 && o1.corte != null && o2.corte != null && o1.corte < o2.corte)
-      dicas.push({ tom: "alerta", texto: `Você passaria nas duas, mas a 1ª opção tem corte menor. Como o Sisu te coloca na 1ª sempre que dá, a 2ª (${o2.c.ies}) nunca seria usada. Se a 2ª é a que você mais quer, troque a ordem.` });
-    else if (o1.margem < 0 && o2.margem < 0)
-      dicas.push({ tom: "alerta", texto: "Pelo corte do último Sisu, as duas opções estão acima da sua nota. Vale ter pelo menos uma com chance alta." });
-    else if (o1.margem < 0 && o2.margem >= 0)
-      dicas.push({ tom: "sucesso", texto: "Boa combinação: uma opção de sonho na 1ª e uma com chance na 2ª." });
-    else if (o1.margem >= 0)
-      dicas.push({ tom: "sucesso", texto: "Pelo corte do último Sisu, você passaria na 1ª opção." });
-  }
-  if (o1 && o2 && o1.c.pesos.join() !== o2.c.pesos.join())
-    dicas.push({ tom: "info", texto: "Os pesos das duas opções são diferentes: a sua nota ponderada muda de um curso para o outro." });
-
-  return (
-    <Card className="mb-4">
-      <CardHeader titulo="Suas 2 opções do Sisu" sub="No Sisu você escolhe até 2 cursos. Se a nota der para a 1ª, você fica nela; a 2ª só conta se não passar na 1ª." />
-      <div className="grid gap-3 md:grid-cols-2">
-        <CaixaOpcao l={o1} n={0} temNotas={temNotas} onAbrir={onAbrir} parciais={o1 ? parciais[String(o1.c.id)] ?? [] : []} />
-        <CaixaOpcao l={o2} n={1} temNotas={temNotas} onAbrir={onAbrir} parciais={o2 ? parciais[String(o2.c.id)] ?? [] : []} />
-      </div>
-      {dicas.length > 0 && <div className="mt-3 space-y-2">{dicas.map((d) => <Aviso key={d.texto} tom={d.tom}>{d.texto}</Aviso>)}</div>}
-    </Card>
-  );
-}
-
 function Favoritos({ linhas, anos, onAbrir, onFav, temNotas, opcoes }: { linhas: Linha[]; anos: number[]; onAbrir: (c: CursoOficial) => void; onFav: (id: number) => void; temNotas: boolean; opcoes: string[] }) {
   if (!linhas.length) {
     return <Vazio icone={<IconStar size={28} />} titulo="Sua lista está vazia" texto="Na aba Explorar, toque na estrela dos cursos que te interessam para comparar lado a lado aqui." />;
@@ -729,7 +581,7 @@ function Favoritos({ linhas, anos, onAbrir, onFav, temNotas, opcoes }: { linhas:
                         <button
                           key={n}
                           type="button"
-                          onClick={() => definirOpcao(l.c.id, n)}
+                          onClick={() => definirOpcao("sisu", String(l.c.id), n)}
                           aria-pressed={marcado}
                           aria-label={`${marcado ? "Desmarcar" : "Marcar"} como ${n + 1}ª opção do Sisu`}
                           className={cx("h-7 rounded-full px-2.5 text-[12px] font-semibold transition active:scale-95", marcado ? "bg-ink text-surface" : "border border-line-strong text-ink-2 hover:bg-surface-2")}
