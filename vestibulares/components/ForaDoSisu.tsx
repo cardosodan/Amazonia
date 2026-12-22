@@ -107,7 +107,10 @@ function Topo({ sigla, titulo, p }: { sigla: string; titulo: string; p: ReturnTy
 function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
   const pr = prazo(p.exame, p.ciclo);
   const sua = p.aceita2026 ? notaPonderada(notas, p.pesos) : null;
-  const linhas = p.cursos.map((c) => ({ c, corte: c.ref?.valor ?? null, margem: sua != null && c.ref ? sua - c.ref.valor : null }));
+  const linhas = p.cursos.map((c) => {
+    const corte = c.ref?.valor ?? c.estimativa?.ultima ?? null;
+    return { c, corte, margem: sua != null && corte != null ? sua - corte : null };
+  });
   if (sua != null && linhas.every((l) => l.margem != null)) linhas.sort(porFolga);
   /** O de maior margem, só quando há mais de um para comparar. */
   const facil = linhas.length > 1 && linhas.every((l) => l.margem != null) ? linhas.reduce((a, b) => (b.margem! > a.margem! ? b : a)).c : null;
@@ -122,7 +125,7 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
         <div><dt className="text-[12px] text-ink-3">Resultado</dt><dd className="font-medium text-ink">{p.resultado}</dd></div>
       </dl>
       {!p.aceita2026 && <p className="mt-3 border-t border-line pt-3 text-[13px] text-ink-2"><b>Cursos:</b> {p.cursos.map((c) => `${CURSOS_SITE[c.chave]} (${c.onde})`).join("; ")}.</p>}
-      {p.cursos.some((c) => c.posicao) && <p className="mt-3 text-[13px] text-ink-2">Até que lugar da classificação a Unesp chamou em 2026, do curso em que foi mais difícil para o mais fácil:</p>}
+      {p.cursos.some((c) => c.posicao) && <p className="mt-3 text-[13px] text-ink-2"><b>Notas estimadas</b> do último chamado em 2026 na ampla concorrência. A diferença é em relação à última chamada:</p>}
       {p.aceita2026 && <ul className="mt-3 divide-y divide-line border-y border-line text-[13.5px]">
         {linhas.map(({ c, margem: m }) => {
           const ch = chance(m);
@@ -145,15 +148,18 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
                   {m != null && <span className={cx("block font-semibold", m >= 0 ? "text-success" : "text-danger")}>{m >= 0 ? "+" : ""}{numero(m, 1)}</span>}
                 </span>
               )}
-              {c.posicao && (
+              {c.estimativa && (
                 <span className="tnum shrink-0 text-right text-[12.5px] text-ink-3">
-                  1ª chamada: <b className="text-ink">{c.posicao.geral[0]}º</b>
-                  <span className="block">Última: <b className="text-ink">{c.posicao.geral[1]}º</b> de {c.posicao.de}</span>
+                  1ª chamada: <b className="text-ink">~{c.estimativa.primeira}</b>
+                  <span className="block">Última: <b className="text-ink">~{c.estimativa.ultima}</b></span>
+                  {m != null && <span className={cx("block font-semibold", m >= 0 ? "text-success" : "text-danger")}>{m >= 0 ? "+" : ""}{numero(m, 0)}</span>}
                 </span>
               )}
               </div>
               {c.posicao && (
-                <p className="tnum mt-1 text-[12.5px] text-ink-3">Escola pública: {c.posicao.publica[0]}º → {c.posicao.publica[1]}º · com PPI: {c.posicao.ppi[0]}º → {c.posicao.ppi[1]}º</p>
+                <p className="tnum mt-1 text-[12.5px] leading-relaxed text-ink-3">
+                  Chamou do {c.posicao.geral[0]}º ao {c.posicao.geral[1]}º de {c.posicao.de}. Escola pública: até o {c.posicao.publica[1]}º{c.estimativa && <> (<b className="text-ink-2">~{c.estimativa.publica}</b>)</>}. Com PPI: até o {c.posicao.ppi[1]}º.
+                </p>
               )}
               {c.chamadas && (
                 <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">

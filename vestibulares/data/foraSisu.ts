@@ -17,9 +17,18 @@ export interface CursoFora {
   /** Nota do último aprovado em cada chamada da edição passada. */
   chamadas?: { nome: string; valor: number }[];
   /**
+   * Unesp: nota ESTIMADA do último convocado (1ª chamada, última chamada e
+   * última chamada da cota de escola pública), arredondada de 5 em 5. A curva
+   * posição → nota vem das listas completas do PSS Enem UFPR 2026 em 11 cursos
+   * de Exatas, +18 pontos pelos pesos da Unesp. Prevendo cada curso sem usar os
+   * dados dele, o desvio foi de cerca de 25 pontos. Nos cortes reais da UFSCar no Sisu 2026,
+   * que tem os mesmos pesos, a curva ficou de 7 a 24 pontos acima.
+   */
+  /**
    * Unesp: a lista oficial traz só a ordem de classificação, sem nota. Posição
    * geral do último convocado, na 1ª e na última chamada de 2026.
    */
+  estimativa?: { primeira: number; ultima: number; publica: number };
   posicao?: { de: number; geral: [number, number]; publica: [number, number]; ppi: [number, number] };
 }
 
@@ -61,27 +70,27 @@ export const FORA_DO_SISU: ProcessoFora[] = [
     exame: "unesp-enem", ciclo: "Ingresso 2027", inst: "unesp", sigla: "Unesp", titulo: "Unesp-Enem 2027",
     pesos: [2, 1, 1, 2, 2], regra: "Exatas: Linguagens, Matemática e Redação valem 2; Humanas e Natureza valem 1. Média simples mínima de 400.",
     taxa: "R$ 20 (pagar até 15/01)", enem: "2025 ou 2026 (vale a melhor)", aceita2026: true, resultado: "27/01/2027",
-    aviso: "Só dá para escolher um curso. A Unesp não divulga nota de corte: a lista oficial de 2026 traz só a ordem de classificação, então mostramos até que posição a 1ª e a última chamada (a 4ª) foram. Depois dela ainda houve uma relação adicional, com as vagas que sobraram.",
+    aviso: "Só dá para escolher um curso. As notas com ~ são estimativas nossas, com erro típico de 25 a 30 pontos para mais ou para menos: a Unesp só divulga a ordem de classificação, e a conversão usa listas da UFPR com nota. A última chamada de 2026 foi a 4ª, e depois houve uma relação adicional com as vagas que sobraram.",
     cursos: [
-      { curso: "Ciência da Computação", chave: "cc", onde: "Bauru · Integral", vagas: 3, ac: 1, posicao: { de: 594, geral: [1, 4], publica: [24, 55], ppi: [143, 178] } },
-      { curso: "Ciência da Computação", chave: "cc", onde: "Rio Claro · Noturno", vagas: 3, ac: 1, posicao: { de: 322, geral: [1, 5], publica: [2, 19], ppi: [16, 56] } },
-      { curso: "Ciência da Computação", chave: "cc", onde: "Rio Claro · Integral", vagas: 3, ac: 1, posicao: { de: 303, geral: [1, 5], publica: [4, 20], ppi: [59, 90] } },
-      { curso: "Sistemas de Informação", chave: "si", onde: "Bauru · Noturno", vagas: 4, ac: 2, posicao: { de: 358, geral: [2, 6], publica: [8, 19], ppi: [107, 124] } },
-      { curso: "Engenharia de Produção", chave: "producao", onde: "Guaratinguetá · Integral", vagas: 3, ac: 1, posicao: { de: 238, geral: [1, 4], publica: [25, 71], ppi: [76, 181] } },
-      { curso: "Ciência da Computação", chave: "cc", onde: "São José do Rio Preto · Integral", vagas: 4, ac: 2, posicao: { de: 452, geral: [2, 8], publica: [28, 48], ppi: [118, 202] } },
-      { curso: "Ciência da Computação", chave: "cc", onde: "Presidente Prudente · Vespertino/noturno", vagas: 4, ac: 2, posicao: { de: 295, geral: [2, 6], publica: [10, 33], ppi: [16, 63] } },
-      { curso: "Engenharia de Produção", chave: "producao", onde: "Bauru · Vespertino/noturno", vagas: 4, ac: 2, posicao: { de: 376, geral: [2, 8], publica: [29, 60], ppi: [86, 207] } },
-      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Bauru · Integral", vagas: 6, ac: 3, posicao: { de: 492, geral: [3, 13], publica: [27, 141], ppi: [116, 244] } },
-      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Guaratinguetá · Integral", vagas: 5, ac: 2, posicao: { de: 254, geral: [2, 8], publica: [35, 67], ppi: [95, 184] } },
-      { curso: "Engenharia Civil", chave: "civil", onde: "Bauru · Integral", vagas: 6, ac: 3, posicao: { de: 329, geral: [3, 12], publica: [44, 89], ppi: [64, 236] } },
-      { curso: "Engenharia Elétrica", chave: "eletrica", onde: "Bauru · Integral", vagas: 6, ac: 3, posicao: { de: 329, geral: [3, 12], publica: [34, 82], ppi: [87, 160] } },
-      { curso: "Engenharia Elétrica", chave: "eletrica", onde: "Guaratinguetá · Integral", vagas: 4, ac: 2, posicao: { de: 172, geral: [2, 8], publica: [17, 36], ppi: [55, 123] } },
-      { curso: "Engenharia Civil", chave: "civil", onde: "Guaratinguetá · Integral", vagas: 4, ac: 2, posicao: { de: 141, geral: [2, 7], publica: [5, 21], ppi: [52, 88] } },
-      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Guaratinguetá · Noturno", vagas: 4, ac: 2, posicao: { de: 156, geral: [2, 8], publica: [17, 18], ppi: [49, 76] } },
-      { curso: "Engenharia Elétrica", chave: "eletrica", onde: "Ilha Solteira · Integral", vagas: 4, ac: 2, posicao: { de: 85, geral: [2, 5], publica: [7, 15], ppi: [22, 63] } },
-      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Ilha Solteira · Integral", vagas: 4, ac: 2, posicao: { de: 116, geral: [2, 8], publica: [15, 30], ppi: [48, 100] } },
-      { curso: "Engenharia Civil", chave: "civil", onde: "Ilha Solteira · Integral", vagas: 4, ac: 2, posicao: { de: 78, geral: [2, 8], publica: [20, 24], ppi: [76, 76] } },
-      { curso: "Engenharia de Produção", chave: "producao", onde: "Itapeva · Vespertino/noturno", vagas: 4, ac: 2, posicao: { de: 82, geral: [2, 9], publica: [7, 33], ppi: [46, 46] } },
+      { curso: "Ciência da Computação", chave: "cc", onde: "Bauru · Integral", vagas: 3, ac: 1, estimativa: { primeira: 860, ultima: 815, publica: 740 }, posicao: { de: 594, geral: [1, 4], publica: [24, 55], ppi: [143, 178] } },
+      { curso: "Ciência da Computação", chave: "cc", onde: "Rio Claro · Noturno", vagas: 3, ac: 1, estimativa: { primeira: 840, ultima: 790, publica: 760 }, posicao: { de: 322, geral: [1, 5], publica: [2, 19], ppi: [16, 56] } },
+      { curso: "Ciência da Computação", chave: "cc", onde: "Rio Claro · Integral", vagas: 3, ac: 1, estimativa: { primeira: 840, ultima: 790, publica: 755 }, posicao: { de: 303, geral: [1, 5], publica: [4, 20], ppi: [59, 90] } },
+      { curso: "Sistemas de Informação", chave: "si", onde: "Bauru · Noturno", vagas: 4, ac: 2, estimativa: { primeira: 820, ultima: 790, publica: 765 }, posicao: { de: 358, geral: [2, 6], publica: [8, 19], ppi: [107, 124] } },
+      { curso: "Engenharia de Produção", chave: "producao", onde: "Guaratinguetá · Integral", vagas: 3, ac: 1, estimativa: { primeira: 835, ultima: 790, publica: 680 }, posicao: { de: 238, geral: [1, 4], publica: [25, 71], ppi: [76, 181] } },
+      { curso: "Ciência da Computação", chave: "cc", onde: "São José do Rio Preto · Integral", vagas: 4, ac: 2, estimativa: { primeira: 825, ultima: 785, publica: 735 }, posicao: { de: 452, geral: [2, 8], publica: [28, 48], ppi: [118, 202] } },
+      { curso: "Ciência da Computação", chave: "cc", onde: "Presidente Prudente · Vespertino/noturno", vagas: 4, ac: 2, estimativa: { primeira: 815, ultima: 785, publica: 730 }, posicao: { de: 295, geral: [2, 6], publica: [10, 33], ppi: [16, 63] } },
+      { curso: "Engenharia de Produção", chave: "producao", onde: "Bauru · Vespertino/noturno", vagas: 4, ac: 2, estimativa: { primeira: 820, ultima: 780, publica: 715 }, posicao: { de: 376, geral: [2, 8], publica: [29, 60], ppi: [86, 207] } },
+      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Bauru · Integral", vagas: 6, ac: 3, estimativa: { primeira: 815, ultima: 775, publica: 685 }, posicao: { de: 492, geral: [3, 13], publica: [27, 141], ppi: [116, 244] } },
+      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Guaratinguetá · Integral", vagas: 5, ac: 2, estimativa: { primeira: 810, ultima: 770, publica: 690 }, posicao: { de: 254, geral: [2, 8], publica: [35, 67], ppi: [95, 184] } },
+      { curso: "Engenharia Civil", chave: "civil", onde: "Bauru · Integral", vagas: 6, ac: 3, estimativa: { primeira: 805, ultima: 765, publica: 685 }, posicao: { de: 329, geral: [3, 12], publica: [44, 89], ppi: [64, 236] } },
+      { curso: "Engenharia Elétrica", chave: "eletrica", onde: "Bauru · Integral", vagas: 6, ac: 3, estimativa: { primeira: 805, ultima: 765, publica: 690 }, posicao: { de: 329, geral: [3, 12], publica: [34, 82], ppi: [87, 160] } },
+      { curso: "Engenharia Elétrica", chave: "eletrica", onde: "Guaratinguetá · Integral", vagas: 4, ac: 2, estimativa: { primeira: 800, ultima: 760, publica: 700 }, posicao: { de: 172, geral: [2, 8], publica: [17, 36], ppi: [55, 123] } },
+      { curso: "Engenharia Civil", chave: "civil", onde: "Guaratinguetá · Integral", vagas: 4, ac: 2, estimativa: { primeira: 795, ultima: 760, publica: 720 }, posicao: { de: 141, geral: [2, 7], publica: [5, 21], ppi: [52, 88] } },
+      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Guaratinguetá · Noturno", vagas: 4, ac: 2, estimativa: { primeira: 800, ultima: 760, publica: 730 }, posicao: { de: 156, geral: [2, 8], publica: [17, 18], ppi: [49, 76] } },
+      { curso: "Engenharia Elétrica", chave: "eletrica", onde: "Ilha Solteira · Integral", vagas: 4, ac: 2, estimativa: { primeira: 785, ultima: 755, publica: 710 }, posicao: { de: 85, geral: [2, 5], publica: [7, 15], ppi: [22, 63] } },
+      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Ilha Solteira · Integral", vagas: 4, ac: 2, estimativa: { primeira: 790, ultima: 750, publica: 690 }, posicao: { de: 116, geral: [2, 8], publica: [15, 30], ppi: [48, 100] } },
+      { curso: "Engenharia Civil", chave: "civil", onde: "Ilha Solteira · Integral", vagas: 4, ac: 2, estimativa: { primeira: 780, ultima: 740, publica: 680 }, posicao: { de: 78, geral: [2, 8], publica: [20, 24], ppi: [76, 76] } },
+      { curso: "Engenharia de Produção", chave: "producao", onde: "Itapeva · Vespertino/noturno", vagas: 4, ac: 2, estimativa: { primeira: 785, ultima: 740, publica: 665 }, posicao: { de: 82, geral: [2, 9], publica: [7, 33], ppi: [46, 46] } },
     ],
     inscricao: "https://www.vunesp.com.br/VNSP2604",
     fonte: { rotulo: "listas oficiais do Unesp-Enem 2026", url: "https://vestibular.unesp.br/pagina/d7prxa/documentos-unesp-enem-2026" },

@@ -684,7 +684,7 @@ const EXAMES_TODOS: Exame[] = [
     dicas: [
       "Edição 2027: inscrições de 23/11/2026 a 14/01/2027, taxa de R$ 20 paga até 15/01, 1ª chamada em 27/01/2027.",
       "É só uma inscrição e um curso por pessoa. São cinco chamadas, até 19/02/2027.",
-      "Em 2026, a ampla concorrência foi só até o 4º a 13º lugar de cada curso de tecnologia. A Unesp não divulga nota de corte.",
+      "Em 2026, a ampla concorrência foi só até o 4º a 13º lugar de cada curso de tecnologia. A Unesp não divulga nota de corte: nossa estimativa para a última chamada vai de ~740 a ~815.",
     ],
     site: "https://www.vunesp.com.br/VNSP2604",
     janelas: [{ ciclo: "Ingresso 2027", ini: "2026-11-23", fim: "2027-01-14", confirmada: true, obs: "Vale o Enem 2025 ou 2026. Taxa de R$ 20 até 15/01." }],
