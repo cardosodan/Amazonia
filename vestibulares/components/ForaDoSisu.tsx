@@ -7,7 +7,7 @@ import { EXAMES } from "@/data/exames";
 import { FORA_DO_SISU, type ProcessoFora } from "@/data/foraSisu";
 import { CURSOS_SITE } from "@/lib/cursos";
 import { dataCurta, diasAte, hojeISO, numero } from "@/lib/format";
-import { notaPonderada, notasCompletas } from "@/lib/sisu";
+import { chance, notaPonderada, notasCompletas, porFolga } from "@/lib/sisu";
 import type { NotasEnem } from "@/lib/types";
 import { linhasUnB } from "./UnB";
 import { Aviso, Badge, Card, cx, LinkButton } from "./ui";
@@ -23,6 +23,13 @@ function prazo(exame: string, ciclo: string) {
     texto: j.fim < hoje ? "Encerrada" : !aberta ? `Abre em ${dataCurta(j.ini!)}${j.confirmada ? "" : " (estimado)"}` : d === 0 ? "Fecha hoje" : d === 1 ? "Fecha amanhã" : `Até ${dataCurta(j.fim)} · ${d} dias`,
     urgente: aberta && d <= 3,
   };
+}
+
+/** Topo de "Onde eu passo": inscrições pelo Enem, fora do Sisu, que fecham nos próximos dias. */
+export function FechandoLogo({ notas }: { notas: NotasEnem }) {
+  const lista = FORA_DO_SISU.filter((p) => p.aceita2026 && prazo(p.exame, p.ciclo)?.urgente);
+  if (!lista.length) return null;
+  return <div className="space-y-4">{lista.map((p) => <Processo key={p.exame} p={p} notas={notas} />)}</div>;
 }
 
 /** Aba "Sem gastar o Sisu": seleções das públicas pela nota do Enem com inscrição própria. */
@@ -100,6 +107,10 @@ function Topo({ sigla, titulo, p }: { sigla: string; titulo: string; p: ReturnTy
 function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
   const pr = prazo(p.exame, p.ciclo);
   const sua = p.aceita2026 ? notaPonderada(notas, p.pesos) : null;
+  const linhas = p.cursos.map((c) => ({ c, corte: c.ref?.valor ?? null, margem: sua != null && c.ref ? sua - c.ref.valor : null }));
+  if (sua != null && linhas.every((l) => l.margem != null)) linhas.sort(porFolga);
+  /** O de maior margem, só quando há mais de um para comparar. */
+  const facil = linhas.length > 1 && linhas.every((l) => l.margem != null) ? linhas.reduce((a, b) => (b.margem! > a.margem! ? b : a)).c : null;
   return (
     <Card className={cx(pr?.encerrada && "opacity-70")}>
       <Topo sigla={p.sigla} titulo={p.titulo} p={pr} />
@@ -112,13 +123,19 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
       </dl>
       {!p.aceita2026 && <p className="mt-3 border-t border-line pt-3 text-[13px] text-ink-2"><b>Cursos:</b> {p.cursos.map((c) => `${CURSOS_SITE[c.chave]} (${c.onde})`).join("; ")}.</p>}
       {p.aceita2026 && <ul className="mt-3 divide-y divide-line border-y border-line text-[13.5px]">
-        {p.cursos.map((c) => {
-          const m = sua != null && c.ref ? sua - c.ref.valor : null;
+        {linhas.map(({ c, margem: m }) => {
+          const ch = chance(m);
           return (
             <li key={c.curso} className="flex items-start justify-between gap-3 py-2">
               <span className="min-w-0">
                 <span className="font-medium text-ink">{CURSOS_SITE[c.chave]}</span>
                 <span className="block text-[12.5px] text-ink-3">{c.onde}{c.vagas ? ` · ${c.vagas} vagas${c.ac ? `, ${c.ac} de ampla` : ""}` : ""}</span>
+                {m != null && (
+                  <span className="mt-1 flex flex-wrap gap-1.5">
+                    <Badge tom={ch.tom}>{ch.rotulo}</Badge>
+                    {c === facil && <Badge tom="neutro">Sua melhor chance aqui</Badge>}
+                  </span>
+                )}
               </span>
               {c.ref && (
                 <span className="tnum shrink-0 text-right text-[12.5px] text-ink-3">

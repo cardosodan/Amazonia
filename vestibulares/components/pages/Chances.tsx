@@ -19,7 +19,7 @@ import type { AppState, NotasEnem } from "@/lib/types";
 import { IconCopy, IconExternal, IconStar } from "../icons";
 import { avisar } from "../Toasts";
 import { copiar } from "@/lib/compartilhar";
-import { ForaDoSisu } from "../ForaDoSisu";
+import { FechandoLogo, ForaDoSisu } from "../ForaDoSisu";
 import { UnB } from "../UnB";
 import { NotasCard } from "../NotasCard";
 import { Aviso, Badge, Button, Card, CardHeader, Carregando, Chip, cx, LinkButton, NumberInput, PageHeader, Segmented, Select, Stat } from "../ui";
@@ -39,6 +39,7 @@ function abaInicial(inst: string | null, aba: string | null): Aba {
   if (aba === "fora" || aba === "sp" || aba === "prouni") return aba;
   if (!inst) return "publicas";
   if (inst === "unicamp" || inst === "usp") return "sp";
+  if (inst === "unifap") return "fora";
   const i = INSTITUICOES.find((x) => x.id === inst);
   return i?.tipo === "privada" ? "prouni" : "publicas";
 }
@@ -77,6 +78,7 @@ export function Chances() {
         ]}
       />
 
+      {aba === "publicas" && (!inst || inst === "unifap") && <div className="mb-4 empty:hidden"><FechandoLogo notas={notas} /></div>}
       {aba === "publicas" && (erro ? <Aviso tom="perigo">Não foi possível carregar a base do Sisu. Recarregue a página.</Aviso> : base ? <Publicas base={base} notas={notas} foco={inst} /> : <Carregando />)}
       {aba === "fora" && <ForaDoSisu notas={notas} irPara={setAba} />}
       {aba === "sp" && <SaoPaulo estado={estado} notas={notas} />}
