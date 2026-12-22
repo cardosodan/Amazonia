@@ -23,7 +23,7 @@ PAR = re.compile(r"(\d{1,2},\d{2})\s+(\d{1,4},\d{2})\s*$")
 NOVOS = {
     112891: {
         "ies": "UNB", "iesNome": "Universidade de Brasília", "cat": "Pública Federal", "campus": "Campus UnB Gama (FCTE)",
-        "cidade": "Brasília", "uf": "DF", "reg": "Centro-Oeste", "curso": "Engenharia de Software", "grau": "Bacharelado",
+        "cidade": "Brasília", "uf": "DF", "reg": "Centro_Oeste", "curso": "Engenharia de Software", "grau": "Bacharelado",
         "turno": "Integral", "area": "software", "semestres": 10,
     },
     1750906: {
@@ -41,6 +41,11 @@ NOVOS = {
         "cidade": "Pombal", "uf": "PB", "reg": "Nordeste", "curso": "Ciência da Computação", "grau": "Bacharelado",
         "turno": "Noturno", "area": "computacao", "semestres": 9,
     },
+}
+NOVOS[1712096] = {
+    "ies": "UFMT", "iesNome": "Universidade Federal de Mato Grosso", "cat": "Pública Federal", "campus": "Campus Universitário de Lucas do Rio Verde",
+    "cidade": "Lucas do Rio Verde", "uf": "MT", "reg": "Centro_Oeste", "curso": "Engenharia de Software", "grau": "Bacharelado",
+    "turno": "Noturno", "area": "software", "semestres": 8,
 }
 # UFLA, câmpus Paraíso: três engenharias novas, com as mesmas características.
 for _cod, _curso, _area, _turno in (
@@ -67,7 +72,7 @@ def ler(pdf: str) -> tuple[str, dict[int, dict]]:
     out: dict[int, dict] = {}
     linhas_lidas = 0
     # o nome pode ocupar várias linhas; o que confirma o começo é o código repetido
-    inicios = list(re.finditer(r"(?m)^\s*(\d+) - (.*)\n(?:.*\n){0,9}?\s*Código: \1\b", texto))
+    inicios = list(re.finditer(r"(?m)^\s*(\d+) - (.*)\n(?:.*\n){0,16}?\s*Código: \1\b", texto))
     anunciados = int(re.search(r"(\d+) cursos participantes", texto).group(1))
     for i, ini in enumerate(inicios):
         b = texto[ini.start() : inicios[i + 1].start() if i + 1 < len(inicios) else len(texto)]

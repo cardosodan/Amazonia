@@ -215,7 +215,7 @@ export function Sisu() {
           </div>
           {!!base.termos27?.length && (
             <p className="mb-3 px-1 text-[12.5px] leading-relaxed text-ink-3">
-              Pesos, mínimos e vagas já de <b>2027</b>, conferidos no termo de adesão: {base.termos27.map((s) => ({ UNB: "UnB", UFPEL: "UFPel" })[s] ?? s).join(", ")}. As outras ainda mostram {ultimoAno}, até o MEC publicar a planilha de 2027.
+              Pesos, mínimos e vagas já de <b>2027</b>, conferidos no termo de adesão: {base.termos27.map((s) => ({ UNB: "UnB", UFPEL: "UFPel", UFSCAR: "UFSCar", UNIFESP: "Unifesp" })[s] ?? s).join(", ")}. As outras ainda mostram {ultimoAno}, até o MEC publicar a planilha de 2027.
             </p>
           )}
 

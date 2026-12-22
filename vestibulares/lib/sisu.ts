@@ -141,6 +141,7 @@ export function carregarBase(): Promise<BaseSisu> {
         cursos.push({
           ...c,
           area: k,
+          reg: c.reg.replace("_", "-"), // a planilha do MEC escreve "Centro_Oeste"
           ...(semCorte ? { h: {}, ult: null, m: undefined } : {}),
           ...(ae ? { ref: ae.refSisu ?? { valor: ae.corte, nome: "Acesso Enem 2026" } } : {}),
         });
