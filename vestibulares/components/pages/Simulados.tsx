@@ -76,7 +76,7 @@ export function Simulados() {
             <CardHeader titulo="Evolução no Enem" sub={ultima != null ? `Última média: ${numero(ultima, 1)}` : "Registre pelo menos 2 simulados para ver a curva"} />
             {enemSims.length ? (
               <GraficoLinhas rotulosX={enemSims.map((s) => dataCurta(s.data))} series={series} altura={260} rotuloAcessivel="Notas dos simulados Enem por área ao longo do tempo" />
-            ) : <Vazio titulo="Sem simulados Enem" texto="Use o formulário ao lado." />}
+            ) : <Vazio titulo="Sem simulados Enem" texto="Registre em Novo simulado (ao lado no computador, mais abaixo no celular)." />}
           </Card>
           <CompararCurso estado={estado} sims={enemSims} />
           {satSims.length > 0 && (
