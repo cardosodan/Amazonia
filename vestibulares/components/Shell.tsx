@@ -193,7 +193,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="min-h-dvh bg-frame lg:grid lg:grid-cols-[252px_1fr] lg:gap-3 lg:p-3">
       {/* Barra lateral (desktop), sobre a moldura escura */}
       <aside className="sticky top-3 hidden h-[calc(100dvh-1.5rem)] flex-col text-frame-ink lg:flex">
-        <Link href="/" className="flex items-center gap-2.5 px-3 pb-6 pt-3">
+        <Link href="/" className="flex items-center gap-2.5 px-3 pb-6 pt-3 [@media(max-height:860px)]:pb-4">
           <Marca />
           <span className="leading-tight">
             <span className="font-display block text-[17px] font-extrabold">Rumo 2027</span>
@@ -201,7 +201,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </span>
         </Link>
         <BotaoBusca />
-        <nav className="flex-1 space-y-1 overflow-y-auto px-1" aria-label="Principal">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-1 [@media(max-height:860px)]:space-y-0.5" aria-label="Principal">
           {NAV.map(({ href, rotulo, icone: Icone }) => {
             const at = ativo(pathname, href);
             return (
@@ -210,7 +210,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 href={href}
                 aria-current={at ? "page" : undefined}
                 className={cx(
-                  "group flex h-10 items-center gap-3 rounded-full px-3.5 text-[14px] font-medium transition-colors duration-200",
+                  "group flex h-10 items-center gap-3 rounded-full px-3.5 text-[14px] font-medium transition-colors duration-200 [@media(max-height:860px)]:h-9",
                   at ? "bg-frame-ink text-frame font-semibold" : "text-frame-ink-2 hover:bg-white/[0.07] hover:text-frame-ink",
                 )}
               >
@@ -222,15 +222,19 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
         <div className="space-y-3 px-1 pb-1 pt-4">
           <ProximaProva />
-          <SeletorTema />
-          <button
-            type="button"
-            onClick={() => compartilharSite()}
-            className="flex h-9 w-full items-center gap-2 rounded-full px-3 text-[13px] font-medium text-frame-ink-2 transition hover:bg-white/[0.07] hover:text-frame-ink"
-          >
-            <IconShare size={15} /> Mandar para um amigo
-          </button>
-          <p className="px-2 text-[11.5px] leading-snug text-frame-ink-2">Seus dados ficam salvos só neste navegador. Faça backup em Ajustes.</p>
+          <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1"><SeletorTema /></div>
+            <button
+              type="button"
+              onClick={() => compartilharSite()}
+              title="Mandar o site para um amigo"
+              aria-label="Mandar o site para um amigo"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/[0.07] text-frame-ink-2 transition hover:bg-white/[0.12] hover:text-frame-ink active:scale-95"
+            >
+              <IconShare size={15} />
+            </button>
+          </div>
+          <p className="px-2 text-[11.5px] leading-snug text-frame-ink-2 [@media(max-height:820px)]:hidden">Seus dados ficam salvos só neste navegador. Faça backup em Ajustes.</p>
         </div>
       </aside>
       <BuscaRapida nav={NAV} />
