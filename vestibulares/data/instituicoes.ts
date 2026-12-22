@@ -415,6 +415,13 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     site: "https://www.unifap.br", exames: ["unifap-enem"],
   },
   {
+    id: "impatech", nome: "IMPA Tech (Instituto de Matemática Pura e Aplicada)", sigla: "IMPA Tech", tipo: "federal", cidade: "Rio de Janeiro", uf: "RJ", regiao: "Sudeste",
+    ingresso: ["Nota de Matemática do Enem e entrevista online"], custo: 0,
+    cursos: ["Matemática da Tecnologia e Inovação"],
+    destaque: "Curso gratuito do IMPA. Não é um dos 8 cursos do site: entra porque a 1ª fase usa só a nota de Matemática do Enem.",
+    site: "https://impatech.edu.br", exames: ["impa-tech"],
+  },
+  {
     id: "unir", nome: "Universidade Federal de Rondônia", sigla: "UNIR", tipo: "federal", cidade: "Porto Velho", uf: "RO", regiao: "Norte",
     ingresso: ["Processo seletivo próprio (nota do Enem)"], custo: 0,
     cursos: ["Ciência da Computação"],

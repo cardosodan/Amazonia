@@ -31,6 +31,7 @@ function passos(): Passo[] {
   if (usp) out.push({ titulo: "Enem-USP: inscrição fecha", ini: usp.fim, nota: "Usa a nota do Enem 2026", confirmada: usp.confirmada, href: "/inscricoes/?f=usp" });
   for (const [exame, titulo, nota] of [
     ["unifap-enem", "Unifap: inscrição fecha", "Grátis, pela nota do Enem"],
+    ["impa-tech", "IMPA Tech: inscrição fecha", "Grátis, até as 11h de Manaus"],
     ["unesp-enem", "Unesp-Enem: inscrição fecha", "Não gasta o Sisu"],
     ["unir-enem", "UNIR: inscrição fecha", "Grátis, não gasta o Sisu"],
     ["pss-enem-ufpr", "UFPR (PSS Enem): inscrição fecha", "Grátis, não gasta o Sisu"],

@@ -134,7 +134,7 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
             <li key={c.curso + c.onde} className="py-2">
               <div className="flex items-start justify-between gap-3">
               <span className="min-w-0">
-                <span className="font-medium text-ink">{CURSOS_SITE[c.chave]}</span>
+                <span className="font-medium text-ink">{c.chave ? CURSOS_SITE[c.chave] : c.curso}</span>
                 <span className="block text-[12.5px] text-ink-3">{c.onde}{c.vagas ? ` · ${c.vagas} vagas${c.ac ? `, ${c.ac} de ampla` : ""}` : ""}</span>
                 {m != null && (
                   <span className="mt-1 flex flex-wrap gap-1.5">

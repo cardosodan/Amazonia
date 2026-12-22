@@ -7,7 +7,8 @@ import type { CursoSite } from "@/lib/cursos";
  */
 export interface CursoFora {
   curso: string;
-  chave: CursoSite;
+  /** Um dos cursos do site. Sem chave, aparece o nome em `curso`. */
+  chave?: CursoSite;
   onde: string;
   /** Vagas de ampla concorrência (só quando o edital separa). */
   ac?: number;
@@ -108,6 +109,18 @@ export const FORA_DO_SISU: ProcessoFora[] = [
     ],
     inscricao: "https://servicos.nc.ufpr.br/PortalNC/Concurso?concurso=PSSENEM2027",
     fonte: { rotulo: "resultados do PSS Enem 2026", url: "https://servicos.nc.ufpr.br/PortalNC/Concurso?concurso=PSS+ENEM+2026" },
+  },
+  {
+    exame: "impa-tech", ciclo: "Ingresso 2027", inst: "impatech", sigla: "IMPA Tech", titulo: "Processo Seletivo 2027, pela nota do Enem",
+    pesos: [0, 0, 0, 1, 0], regra: "Na 1ª fase conta só a nota de Matemática do Enem.",
+    taxa: "Grátis", enem: "2024 a 2026 (vale a melhor)", aceita2026: true, resultado: "29/01/2027",
+    aviso: "A inscrição fecha em 23/12 às 12h de Brasília (11h de Manaus). A lista da 1ª fase sai em 20/01: os 144 melhores, já contando as cotas, fazem entrevista online de 23 a 27/01. Se a nota do Enem 2026 atrasar, quem só tem esse Enem fica de fora. As vagas de Teresina ainda dependem do MEC. Não achamos nota de corte publicada.",
+    cursos: [
+      { curso: "Matemática da Tecnologia e Inovação", onde: "Rio de Janeiro", vagas: 40 },
+      { curso: "Matemática da Tecnologia e Inovação", onde: "Teresina", vagas: 20 },
+    ],
+    inscricao: "https://impatech.edu.br/processo-seletivo/atual/",
+    fonte: { rotulo: "edital oficial 2027", url: "https://impatech.edu.br/wp-content/uploads/2026/11/Edital-IMPA_Tech_RJ-NE_2027_vs-2.0_-aprovada_site.docx.pdf" },
   },
   {
     exame: "unir-enem", ciclo: "Ingresso 2027", inst: "unir", sigla: "UNIR", titulo: "Processo Seletivo UNIR 2027",
