@@ -18,11 +18,11 @@ export function DataBloco({ iso, cor }: { iso: string; cor?: string }) {
   );
 }
 
-export function EventoLinha({ ev, compacto }: { ev: EventoComExame; compacto?: boolean }) {
+export function EventoLinha({ ev, compacto, href }: { ev: EventoComExame; compacto?: boolean; href?: string }) {
   const tipo = TIPOS_EVENTO[ev.tipo];
   return (
     <Link
-      href={`/vestibulares/?id=${encodeURIComponent(ev.exameId)}`}
+      href={href ?? `/vestibulares/?id=${encodeURIComponent(ev.exameId)}`}
       className={cx("flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-surface-2", compacto && "py-1.5")}
     >
       <DataBloco iso={ev.data} cor={ev.cor} />

@@ -12,6 +12,7 @@ import { IconChevronLeft, IconChevronRight, IconDownload } from "../icons";
 import { Button, Card, Carregando, Chip, PageHeader, Segmented, Vazio, cx } from "../ui";
 
 type Visao = "mes" | "agenda";
+const TAREFAS = "tarefas";
 
 export function Calendario() {
   const estado = useEstado();
@@ -24,7 +25,14 @@ export function Calendario() {
   const [tipos, setTipos] = useState<TipoEvento[]>([]);
   const [diaSel, setDiaSel] = useState<string | null>(null);
 
-  const eventos = useMemo(() => (estado ? todosEventos(estado) : []), [estado]);
+  const eventos = useMemo(() => {
+    if (!estado) return [];
+    // tarefas com data (criadas no Painel) também aparecem no calendário
+    const tarefas: EventoComExame[] = estado.tarefas
+      .filter((t) => t.data && !t.feito)
+      .map((t) => ({ id: `tarefa-${t.id}`, tipo: "outro", titulo: t.texto, data: t.data!, confirmada: true, exameId: TAREFAS, exameNome: "Tarefa", cor: "var(--ink-2)" }));
+    return [...todosEventos(estado), ...tarefas].sort((a, b) => a.data.localeCompare(b.data));
+  }, [estado]);
   if (!estado) return <Carregando />;
 
   const filtrados = eventos.filter((e) => !ocultos.includes(e.exameId) && (tipos.length === 0 || tipos.includes(e.tipo)));
@@ -55,6 +63,10 @@ export function Calendario() {
   }
 
   const eventosDia = diaSel ? porDia.get(diaSel) ?? [] : [];
+  const chaveMes = `${cursor.ano}-${String(cursor.mes + 1).padStart(2, "0")}`;
+  const doMesAtual = filtrados.filter((e) => e.data.startsWith(chaveMes));
+  const proximoDepois = filtrados.find((e) => e.data.slice(0, 7) > chaveMes && e.data >= hoje);
+  const irPara = (iso: string) => { const d = parseISO(iso); setCursor({ ano: d.getFullYear(), mes: d.getMonth() }); setDiaSel(iso); };
 
   return (
     <>
@@ -156,14 +168,42 @@ export function Calendario() {
               })}
             </div>
           </Card>
-          <Card>
-            <h3 className="font-display mb-2 text-[15px] font-semibold">
-              {diaSel ? parseISO(diaSel).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }) : "Selecione um dia"}
-            </h3>
+          <Card className="xl:self-start">
             {diaSel ? (
-              eventosDia.length ? <div className="-mx-2">{eventosDia.map((e) => <EventoLinha key={e.id} ev={e} compacto />)}</div> : <p className="text-[13.5px] text-ink-3">Nenhum evento neste dia.</p>
+              <>
+                <div className="mb-2 flex items-baseline justify-between gap-2">
+                  <h3 className="font-display text-[15px] font-semibold first-letter:uppercase">
+                    {parseISO(diaSel).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}
+                  </h3>
+                  <button type="button" onClick={() => setDiaSel(null)} className="text-[12.5px] font-medium text-accent-text hover:underline">Ver o mês</button>
+                </div>
+                {eventosDia.length ? <div className="-mx-2">{eventosDia.map((e) => <EventoLinha key={e.id} ev={e} compacto href={e.exameId === TAREFAS ? "/" : undefined} />)}</div> : <p className="text-[13.5px] text-ink-3">Nenhum evento neste dia.</p>}
+              </>
             ) : (
-              <p className="text-[13.5px] text-ink-3">Clique em um dia para ver os detalhes. Para editar datas, abra o vestibular em <Link className="text-accent-text underline" href="/vestibulares">Vestibulares</Link>.</p>
+              <>
+                <h3 className="font-display text-[15px] font-semibold capitalize">{MESES_LONGOS[cursor.mes]} {cursor.ano}</h3>
+                <p className="mb-2 text-[12.5px] text-ink-3">
+                  {doMesAtual.length ? `${doMesAtual.length} ${doMesAtual.length === 1 ? "data" : "datas"} neste mês. Toque num dia para ver só ele.` : "Nenhuma data neste mês."}
+                </p>
+                {doMesAtual.length > 0 && (
+                  <div className="-mx-2 max-h-[460px] overflow-y-auto">{doMesAtual.map((e) => <EventoLinha key={e.id} ev={e} compacto href={e.exameId === TAREFAS ? "/" : undefined} />)}</div>
+                )}
+                {proximoDepois && (
+                  <button
+                    type="button"
+                    onClick={() => irPara(proximoDepois.data)}
+                    className="mt-2 flex w-full items-center justify-between gap-2 rounded-xl bg-surface-2 px-3 py-2.5 text-left text-[13.5px] transition hover:bg-surface-3"
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-[11.5px] font-semibold uppercase tracking-[0.1em] text-ink-3">Próxima data</span>
+                      <span className="block truncate font-medium">{proximoDepois.exameNome}: {proximoDepois.titulo}</span>
+                      <span className="block text-[12.5px] text-ink-2">{parseISO(proximoDepois.data).toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}</span>
+                    </span>
+                    <IconChevronRight size={16} className="shrink-0 text-ink-3" />
+                  </button>
+                )}
+                <p className="mt-3 text-[12.5px] text-ink-3">Para editar datas, abra o vestibular em <Link className="text-accent-text underline" href="/vestibulares">Vestibulares</Link>.</p>
+              </>
             )}
           </Card>
         </div>
@@ -176,7 +216,7 @@ export function Calendario() {
             return (
               <Card key={mes}>
                 <h2 className="font-display mb-2 text-[17px] font-semibold capitalize">{MESES_LONGOS[m - 1]} {y} <span className="text-[13px] font-normal text-ink-3">· {evs.length} eventos</span></h2>
-                <div className="-mx-2">{evs.map((e) => <EventoLinha key={e.id} ev={e} />)}</div>
+                <div className="-mx-2">{evs.map((e) => <EventoLinha key={e.id} ev={e} href={e.exameId === TAREFAS ? "/" : undefined} />)}</div>
               </Card>
             );
           })}
