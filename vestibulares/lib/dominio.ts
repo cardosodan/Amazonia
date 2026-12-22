@@ -78,10 +78,27 @@ export function proximosEventos(estado: AppState, limite = 8): EventoComExame[] 
   return todosEventos(estado).filter((e) => e.data >= hoje).slice(0, limite);
 }
 
+/** Prazo de matrícula das suas aprovações, enquanto você não marca que já se matriculou. */
+function prazosDeMatricula(estado: AppState): EventoComExame[] {
+  return (estado.aprovacoes ?? [])
+    .filter((a) => a.situacao === "aprovado" && a.prazoMatricula)
+    .map((a) => ({
+      id: `matricula-${a.id}`,
+      tipo: "matricula",
+      titulo: "último dia da matrícula",
+      data: a.prazoMatricula!,
+      confirmada: true,
+      exameId: `apr-${a.id}`,
+      exameNome: a.onde,
+      cor: corDoExame(a.onde),
+      url: "/aprovacoes/",
+    }));
+}
+
 /** O que você acompanha, mais as datas de janeiro de 2027 (Enem-USP, Enem 2026, Sisu e ProUni). */
 export function eventosComJaneiro(estado: AppState): EventoComExame[] {
   const jan = eventosJaneiro(estado).map((e) => ({ ...e, cor: corDoExame(e.exameId) }));
-  return [...todosEventos(estado), ...jan].sort((a, b) => a.data.localeCompare(b.data));
+  return [...todosEventos(estado), ...jan, ...prazosDeMatricula(estado)].sort((a, b) => a.data.localeCompare(b.data));
 }
 
 /** Provas no mesmo dia (ou dias seguidos em cidades diferentes). */

@@ -6,7 +6,7 @@
  *    rotas /api (avisos) nunca são guardadas.
  */
 const VERSAO = "rumo-v1";
-const PAGINAS = ["", "inscricoes/", "vestibulares/", "calendario/", "avisos/", "chances/", "sisu/", "prouni/", "faculdades/", "simulados/", "valores/", "ajustes/"];
+const PAGINAS = ["", "inscricoes/", "vestibulares/", "calendario/", "avisos/", "chances/", "vagas-olimpicas/", "aprovacoes/", "sisu/", "prouni/", "faculdades/", "simulados/", "valores/", "ajustes/"];
 const DADOS = ["data/sisu-tech.json", "manifest.webmanifest", "icone-192.png"];
 
 const url = (p) => new URL(p, self.registration.scope).href;

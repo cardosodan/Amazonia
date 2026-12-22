@@ -154,6 +154,7 @@ const EXAMES_TODOS: Exame[] = [
     eventos: [
       { tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: dia(2028, 2, 8) },
       { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2028, 2, 11) },
+      { tipo: "resultado", titulo: "Lista dos pré-selecionados", data: dia(2028, 2, 24) },
     ],
   },
 
@@ -188,7 +189,7 @@ const EXAMES_TODOS: Exame[] = [
       { tipo: "inscricao-inicio", titulo: "Inscrições abertas (previsão)", data: dia(2027, 8, 4) },
       { tipo: "inscricao-fim", titulo: "Fim das inscrições (previsão)", data: dia(2027, 10, 5) },
       { tipo: "prova", titulo: "Etapas online do processo seletivo", data: dia(2027, 10, 23) },
-      { tipo: "resultado", titulo: "Resultado (previsão)", data: dia(2027, 12, 3) },
+      { tipo: "resultado", titulo: "Resultado", data: dia(2027, 12, 3) },
     ],
     checklist: [...CHECK_PADRAO.slice(0, 2), "Enviar documentação para bolsa", "Preparar portfólio de projetos", "Treinar para entrevista/dinâmica"],
     janelas: [
@@ -221,7 +222,7 @@ const EXAMES_TODOS: Exame[] = [
       { tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: dia(2027, 6, 15) },
       { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2027, 9, 16) },
       { tipo: "prova", titulo: "Vestibular Insper", data: dom(2027, 10, 2) },
-      { tipo: "resultado", titulo: "Resultado (previsão)", data: dia(2027, 11, 5) },
+      { tipo: "resultado", titulo: "Resultado", data: dia(2027, 11, 5) },
     ],
     checklist: [...CHECK_PADRAO, "Pedir bolsa por necessidade"],
     janelas: [
@@ -252,6 +253,7 @@ const EXAMES_TODOS: Exame[] = [
       { tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: dia(2027, 8, 16) },
       { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2027, 9, 30) },
       { tipo: "prova", titulo: "Vestibular FGV (previsão)", data: dom(2027, 10, 3) },
+      { tipo: "resultado", titulo: "Resultado", data: dia(2027, 11, 8) },
     ],
     checklist: CHECK_PADRAO,
   },
@@ -295,6 +297,7 @@ const EXAMES_TODOS: Exame[] = [
     eventos: [
       { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2027, 11, 25) },
       { tipo: "prova", titulo: "Vestibular FAAP", data: dom(2027, 11, -1) },
+      { tipo: "resultado", titulo: "Resultado", data: dia(2027, 12, 1) },
     ],
     checklist: CHECK_PADRAO,
     janelas: [
@@ -341,6 +344,7 @@ const EXAMES_TODOS: Exame[] = [
       { tipo: "inscricao-inicio", titulo: "Abertura das inscrições (1º processo)", data: dia(2027, 8, 3) },
       { tipo: "inscricao-fim", titulo: "Fim das inscrições (1º processo)", data: dia(2027, 9, 16) },
       { tipo: "prova", titulo: "Vestibular online", data: sab(2027, 9, 3) },
+      { tipo: "resultado", titulo: "Resultado do 1º processo", data: dia(2027, 9, 21) },
     ],
     checklist: [...CHECK_PADRAO.slice(0, 2), "Escrever a redação", "Comparar com bolsa pelo Enem"],
     janelas: [
@@ -402,6 +406,7 @@ const EXAMES_TODOS: Exame[] = [
       { tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: dia(2027, 9, 7) },
       { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2027, 11, 10) },
       { tipo: "prova", titulo: "Vestibular Mackenzie (previsão)", data: dia(2027, 11, 24) },
+      { tipo: "resultado", titulo: "1ª lista", data: dia(2027, 12, 9) },
     ],
     checklist: CHECK_PADRAO,
     janelas: [
@@ -429,6 +434,8 @@ const EXAMES_TODOS: Exame[] = [
       { tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: dia(2027, 8, 5) },
       { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2027, 10, 1) },
       { tipo: "prova", titulo: "Vestibular PUC-SP", data: sab(2027, 10, 3) },
+      { tipo: "resultado", titulo: "1ª chamada", data: dia(2027, 11, 9) },
+      { tipo: "resultado", titulo: "2ª chamada", data: dia(2027, 12, 9) },
     ],
     checklist: CHECK_PADRAO,
     janelas: [
@@ -457,7 +464,7 @@ const EXAMES_TODOS: Exame[] = [
       { tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: dia(2027, 7, 26) },
       { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2027, 9, 6) },
       { tipo: "prova", titulo: "Provas (previsão)", data: dom(2027, 10, 2) },
-      { tipo: "resultado", titulo: "Resultado final (previsão)", data: dia(2027, 11, 23) },
+      { tipo: "resultado", titulo: "Resultado final", data: dia(2027, 11, 23) },
     ],
     checklist: CHECK_PADRAO,
     janelas: [
@@ -478,7 +485,10 @@ const EXAMES_TODOS: Exame[] = [
     periodo: [{ etapa: "Prova", quando: "fim de novembro (em 2026: 29/11)" }],
     dicas: [],
     site: "https://www.espm.br",
-    eventos: [{ tipo: "prova", titulo: "Vestibular ESPM", data: dom(2027, 11, -1) }],
+    eventos: [
+      { tipo: "prova", titulo: "Vestibular ESPM", data: dom(2027, 11, -1) },
+      { tipo: "resultado", titulo: "Resultado", data: dia(2027, 12, 3) },
+    ],
     checklist: CHECK_PADRAO,
   },
   {
@@ -500,6 +510,7 @@ const EXAMES_TODOS: Exame[] = [
     eventos: [
       { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2027, 11, 25) },
       { tipo: "prova", titulo: "Vestibular FEI (previsão)", data: dom(2027, 11, -1) },
+      { tipo: "resultado", titulo: "Resultado", data: dia(2027, 12, 3) },
     ],
     checklist: CHECK_PADRAO,
     janelas: [
@@ -525,6 +536,7 @@ const EXAMES_TODOS: Exame[] = [
     eventos: [
       { tipo: "inscricao-fim", titulo: "Fim das inscrições (prova presencial)", data: dia(2027, 11, 25) },
       { tipo: "prova", titulo: "Vestibular Mauá (previsão)", data: sab(2027, 12, 2) },
+      { tipo: "resultado", titulo: "Resultado", data: dia(2027, 12, 17) },
     ],
     checklist: CHECK_PADRAO,
   },
@@ -609,6 +621,7 @@ const EXAMES_TODOS: Exame[] = [
       { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2027, 10, 7) },
       { tipo: "prova", titulo: "1ª fase", data: dom(2027, 10, -1) },
       { tipo: "prova", titulo: "2ª fase", data: dom(2027, 12, 3) },
+      { tipo: "resultado", titulo: "1ª chamada", data: dia(2028, 1, 27) },
     ],
     checklist: CHECK_PADRAO,
   },
@@ -773,6 +786,7 @@ const EXAMES_TODOS: Exame[] = [
     eventos: [
       { tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: dia(2027, 12, 7) },
       { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2027, 12, 22) },
+      { tipo: "resultado", titulo: "Resultado", data: dia(2028, 1, 31) },
     ],
     checklist: ["Fazer a inscrição no site do Depsec", "Acompanhar a homologação e as chamadas"],
   },
@@ -1017,6 +1031,7 @@ const EXAMES_TODOS: Exame[] = [
     eventos: [
       { tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: dia(2027, 10, 14) },
       { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2027, 11, 23) },
+      { tipo: "resultado", titulo: "Listão dos aprovados", data: dia(2028, 1, 28) },
     ],
     checklist: ["Ler o edital completo", "Fazer a inscrição no Ceps", "Pagar a taxa (ou pedir isenção)"],
   },
@@ -1043,10 +1058,14 @@ const EXAMES_TODOS: Exame[] = [
     ],
     site: "https://satsuite.collegeboard.org/sat",
     eventos: [
-      { tipo: "prova", titulo: "Data SAT (mar)", data: sab(2027, 3, 2) },
+      { tipo: "prova", titulo: "Data SAT (mar)", data: sab(2027, 3, 1) },
       { tipo: "prova", titulo: "Data SAT (jun)", data: sab(2027, 6, 1) },
       { tipo: "prova", titulo: "Data SAT (out)", data: sab(2027, 10, 1) },
       { tipo: "prova", titulo: "Data SAT (dez)", data: sab(2027, 12, 1) },
+      { tipo: "resultado", titulo: "Nota do SAT de março", data: dia(2027, 3, 19) },
+      { tipo: "resultado", titulo: "Nota do SAT de junho", data: dia(2027, 6, 21) },
+      { tipo: "resultado", titulo: "Nota do SAT de outubro", data: dia(2027, 10, 15) },
+      { tipo: "resultado", titulo: "Nota do SAT de dezembro", data: dia(2027, 12, 17) },
     ],
     checklist: ["Criar conta no College Board", "Escolher data e centro de prova", "Fazer 4 simulados oficiais no Bluebook", "Enviar scores às universidades"],
   },
@@ -1102,10 +1121,10 @@ const EXAMES_TODOS: Exame[] = [
     ingresso: ["Vestibular próprio", "SIS (seriado)"],
     cursos: ["Engenharia de Computação", "Sistemas de Informação", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia Civil", "Engenharia de Produção"],
     taxa: 80,
-    periodo: [{ etapa: "Provas", quando: "dezembro (confira)" }],
+    periodo: [{ etapa: "Provas", quando: "outubro (em 2026: 11 a 13/10)" }, { etapa: "Resultado", quando: "fim de novembro (em 2026: 27/11)" }],
     dicas: [],
     site: "https://www.uea.edu.br",
-    eventos: [],
+    eventos: [{ tipo: "resultado", titulo: "Resultado do vestibular e do SIS", data: dia(2027, 11, 26) }],
     checklist: CHECK_PADRAO.slice(0, 4),
   },
   {
@@ -1120,10 +1139,10 @@ const EXAMES_TODOS: Exame[] = [
     ingresso: ["PSC (seriado)", "Sisu"],
     cursos: ["Engenharia da Computação", "Engenharia de Software", "Ciência da Computação", "Sistemas de Informação", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia Civil", "Engenharia de Produção"],
     taxa: 0,
-    periodo: [{ etapa: "PSC 3ª etapa", quando: "fim do ano (confira)" }],
+    periodo: [{ etapa: "PSC 3ª etapa", quando: "fim de novembro (em 2026: 29/11)" }, { etapa: "Resultado", quando: "fim de janeiro (o de 2027: a partir de 25/01)" }],
     dicas: ["Use o simulador Sisu desta plataforma com o filtro AM para ver o histórico da UFAM."],
     site: "https://www.ufam.edu.br",
-    eventos: [],
+    eventos: [{ tipo: "resultado", titulo: "Resultado final do PSC", data: dia(2028, 1, 25) }],
   },
 ];
 

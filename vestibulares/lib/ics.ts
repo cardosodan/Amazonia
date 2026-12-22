@@ -1,5 +1,5 @@
 import type { EventoComExame } from "./dominio";
-import type { Compromisso } from "./avisos";
+import { diasDoAviso, type Compromisso } from "./avisos";
 import { TIPOS_EVENTO } from "./dominio";
 
 function esc(t: string) {
@@ -89,7 +89,7 @@ export function gerarICSAvisos(itens: Compromisso[], antecedencias: number[], si
       `URL:${site}${c.url}`,
       "TRANSP:TRANSPARENT",
     );
-    for (const d of antecedencias) {
+    for (const d of diasDoAviso(c, antecedencias)) {
       linhas.push("BEGIN:VALARM", `TRIGGER:${gatilho(d)}`, "ACTION:DISPLAY", `DESCRIPTION:${esc(titulo)}`, "END:VALARM");
     }
     linhas.push("END:VEVENT");

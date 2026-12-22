@@ -39,7 +39,20 @@ const MIGRACOES: { id: string; exames: string[] }[] = [
   { id: "sem-olimpiadas", exames: [] },
   // só voltaram as vagas que aceitam a OBS ou a OBGP
   { id: "vo-obs-obgp", exames: ["vo-unesp"] },
+  // todo processo passou a ter data de resultado (ver `completarResultados`)
+  { id: "resultados-de-todos", exames: [] },
 ];
+
+/** Põe as datas de resultado do catálogo em quem já era acompanhado sem nenhuma, e acerta o SAT de março (é dia 6, não 13). */
+function completarResultados(a: Acompanhamento): Acompanhamento {
+  const ex = EXAMES_POR_ID[a.exameId];
+  if (!ex || !Array.isArray(a.eventos)) return a;
+  const eventos = a.eventos.map((e) => (a.exameId === "sat" && e.data === "2027-03-13" && !e.confirmada ? { ...e, data: "2027-03-06" } : e));
+  if (!eventos.some((e) => e.tipo === "resultado")) {
+    eventos.push(...ex.eventos.filter((e) => e.tipo === "resultado").map((e, i) => ({ ...e, id: `res-${a.exameId}-${i}`, confirmada: false })));
+  }
+  return { ...a, eventos };
+}
 
 /** Vestibulares que saíram do site: somem do que você acompanha. */
 const EXAMES_REMOVIDOS = ["olimpicas", "olimpicas-usp", "olimpicas-unesp", "olimpicas-ufcg", "olimpicas-ufc", "olimpicas-ufms"];
@@ -104,6 +117,7 @@ export function migrar(bruto: unknown): AppState {
   const migracoes = [...(s.migracoes ?? [])];
   for (const m of MIGRACOES) {
     if (migracoes.includes(m.id)) continue;
+    if (m.id === "resultados-de-todos") for (const [id, a] of Object.entries(acompanhamentos)) if (a) acompanhamentos[id] = completarResultados(a);
     for (const id of m.exames) {
       const ex = EXAMES_POR_ID[id];
       if (ex && !acompanhamentos[id]) acompanhamentos[id] = criarAcompanhamento(ex, "interesse");

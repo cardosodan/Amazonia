@@ -163,6 +163,26 @@ export interface Perfil {
   salarioMinimo: number;
 }
 
+export type SituacaoAprovacao = "aprovado" | "espera" | "matriculado" | "recusado";
+
+/** Uma aprovação (ou lista de espera) anotada por você. */
+export interface Aprovacao {
+  id: string;
+  /** Faculdade: "USP", "Unesp – Bauru" */
+  onde: string;
+  curso: string;
+  /** Por onde entrou: "Enem-USP 2027", "Sisu 2027" */
+  processo: string;
+  situacao: SituacaoAprovacao;
+  /** Dia em que saiu o resultado (YYYY-MM-DD). */
+  data?: string;
+  colocacao: string;
+  nota: string;
+  /** Último dia para fazer a matrícula (vira aviso). */
+  prazoMatricula?: string;
+  obs: string;
+}
+
 export interface AppState {
   versao: 1;
   perfil: Perfil;
@@ -197,6 +217,8 @@ export interface AppState {
   parciaisSisu?: Record<string, { data: string; nota: number }[]>;
   /** Itens já separados da lista de documentos da matrícula. */
   matricula?: string[];
+  /** Suas aprovações, anotadas na aba Aprovações. */
+  aprovacoes?: Aprovacao[];
   /** Inscrições que você marcou como feitas ("id do vestibular|ciclo"). */
   inscricoesFeitas?: Record<string, boolean>;
 }

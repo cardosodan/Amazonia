@@ -1,6 +1,7 @@
 import type { AppState, TipoAviso, TipoEvento } from "./types";
 import { eventosComJaneiro, exameDe } from "./dominio";
 import { inscricaoFeita } from "./feitas";
+import { JANEIRO_PARA_EXAME } from "./janeiro";
 import { hojeISO, parseISO, toISO } from "./format";
 
 /** Algo com data que pode gerar aviso: prazo, prova, resultado, tarefa… */
@@ -17,6 +18,8 @@ export interface Compromisso {
   url: string;
   /** Vestibular de origem, quando houver. */
   exameId?: string;
+  /** Só nos resultados: de quem é e o que sai ("Enem-USP 2027", "1ª chamada"). */
+  resultado?: { quem: string; oque: string };
   /**
    * Quando a data abre ou fecha um período de inscrição.
    * Serve para escrever avisos como "falta 1 semana para abrir a inscrição".
@@ -80,8 +83,6 @@ const VERBO: Partial<Record<TipoAviso, string>> = {
   "inscricao-inicio": "inscrições abrem",
   "inscricao-fim": "último dia de inscrição",
   pagamento: "prazo do pagamento",
-  matricula: "matrícula",
-  resultado: "resultado",
 };
 
 function menosDias(iso: string, n: number) {
@@ -93,29 +94,6 @@ function menosDias(iso: string, n: number) {
 function diasEntre(de: string, ate: string) {
   return Math.round((parseISO(ate).getTime() - parseISO(de).getTime()) / 86_400_000);
 }
-
-/**
- * Eventos de janeiro (lib/janeiro.ts) → vestibular do catálogo e ciclo, para
- * parar de avisar depois que você se inscreve.
- */
-const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]> = {
-  "j27-usp": ["enem-usp", "Ingresso 2027"],
-  "j27-unb": ["acesso-enem-unb", "Ingresso 2027/2"],
-  "j27-unesp": ["unesp-enem", "Ingresso 2027"],
-  "j27-vounesp": ["vo-unesp", "Ingresso 2027"],
-  "j27-ufpr": ["pss-enem-ufpr", "Ingresso 2027"],
-  "j27-unifap": ["unifap-enem", "Ingresso 2027"],
-  "j27-unir": ["unir-enem", "Ingresso 2027"],
-  "j27-impa": ["impa-tech", "Ingresso 2027"],
-  "j27-unifal": ["unifal-remanescentes", "Ingresso 2027"],
-  "j27-unifesspa": ["unifesspa-enem", "Ingresso 2027"],
-  "j27-ufsb": ["ufsb-enem", "Ingresso 2027"],
-  "j27-ufopa": ["ufopa-enem", "Ingresso 2027"],
-  "j27-uems": ["prouems", "Ingresso 2027"],
-  "j27-uffs": ["seletivo-uffs", "Ingresso 2027"],
-  "j27-sisu": ["sisu", "Sisu 2027"],
-  "j27-prouni": ["prouni", "ProUni 2027/1"],
-};
 
 /** Todos os compromissos futuros (de hoje em diante) do que você acompanha. */
 export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] {
@@ -142,7 +120,7 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
 
   for (const ev of eventos) {
     const tipo = DE_EVENTO[ev.tipo];
-    const oQue = ev.tipo === "prova" || ev.tipo === "outro" ? ev.titulo : VERBO[tipo] ?? ev.titulo;
+    const oQue = VERBO[tipo] ?? ev.titulo;
     const [alvoId, alvoCiclo] = JANEIRO_PARA_EXAME[ev.exameId] ?? [ev.exameId, exameDe(estado, ev.exameId)?.custom ? "Seu calendário" : "Ingresso 2028"];
     const ehInscricao = ev.tipo === "inscricao-inicio" || ev.tipo === "inscricao-fim";
     add(
@@ -151,6 +129,7 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
         tipo,
         data: ev.data,
         titulo: `${ev.exameNome}: ${oQue}${ev.hora ? ` (${ev.hora})` : ""}`,
+        resultado: ev.tipo === "resultado" ? { quem: ev.exameNome, oque: ev.titulo } : undefined,
         origem: ev.exameNome,
         confirmada: ev.confirmada,
         url: ev.url ?? `/vestibulares/?id=${encodeURIComponent(ev.exameId)}`,
@@ -220,6 +199,14 @@ export function textoAviso(c: Compromisso, d: number): { titulo: string; corpo: 
   const quando = dataPorExtenso(c.data);
   const estimada = c.confirmada ? "" : " Data estimada: confira no site oficial.";
   const m = c.marco;
+  if (c.resultado) {
+    const { quem } = c.resultado;
+    const oque = c.resultado.oque.replace(` do ${quem}`, "");
+    const sai = d === 0 ? (c.confirmada ? "sai hoje" : "deve sair hoje") : d === 1 ? (c.confirmada ? "sai amanhã" : "deve sair amanhã") : `sai em ${d} dias`;
+    // Enem e SAT dão nota, não vaga
+    const dica = d > 0 ? "" : /^Enem 20/.test(quem) ? " Coloque a nota em Onde eu passo para ver seus cursos." : /^SAT/.test(quem) ? " Veja no site oficial." : " Veja no site oficial. Passou? Anote na aba Aprovações.";
+    return { titulo: `${quem}: ${oque.charAt(0).toLowerCase() + oque.slice(1)} ${sai}`, corpo: `${maiuscula(quando)}.${estimada && d === 0 ? " Data estimada, pode atrasar." : estimada}${dica}` };
+  }
   if (!m) {
     const prefixo = d === 0 ? "Hoje" : d === 1 ? "Amanhã" : maiuscula(falta(d));
     return { titulo: `${prefixo} – ${c.titulo}`, corpo: `${maiuscula(quando)}.${estimada}` };
@@ -247,13 +234,22 @@ export function textoAviso(c: Compromisso, d: number): { titulo: string; corpo: 
   return { titulo: `${quem}: ${t}`, corpo: `${d === 0 ? "Fecha hoje" : `Fecha ${quando}`}.${estimada}${dica}` };
 }
 
+/**
+ * Quantos dias antes avisar. Resultado não pede preparo: chega na véspera (se
+ * você escolheu "1 dia antes") e sempre no dia, mesmo com "No dia" desligado.
+ */
+export function diasDoAviso(c: Compromisso, antecedencias: number[]): number[] {
+  const dias = c.tipo === "resultado" ? [...antecedencias.filter((d) => d <= 1), 0] : antecedencias;
+  return [...new Set(dias)].sort((a, b) => b - a);
+}
+
 /** Avisos que ainda vão disparar, já com o texto da notificação. */
 export function lembretes(estado: AppState, hoje = hojeISO()): Lembrete[] {
   const out: Lembrete[] = [];
   const dias = [...new Set(estado.avisos.antecedencias)].sort((a, b) => b - a);
   const durante = estado.avisos.durante !== false;
   for (const c of compromissosAtivos(estado, hoje)) {
-    for (const d of dias) {
+    for (const d of diasDoAviso(c, dias)) {
       const quando = menosDias(c.data, d);
       if (quando < hoje) continue;
       // período curto: "falta 1 semana para acabar" antes mesmo de abrir só confunde

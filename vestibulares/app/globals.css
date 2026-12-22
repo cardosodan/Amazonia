@@ -208,6 +208,8 @@ body {
 .entra-pagina > *:nth-child(4) { animation-delay: 180ms; }
 .entra-pagina > *:nth-child(5) { animation-delay: 240ms; }
 .entra-pagina > *:nth-child(n + 6) { animation-delay: 300ms; }
+/* a gaveta tem a própria animação e precisa abrir na hora */
+.entra-pagina > .fixed { animation: none; }
 
 /* Grades de cartões: cada item entra um pouco depois do anterior */
 .cascata > * {

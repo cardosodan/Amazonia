@@ -26,8 +26,131 @@ function janela(id: string, ciclo: string) {
   return EXAMES.find((e) => e.id === id)?.janelas?.find((j) => j.ciclo === ciclo);
 }
 
-/** Seleções menores: só viram aviso e entram no calendário de quem acompanha, para não encher a lista de todo mundo. */
-export const SO_ACOMPANHADOS = ["unifal-remanescentes", "unifesspa-enem", "ufsb-enem", "ufopa-enem", "prouems", "seletivo-uffs", "vo-unesp"];
+/** Seleções menores: as datas de inscrição só vão para quem acompanha, para não encher a lista de todo mundo. O resultado vai para todos. */
+export const SO_ACOMPANHADOS = ["unifal-remanescentes", "unifesspa-enem", "ufsb-enem", "ufopa-enem", "prouems", "seletivo-uffs", "vo-unesp", "maisenem-utfpr"];
+
+/** `chave` dos eventos de janeiro → vestibular do catálogo e ciclo. */
+export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]> = {
+  "j27-enem": ["enem", "Enem 2026"],
+  "j27-usp": ["enem-usp", "Ingresso 2027"],
+  "j27-unb": ["acesso-enem-unb", "Ingresso 2027/2"],
+  "j27-unicamp": ["enem-unicamp", "Ingresso 2027"],
+  "j27-unesp": ["unesp-enem", "Ingresso 2027"],
+  "j27-vounesp": ["vo-unesp", "Ingresso 2027"],
+  "j27-ufpr": ["pss-enem-ufpr", "Ingresso 2027"],
+  "j27-utfpr": ["maisenem-utfpr", "Ingresso 2027"],
+  "j27-unifap": ["unifap-enem", "Ingresso 2027"],
+  "j27-unir": ["unir-enem", "Ingresso 2027"],
+  "j27-impa": ["impa-tech", "Ingresso 2027"],
+  "j27-ufpa": ["ufpa", "Ingresso 2027"],
+  "j27-unifal": ["unifal-remanescentes", "Ingresso 2027"],
+  "j27-unifesspa": ["unifesspa-enem", "Ingresso 2027"],
+  "j27-ufsb": ["ufsb-enem", "Ingresso 2027"],
+  "j27-ufopa": ["ufopa-enem", "Ingresso 2027"],
+  "j27-uems": ["prouems", "Ingresso 2027"],
+  "j27-uffs": ["seletivo-uffs", "Ingresso 2027"],
+  "j27-psc": ["ufam", "Ingresso 2027"],
+  "j27-uea": ["uea", "Ingresso 2027"],
+  "j27-sisu": ["sisu", "Sisu 2027"],
+  "j27-prouni": ["prouni", "ProUni 2027/1"],
+};
+
+interface Resultado {
+  data: string;
+  titulo: string;
+  /** Data calculada por nós (o edital não traz o dia). */
+  estimada?: boolean;
+  /** Prévia ou chamada seguinte: só avisa quem acompanha o processo ou marcou a inscrição como feita. */
+  extra?: boolean;
+}
+
+/**
+ * Quando sai o resultado de cada processo com entrada em 2027. O resultado
+ * principal de todos vira aviso; as outras chamadas, só de quem está no processo.
+ */
+export const RESULTADOS_2027: Record<string, { nome: string; lista: Resultado[] }> = {
+  "j27-usp": { nome: "Enem-USP 2027", lista: [
+    { data: "2027-01-26", titulo: "1ª chamada" },
+    { data: "2027-02-05", titulo: "2ª chamada", extra: true },
+    { data: "2027-02-18", titulo: "3ª chamada", extra: true },
+    { data: "2027-03-08", titulo: "1ª chamada da lista de espera", extra: true },
+    { data: "2027-03-15", titulo: "2ª chamada da lista de espera", extra: true },
+    { data: "2027-03-22", titulo: "3ª chamada da lista de espera", extra: true },
+  ] },
+  "j27-unicamp": { nome: "Enem-Unicamp 2027", lista: [
+    { data: "2027-01-25", titulo: "1ª chamada" },
+    { data: "2027-02-01", titulo: "2ª chamada", extra: true },
+    { data: "2027-02-11", titulo: "3ª chamada", extra: true },
+    { data: "2027-02-22", titulo: "4ª chamada", extra: true },
+    { data: "2027-03-01", titulo: "5ª chamada", extra: true },
+  ] },
+  "j27-unesp": { nome: "Unesp-Enem 2027", lista: [
+    { data: "2027-01-27", titulo: "1ª chamada" },
+    { data: "2027-02-03", titulo: "2ª chamada", extra: true },
+    { data: "2027-02-11", titulo: "3ª chamada", extra: true },
+    { data: "2027-02-16", titulo: "4ª chamada", extra: true },
+    { data: "2027-02-19", titulo: "5ª chamada", extra: true },
+  ] },
+  "j27-vounesp": { nome: "Unesp Olimpíadas 2027", lista: [
+    { data: "2027-01-18", titulo: "Classificação prévia", extra: true },
+    { data: "2027-01-27", titulo: "1ª chamada" },
+    { data: "2027-02-03", titulo: "2ª chamada", extra: true },
+    { data: "2027-02-11", titulo: "3ª chamada", extra: true },
+    { data: "2027-02-16", titulo: "4ª chamada", extra: true },
+    { data: "2027-02-19", titulo: "5ª chamada", extra: true },
+  ] },
+  "j27-ufpr": { nome: "PSS Enem UFPR 2027", lista: [
+    { data: "2027-01-26", titulo: "Resultado preliminar" },
+    { data: "2027-02-02", titulo: "Resultado definitivo" },
+    { data: "2027-02-26", titulo: "1ª chamada complementar", extra: true },
+    { data: "2027-03-10", titulo: "2ª chamada complementar", extra: true },
+    { data: "2027-03-22", titulo: "3ª chamada complementar", extra: true },
+  ] },
+  "j27-utfpr": { nome: "MaisENEM UTFPR 2027", lista: [{ data: "2027-02-15", titulo: "1ª chamada" }] },
+  "j27-unifap": { nome: "Unifap 2027 (Enem)", lista: [
+    { data: "2027-01-25", titulo: "Resultado provisório", estimada: true },
+    { data: "2027-02-01", titulo: "Resultado final", estimada: true },
+  ] },
+  "j27-impa": { nome: "IMPA Tech 2027 (Enem)", lista: [
+    { data: "2027-01-20", titulo: "Lista da 2ª fase (entrevistas)", extra: true },
+    { data: "2027-01-29", titulo: "Resultado final" },
+  ] },
+  "j27-unir": { nome: "UNIR 2027 (Enem)", lista: [
+    { data: "2027-01-27", titulo: "Resultado preliminar", extra: true },
+    { data: "2027-02-04", titulo: "Resultado final" },
+    { data: "2027-02-05", titulo: "Convocação da 1ª chamada", extra: true },
+  ] },
+  "j27-ufpa": { nome: "UFPA 2027 (Enem)", lista: [{ data: "2027-01-29", titulo: "Listão dos aprovados", estimada: true }] },
+  "j27-psc": { nome: "PSC UFAM 2027", lista: [{ data: "2027-01-25", titulo: "Resultado final" }] },
+  "j27-uea": { nome: "UEA 2027 (Vestibular e SIS)", lista: [
+    { data: "2027-01-22", titulo: "2ª chamada", estimada: true },
+    { data: "2027-02-19", titulo: "3ª chamada", estimada: true, extra: true },
+  ] },
+  "j27-unifal": { nome: "Unifal 2027 (histórico escolar)", lista: [{ data: "2027-02-15", titulo: "Resultado final" }] },
+  "j27-unifesspa": { nome: "Unifesspa 2027 (Enem)", lista: [
+    { data: "2027-01-26", titulo: "Resultado preliminar", extra: true },
+    { data: "2027-01-29", titulo: "Resultado final" },
+  ] },
+  "j27-ufsb": { nome: "UFSB 2027 (Enem)", lista: [{ data: "2027-01-22", titulo: "1ª convocação" }] },
+  "j27-ufopa": { nome: "Ufopa 2027 (Enem)", lista: [{ data: "2027-01-25", titulo: "1ª chamada" }] },
+  "j27-uems": { nome: "ProUEMS 2027 (Enem)", lista: [{ data: "2027-01-27", titulo: "Resultado final" }] },
+  "j27-uffs": { nome: "Seletivo UFFS 2027 (Enem)", lista: [{ data: "2027-02-03", titulo: "Resultado final" }] },
+  "j27-sisu": { nome: "Sisu 2027", lista: [{ data: "2027-01-29", titulo: "Resultado da chamada regular" }] },
+  "j27-prouni": { nome: "ProUni 2027/1", lista: [
+    { data: "2027-02-03", titulo: "1ª chamada", estimada: true },
+    { data: "2027-03-02", titulo: "2ª chamada", estimada: true },
+  ] },
+  "j27-unb": { nome: "Acesso Enem UnB 2027", lista: [
+    { data: "2027-06-02", titulo: "1ª chamada", estimada: true },
+    { data: "2027-06-25", titulo: "2ª chamada", estimada: true, extra: true },
+  ] },
+};
+
+/** Você acompanha o processo (e não encerrou) ou marcou a inscrição como feita. */
+function participa(estado: AppState, exame: string, ciclo: string) {
+  const status = estado.acompanhamentos[exame]?.status;
+  return (!!status && status !== "desistiu" && status !== "nao-aprovado") || inscricaoFeita(estado, exame, ciclo);
+}
 
 export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
   if (estado.avisos.janeiro === false) return [];
@@ -39,22 +162,22 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
       { ...base, id: "j27-usp-ini", tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: usp.ini! },
       { ...base, id: "j27-usp-fim", tipo: "inscricao-fim", titulo: "Fim das inscrições", data: usp.fim },
       { ...base, id: "j27-usp-taxa", tipo: "pagamento", titulo: "Último dia para pagar a taxa", data: "2027-01-11" },
-      { ...base, id: "j27-usp-res", tipo: "resultado", titulo: "1ª chamada", data: "2027-01-26" },
     );
   }
-  for (const [exame, chave, nome, inst, taxa, res] of [
-    ["unifap-enem", "j27-unifap", "Unifap 2027 (Enem)", "unifap", null, null],
-    ["impa-tech", "j27-impa", "IMPA Tech 2027 (Enem)", "impatech", null, "2027-01-29"],
-    ["unesp-enem", "j27-unesp", "Unesp-Enem 2027", "unesp", "2027-01-15", "2027-01-27"],
-    ["vo-unesp", "j27-vounesp", "Unesp Olimpíadas 2027", "unesp", null, "2027-01-27"],
-    ["unir-enem", "j27-unir", "UNIR 2027 (Enem)", "unir", null, "2027-02-04"],
-    ["unifal-remanescentes", "j27-unifal", "Unifal 2027 (histórico escolar)", "unifal", null, "2027-02-15"],
-    ["unifesspa-enem", "j27-unifesspa", "Unifesspa 2027 (Enem)", "unifesspa", null, "2027-01-29"],
-    ["ufsb-enem", "j27-ufsb", "UFSB 2027 (Enem)", "ufsb", null, "2027-01-22"],
-    ["ufopa-enem", "j27-ufopa", "Ufopa 2027 (Enem)", "ufopa", null, "2027-01-25"],
-    ["prouems", "j27-uems", "ProUEMS 2027 (Enem)", "uems", null, "2027-01-27"],
-    ["seletivo-uffs", "j27-uffs", "Seletivo UFFS 2027 (Enem)", "uffs", null, "2027-02-03"],
-    ["pss-enem-ufpr", "j27-ufpr", "PSS Enem UFPR 2027", "ufpr", null, "2027-01-26"],
+  for (const [exame, chave, nome, inst, taxa] of [
+    ["unifap-enem", "j27-unifap", "Unifap 2027 (Enem)", "unifap", null],
+    ["impa-tech", "j27-impa", "IMPA Tech 2027 (Enem)", "impatech", null],
+    ["unesp-enem", "j27-unesp", "Unesp-Enem 2027", "unesp", "2027-01-15"],
+    ["vo-unesp", "j27-vounesp", "Unesp Olimpíadas 2027", "unesp", null],
+    ["unir-enem", "j27-unir", "UNIR 2027 (Enem)", "unir", null],
+    ["unifal-remanescentes", "j27-unifal", "Unifal 2027 (histórico escolar)", "unifal", null],
+    ["unifesspa-enem", "j27-unifesspa", "Unifesspa 2027 (Enem)", "unifesspa", null],
+    ["ufsb-enem", "j27-ufsb", "UFSB 2027 (Enem)", "ufsb", null],
+    ["ufopa-enem", "j27-ufopa", "Ufopa 2027 (Enem)", "ufopa", null],
+    ["prouems", "j27-uems", "ProUEMS 2027 (Enem)", "uems", null],
+    ["seletivo-uffs", "j27-uffs", "Seletivo UFFS 2027 (Enem)", "uffs", null],
+    ["pss-enem-ufpr", "j27-ufpr", "PSS Enem UFPR 2027", "ufpr", null],
+    ["maisenem-utfpr", "j27-utfpr", "MaisENEM UTFPR 2027", "utfpr", "2027-01-18"],
   ] as const) {
     const j = janela(exame, "Ingresso 2027");
     if (!j) continue;
@@ -65,16 +188,14 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
       { ...base, id: `${chave}-fim`, tipo: "inscricao-fim", titulo: "Fim das inscrições", data: j.fim },
     );
     if (taxa) out.push({ ...base, id: `${chave}-taxa`, tipo: "pagamento", titulo: "Último dia para pagar a taxa", data: taxa });
-    if (res) out.push({ ...base, id: `${chave}-res`, tipo: "resultado", titulo: chave === "j27-ufpr" ? "Resultado preliminar" : ["j27-unir", "j27-impa", "j27-unifal", "j27-unifesspa", "j27-uems", "j27-uffs"].includes(chave) ? "Resultado final" : "1ª chamada", data: res });
   }
-  out.push({ id: "j27-enem-res", exameId: "j27-enem", exameNome: "Enem 2026", tipo: "resultado", titulo: "Resultado do Enem 2026", data: RESULTADO_ENEM, confirmada: true, url: "/chances/" });
+  out.push({ id: "j27-enem-res", exameId: "j27-enem", exameNome: "Enem 2026", tipo: "resultado", titulo: "Resultado", data: RESULTADO_ENEM, confirmada: true, url: "/chances/" });
   const sisu = janela("sisu", "Sisu 2027");
   if (sisu) {
     const base = { exameId: "j27-sisu", exameNome: "Sisu 2027", confirmada: sisu.confirmada, url: "/sisu/" };
     out.push(
       { ...base, id: "j27-sisu-ini", tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: sisu.ini! },
       { ...base, id: "j27-sisu-fim", tipo: "inscricao-fim", titulo: "Fim das inscrições", data: sisu.fim },
-      { ...base, id: "j27-sisu-res", tipo: "resultado", titulo: "Resultado da chamada regular", data: "2027-01-29" },
       { ...base, id: "j27-sisu-espera", tipo: "outro", titulo: "Último dia para entrar na lista de espera", data: "2027-02-02" },
     );
   }
@@ -93,6 +214,18 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
       { ...base, id: "j27-unb-ini", tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: unb.ini! },
       { ...base, id: "j27-unb-fim", tipo: "inscricao-fim", titulo: "Fim das inscrições", data: unb.fim },
     );
+  }
+  for (const [chave, { nome, lista }] of Object.entries(RESULTADOS_2027)) {
+    const [exame, ciclo] = JANEIRO_PARA_EXAME[chave];
+    const dentro = participa(estado, exame, ciclo);
+    let principal = true;
+    for (const r of lista) {
+      // o 1º resultado que vale para todos guarda o id antigo, para respeitar o que já foi silenciado
+      const id = !r.extra && principal ? `${chave}-res` : `${chave}-res-${r.data}`;
+      if (!r.extra) principal = false;
+      if (r.extra && !dentro) continue;
+      out.push({ id, exameId: chave, exameNome: nome, tipo: "resultado", titulo: r.titulo, data: r.data, confirmada: !r.estimada, url: "/aprovacoes/" });
+    }
   }
   return out;
 }
