@@ -459,7 +459,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   {
     id: "unir", nome: "Universidade Federal de Rondônia", sigla: "UNIR", tipo: "federal", cidade: "Porto Velho", uf: "RO", regiao: "Norte",
     ingresso: ["Processo seletivo próprio (nota do Enem)"], custo: 0,
-    cursos: ["Ciência da Computação"],
+    cursos: ["Ciência da Computação", "Eng. Civil", "Eng. Elétrica", "Eng. de Produção (Cacoal)"],
     destaque: "Bacharelados por seleção própria e gratuita com a nota do Enem, sem gastar o Sisu. As vagas por curso estão no Edital nº 08/2026.",
     site: "https://www.unir.br", exames: ["unir-enem"],
   },
