@@ -17,7 +17,7 @@ import { definirTema, useTema, type Tema } from "@/lib/tema";
 // guarda o convite de instalação do navegador desde a primeira página aberta
 import "@/lib/instalar";
 import {
-  IconBell, IconBuilding, IconCalendar, IconChart, IconClipboard, IconCompass, IconGift, IconHome, IconList, IconMonitor, IconMoon, IconSearch,
+  IconBell, IconBuilding, IconCalendar, IconChart, IconClipboard, IconCompass, IconGift, IconHome, IconList, IconMedal, IconMonitor, IconMoon, IconSearch,
   IconSettings, IconShare, IconSun, IconTarget, IconWallet, IconX,
 } from "./icons";
 
@@ -28,6 +28,7 @@ const NAV = [
   { href: "/calendario", rotulo: "Calendário", icone: IconCalendar, chaves: "datas provas agenda mes" },
   { href: "/avisos", rotulo: "Avisos", icone: IconBell, chaves: "notificacao lembrete celular google agenda" },
   { href: "/chances", rotulo: "Onde eu passo", icone: IconCompass, chaves: "chances aprovacao usp unicamp enem-usp federais" },
+  { href: "/vagas-olimpicas", rotulo: "Vagas olímpicas", icone: IconMedal, chaves: "obs obgp olimpiada saber geopolitica medalha unesp ufabc" },
   { href: "/sisu", rotulo: "Sisu & notas de corte", icone: IconTarget, chaves: "nota corte pesos simulador federais" },
   { href: "/prouni", rotulo: "ProUni & Fies", icone: IconGift, chaves: "bolsa financiamento particular" },
   { href: "/faculdades", rotulo: "Faculdades", icone: IconBuilding, chaves: "universidades comparar favoritas" },

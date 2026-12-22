@@ -27,7 +27,7 @@ function janela(id: string, ciclo: string) {
 }
 
 /** Seleções menores: só viram aviso e entram no calendário de quem acompanha, para não encher a lista de todo mundo. */
-export const SO_ACOMPANHADOS = ["unifal-remanescentes", "unifesspa-enem", "ufsb-enem", "ufopa-enem", "prouems", "seletivo-uffs"];
+export const SO_ACOMPANHADOS = ["unifal-remanescentes", "unifesspa-enem", "ufsb-enem", "ufopa-enem", "prouems", "seletivo-uffs", "vo-unesp"];
 
 export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
   if (estado.avisos.janeiro === false) return [];
@@ -46,6 +46,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     ["unifap-enem", "j27-unifap", "Unifap 2027 (Enem)", "unifap", null, null],
     ["impa-tech", "j27-impa", "IMPA Tech 2027 (Enem)", "impatech", null, "2027-01-29"],
     ["unesp-enem", "j27-unesp", "Unesp-Enem 2027", "unesp", "2027-01-15", "2027-01-27"],
+    ["vo-unesp", "j27-vounesp", "Unesp Olimpíadas 2027", "unesp", null, "2027-01-27"],
     ["unir-enem", "j27-unir", "UNIR 2027 (Enem)", "unir", null, "2027-02-04"],
     ["unifal-remanescentes", "j27-unifal", "Unifal 2027 (histórico escolar)", "unifal", null, "2027-02-15"],
     ["unifesspa-enem", "j27-unifesspa", "Unifesspa 2027 (Enem)", "unifesspa", null, "2027-01-29"],
@@ -58,7 +59,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     const j = janela(exame, "Ingresso 2027");
     if (!j) continue;
     if (SO_ACOMPANHADOS.includes(exame) && !estado.acompanhamentos[exame] && !inscricaoFeita(estado, exame, "Ingresso 2027")) continue;
-    const base = { exameId: chave, exameNome: nome, confirmada: j.confirmada, url: `/inscricoes/?f=${inst}` };
+    const base = { exameId: chave, exameNome: nome, confirmada: j.confirmada, url: exame === "vo-unesp" ? "/vagas-olimpicas/" : `/inscricoes/?f=${inst}` };
     out.push(
       { ...base, id: `${chave}-ini`, tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: j.ini! },
       { ...base, id: `${chave}-fim`, tipo: "inscricao-fim", titulo: "Fim das inscrições", data: j.fim },

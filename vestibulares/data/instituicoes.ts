@@ -173,10 +173,10 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   },
   {
     id: "unesp", nome: "Unesp", sigla: "Unesp", tipo: "estadual", cidade: "Vários campi", uf: "SP", regiao: "Sudeste",
-    ingresso: ["Vestibular Vunesp", "Unesp-Enem"], custo: 0,
+    ingresso: ["Vestibular Vunesp", "Unesp-Enem", "Vagas olímpicas"], custo: 0,
     cursos: ["Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Muitos campi no interior de SP, com custo de vida bem menor que na capital.",
-    site: "https://www.unesp.br", exames: ["unesp-enem", "unesp"],
+    site: "https://www.unesp.br", exames: ["unesp-enem", "vo-unesp", "unesp"],
   },
   {
     id: "fatec", nome: "Fatec (Centro Paula Souza)", sigla: "Fatec", tipo: "estadual", cidade: "Dezenas de cidades", uf: "SP", regiao: "Sudeste",

@@ -180,7 +180,8 @@ const EXAMES_TODOS: Exame[] = [
     ],
     dicas: [
       "Peça a bolsa junto com a inscrição: a análise socioeconômica tem prazo próprio.",
-      "Prepare uma história boa sobre projetos que você fez (código, maker, olimpíadas).",
+      "Prepare uma história boa sobre projetos que você fez (código, maker).",
+      "O Enem pode substituir a prova, só pela nota de Matemática (edital 2027, com Enem 2024 ou 2025). 770 vale 10 acertos de 20, 802 vale 11, 834 vale 12, 866 vale 13, 898 vale 14 e 930 vale 15. Em 2026, 10 acertos bastaram para passar da prova.",
     ],
     site: "https://www.inteli.edu.br",
     eventos: [
@@ -694,6 +695,33 @@ const EXAMES_TODOS: Exame[] = [
       { tipo: "resultado", titulo: "1ª chamada", data: dia(2028, 1, 27) },
     ],
     checklist: ["Fazer a inscrição na Vunesp", "Pagar a taxa", "Acompanhar as chamadas"],
+  },
+  {
+    id: "vo-unesp",
+    nome: "Unesp Olimpíadas",
+    instituicao: "Unesp (Vunesp)",
+    categoria: "publica",
+    cidades: ["Online"],
+    prova: "online",
+    resumo: "Vagas olímpicas da Unesp, sem prova e fora do Sisu. Aceita medalha da OBS (Olimpíada Brasileira do Saber) e da OBGP (Geopolítica) em vários cursos.",
+    formato: "Classificação pela medalha: ouro 200, prata 170 e bronze 140 pontos. Menção honrosa e participação não contam na OBS nem na OBGP.",
+    ingresso: ["OBS ou OBGP"],
+    cursos: ["Ciência da Computação", "Eng. Elétrica", "Eng. Civil", "Eng. de Produção"],
+    taxa: 0,
+    quemPode: "Quem tem medalha de nível de ensino médio em olimpíada aceita pelo curso.",
+    periodo: [{ etapa: "Inscrições", quando: "dezembro – início de janeiro" }, { etapa: "1ª chamada", quando: "fim de janeiro" }],
+    dicas: [
+      "Edição 2027: inscrições de 11/12/2026 a 03/01/2027, classificação prévia em 18/01 e 1ª chamada em 27/01/2027.",
+      "Até 2 cursos, com uma olimpíada para cada um. Veja os cursos que aceitam na página Vagas olímpicas.",
+    ],
+    site: "https://www.vunesp.com.br/vnsp2606",
+    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-12-11", fim: "2027-01-03", confirmada: true, obs: "Precisa de medalha na OBS ou na OBGP. Grátis. Fecha às 22h59 de Manaus." }],
+    eventos: [
+      { tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: dia(2027, 12, 10) },
+      { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2028, 1, 3) },
+      { tipo: "resultado", titulo: "1ª chamada", data: dia(2028, 1, 27) },
+    ],
+    checklist: ["Separar o certificado da medalha", "Escolher até 2 cursos", "Fazer a inscrição na Vunesp", "Conferir o envio dos documentos"],
   },
   {
     id: "pss-enem-ufpr",

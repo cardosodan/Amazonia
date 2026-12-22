@@ -37,6 +37,8 @@ export function avisosPadrao(): AppState["avisos"] {
 const MIGRACOES: { id: string; exames: string[] }[] = [
   // as olimpíadas e as vagas olímpicas saíram do site
   { id: "sem-olimpiadas", exames: [] },
+  // só voltaram as vagas que aceitam a OBS ou a OBGP
+  { id: "vo-obs-obgp", exames: ["vo-unesp"] },
 ];
 
 /** Vestibulares que saíram do site: somem do que você acompanha. */

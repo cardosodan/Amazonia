@@ -23,7 +23,7 @@ export interface Compromisso {
    */
   marco?: {
     papel: "abre" | "fecha";
-    /** "Fuvest", "OBMEP 2027" */
+    /** "Fuvest", "Enem-USP 2027" */
     quem: string;
     /** "a inscrição", "a 1ª fase" */
     oque: string;
@@ -102,6 +102,7 @@ const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]> = {
   "j27-usp": ["enem-usp", "Ingresso 2027"],
   "j27-unb": ["acesso-enem-unb", "Ingresso 2027/2"],
   "j27-unesp": ["unesp-enem", "Ingresso 2027"],
+  "j27-vounesp": ["vo-unesp", "Ingresso 2027"],
   "j27-ufpr": ["pss-enem-ufpr", "Ingresso 2027"],
   "j27-unifap": ["unifap-enem", "Ingresso 2027"],
   "j27-unir": ["unir-enem", "Ingresso 2027"],
@@ -225,7 +226,7 @@ export function textoAviso(c: Compromisso, d: number): { titulo: string; corpo: 
   }
   const { quem, oque, inscricao, par } = m;
   if (m.papel === "abre") {
-    // fase de um dia só (ex.: prova da OBA)
+    // fase de um dia só (ex.: prova única)
     if (!inscricao && !par) {
       const t = d === 0 ? `${oque} é hoje` : d === 1 ? `${oque} é amanhã` : `${falta(d)} para ${oque}`;
       return { titulo: `${quem}: ${t}`, corpo: `${maiuscula(quando)}.${estimada}` };
