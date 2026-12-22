@@ -1,4 +1,4 @@
-import { CORTES_PROUNI } from "@/data/prouniCortes";
+import { CORTES_PROUNI, SUBIDA_DESDE_2025 } from "@/data/prouniCortes";
 import { RUF_PARTICULARES, rufDe } from "@/data/ruf";
 import { CURSOS_SITE, type CursoSite } from "./cursos";
 import { CAPITAIS } from "./locais";
@@ -33,6 +33,8 @@ export interface ItemPlano {
   turno: string;
   corte: number | null;
   corteNome: string;
+  /** Explica um corte que falta ou que é de outro ano. */
+  obs?: string;
   sua: number | null;
   margem: number | null;
   ch: Chance;
@@ -45,6 +47,23 @@ export interface ItemPlano {
   /** Selo do ranking, que aparece em todos os cursos: top 50 ou não. */
   selo: { top: boolean; texto: string };
 }
+
+/**
+ * Cursos que estreiam no Sisu em 2027 (não existem na base do MEC de 2019 a 2026), por isso sem corte.
+ * O texto é o corte de 2026 do curso mais parecido, só para dar uma ideia.
+ */
+const ESTREIAS_SISU: Record<string, string> = {
+  "1750906": "Eng. de Software, no mesmo campus: 703,8",
+  "1637309": "Interdisciplinar em Inovação, no mesmo campus: 683,4",
+  "1712096": "Eng. de Computação, em Várzea Grande: 684,3",
+  "1750642": "engenharias no mesmo campus: de 737,6 a 761,2",
+  "1750681": "mesmo curso, em Campina Grande: 746,2",
+};
+
+/** Bolsas do ProUni em que só achamos o corte de cota, e o campus ainda não existia em 2025/1. */
+const SEM_CORTE_PROUNI: Record<string, string> = {
+  "pu-fei-cc-sao-paulo-liberdade-noturno-100": "Campus novo no ProUni: em 2026 só saiu corte de cota. Para comparar, à tarde, no mesmo campus: 687",
+};
 
 /** Selo do RUF: no Sisu, a posição é entre as públicas; no ProUni, entre todas as universidades. */
 function seloRuf(pos: number | undefined, semRanking: string): ItemPlano["selo"] {
@@ -59,7 +78,9 @@ export function itemSisu(c: CursoOficial, notas: NotasEnem): ItemPlano {
   const margem = sua != null && corte != null ? sua - corte : null;
   return {
     id: String(c.id), sigla: c.ies, curso: c.curso, area: c.area, local: `${c.cidade} – ${c.uf}`, uf: c.uf, capital: CAPITAIS[c.uf] === c.cidade, turno: c.turno,
-    corte, corteNome: c.ref ? c.ref.nome : c.ult ? `Corte ${c.ult}` : "Corte", sua, margem, ch: chance(margem), faltas: atendeMinimos(notas, c).faltas, pesos: c.pesos.join("-"),
+    corte, corteNome: c.ref ? c.ref.nome : c.ult ? `Corte ${c.ult}` : "Corte", sua, margem, ch: chance(margem), faltas: atendeMinimos(notas, c).faltas,
+    obs: corte == null && ESTREIAS_SISU[c.id] ? `Curso novo, o 1º corte sai em 2027. Para comparar, ${ESTREIAS_SISU[c.id]}` : undefined,
+    pesos: c.pesos.join("-"),
     ruf, selo: seloRuf(ruf, "Fora do top 50"),
   };
 }
@@ -74,12 +95,15 @@ export const FOLGA_FILA = 20;
 export function itensProuni(media: number | null, atrasNaFila: boolean, bolsa: 100 | 50): ItemPlano[] {
   return CORTES_PROUNI.filter((c) => c.bolsa === bolsa).map((c) => {
     const margem = media != null && c.corte != null ? media - c.corte : null;
+    // corte de 2025: desconta o quanto os cortes subiram de lá para cá
+    const desconto = (atrasNaFila ? FOLGA_FILA : 0) + (c.ano ? SUBIDA_DESDE_2025 : 0);
     return {
       id: c.id, sigla: c.sigla, curso: CURSOS_SITE[c.curso], area: c.curso,
       local: `${c.campus ? `${c.campus}, ` : ""}${c.cidade} – ${c.uf}`, uf: c.uf, capital: CAPITAIS[c.uf] === c.cidade,
       // "Integral" confundiria com a bolsa integral
-      turno: c.turno === "Integral" ? "Dia todo" : c.turno, corte: c.corte, corteNome: "Corte",
-      sua: media, margem, ch: chance(margem == null ? null : atrasNaFila ? margem - FOLGA_FILA : margem), faltas: [],
+      turno: c.turno === "Integral" ? "Dia todo" : c.turno, corte: c.corte, corteNome: `Corte ${c.ano ?? 2026}`,
+      sua: media, margem, ch: chance(margem == null ? null : margem - desconto), faltas: [],
+      obs: SEM_CORTE_PROUNI[c.id] ?? (c.ano && c.corte ? `Em 2026 só saiu corte de cota. Pela alta média, hoje seria perto de ${c.corte + SUBIDA_DESDE_2025}` : undefined),
       selo: seloRuf(RUF_PARTICULARES[c.sigla], "Não entra no RUF"),
     };
   });

@@ -113,6 +113,7 @@ function CaixaOpcao({ tipo, l, n, onAbrir, parciais, vazio }: { tipo: TipoPlano;
             {onAbrir ? <button type="button" onClick={() => onAbrir(l)} className={cx(classeNome, "text-left hover:underline")}>{nome}</button> : <p className={classeNome}>{nome}</p>}
             <p className="text-[12.5px] text-ink-3">{l.local} · {l.turno}</p>
             <SeloRuf i={l} />
+            {l.obs && <p className="mt-1 text-[12px] leading-snug text-ink-3">{l.obs}</p>}
           </div>
           <div className="mt-auto flex flex-wrap items-center gap-2 pt-3 text-[13px]">
             <span className="tnum text-ink-2">{l.corteNome} {l.corte != null ? numero(l.corte, l.corte % 1 ? 1 : 0) : "—"}</span>

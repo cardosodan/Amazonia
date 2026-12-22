@@ -124,11 +124,12 @@ function LinhaPlano({ tipo, i, opcoes, fav, onFav, href }: { tipo: TipoPlano; i:
           {href ? <Link href={href} className="block text-[14.5px] font-semibold leading-snug text-ink hover:underline">{nome}</Link> : <p className="text-[14.5px] font-semibold leading-snug text-ink">{nome}</p>}
           <p className="text-[12.5px] text-ink-3">{i.local} · {i.turno}</p>
           <SeloRuf i={i} />
+          {i.obs && <p className="mt-1 text-[12px] leading-snug text-ink-3">{i.obs}</p>}
           {i.faltas.length > 0 && <p className="text-[12px] text-danger">Abaixo do mínimo: {i.faltas.join(", ")}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="tnum text-[13px] text-ink-2">
-            {i.corte == null ? "Corte não encontrado" : <>{i.corteNome} <b className="text-ink">{numero(i.corte, i.corte % 1 ? 1 : 0)}</b></>}
+            {i.corte == null ? "Ainda sem corte" : <>{i.corteNome} <b className="text-ink">{numero(i.corte, i.corte % 1 ? 1 : 0)}</b></>}
             {i.sua != null && tipo === "sisu" && <> · você {numero(i.sua, 1)}</>}
           </span>
           {i.margem != null && <Badge tom={i.ch.tom}>{i.ch.rotulo} ({sinal(i.margem)})</Badge>}

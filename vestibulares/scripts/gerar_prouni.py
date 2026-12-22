@@ -8,7 +8,26 @@ As páginas são as de cada curso em https://notasdecorte.com.br/prouni/<curso>
 (o site reproduz os números divulgados pelo MEC), salvas como <curso>.html.
 Só entra a ampla concorrência, sem EaD.
 """
-import html, json, pathlib, re, sys, unicodedata
+import html, json, pathlib, re, statistics, sys, unicodedata
+
+# Cursos que em 2026/1 só tiveram corte de cota publicado: vale o da ampla de 2025/1
+# (Notas de Corte e Quero Bolsa, que reproduzem o MEC). Conferidos em 22/12/2026.
+# Quando a fonte de 2025 traz duas linhas para o mesmo curso, fica a mais alta.
+CORTES_2025 = {
+    "pu-mackenzie-cc-sao-paulo-higienopolis-matutino-100": 689,
+    "pu-puc-sp-cc-sao-paulo-consolacao-matutino-100": 693,
+    "pu-puc-campinas-eng-computacao-campinas-sede-integral-100": 680,
+    "pu-puc-campinas-mecanica-campinas-sede-integral-100": 668,
+    "pu-fei-mecanica-sao-bernardo-do-campo-sede-matutino-100": 622,
+    "pu-ibmec-software-belo-horizonte-funcionarios-integral-100": 679,
+    "pu-puc-minas-si-belo-horizonte-barreiro-noturno-100": 720,
+    "pu-puc-minas-software-belo-horizonte-coracao-eucaristico-matutino-100": 714,
+    "pu-pucpr-cc-curitiba--noturno-100": 694,
+    "pu-pucpr-software-curitiba--matutino-100": 676,
+    "pu-pucpr-software-curitiba--matutino-50": 611,
+    "pu-pucrs-cc-porto-alegre--integral-100": 726,
+    "pu-pucrs-mecanica-porto-alegre--noturno-100": 680,
+}
 
 CURSOS = {
     "engenharia-de-computacao": "eng-computacao", "engenharia-de-software": "software", "ciencia-da-computacao": "cc",
@@ -41,7 +60,7 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
-itens, edicao = {}, None
+itens, edicao, subidas = {}, None, []
 for arq, chave in CURSOS.items():
     t = (pathlib.Path(sys.argv[1]) / f"{arq}.html").read_text(encoding="utf8", errors="ignore")
     ed = re.search(r"em (20\d\d\.\d)", re.sub("<[^>]+>", "", t))[1]
@@ -59,13 +78,20 @@ for arq, chave in CURSOS.items():
         pct = 100 if bolsa == "Integral" else 50
         k = f"pu-{slug(s)}-{chave}-{slug(cid)}-{slug(campus(camp))}-{slug(turno)}-{pct}"
         x = itens.setdefault(k, {"id": k, "sigla": s, "curso": chave, "campus": campus(camp), "cidade": CIDADES.get(cid, cid), "uf": uf, "turno": turno, "bolsa": pct, "corte": None})
-        if m[2] == "AC": x["corte"] = max(x["corte"] or 0, int(m[1]))
+        if m[2] == "AC":
+            x["corte"] = max(x["corte"] or 0, int(m[1]))
+            antes = re.search(r"Nota de corte no ProUni 2025\.1: (\d+)", tr)
+            if antes: subidas.append(int(m[1]) - int(antes[1]))
 
+for k, v in CORTES_2025.items():
+    x = itens[k]
+    if x["corte"] is None: x.update(corte=v, ano=2025)
+subida = round(statistics.median(subidas))
 ordem = sorted(itens.values(), key=lambda x: (x["sigla"], x["curso"], -(x["corte"] or 0), x["id"]))
 saida = pathlib.Path(__file__).resolve().parent.parent / "data" / "prouniCortes.ts"
 saida.write_text(f'''/**
  * Notas de corte do ProUni {edicao.replace(".", "/")} na ampla concorrência, nas particulares do site
- * (sem EaD). `corte: null` = o curso teve bolsa, mas não achamos o corte da ampla.
+ * (sem EaD). `corte: null` = só achamos corte de cota.
  * Gerado por scripts/gerar_prouni.py. Não edite à mão.
  */
 export const EDICAO_PROUNI = "{edicao.replace(".", "/")}";
@@ -82,8 +108,13 @@ export interface CorteProuni {{
   /** Tamanho da bolsa: 100 (integral) ou 50 (parcial). */
   bolsa: 100 | 50;
   corte: number | null;
+  /** Só quando o corte não é da última edição, que só teve corte de cota publicado. */
+  ano?: number;
 }}
+
+/** Quanto os cortes da ampla subiram de 2025/1 para {edicao.replace(".", "/")} nestas faculdades (mediana de {len(subidas)} cursos). */
+export const SUBIDA_DESDE_2025 = {subida};
 
 export const CORTES_PROUNI: CorteProuni[] = [
 ''' + "".join("  " + json.dumps(x, ensure_ascii=False) + ",\n" for x in ordem) + "];\n", encoding="utf8")
-print(edicao, len(ordem), "itens")
+print(edicao, len(ordem), "itens; subida mediana", subida, "em", len(subidas), "; sem corte:", [x["id"] for x in ordem if x["corte"] is None])
