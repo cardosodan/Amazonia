@@ -24,14 +24,35 @@ NOVOS = {
     112891: {
         "ies": "UNB", "iesNome": "Universidade de Brasília", "cat": "Pública Federal", "campus": "Campus UnB Gama (FCTE)",
         "cidade": "Brasília", "uf": "DF", "reg": "Centro-Oeste", "curso": "Engenharia de Software", "grau": "Bacharelado",
-        "turno": "Integral", "area": "computacao", "semestres": 10,
+        "turno": "Integral", "area": "software", "semestres": 10,
     },
     1750906: {
         "ies": "UFC", "iesNome": "Universidade Federal do Ceará", "cat": "Pública Federal", "campus": "Campus da UFC em Russas",
         "cidade": "Russas", "uf": "CE", "reg": "Nordeste", "curso": "Engenharia de Computação", "grau": "Bacharelado",
         "turno": "Integral", "area": "computacao", "semestres": 10,
     },
+    1750642: {
+        "ies": "UFRJ", "iesNome": "Universidade Federal do Rio de Janeiro", "cat": "Pública Federal", "campus": "Centro Multidisciplinar de Macaé",
+        "cidade": "Macaé", "uf": "RJ", "reg": "Sudeste", "curso": "Engenharia de Software", "grau": "Bacharelado",
+        "turno": "Integral", "area": "software", "semestres": 10,
+    },
+    1750681: {
+        "ies": "UFCG", "iesNome": "Universidade Federal de Campina Grande", "cat": "Pública Federal", "campus": "Campus de Pombal",
+        "cidade": "Pombal", "uf": "PB", "reg": "Nordeste", "curso": "Ciência da Computação", "grau": "Bacharelado",
+        "turno": "Noturno", "area": "computacao", "semestres": 9,
+    },
 }
+# UFLA, câmpus Paraíso: três engenharias novas, com as mesmas características.
+for _cod, _curso, _area, _turno in (
+    (1637306, "Engenharia de Produção", "mecanica", "Integral"),
+    (1637309, "Engenharia de Software", "software", "Integral"),
+    (1637302, "Engenharia Elétrica", "eletrica", "Integral"),
+):
+    NOVOS[_cod] = {
+        "ies": "UFLA", "iesNome": "Universidade Federal de Lavras", "cat": "Pública Federal", "campus": "UFLA Campus Paraíso",
+        "cidade": "São Sebastião do Paraíso", "uf": "MG", "reg": "Sudeste", "curso": _curso, "grau": "Bacharelado",
+        "turno": _turno, "area": _area, "semestres": 10,
+    }
 
 
 def br(s: str) -> float:
@@ -64,11 +85,11 @@ def ler(pdf: str) -> tuple[str, dict[int, dict]]:
         v = re.search(r"Vagas ofertadas no Sisu:\s*(\d+) vagas?", esq)
         s1 = re.search(r"(\d+)\s+vagas?\s+no\s+1º", esq)
         s2 = re.search(r"(\d+)\s+vagas?\s+no\s+2º", esq)
-        ac = re.search(r"\n\s*AC\s+LI_EP[^\n]*\n+\s*(\d+)", b)
+        ac = re.search(r"\n\s*AC\s+(?:LI_EP|-)[^\n]*\n+\s*(\d+)", b)
         if cod in out:  # mesmo código em dois turnos: soma as vagas
             antes = out[cod]
             if antes["pesos"] != [round(p, 2) for p, _ in ordem]:
-                raise SystemExit(f"{sigla} {cod} {nome}: pesos diferentes no mesmo código")
+                antes["conflito"] = True  # só importa se o curso for do site
             linhas_lidas += 1
             novo = [int(m.group(1)) if m else None for m in (v, s1, s2, ac)]
             antes["v"] = [a if n is None else (a or 0) + n for a, n in zip(antes["v"], novo)]
@@ -104,9 +125,13 @@ def main() -> None:
                 r["novo"] += 1
             if not c:
                 continue
+            if t.get("conflito"):
+                raise SystemExit(f"{sigla} {cod} {t['curso']}: pesos diferentes no mesmo código")
             r["na base"] += 1
             if c.get("pesosAno", 0) < 2027 and c.get("pesos") != t["pesos"]:
                 r["peso mudou"] += 1
+                if c.get("ult") == base["anos"][-1]:
+                    c["p26"] = c.get("pesos")  # o corte de 2026 foi calculado com estes
                 print("  peso", sigla, c["curso"], c["cidade"], c.get("pesos"), "->", t["pesos"])
             if c.get("pesosAno", 0) < 2027 and c.get("min") != t["min"]:
                 r["mínimo mudou"] += 1

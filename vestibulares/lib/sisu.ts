@@ -25,6 +25,8 @@ export interface CursoOficial {
   pesos: [number, number, number, number, number];
   min: [number, number, number, number, number, number];
   pesosAno: number;
+  /** Pesos de 2026, só quando os de 2027 são diferentes (o corte de 2026 usou estes). */
+  p26?: [number, number, number, number, number];
   semestres?: number;
   h: Record<string, LinhaHist>;
   ult: number | null;

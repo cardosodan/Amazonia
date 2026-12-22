@@ -409,11 +409,12 @@ function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: B
       </div>
 
       {c.v27 && c.v27[0] != null && (
-        <Aviso tom={menosVagas || !c.ult ? "alerta" : "info"}>
+        <Aviso tom={menosVagas || !c.ult || c.p26 ? "alerta" : "info"}>
           <b>Sisu 2027:</b> {c.v27[0]} vagas{ac27 != null ? `, ${ac27} de ampla concorrência` : ""}{c.v27[1] && c.v27[2] ? ` (${c.v27[1]} no 1º semestre e ${c.v27[2]} no 2º)` : ""}.
           {menosVagas && ` Em 2026 eram ${ac26} de ampla: com menos vagas, o corte pode subir.`}
           {!c.ult && c.ref && ` Este curso não estava no Sisu 2026. A referência é o corte do ${c.ref.nome}${c.ref.nome.startsWith("Sisu") ? ", quando as engenharias do câmpus tinham entrada única e a redação pesava menos" : ", a seleção própria da universidade com os mesmos pesos"}. Com poucas vagas de ampla, o corte do Sisu tende a ser mais alto.`}
           {!c.ult && !c.ref && " Este curso não estava no Sisu 2026, então ainda não tem nota de corte."}
+          {c.p26 && c.ult === 2026 && ` Os pesos mudaram: em 2026 eram ${c.p26.map((p, i) => `${AREAS_NOTAS[i].curto} ${numero(p, 0)}`).join(", ")}, e o corte de 2026 foi calculado com eles. Trate a margem como aproximada.`}
         </Aviso>
       )}
 
