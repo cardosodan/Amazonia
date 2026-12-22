@@ -1,6 +1,7 @@
 "use client";
 
 import { NotasCard } from "../NotasCard";
+import { Matricula } from "../Matricula";
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -219,6 +220,7 @@ export function Sisu() {
         <>
           <DuasOpcoes linhas={linhas} opcoes={estado.opcoesSisu ?? []} temNotas={temNotas} onAbrir={setAberto} parciais={estado.parciaisSisu ?? {}} />
           <Favoritos linhas={linhas.filter((l) => favoritos.has(String(l.c.id)))} anos={base.anos} onAbrir={setAberto} onFav={alternarFav} temNotas={temNotas} opcoes={estado.opcoesSisu ?? []} />
+          <Matricula estado={estado} />
         </>
       )}
 

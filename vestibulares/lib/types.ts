@@ -193,6 +193,8 @@ export interface AppState {
   opcoesSisu?: string[];
   /** Notas de corte parciais anotadas durante a inscrição do Sisu (id do curso → por dia). */
   parciaisSisu?: Record<string, { data: string; nota: number }[]>;
+  /** Itens já separados da lista de documentos da matrícula. */
+  matricula?: string[];
 }
 
 /** Que tipo de compromisso gera aviso. */
