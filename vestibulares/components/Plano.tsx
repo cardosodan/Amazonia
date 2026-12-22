@@ -9,7 +9,7 @@ import { RESULTADO_ENEM } from "@/lib/janeiro";
 import { type ItemPlano, type TipoPlano, PRIORIDADES, ordenar, sugerir, trocarOpcao } from "@/lib/plano";
 import { atualizar } from "@/lib/store";
 import type { NotasEnem } from "@/lib/types";
-import { definirOpcao } from "./DuasOpcoes";
+import { SeloRuf, definirOpcao } from "./DuasOpcoes";
 import { IconCheck, IconStar } from "./icons";
 import { avisar } from "./Toasts";
 import { Badge, Button, Card, CardHeader, Chip, Select, Vazio, cx } from "./ui";
@@ -74,6 +74,7 @@ function CartaoSugestao({ item, n, texto }: { item: ItemPlano | null; n: 1 | 2; 
         <>
           <p className="mt-0.5 text-[14.5px] font-semibold leading-snug text-ink"><span className="text-accent-text">{item.sigla}</span> · {item.curso}</p>
           <p className="text-[12.5px] text-ink-3">{item.local} · {item.turno}</p>
+          <SeloRuf i={item} />
           {item.margem != null && <p className="tnum mt-1 text-[12.5px] text-ink-2">Folga de {sinal(item.margem)} · chance {item.ch.rotulo.toLowerCase()}</p>}
         </>
       ) : <p className="mt-1 text-[13px] text-ink-3">Nenhum curso com folga suficiente nesses filtros.</p>}
@@ -121,7 +122,8 @@ function LinhaPlano({ tipo, i, opcoes, fav, onFav, href }: { tipo: TipoPlano; i:
       <div className="flex min-w-0 flex-1 flex-col gap-2 md:flex-row md:items-center md:gap-4">
         <div className="min-w-0 flex-1">
           {href ? <Link href={href} className="block text-[14.5px] font-semibold leading-snug text-ink hover:underline">{nome}</Link> : <p className="text-[14.5px] font-semibold leading-snug text-ink">{nome}</p>}
-          <p className="text-[12.5px] text-ink-3">{i.local} · {i.turno}{i.ruf ? ` · ${i.ruf}º no RUF` : ""}</p>
+          <p className="text-[12.5px] text-ink-3">{i.local} · {i.turno}</p>
+          <SeloRuf i={i} />
           {i.faltas.length > 0 && <p className="text-[12px] text-danger">Abaixo do mínimo: {i.faltas.join(", ")}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

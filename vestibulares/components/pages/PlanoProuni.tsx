@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { EXAMES } from "@/data/exames";
 import { EDICAO_PROUNI, FONTE_PROUNI } from "@/data/prouniCortes";
+import { FONTE_RUF } from "@/data/ruf";
 import { mediaEnem, notasDoSisu } from "@/lib/dominio";
 import { dataCurta, dinheiro, hojeISO } from "@/lib/format";
 import { RESULTADO_ENEM } from "@/lib/janeiro";
@@ -108,7 +109,7 @@ export function PlanoProuni() {
         </ul>
       </Card>
       <p className="mt-6 text-[12px] leading-relaxed text-ink-3">
-        Cortes do ProUni {EDICAO_PROUNI} no site <a href={FONTE_PROUNI} target="_blank" rel="noopener noreferrer" className="underline">Notas de Corte</a>, que reproduz os números do MEC. Só entram as particulares do site, sem EaD. Corte passado não garante o próximo.
+        Cortes do ProUni {EDICAO_PROUNI} no site <a href={FONTE_PROUNI} target="_blank" rel="noopener noreferrer" className="underline">Notas de Corte</a>, que reproduz os números do MEC. Só entram as particulares do site, sem EaD. Corte passado não garante o próximo. O top 50 é a posição entre todas as universidades no <a href={FONTE_RUF} target="_blank" rel="noopener noreferrer" className="underline">RUF 2025</a>. FEI, FIAP e Ibmec não são universidades e, por isso, não entram nesse ranking.
       </p>
     </>
   );

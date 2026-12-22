@@ -69,6 +69,14 @@ export const RUF_2025: PosicaoRuf[] = [
   { id: "unifei", nome: "Universidade Federal de Itajubá", uf: "MG", geral: 57, publica: 50, nota: 66.63 },
 ];
 
+/**
+ * Posição geral (entre as 204 universidades) das particulares da aba Plano ProUni.
+ * FEI, FIAP e Ibmec não são universidades, por isso não entram nesse ranking.
+ */
+export const RUF_PARTICULARES: Record<string, number> = {
+  PUCRS: 21, "PUC-Rio": 24, PUCPR: 31, Mackenzie: 42, "PUC-SP": 54, "PUC Minas": 59, "PUC-Campinas": 69,
+};
+
 const POR_ID = new Map(RUF_2025.map((r) => [r.id, r]));
 export function rufDe(id: string): PosicaoRuf | undefined {
   return POR_ID.get(id);

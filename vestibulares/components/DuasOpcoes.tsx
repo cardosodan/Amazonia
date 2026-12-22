@@ -92,6 +92,15 @@ function Parciais({ tipo, id, sua, lista }: { tipo: TipoPlano; id: string; sua: 
   );
 }
 
+/** Diz se a faculdade está no top 50 do RUF 2025. Aparece em todos os cursos dos planos. */
+export function SeloRuf({ i }: { i: ItemPlano }) {
+  return (
+    <span className={cx("tnum mt-1 inline-block whitespace-nowrap rounded-full px-2 py-px text-[11px] font-semibold", i.selo.top ? "bg-inv text-inv-ink" : "border border-line-strong text-ink-3")}>
+      {i.selo.texto}
+    </span>
+  );
+}
+
 function CaixaOpcao({ tipo, l, n, onAbrir, parciais, vazio }: { tipo: TipoPlano; l: ItemPlano | null; n: 0 | 1; onAbrir?: (i: ItemPlano) => void; parciais: { data: string; nota: number }[]; vazio: ReactNode }) {
   const nome = l && <><span className="text-accent-text">{l.sigla}</span> · {l.curso}</>;
   const classeNome = "font-display block text-[17px] font-semibold leading-snug text-ink";
@@ -103,6 +112,7 @@ function CaixaOpcao({ tipo, l, n, onAbrir, parciais, vazio }: { tipo: TipoPlano;
           <div className="mt-1">
             {onAbrir ? <button type="button" onClick={() => onAbrir(l)} className={cx(classeNome, "text-left hover:underline")}>{nome}</button> : <p className={classeNome}>{nome}</p>}
             <p className="text-[12.5px] text-ink-3">{l.local} · {l.turno}</p>
+            <SeloRuf i={l} />
           </div>
           <div className="mt-auto flex flex-wrap items-center gap-2 pt-3 text-[13px]">
             <span className="tnum text-ink-2">{l.corteNome} {l.corte != null ? numero(l.corte, l.corte % 1 ? 1 : 0) : "—"}</span>

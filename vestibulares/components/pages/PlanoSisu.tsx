@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { EXAMES } from "@/data/exames";
+import { FONTE_RUF } from "@/data/ruf";
 import { notasDoSisu } from "@/lib/dominio";
 import { dataCurta } from "@/lib/format";
 import { RESULTADO_ENEM } from "@/lib/janeiro";
@@ -67,7 +68,7 @@ export function PlanoSisu() {
         ]}
       />
       <Matricula estado={estado} />
-      <p className="mt-6 text-[12px] leading-relaxed text-ink-3">Cortes da ampla concorrência na chamada regular do último Sisu. Corte passado não garante o próximo.</p>
+      <p className="mt-6 text-[12px] leading-relaxed text-ink-3">Cortes da ampla concorrência na chamada regular do último Sisu. Corte passado não garante o próximo. O top 50 é a posição entre as universidades públicas no <a href={FONTE_RUF} target="_blank" rel="noopener noreferrer" className="underline">RUF 2025</a>.</p>
     </>
   );
 }

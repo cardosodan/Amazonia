@@ -1,5 +1,5 @@
 import { CORTES_PROUNI } from "@/data/prouniCortes";
-import { rufDe } from "@/data/ruf";
+import { RUF_PARTICULARES, rufDe } from "@/data/ruf";
 import { CURSOS_SITE, type CursoSite } from "./cursos";
 import { CAPITAIS } from "./locais";
 import type { Tom } from "./dominio";
@@ -40,18 +40,27 @@ export interface ItemPlano {
   faltas: string[];
   /** Peso de cada área, para avisar quando as duas opções são diferentes. */
   pesos?: string;
-  /** Posição no RUF 2025, quando a universidade está entre as 50 públicas da lista. */
+  /** Posição entre as públicas no RUF 2025, quando está no top 50. Usada na sugestão do Sisu. */
   ruf?: number;
+  /** Selo do ranking, que aparece em todos os cursos: top 50 ou não. */
+  selo: { top: boolean; texto: string };
+}
+
+/** Selo do RUF: no Sisu, a posição é entre as públicas; no ProUni, entre todas as universidades. */
+function seloRuf(pos: number | undefined, semRanking: string): ItemPlano["selo"] {
+  if (!pos) return { top: false, texto: semRanking };
+  return pos <= 50 ? { top: true, texto: `Top 50 · ${pos}º` } : { top: false, texto: `Fora do top 50 · ${pos}º` };
 }
 
 export function itemSisu(c: CursoOficial, notas: NotasEnem): ItemPlano {
+  const ruf = rufDe(c.ies.toLowerCase().replace(/-mg$/, ""))?.publica;
   const corte = corteAC(c) ?? c.ref?.valor ?? null;
   const sua = notaPonderada(notas, c.pesos);
   const margem = sua != null && corte != null ? sua - corte : null;
   return {
     id: String(c.id), sigla: c.ies, curso: c.curso, area: c.area, local: `${c.cidade} – ${c.uf}`, uf: c.uf, capital: CAPITAIS[c.uf] === c.cidade, turno: c.turno,
     corte, corteNome: c.ref ? c.ref.nome : c.ult ? `Corte ${c.ult}` : "Corte", sua, margem, ch: chance(margem), faltas: atendeMinimos(notas, c).faltas, pesos: c.pesos.join("-"),
-    ruf: rufDe(c.ies.toLowerCase().replace(/-mg$/, ""))?.geral,
+    ruf, selo: seloRuf(ruf, "Fora do top 50"),
   };
 }
 
@@ -71,6 +80,7 @@ export function itensProuni(media: number | null, atrasNaFila: boolean, bolsa: 1
       // "Integral" confundiria com a bolsa integral
       turno: c.turno === "Integral" ? "Dia todo" : c.turno, corte: c.corte, corteNome: "Corte",
       sua: media, margem, ch: chance(margem == null ? null : atrasNaFila ? margem - FOLGA_FILA : margem), faltas: [],
+      selo: seloRuf(RUF_PARTICULARES[c.sigla], "Não entra no RUF"),
     };
   });
 }
