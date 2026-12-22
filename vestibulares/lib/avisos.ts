@@ -1,5 +1,6 @@
 import type { AppState, TipoAviso, TipoEvento } from "./types";
 import { eventosComJaneiro, exameDe } from "./dominio";
+import { inscricaoFeita } from "./feitas";
 import { hojeISO, parseISO, toISO } from "./format";
 
 /** Algo com data que pode gerar aviso: prazo, prova, resultado, tarefa… */
@@ -31,6 +32,8 @@ export interface Compromisso {
     par?: string;
     /** Você já marcou que se inscreveu: não precisa mais de aviso da inscrição. */
     feito?: boolean;
+    /** Vestibular e ciclo que o botão "Já fiz a inscrição" marca. */
+    alvo?: { exameId: string; ciclo: string };
   };
 }
 
@@ -91,24 +94,27 @@ function diasEntre(de: string, ate: string) {
   return Math.round((parseISO(ate).getTime() - parseISO(de).getTime()) / 86_400_000);
 }
 
-/** Status em que a inscrição já foi feita. */
-/** Eventos de janeiro (lib/janeiro.ts) → vestibular do catálogo, para parar de avisar depois que você se inscreve. */
-const JANEIRO_PARA_EXAME: Record<string, string> = {
-  "j27-usp": "enem-usp",
-  "j27-unb": "acesso-enem-unb",
-  "j27-unesp": "unesp-enem",
-  "j27-ufpr": "pss-enem-ufpr",
-  "j27-unifap": "unifap-enem",
-  "j27-unir": "unir-enem",
-  "j27-impa": "impa-tech",
-  "j27-unifal": "unifal-remanescentes",
-  "j27-unifesspa": "unifesspa-enem",
-  "j27-ufsb": "ufsb-enem",
-  "j27-ufopa": "ufopa-enem",
-  "j27-uems": "prouems",
-  "j27-uffs": "seletivo-uffs",
+/**
+ * Eventos de janeiro (lib/janeiro.ts) → vestibular do catálogo e ciclo, para
+ * parar de avisar depois que você se inscreve.
+ */
+const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]> = {
+  "j27-usp": ["enem-usp", "Ingresso 2027"],
+  "j27-unb": ["acesso-enem-unb", "Ingresso 2027/2"],
+  "j27-unesp": ["unesp-enem", "Ingresso 2027"],
+  "j27-ufpr": ["pss-enem-ufpr", "Ingresso 2027"],
+  "j27-unifap": ["unifap-enem", "Ingresso 2027"],
+  "j27-unir": ["unir-enem", "Ingresso 2027"],
+  "j27-impa": ["impa-tech", "Ingresso 2027"],
+  "j27-unifal": ["unifal-remanescentes", "Ingresso 2027"],
+  "j27-unifesspa": ["unifesspa-enem", "Ingresso 2027"],
+  "j27-ufsb": ["ufsb-enem", "Ingresso 2027"],
+  "j27-ufopa": ["ufopa-enem", "Ingresso 2027"],
+  "j27-uems": ["prouems", "Ingresso 2027"],
+  "j27-uffs": ["seletivo-uffs", "Ingresso 2027"],
+  "j27-sisu": ["sisu", "Sisu 2027"],
+  "j27-prouni": ["prouni", "ProUni 2027/1"],
 };
-const JA_INSCRITO = ["inscrito", "pago", "prova-feita", "aprovado", "espera"];
 
 /** Todos os compromissos futuros (de hoje em diante) do que você acompanha. */
 export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] {
@@ -136,6 +142,7 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
   for (const ev of eventos) {
     const tipo = DE_EVENTO[ev.tipo];
     const oQue = ev.tipo === "prova" || ev.tipo === "outro" ? ev.titulo : VERBO[tipo] ?? ev.titulo;
+    const [alvoId, alvoCiclo] = JANEIRO_PARA_EXAME[ev.exameId] ?? [ev.exameId, exameDe(estado, ev.exameId)?.custom ? "Seu calendário" : "Ingresso 2028"];
     const ehInscricao = ev.tipo === "inscricao-inicio" || ev.tipo === "inscricao-fim";
     add(
       {
@@ -154,7 +161,8 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
               oque: "a inscrição",
               inscricao: true,
               par: parDoEvento.get(`${ev.exameId}:${ev.id}`),
-              feito: JA_INSCRITO.includes(estado.acompanhamentos[JANEIRO_PARA_EXAME[ev.exameId] ?? ev.exameId]?.status ?? ""),
+              feito: inscricaoFeita(estado, alvoId, alvoCiclo),
+              alvo: { exameId: alvoId, ciclo: alvoCiclo },
             }
           : undefined,
       },
@@ -174,7 +182,7 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
       // "Sisu 2027" já diz o nome; "Ingresso 2027.1" precisa do nome do vestibular junto
       const primeiro = ex!.nome.split(/[\s(]/)[0].toLowerCase();
       const quem = j.ciclo.toLowerCase().includes(primeiro) ? j.ciclo : `${ex!.nome} (${j.ciclo})`;
-      const marco = { quem, oque: "a inscrição", inscricao: true, feito: JA_INSCRITO.includes(a.status) };
+      const marco = { quem, oque: "a inscrição", inscricao: true, feito: inscricaoFeita(estado, a.exameId, j.ciclo), alvo: { exameId: a.exameId, ciclo: j.ciclo } };
       if (j.ini) add({ ...base, id: `jan:${a.exameId}:${j.ciclo}:ini`, tipo: "inscricao-inicio", data: j.ini, titulo: `${quem}: inscrições abrem`, marco: { ...marco, papel: "abre", par: j.fim } }, `${a.exameId}|inscricao-inicio|${j.ini}`);
       add({ ...base, id: `jan:${a.exameId}:${j.ciclo}:fim`, tipo: "inscricao-fim", data: j.fim, titulo: `${quem}: último dia de inscrição`, marco: { ...marco, papel: "fecha", par: j.ini } }, `${a.exameId}|inscricao-fim|${j.fim}`);
     }
@@ -190,7 +198,7 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
 
 export function compromissosAtivos(estado: AppState, hoje = hojeISO()) {
   const cfg = estado.avisos;
-  return compromissos(estado, hoje).filter((c) => cfg.tipos.includes(c.tipo) && !cfg.silenciados.includes(c.id));
+  return compromissos(estado, hoje).filter((c) => !c.marco?.feito && cfg.tipos.includes(c.tipo) && !cfg.silenciados.includes(c.id));
 }
 
 export function dataPorExtenso(iso: string) {
@@ -234,7 +242,7 @@ export function textoAviso(c: Compromisso, d: number): { titulo: string; corpo: 
     d === 0 ? (inscricao ? "hoje é o último dia de inscrição" : `hoje é o último dia d${oque}`)
     : d === 1 ? (inscricao ? "amanhã é o último dia de inscrição" : `${oque} acaba amanhã`)
     : `${falta(d)} para acabar ${oque}`;
-  const dica = inscricao && c.exameId ? " Já se inscreveu? Marque em Vestibulares e estes avisos param." : "";
+  const dica = inscricao && m.alvo ? " Já se inscreveu? Marque no site e estes avisos param." : "";
   return { titulo: `${quem}: ${t}`, corpo: `${d === 0 ? "Fecha hoje" : `Fecha ${quando}`}.${estimada}${dica}` };
 }
 
@@ -244,7 +252,6 @@ export function lembretes(estado: AppState, hoje = hojeISO()): Lembrete[] {
   const dias = [...new Set(estado.avisos.antecedencias)].sort((a, b) => b - a);
   const durante = estado.avisos.durante !== false;
   for (const c of compromissosAtivos(estado, hoje)) {
-    if (c.marco?.feito) continue;
     for (const d of dias) {
       const quando = menosDias(c.data, d);
       if (quando < hoje) continue;

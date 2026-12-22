@@ -9,6 +9,9 @@ import { CURSOS_SITE } from "@/lib/cursos";
 import { dataCurta, diasAte, hojeISO, numero } from "@/lib/format";
 import { chance, notaPonderada, notasCompletas, porFolga } from "@/lib/sisu";
 import type { NotasEnem } from "@/lib/types";
+import { inscricaoFeita } from "@/lib/feitas";
+import { useEstado } from "@/lib/store";
+import { BotaoInscrito } from "./BotaoInscrito";
 import { Pesos } from "./Pesos";
 import { linhasUnB } from "./UnB";
 import { Aviso, Badge, Card, cx, LinkButton } from "./ui";
@@ -28,7 +31,8 @@ function prazo(exame: string, ciclo: string) {
 
 /** Topo de "Onde eu passo": inscrições pelo Enem, fora do Sisu, que fecham nos próximos dias. */
 export function FechandoLogo({ notas }: { notas: NotasEnem }) {
-  const lista = FORA_DO_SISU.filter((p) => p.aceita2026 && prazo(p.exame, p.ciclo)?.urgente);
+  const estado = useEstado();
+  const lista = FORA_DO_SISU.filter((p) => p.aceita2026 && prazo(p.exame, p.ciclo)?.urgente && !(estado && inscricaoFeita(estado, p.exame, p.ciclo)));
   if (!lista.length) return null;
   return <div className="space-y-4">{lista.map((p) => <Processo key={p.exame} p={p} notas={notas} />)}</div>;
 }
@@ -56,13 +60,13 @@ export function ForaDoSisu({ notas, irPara }: { notas: NotasEnem; irPara: (aba: 
       </Aviso>
       <div className="grid gap-4 lg:grid-cols-2">
         <Resumo
-          sigla="USP" titulo="Enem-USP 2027" p={prazo("enem-usp", "Ingresso 2027")}
+          sigla="USP" titulo="Enem-USP 2027" p={prazo("enem-usp", "Ingresso 2027")} exameId="enem-usp"
           texto="1.500 vagas, 684 de ampla concorrência. Só vale o Enem 2026. Taxa de R$ 50, paga até 11/01. 1ª chamada em 26/01."
           selo={completas ? (usp ? `Passa em ${usp} de ${ENEM_USP.length}` : "Ainda não passa") : null} bom={usp > 0}
           acao={() => irPara("sp")} site="https://www.fuvest.br/enem-usp/"
         />
         <Resumo
-          sigla="UnB" titulo="Acesso Enem 2027" p={prazo("acesso-enem-unb", "Ingresso 2027/2")}
+          sigla="UnB" titulo="Acesso Enem 2027" p={prazo("acesso-enem-unb", "Ingresso 2027/2")} exameId="acesso-enem-unb"
           texto="Grátis e online, com vagas só no 2º semestre. O edital de 2027 ainda não saiu: as datas repetem as de 2026."
           selo={completas ? (unbPassa ? `Passa em ${unbPassa} de ${unb.length}` : "Ainda não passa") : null} extra={unb2 ? `+${unb2} na 2ª chamada` : undefined} bom={unbPassa > 0}
           acao={() => irPara("publicas")} site="https://www.cebraspe.org.br/vestibulares/"
@@ -81,7 +85,7 @@ export function ForaDoSisu({ notas, irPara }: { notas: NotasEnem; irPara: (aba: 
   );
 }
 
-function Resumo({ sigla, titulo, p, texto, selo, extra, bom, acao, site }: { sigla: string; titulo: string; p: ReturnType<typeof prazo>; texto: string; selo: string | null; extra?: string; bom: boolean; acao: () => void; site: string }) {
+function Resumo({ sigla, titulo, p, exameId, texto, selo, extra, bom, acao, site }: { sigla: string; titulo: string; p: ReturnType<typeof prazo>; exameId: string; texto: string; selo: string | null; extra?: string; bom: boolean; acao: () => void; site: string }) {
   return (
     <Card className="flex flex-col">
       <Topo sigla={sigla} titulo={titulo} p={p} />
@@ -93,6 +97,7 @@ function Resumo({ sigla, titulo, p, texto, selo, extra, bom, acao, site }: { sig
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
         <button type="button" onClick={acao} className="inline-flex h-10 items-center rounded-full bg-ink px-4 text-[14px] font-semibold text-surface transition active:scale-[0.97]">Ver cursos e cortes</button>
         <LinkButton href={site}>Site oficial</LinkButton>
+        {p?.aberta && <BotaoInscrito exameId={exameId} ciclo={p.j.ciclo} nome={sigla} />}
       </div>
     </Card>
   );
@@ -112,6 +117,8 @@ function Topo({ sigla, titulo, p }: { sigla: string; titulo: string; p: ReturnTy
 
 function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
   const pr = prazo(p.exame, p.ciclo);
+  const estado = useEstado();
+  const feita = !!estado && !!pr?.aberta && inscricaoFeita(estado, p.exame, p.ciclo);
   const sua = p.aceita2026 && p.pesos ? notaPonderada(notas, p.pesos) : null;
   const linhas = p.cursos.map((c) => {
     const corte = c.ref?.valor ?? c.estimativa?.ultima ?? null;
@@ -186,8 +193,9 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
         })}
       </ul>
       <p className="mt-3 text-[12.5px] leading-relaxed text-ink-3">{p.regra} {p.aceita2026 && p.aviso}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        {!pr?.encerrada && p.inscricao !== p.fonte.url && <LinkButton href={p.inscricao} variante={p.aceita2026 ? "primario" : undefined}>{p.aceita2026 ? "Fazer a inscrição" : "Site oficial"}</LinkButton>}
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+        {!pr?.encerrada && p.inscricao !== p.fonte.url && <LinkButton href={p.inscricao} variante={p.aceita2026 && !feita ? "primario" : undefined}>{p.aceita2026 && !feita ? "Fazer a inscrição" : "Site oficial"}</LinkButton>}
+        {pr?.aberta && p.aceita2026 && <BotaoInscrito exameId={p.exame} ciclo={p.ciclo} nome={p.sigla} />}
         <a href={p.fonte.url} target="_blank" rel="noopener noreferrer" className="text-[12.5px] text-accent-text underline">Fonte: {p.fonte.rotulo}</a>
         {p.fonteCortes && <a href={p.fonteCortes.url} target="_blank" rel="noopener noreferrer" className="text-[12.5px] text-accent-text underline">Cortes: {p.fonteCortes.rotulo}</a>}
       </div>

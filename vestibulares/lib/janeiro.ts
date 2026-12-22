@@ -1,4 +1,5 @@
 import { EXAMES } from "@/data/exames";
+import { inscricaoFeita } from "./feitas";
 import type { AppState, TipoEvento } from "./types";
 
 /**
@@ -26,7 +27,7 @@ function janela(id: string, ciclo: string) {
 }
 
 /** Seleções menores: só viram aviso e entram no calendário de quem acompanha, para não encher a lista de todo mundo. */
-const SO_ACOMPANHADOS = ["unifal-remanescentes", "unifesspa-enem", "ufsb-enem", "ufopa-enem", "prouems", "seletivo-uffs"];
+export const SO_ACOMPANHADOS = ["unifal-remanescentes", "unifesspa-enem", "ufsb-enem", "ufopa-enem", "prouems", "seletivo-uffs"];
 
 export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
   if (estado.avisos.janeiro === false) return [];
@@ -56,7 +57,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
   ] as const) {
     const j = janela(exame, "Ingresso 2027");
     if (!j) continue;
-    if (SO_ACOMPANHADOS.includes(exame) && !estado.acompanhamentos[exame]) continue;
+    if (SO_ACOMPANHADOS.includes(exame) && !estado.acompanhamentos[exame] && !inscricaoFeita(estado, exame, "Ingresso 2027")) continue;
     const base = { exameId: chave, exameNome: nome, confirmada: j.confirmada, url: `/inscricoes/?f=${inst}` };
     out.push(
       { ...base, id: `${chave}-ini`, tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: j.ini! },

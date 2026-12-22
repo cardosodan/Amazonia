@@ -454,29 +454,6 @@ html.trocando-tema *::after {
   .confete { display: none; }
 }
 
-/* linha do tempo do Painel: traço vertical no celular, horizontal no computador */
-.linha-tempo::before {
-  content: "";
-  position: absolute;
-  left: 8px;
-  top: 12px;
-  bottom: 12px;
-  width: 2px;
-  border-radius: 2px;
-  background: linear-gradient(var(--accent), var(--line-strong));
-}
-@media (min-width: 768px) {
-  .linha-tempo::before {
-    left: 9px;
-    right: 12px;
-    top: 8px;
-    bottom: auto;
-    width: auto;
-    height: 2px;
-    background: linear-gradient(90deg, var(--accent), var(--line-strong));
-  }
-}
-
 /* iPhone: ao tocar num campo com letra menor que 16px, o Safari dá zoom e a página fica torta */
 @media (max-width: 1023px) and (pointer: coarse) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea {

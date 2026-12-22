@@ -5,6 +5,8 @@ import { EXAMES } from "@/data/exames";
 import { dataCurta, diasAte, hojeISO } from "@/lib/format";
 import { RESULTADO_ENEM } from "@/lib/janeiro";
 import type { AppState } from "@/lib/types";
+import { inscricaoFeita } from "@/lib/feitas";
+import { BotaoInscrito } from "./BotaoInscrito";
 import { Contador, cx } from "./ui";
 
 /** Depois disso o quadro some do Painel. */
@@ -17,6 +19,8 @@ interface Passo {
   nota: string;
   confirmada: boolean;
   href: string;
+  /** Inscrição que dá para marcar como feita. */
+  inscricao?: { exameId: string; ciclo: string };
 }
 
 function janela(id: string, ciclo: string) {
@@ -28,7 +32,7 @@ function passos(): Passo[] {
   const sisu = janela("sisu", "Sisu 2027");
   const prouni = janela("prouni", "ProUni 2027/1");
   const out: Passo[] = [];
-  if (usp) out.push({ titulo: "Enem-USP: inscrição fecha", ini: usp.fim, nota: "Usa a nota do Enem 2026", confirmada: usp.confirmada, href: "/inscricoes/?f=usp" });
+  if (usp) out.push({ titulo: "Enem-USP: inscrição fecha", ini: usp.fim, nota: "Usa a nota do Enem 2026", confirmada: usp.confirmada, href: "/inscricoes/?f=usp", inscricao: { exameId: "enem-usp", ciclo: "Ingresso 2027" } });
   for (const [exame, titulo, nota] of [
     ["unifap-enem", "Unifap: inscrição fecha", "Grátis, pela nota do Enem"],
     ["impa-tech", "IMPA Tech: inscrição fecha", "Grátis, até as 11h de Manaus"],
@@ -37,7 +41,7 @@ function passos(): Passo[] {
     ["pss-enem-ufpr", "UFPR (PSS Enem): inscrição fecha", "Grátis, não gasta o Sisu"],
   ]) {
     const j = janela(exame, "Ingresso 2027");
-    if (j && j.fim >= hojeISO()) out.push({ titulo, ini: j.fim, nota, confirmada: j.confirmada, href: "/chances/?aba=fora" });
+    if (j && j.fim >= hojeISO()) out.push({ titulo, ini: j.fim, nota, confirmada: j.confirmada, href: "/chances/?aba=fora", inscricao: { exameId: exame, ciclo: "Ingresso 2027" } });
   }
   out.push({ titulo: "Resultado do Enem 2026", ini: RESULTADO_ENEM, nota: "Previsão do Inep", confirmada: true, href: "/chances/" });
   if (sisu) out.push({ titulo: "Inscrições do Sisu 2027", ini: sisu.ini!, fim: sisu.fim, nota: "Até 2 opções de curso", confirmada: sisu.confirmada, href: "/sisu/" });
@@ -55,7 +59,8 @@ export function JaneiroDecisivo({ estado }: { estado: AppState }) {
   if (hoje > ATE || estado.avisos.janeiro === false) return null;
   const lista = passos();
   const diasResultado = diasAte(RESULTADO_ENEM);
-  const proximo = lista.find((p) => (p.fim ?? p.ini) >= hoje);
+  const feita = (p: Passo) => !!p.inscricao && inscricaoFeita(estado, p.inscricao.exameId, p.inscricao.ciclo);
+  const proximo = lista.find((p) => (p.fim ?? p.ini) >= hoje && !feita(p));
   const estimativa = estado.sisu.fonte !== "manual";
 
   return (
@@ -92,15 +97,15 @@ export function JaneiroDecisivo({ estado }: { estado: AppState }) {
             const eProximo = p === proximo;
             const d = diasAte(p.ini);
             return (
-              <li key={p.titulo}>
-                <Link
-                  href={p.href}
-                  className={cx(
-                    "flex h-full flex-col rounded-2xl border p-3.5 transition hover:bg-white/[0.06]",
+              <li
+                key={p.titulo}
+                className={cx(
+                    "flex h-full flex-col rounded-2xl border p-3.5 transition",
                     eProximo ? "border-accent/60 bg-white/[0.05]" : "border-white/10",
                     passou && "opacity-50",
-                  )}
-                >
+                )}
+              >
+                <Link href={p.href} className="flex flex-1 flex-col hover:underline focus-visible:outline-2 focus-visible:outline-accent">
                   <span className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-inv-ink-2">
                     {agora && <span className="pulso h-2 w-2 rounded-full bg-accent" aria-hidden />}
                     {dataCurta(p.ini)}{p.fim && p.fim !== p.ini ? ` – ${dataCurta(p.fim)}` : ""}
@@ -111,6 +116,7 @@ export function JaneiroDecisivo({ estado }: { estado: AppState }) {
                     {" · "}{p.nota}{!p.confirmada && " (estimada)"}
                   </span>
                 </Link>
+                {p.inscricao && !passou && <BotaoInscrito {...p.inscricao} nome={p.titulo.split(":")[0]} curto escuro className="mt-3 self-start" />}
               </li>
             );
           })}

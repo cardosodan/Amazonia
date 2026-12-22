@@ -1,9 +1,12 @@
 "use client";
 
 import { EXAMES } from "@/data/exames";
+import { FORA_DO_SISU } from "@/data/foraSisu";
 import { INSTITUICOES } from "@/data/instituicoes";
 import { janelasDe } from "@/lib/inscricoes";
 import { compromissos } from "@/lib/avisos";
+import { inscricaoFeita, totalFeitas } from "@/lib/feitas";
+import { SO_ACOMPANHADOS } from "@/lib/janeiro";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -14,15 +17,19 @@ import type { AppState, Status } from "@/lib/types";
 import { ProximosEventos } from "../ProximosEventos";
 import { PrimeirosPassos } from "../PrimeirosPassos";
 import { InstalarConvite } from "../InstalarApp";
+import { BotaoInscrito } from "../BotaoInscrito";
 import { JaneiroDecisivo } from "../JaneiroDecisivo";
 import { avisar } from "../Toasts";
+
+/** Não aceitam o Enem 2026: só aparecem para quem acompanha. */
+const SEM_ENEM_2026 = new Set(FORA_DO_SISU.filter((p) => !p.aceita2026).map((p) => p.exame));
 
 function saudacao() {
   const h = new Date().getHours();
   return h < 5 ? "Boa noite" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
 }
 import { IconAlert, IconChart, IconPlus, IconTarget, IconTrash } from "../icons";
-import { Aviso, Badge, Button, Card, CardHeader, Carregando, Checkbox, Contador, Input, PageHeader, Stat, cx } from "../ui";
+import { Aviso, Badge, Button, Card, CardHeader, Carregando, Checkbox, Contador, Input, PageHeader, Stat } from "../ui";
 
 export function Painel() {
   const estado = useEstado();
@@ -33,10 +40,10 @@ export function Painel() {
   const hoje = hojeISO();
   const acomp = Object.values(estado.acompanhamentos);
   const ativos = acomp.filter((a) => !["desistiu", "nao-aprovado"].includes(a.status));
-  const inscritos = acomp.filter((a) => ["inscrito", "pago", "prova-feita", "aprovado", "espera"].includes(a.status)).length;
+  const inscritos = totalFeitas(estado);
   const eventos = todosEventos(estado);
   // prazos, provas e tarefas com data (o mesmo que entra nos avisos)
-  const prox30 = compromissos(estado, hoje).filter((c) => c.data >= hoje && diasAte(c.data) <= 30).length;
+  const prox30 = compromissos(estado, hoje).filter((c) => c.data >= hoje && !c.marco?.feito && diasAte(c.data) <= 30).length;
   const taxas = ativos.filter((a) => mostraTaxa(exameDe(estado, a.exameId))).reduce((s, a) => s + (a.taxa ?? 0), 0);
   const conf = conflitos(estado);
 
@@ -103,7 +110,7 @@ export function Painel() {
         </Card>
 
         <div className="grid grid-cols-2 gap-4">
-          <Stat rotulo="Vestibulares ativos" valor={<Contador valor={ativos.length} />} detalhe={`${inscritos} com inscrição feita`} />
+          <Stat rotulo="Vestibulares ativos" valor={<Contador valor={ativos.length} />} detalhe={`${inscritos} ${inscritos === 1 ? "inscrição feita" : "inscrições feitas"}`} />
           <Stat rotulo="Próximos 30 dias" valor={<Contador valor={prox30} />} detalhe="prazos, provas e tarefas" tom={prox30 > 0 ? "acento" : undefined} />
           <Stat rotulo="Taxas de inscrição" valor={dinheiro(taxas)} detalhe="dos que você acompanha e pode fazer em Manaus ou online" />
           <Stat rotulo="Último simulado" valor={ultEnem != null ? numero(ultEnem, 0) : ultSat ?? "—"} detalhe={ultEnem != null ? "média Enem" : ultSat ? "SAT" : "registre em Simulados"} />
@@ -259,62 +266,77 @@ export function Painel() {
   );
 }
 
-/** Janelas abertas agora ou que abrem nos próximos 60 dias, numa linha do tempo. */
+/** Inscrições em aberto que faltam fazer, pelo prazo, e as que abrem nos próximos 60 dias. */
 function InscricoesAbertas({ estado }: { estado: AppState }) {
+  const [tudo, setTudo] = useState(false);
   const hoje = hojeISO();
   const itens = [...EXAMES, ...estado.examesCustom]
+    .filter((e) => estado.acompanhamentos[e.id] || !(SO_ACOMPANHADOS.includes(e.id) || SEM_ENEM_2026.has(e.id)))
     .flatMap((e) => janelasDe(e, estado.acompanhamentos[e.id]).map((j) => ({ e, j })))
     .filter(({ j }) => j.fim >= hoje && diasAte(j.ini ?? j.fim) <= 60)
     .map(({ e, j }) => {
-      const aberta = j.ini ? j.ini <= hoje : j.confirmada;
-      const resta = diasAte(j.fim);
-      const abreEm = j.ini ? diasAte(j.ini) : null;
       const primeiro = e.nome.split(/[\s(]/)[0].toLowerCase();
-      const nome = j.ciclo.toLowerCase().includes(primeiro) ? j.ciclo : `${e.nome} · ${j.ciclo}`;
-      return { e, j, aberta, resta, abreEm, nome };
-    })
-    .sort((a, b) => (a.j.ini ?? a.j.fim).localeCompare(b.j.ini ?? b.j.fim))
-    .slice(0, 4);
+      return {
+        e, j,
+        aberta: j.ini ? j.ini <= hoje : j.confirmada,
+        feita: inscricaoFeita(estado, e.id, j.ciclo),
+        nome: j.ciclo.toLowerCase().includes(primeiro) ? j.ciclo : `${e.nome} · ${j.ciclo}`,
+      };
+    });
+  const abertas = itens.filter((i) => i.aberta && !i.feita).sort((a, b) => a.j.fim.localeCompare(b.j.fim));
+  const breve = itens.filter((i) => !i.aberta && !i.feita).sort((a, b) => (a.j.ini ?? a.j.fim).localeCompare(b.j.ini ?? b.j.fim));
+  const feitas = itens.filter((i) => i.feita);
   if (!itens.length) return null;
   const alvo = (id: string) => INSTITUICOES.find((i) => i.exames?.includes(id) && !["sisu", "enem", "prouni", "fies"].includes(id))?.id ?? id;
-  const abertas = itens.filter((i) => i.aberta).length;
+  const fila = [...abertas, ...breve];
+  const LIMITE = 6;
   return (
     <Card className="mt-4">
       <CardHeader
-        titulo="Inscrições agora e em breve"
-        sub={`${abertas ? `${abertas} aberta${abertas > 1 ? "s" : ""} agora · ` : ""}próximos 60 dias, pelas datas publicadas. Confirme sempre no site oficial.`}
+        titulo="Inscrições para fazer"
+        sub={`${abertas.length ? `${abertas.length} aberta${abertas.length > 1 ? "s" : ""} agora. ` : ""}Já se inscreveu? Marque, e os avisos dela param.`}
         acao={<Link href="/inscricoes" className="text-[13px] font-medium text-accent-text hover:underline">Ver todas</Link>}
       />
-      <ol className="linha-tempo cascata relative grid gap-3 md:grid-flow-col md:auto-cols-fr">
-        {itens.map(({ e, j, aberta, resta, abreEm, nome }) => (
-          <li key={`${e.id}-${j.ciclo}`} className="relative pl-7 md:pl-0 md:pt-7">
-            <span
-              aria-hidden
-              className={cx(
-                "absolute left-0 top-1.5 grid size-[18px] place-items-center rounded-full border-[3px] border-surface md:left-0 md:top-0",
-                aberta ? "bg-accent shadow-[0_0_0_4px_var(--accent-soft)]" : "bg-line-strong",
-              )}
-            >
-              {aberta && <span className="pulso size-1.5 rounded-full bg-accent-ink text-accent-ink" />}
-            </span>
-            <Link href={`/inscricoes/?f=${alvo(e.id)}`} className="levanta block h-full rounded-2xl border border-line bg-surface-2/60 p-3.5 hover:border-line-strong">
-              <p className="tnum text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">
-                {j.ini ? `${dataCurta(j.ini)} – ${dataCurta(j.fim)}` : `até ${dataCurta(j.fim)}`}
-              </p>
-              <p className="mt-0.5 font-display text-[15.5px] font-bold leading-snug">{nome}</p>
-              <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                {aberta ? (
-                  <Badge tom={resta <= 5 ? "perigo" : "sucesso"}>{resta === 0 ? "Aberta · último dia" : `Aberta · faltam ${resta} dia${resta > 1 ? "s" : ""}`}</Badge>
-                ) : (
-                  <Badge tom="info">{abreEm === 1 ? "Abre amanhã" : `Abre em ${abreEm} dias`}</Badge>
-                )}
-                {!j.confirmada && <Badge tom="alerta">estimada</Badge>}
+      {fila.length === 0 && <p className="text-[14px] text-ink-2">Você já fez todas as que estão abertas.</p>}
+      <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+        {fila.slice(0, tudo ? undefined : LIMITE).map(({ e, j, aberta, nome }) => {
+          const resta = diasAte(j.fim);
+          const abreEm = diasAte(j.ini ?? j.fim);
+          return (
+            <li key={`${e.id}-${j.ciclo}`} className="flex flex-col rounded-2xl border border-line bg-surface-2/60 p-3.5">
+              <Link href={`/inscricoes/?f=${alvo(e.id)}`} className="block flex-1 hover:underline">
+                <span className="font-display block text-[15.5px] font-bold leading-snug">{nome}</span>
+                <span className="tnum mt-0.5 block text-[12.5px] text-ink-3">{aberta ? `Fecha em ${dataCurta(j.fim)}` : `${dataCurta(j.ini ?? j.fim)} – ${dataCurta(j.fim)}`}{j.obs ? ` · ${j.obs}` : ""}</span>
+              </Link>
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                <span className="flex flex-wrap gap-1.5">
+                  <Badge tom={!aberta ? "info" : resta <= 5 ? "perigo" : "sucesso"}>
+                    {!aberta ? (abreEm === 1 ? "Abre amanhã" : `Abre em ${abreEm} dias`) : resta === 0 ? "Fecha hoje" : resta === 1 ? "Fecha amanhã" : `Faltam ${resta} dias`}
+                  </Badge>
+                  {!j.confirmada && <Badge tom="alerta">estimada</Badge>}
+                </span>
+                {aberta && <BotaoInscrito exameId={e.id} ciclo={j.ciclo} nome={e.nome} curto />}
               </div>
-              {j.obs && <p className="mt-2 text-[12.5px] leading-snug text-ink-2">{j.obs}</p>}
-            </Link>
-          </li>
-        ))}
-      </ol>
+            </li>
+          );
+        })}
+      </ul>
+      {fila.length > LIMITE && (
+        <Button tamanho="sm" variante="fantasma" className="mt-2" onClick={() => setTudo(!tudo)}>{tudo ? "Mostrar menos" : `Mostrar mais (${fila.length - LIMITE})`}</Button>
+      )}
+      {feitas.length > 0 && (
+        <div className="mt-4 border-t border-line pt-3">
+          <p className="mb-1 text-[12.5px] font-semibold uppercase tracking-wide text-ink-3">Já fiz ({feitas.length})</p>
+          <ul className="divide-y divide-line">
+            {feitas.map(({ e, j, nome }) => (
+              <li key={`${e.id}-${j.ciclo}`} className="flex items-center justify-between gap-3 py-2">
+                <Link href={`/inscricoes/?f=${alvo(e.id)}`} className="min-w-0 text-[14px] text-ink-2 hover:underline">{nome}</Link>
+                <BotaoInscrito exameId={e.id} ciclo={j.ciclo} nome={e.nome} curto />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </Card>
   );
 }

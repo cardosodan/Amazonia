@@ -28,7 +28,7 @@ export function Avisos() {
   if (!estado) return <Carregando />;
 
   const cfg = estado.avisos;
-  const todos = compromissos(estado);
+  const todos = compromissos(estado).filter((c) => !c.marco?.feito);
   const ativos = compromissosAtivos(estado);
   const lista = lembretes(estado);
   const silenciados = todos.filter((c) => cfg.silenciados.includes(c.id));
@@ -196,7 +196,7 @@ export function Avisos() {
           <Chip ativo={cfg.durante !== false} onClick={() => atualizar((s) => { s.avisos.durante = s.avisos.durante === false; })}>Toda semana enquanto estiver aberto</Chip>
         </div>
         <p className="mt-2 text-[12.5px] text-ink-3">
-          Para inscrições, os dias acima valem antes de abrir e antes de fechar. Quando você marca um vestibular como inscrito, os avisos da inscrição dele param.
+          Para inscrições, os dias acima valem antes de abrir e antes de fechar. Quando você toca em &quot;Já fiz a inscrição&quot;, os avisos dela param. O do pagamento e o do resultado continuam.
         </p>
         <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3">
           <Stat rotulo="Datas importantes" valor={ativos.length} />

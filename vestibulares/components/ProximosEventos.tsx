@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CATEGORIAS_EVENTO, categoriaDe, compromissos, ehUrgente, type Compromisso } from "@/lib/avisos";
 import { dataCurta, diasAte } from "@/lib/format";
 import type { AppState } from "@/lib/types";
+import { BotaoInscrito } from "./BotaoInscrito";
 import { IconAlert } from "./icons";
 import { Badge, Card, CardHeader, Segmented, Vazio, cx } from "./ui";
 
@@ -31,14 +32,22 @@ function Linha({ c, compacta }: { c: Compromisso; compacta?: boolean }) {
           {!c.confirmada && <Badge tom="alerta" className="!text-[11px]">estimada</Badge>}
         </p>
       </div>
+      <JaFiz c={c} />
     </li>
   );
+}
+
+/** Botão de marcar a inscrição, só nas que já estão abertas. */
+function JaFiz({ c, escuro }: { c: Compromisso; escuro?: boolean }) {
+  const m = c.marco;
+  if (!m?.alvo || m.papel !== "fecha" || !m.par || diasAte(m.par) > 0) return null;
+  return <BotaoInscrito {...m.alvo} nome={m.quem} curto escuro={escuro} />;
 }
 
 /** Painel: os próximos eventos de tudo que você acompanha, por categoria ou em ordem. */
 export function ProximosEventos({ estado }: { estado: AppState }) {
   const [visao, setVisao] = useState<Visao>("categorias");
-  const todos = compromissos(estado);
+  const todos = compromissos(estado).filter((c) => !c.marco?.feito);
   const urgentes = todos.filter((c) => ehUrgente(c)).slice(0, 4);
   const grupos = CATEGORIAS_EVENTO.map((g) => ({ ...g, itens: todos.filter((c) => categoriaDe(c) === g.id) })).filter((g) => g.itens.length);
 
@@ -66,9 +75,12 @@ export function ProximosEventos({ estado }: { estado: AppState }) {
               <p className="mb-1 flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.12em] text-accent"><IconAlert size={14} /> Atenção agora</p>
               <ul className="grid gap-x-6 sm:grid-cols-2">
                 {urgentes.map((c) => (
-                  <li key={c.id} className="flex items-baseline justify-between gap-3 border-b border-white/10 py-2 last:border-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-0">
-                    <Link href={c.url} className="min-w-0 truncate text-[14px] font-medium hover:underline">{c.titulo}</Link>
-                    <span className="tnum shrink-0 text-[12.5px] text-inv-ink-2">{dataCurta(c.data)} · {quando(c.data)}</span>
+                  <li key={c.id} className="flex items-center justify-between gap-3 border-b border-white/10 py-2 last:border-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-0">
+                    <span className="min-w-0">
+                      <Link href={c.url} className="block truncate text-[14px] font-medium hover:underline">{c.titulo}</Link>
+                      <span className="tnum block text-[12.5px] text-inv-ink-2">{dataCurta(c.data)} · {quando(c.data)}</span>
+                    </span>
+                    <JaFiz c={c} escuro />
                   </li>
                 ))}
               </ul>

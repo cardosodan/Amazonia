@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
+import { limparNegativas } from "@/lib/feitas";
 import { atualizar, useEstado } from "@/lib/store";
 import { CATEGORIAS, EXAMES } from "@/data/exames";
 import { criarAcompanhamento } from "@/data/inicial";
@@ -245,7 +246,7 @@ function Detalhe({ estado, exame, onFechar }: { estado: AppState; exame: Exame; 
               value={a.status}
               onChange={(e) => {
                 const novo = e.target.value as Status;
-                mod((x) => { x.status = novo; });
+                atualizar((s) => { const x = s.acompanhamentos[exame.id]; if (x) { x.status = novo; limparNegativas(s, exame.id); } });
                 if (novo === "aprovado") { soltarConfete(); avisar(`Parabéns pela aprovação em ${exame.nome}!`, "estrela"); }
                 else if (novo === "inscrito") avisar("Inscrição marcada como feita");
               }}

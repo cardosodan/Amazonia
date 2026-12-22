@@ -197,6 +197,8 @@ export interface AppState {
   parciaisSisu?: Record<string, { data: string; nota: number }[]>;
   /** Itens já separados da lista de documentos da matrícula. */
   matricula?: string[];
+  /** Inscrições que você marcou como feitas ("id do vestibular|ciclo"). */
+  inscricoesFeitas?: Record<string, boolean>;
 }
 
 /** Que tipo de compromisso gera aviso. */
