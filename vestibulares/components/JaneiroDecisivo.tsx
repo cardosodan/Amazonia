@@ -43,7 +43,6 @@ function passos(): Passo[] {
     ["unir-enem", "UNIR: inscrição fecha", "Grátis, não gasta o Sisu"],
     ["pss-enem-ufpr", "UFPR (PSS Enem): inscrição fecha", "Grátis, não gasta o Sisu"],
     ["udesc-historico", "UDESC: inscrição fecha", "Grátis: histórico e redação do Enem"],
-    ["unipampa-enem", "Unipampa: inscrição fecha", "Grátis, não gasta o Sisu"],
   ]) {
     const j = janela(exame, "Ingresso 2027");
     if (j && j.fim >= hojeISO()) out.push({ titulo, ini: j.fim, nota, confirmada: j.confirmada, inscricao: { exameId: exame, ciclo: "Ingresso 2027" } });

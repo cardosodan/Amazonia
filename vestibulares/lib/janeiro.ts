@@ -50,7 +50,6 @@ export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]
   "j27-uems": ["prouems", "Ingresso 2027"],
   "j27-uffs": ["seletivo-uffs", "Ingresso 2027"],
   "j27-udesc": ["udesc-historico", "Ingresso 2027"],
-  "j27-unipampa": ["unipampa-enem", "Ingresso 2027"],
   "j27-psc": ["ufam", "Ingresso 2027"],
   "j27-uea": ["uea", "Ingresso 2027"],
   "j27-sisu": ["sisu", "Sisu 2027"],
@@ -141,12 +140,6 @@ export const RESULTADOS_2027: Record<string, { nome: string; lista: Resultado[] 
     { data: "2027-02-01", titulo: "Inscrições aceitas", extra: true },
     { data: "2027-02-05", titulo: "Resultado final" },
   ] },
-  "j27-unipampa": { nome: "Unipampa 2027 (Enem)", lista: [
-    { data: "2027-02-02", titulo: "Classificação provisória", extra: true },
-    { data: "2027-02-05", titulo: "Classificação final e 1ª lista de chamados" },
-    { data: "2027-02-19", titulo: "Resultado final da matrícula", extra: true },
-    { data: "2027-02-22", titulo: "2ª lista, se sobrar vaga", extra: true },
-  ] },
   "j27-sisu": { nome: "Sisu 2027", lista: [{ data: "2027-01-29", titulo: "Resultado da chamada regular" }] },
   "j27-prouni": { nome: "ProUni 2027/1", lista: [
     { data: "2027-02-03", titulo: "1ª chamada", estimada: true },
@@ -189,7 +182,6 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     ["prouems", "j27-uems", "ProUEMS 2027 (Enem)", "uems", null],
     ["seletivo-uffs", "j27-uffs", "Seletivo UFFS 2027 (Enem)", "uffs", null],
     ["udesc-historico", "j27-udesc", "UDESC 2027 (histórico escolar)", "udesc", null],
-    ["unipampa-enem", "j27-unipampa", "Unipampa 2027 (Enem)", "unipampa", null],
     ["pss-enem-ufpr", "j27-ufpr", "PSS Enem UFPR 2027", "ufpr", null],
     ["maisenem-utfpr", "j27-utfpr", "MaisENEM UTFPR 2027", "utfpr", "2027-01-18"],
   ] as const) {

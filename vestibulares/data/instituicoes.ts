@@ -436,13 +436,6 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     site: "https://www.ufopa.edu.br", exames: ["ufopa-enem"],
   },
   {
-    id: "unipampa", nome: "Universidade Federal do Pampa", sigla: "Unipampa", tipo: "federal", cidade: "Alegrete", uf: "RS", regiao: "Sul",
-    ingresso: ["Nota do Enem (inscrição própria)"], custo: 0,
-    cursos: ["Eng. de Software", "Ciência da Computação", "Eng. Civil", "Eng. Elétrica", "Eng. Mecânica", "Eng. de Computação (Bagé)", "Eng. de Produção (Bagé)"],
-    destaque: "Tem inscrição própria pelo Enem, grátis e fora do Sisu. As engenharias ficam em Alegrete, no interior gaúcho.",
-    site: "https://unipampa.edu.br", exames: ["unipampa-enem"],
-  },
-  {
     id: "ufsb", nome: "Universidade Federal do Sul da Bahia", sigla: "UFSB", tipo: "federal", cidade: "Itabuna", uf: "BA", regiao: "Nordeste",
     ingresso: ["Processo seletivo próprio (nota do Enem)"], custo: 0,
     cursos: ["Eng. de Transportes e Logística", "Bacharelado Interdisciplinar em Ciências"],

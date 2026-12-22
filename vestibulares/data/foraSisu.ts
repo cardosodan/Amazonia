@@ -60,6 +60,7 @@ export interface ProcessoFora {
   fonteCortes?: { rotulo: string; url: string };
 }
 
+// Fora do site a pedido (22/12/2026): Unipampa e UnDF. Não incluir de novo.
 export const FORA_DO_SISU: ProcessoFora[] = [
   {
     exame: "unifap-enem", ciclo: "Ingresso 2027", inst: "unifap", sigla: "Unifap", titulo: "Processo Seletivo Unifap 2027",
@@ -219,27 +220,6 @@ export const FORA_DO_SISU: ProcessoFora[] = [
     cursos: [{ curso: "Ciência da Computação", chave: "cc", onde: "Cerro Largo (RS) · curso novo", vagas: 5, ac: 1 }],
     inscricao: "https://www.uffs.edu.br/",
     fonte: { rotulo: "resumo do edital", url: "https://www.quentuchas.com.br/noticia/seletivo-uffs-2027-abertas-inscricoes-para-285-vagas-em-cursos-de-graduacao" },
-  },
-  {
-    // Último chamado: menor nota da ampla concorrência nas listas de convocação de
-    // 2026/1, cruzadas com a lista final de inscritos (só números, sem nomes).
-    exame: "unipampa-enem", ciclo: "Ingresso 2027", inst: "unipampa", sigla: "Unipampa", titulo: "Ingresso por notas do Enem 2027/1", interior: true,
-    pesos: [1, 1, 1, 1, 1], regra: "Média simples, sem pesos. Mínimo de 300 em cada prova e na redação.",
-    taxa: "Grátis", enem: "2010 a 2026", aceita2026: true, resultado: "05/02/2027",
-    notaCortes: "Menor nota chamada na ampla concorrência em 2026, contando todas as listas. Em Ciência da Computação, Civil, Elétrica e Mecânica, todos os inscritos na ampla foram chamados.",
-    aviso: "Só dá para escolher um curso. A inscrição vai até 01/02, então espere a nota do Enem 2026 (18/01): o boletim vai junto, com identidade, CPF, histórico e certificado do ensino médio, e os documentos da cota, se usar. Se faltar algum documento, dá para assinar um termo e entregar depois. Quem passar precisa ir ao campus confirmar a matrícula, de 22/02 a 11/03. O edital não diz a hora em que a inscrição fecha: não deixe para o último dia.",
-    cursos: [
-      { curso: "Engenharia de Software", chave: "software", onde: "Alegrete · Noturno", vagas: 30, ac: 12, ref: { valor: 644.84, nome: "Corte 2026" } },
-      { curso: "Engenharia de Computação", chave: "eng-computacao", onde: "Bagé · Noturno", vagas: 10, ac: 2, ref: { valor: 617.58, nome: "Corte 2026" } },
-      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Alegrete · Integral", vagas: 15, ac: 2, ref: { valor: 536.52, nome: "Corte 2026" } },
-      { curso: "Ciência da Computação", chave: "cc", onde: "Alegrete · Noturno", vagas: 25, ac: 9, ref: { valor: 499.84, nome: "Corte 2026" } },
-      { curso: "Engenharia Elétrica", chave: "eletrica", onde: "Alegrete · Integral", vagas: 25, ac: 9, ref: { valor: 485.12, nome: "Corte 2026" } },
-      { curso: "Engenharia Civil", chave: "civil", onde: "Alegrete · Integral", vagas: 15, ac: 2, ref: { valor: 437.58, nome: "Corte 2026" } },
-      { curso: "Engenharia de Produção", chave: "producao", onde: "Bagé · Noturno", vagas: 10, ac: 2, ref: { valor: 401.22, nome: "Corte 2026" } },
-    ],
-    inscricao: "https://inscricoes.unipampa.edu.br/",
-    fonte: { rotulo: "Edital nº 375/2026", url: "https://sites.unipampa.edu.br/ingresso/files/2026/12/sei_2254444_edital_gr_375.pdf" },
-    fonteCortes: { rotulo: "listas de 2026/1", url: "https://sites.unipampa.edu.br/ingresso/ingresso-por-notas-do-enem-e-ensino-medio-2026-1/" },
   },
   {
     // Notas: 10º da lista geral do Edital 03/2026 (2026/2), que contava só o histórico.

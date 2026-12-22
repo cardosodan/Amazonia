@@ -55,7 +55,7 @@ function completarResultados(a: Acompanhamento): Acompanhamento {
 }
 
 /** Vestibulares que saíram do site: somem do que você acompanha. */
-const EXAMES_REMOVIDOS = ["olimpicas", "olimpicas-usp", "olimpicas-unesp", "olimpicas-ufcg", "olimpicas-ufc", "olimpicas-ufms"];
+const EXAMES_REMOVIDOS = ["olimpicas", "olimpicas-usp", "olimpicas-unesp", "olimpicas-ufcg", "olimpicas-ufc", "olimpicas-ufms", "unipampa-enem"];
 const TIPOS_AVISO_VALIDOS = new Set(avisosPadrao().tipos);
 
 export function estadoInicial(): AppState {
