@@ -237,7 +237,7 @@ const EXAMES_TODOS: Exame[] = [
     cidades: ["São Paulo – SP", "Rio de Janeiro – RJ", "Prova também em Manaus"],
     prova: "manaus",
     resumo:
-      "A FGV não oferece nenhum dos seus 8 cursos nem Ciências Contábeis. As alternativas são Administração (EAESP, em São Paulo) e Direito (FGV Direito SP e Rio).",
+      "A FGV não oferece nenhum dos seus cursos nem Ciências Contábeis. As alternativas são Administração (EAESP, em São Paulo) e Direito (FGV Direito SP e Rio).",
     formato:
       "Vestibular próprio, com provas objetivas, discursivas e redação, ou nota do Enem. O formato varia por escola e curso. Confira o edital de cada um.",
     ingresso: ["Vestibular próprio", "Enem"],
@@ -891,7 +891,7 @@ const EXAMES_TODOS: Exame[] = [
     taxa: 0,
     quemPode: "Quem fez o Enem entre 2017 e 2026.",
     periodo: [{ etapa: "Inscrições", quando: "dezembro – janeiro" }, { etapa: "Resultado", quando: "fim de janeiro" }],
-    dicas: ["Não tem nenhum dos 8 cursos do site."],
+    dicas: ["Não tem nenhum dos cursos do site."],
     site: "https://www.ufsb.edu.br",
     janelas: [{ ciclo: "Ingresso 2027", ini: "2026-12-14", fim: "2027-01-14", confirmada: true, obs: "Vale o Enem de 2017 a 2026." }],
     eventos: [],

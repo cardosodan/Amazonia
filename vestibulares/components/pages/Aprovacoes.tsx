@@ -20,7 +20,7 @@ const SITUACOES: Record<SituacaoAprovacao, { rotulo: string; tom: Tom }> = {
   recusado: { rotulo: "Não vou", tom: "neutro" },
 };
 
-const CURSOS = ["Engenharia de Produção", "Engenharia Civil", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia de Computação", "Engenharia de Software", "Ciência da Computação", "Sistemas de Informação"];
+const CURSOS = ["Engenharia de Produção", "Engenharia Civil", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia de Computação", "Engenharia de Software", "Ciência da Computação", "Sistemas de Informação", "Análise e Desenvolvimento de Sistemas"];
 
 /** Notas e listas que não são aprovação em faculdade: sem o botão "Passei". */
 const SEM_VAGA = ["enem", "sat", "ingles"];

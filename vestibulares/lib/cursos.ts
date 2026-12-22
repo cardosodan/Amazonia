@@ -1,6 +1,6 @@
 /**
  * Cursos que aparecem no site. Os dados completos continuam guardados
- * (data/*); o site só mostra estes oito. Faculdades sem nenhum deles
+ * (data/*); o site só mostra estes nove. Faculdades sem nenhum deles
  * entram com a alternativa mais próxima (Ciências Contábeis; senão
  * Administração ou Direito). O gerador do Sisu só traz Contábeis delas.
  * Para trazer outro curso de volta, acrescente-o aqui.
@@ -10,11 +10,12 @@ export const CURSOS_SITE = {
   software: "Eng. de Software",
   cc: "Ciência da Computação",
   si: "Sistemas de Informação",
+  ads: "Análise e Desenv. de Sistemas",
   eletrica: "Eng. Elétrica",
   mecanica: "Eng. Mecânica",
   civil: "Eng. Civil",
   producao: "Eng. de Produção",
-  /** Alternativa só para faculdades sem nenhum dos oito (hoje, a Unifesp). */
+  /** Alternativa só para faculdades sem nenhum dos nove (hoje, a Unifesp). */
   contabeis: "Ciências Contábeis",
   /** Porta de entrada da UFABC: depois do BC&T a pessoa escolhe Computação ou uma engenharia. */
   bct: "BC&T da UFABC",
@@ -27,11 +28,13 @@ function norm(s: string) {
 }
 
 /**
- * Qual dos oito cursos é este (pelo nome oficial), ou null se não for nenhum.
+ * Qual dos nove cursos é este (pelo nome oficial), ou null se não for nenhum.
  * Aceita ênfases e habilitações ("Engenharia Elétrica - Eletrônica",
- * "Engenharia de Produção Mecânica"). Licenciatura e tecnólogo ficam de fora.
+ * "Engenharia de Produção Mecânica"). Licenciatura fica de
+ * fora, e tecnólogo só entra em Análise e Desenvolvimento de Sistemas.
  */
 export function cursoDoSite(nome: string, grau?: string, ies?: string): CursoSite | null {
+  if (/^(tecnologia em )?analise e desenvolvimento de sistemas/.test(norm(nome))) return "ads";
   if (grau && /licenciatura|tecnol/i.test(norm(grau))) return null;
   const n = norm(nome).replace(/^abi - /, "");
   if (/^engenharia de produc/.test(n)) return "producao";

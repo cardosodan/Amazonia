@@ -47,7 +47,7 @@ export interface BaseSisu {
   cursos: CursoOficial[];
 }
 
-/** "Áreas" do site = os oito cursos escolhidos (lib/cursos.ts). */
+/** "Áreas" do site = os cursos escolhidos (lib/cursos.ts). */
 export const AREAS: Record<string, string> = CURSOS_SITE;
 
 export const AREAS_NOTAS: { chave: keyof NotasEnem; rotulo: string; curto: string }[] = [
@@ -127,7 +127,7 @@ export function carregarBase(): Promise<BaseSisu> {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r.json() as Promise<BaseSisu>;
     }).then((b) => {
-      // Os dados completos ficam no arquivo; o site mostra só os oito cursos,
+      // Os dados completos ficam no arquivo; o site mostra só os cursos escolhidos,
       // nas capitais, em SP e no RJ, ou nas universidades muito conhecidas.
       const cursos: CursoOficial[] = [];
       const ultimo = b.anos[b.anos.length - 1];

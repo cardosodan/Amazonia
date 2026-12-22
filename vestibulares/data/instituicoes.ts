@@ -122,7 +122,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     id: "fgv-emap", nome: "FGV (Fundação Getulio Vargas)", sigla: "FGV", tipo: "privada", cidade: "São Paulo / Rio de Janeiro", uf: "SP", regiao: "Sudeste",
     ingresso: ["Vestibular próprio", "Enem"], custo: 4,
     cursos: ["Administração (EAESP, São Paulo)", "Direito (FGV Direito SP e Rio)"],
-    destaque: "A FGV não tem nenhum dos seus 8 cursos nem Ciências Contábeis. As alternativas são Administração na EAESP e Direito, ambos entre os mais fortes do país.",
+    destaque: "A FGV não tem nenhum dos seus cursos nem Ciências Contábeis. As alternativas são Administração na EAESP e Direito, ambos entre os mais fortes do país.",
     bolsas: "Bolsas e crédito educativo próprios da FGV.",
     site: "https://vestibular.fgv.br", exames: ["fgv"],
   },
@@ -217,7 +217,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   {
     id: "utfpr", nome: "UTFPR", sigla: "UTFPR", tipo: "federal", cidade: "Curitiba e mais 12 campi", uf: "PR", regiao: "Sul",
     ingresso: ["Sisu", "MaisENEM", "Vestibular próprio"], custo: 0,
-    cursos: ["Eng. de Computação", "Eng. de Software", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
+    cursos: ["Eng. de Computação", "Eng. de Software", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção", "Análise e Desenv. de Sistemas"],
     destaque: "Universidade tecnológica com o maior número de cursos de tecnologia no Sisu.",
     site: "https://www.utfpr.edu.br", exames: ["sisu", "maisenem-utfpr"], sisu: ["UTFPR"],
   },
@@ -283,7 +283,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   {
     id: "ufpr", nome: "Universidade Federal do Paraná", sigla: "UFPR", tipo: "federal", cidade: "Curitiba", uf: "PR", regiao: "Sul",
     ingresso: ["Sisu", "PSS Enem", "Vestibular próprio"], custo: 0,
-    cursos: ["Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção", "Eng. de Software (Jandaia do Sul)"],
+    cursos: ["Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção", "Eng. de Software (Jandaia do Sul)", "Análise e Desenv. de Sistemas"],
     destaque: "Setor de Tecnologia tradicional em Curitiba, polo de software do Sul.",
     site: "https://www.ufpr.br", exames: ["pss-enem-ufpr", "sisu"], sisu: ["UFPR"],
   },
@@ -312,7 +312,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     id: "ufg", nome: "Universidade Federal de Goiás", sigla: "UFG", tipo: "federal", cidade: "Goiânia", uf: "GO", regiao: "Centro-Oeste",
     ingresso: ["Sisu"], custo: 0,
     cursos: ["Eng. de Computação", "Eng. de Software", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção (Aparecida de Goiânia)"],
-    destaque: "Instituto de Informática forte; oferece os 8 cursos da sua lista.",
+    destaque: "Instituto de Informática forte; oferece quase todos os cursos da sua lista.",
     site: "https://www.ufg.br", exames: ["sisu"], sisu: ["UFG"],
   },
   {
@@ -340,7 +340,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     id: "unifesp", nome: "Universidade Federal de São Paulo", sigla: "Unifesp", tipo: "federal", cidade: "Osasco", uf: "SP", regiao: "Sudeste",
     ingresso: ["Sisu"], custo: 0,
     cursos: ["Ciências Contábeis (Osasco)"],
-    destaque: "Não tem nenhum dos seus 8 cursos no Sisu (as engenharias entram pelo BCT em São José dos Campos). A alternativa é Ciências Contábeis, no campus Osasco, na Grande SP.",
+    destaque: "Não tem nenhum dos seus cursos no Sisu (as engenharias entram pelo BCT em São José dos Campos). A alternativa é Ciências Contábeis, no campus Osasco, na Grande SP.",
     site: "https://www.unifesp.br", exames: ["sisu"], sisu: ["UNIFESP"],
   },
   {
@@ -418,7 +418,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     id: "impatech", nome: "IMPA Tech (Instituto de Matemática Pura e Aplicada)", sigla: "IMPA Tech", tipo: "federal", cidade: "Rio de Janeiro", uf: "RJ", regiao: "Sudeste",
     ingresso: ["Nota de Matemática do Enem e entrevista online"], custo: 0,
     cursos: ["Matemática da Tecnologia e Inovação"],
-    destaque: "Curso gratuito do IMPA. Não é um dos 8 cursos do site: entra porque a 1ª fase usa só a nota de Matemática do Enem.",
+    destaque: "Curso gratuito do IMPA. Não é um dos cursos do site: entra porque a 1ª fase usa só a nota de Matemática do Enem.",
     site: "https://impatech.edu.br", exames: ["impa-tech"],
   },
   {
@@ -439,7 +439,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     id: "ufsb", nome: "Universidade Federal do Sul da Bahia", sigla: "UFSB", tipo: "federal", cidade: "Itabuna", uf: "BA", regiao: "Nordeste",
     ingresso: ["Processo seletivo próprio (nota do Enem)"], custo: 0,
     cursos: ["Eng. de Transportes e Logística", "Bacharelado Interdisciplinar em Ciências"],
-    destaque: "A seleção própria pelo Enem não tem nenhum dos 8 cursos do site: mostramos os mais próximos.",
+    destaque: "A seleção própria pelo Enem não tem nenhum dos cursos do site: mostramos os mais próximos.",
     site: "https://www.ufsb.edu.br", exames: ["ufsb-enem"],
   },
   {
