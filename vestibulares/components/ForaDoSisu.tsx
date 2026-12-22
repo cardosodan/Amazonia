@@ -182,7 +182,7 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
                     return (
                       <div key={x.nome} className="rounded-xl bg-surface-2 px-3 py-2">
                         <dt className="text-[12px] leading-tight text-ink-3">{x.nome}</dt>
-                        <dd className="tnum mt-0.5 font-semibold text-ink">{numero(x.valor, 1)}{d != null && <span className={cx("ml-1.5 text-[12.5px]", d >= 0 ? "text-success" : "text-danger")}>{d >= 0 ? "+" : ""}{numero(d, 1)}</span>}</dd>
+                        <dd className="tnum mt-0.5 font-semibold text-ink">{numero(x.valor, x.valor <= 10 ? 2 : 1)}{d != null && <span className={cx("ml-1.5 text-[12.5px]", d >= 0 ? "text-success" : "text-danger")}>{d >= 0 ? "+" : ""}{numero(d, 1)}</span>}</dd>
                       </div>
                     );
                   })}

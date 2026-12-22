@@ -221,6 +221,50 @@ export const FORA_DO_SISU: ProcessoFora[] = [
     fonte: { rotulo: "resumo do edital", url: "https://www.quentuchas.com.br/noticia/seletivo-uffs-2027-abertas-inscricoes-para-285-vagas-em-cursos-de-graduacao" },
   },
   {
+    // Último chamado: menor nota da ampla concorrência nas listas de convocação de
+    // 2026/1, cruzadas com a lista final de inscritos (só números, sem nomes).
+    exame: "unipampa-enem", ciclo: "Ingresso 2027", inst: "unipampa", sigla: "Unipampa", titulo: "Ingresso por notas do Enem 2027/1", interior: true,
+    pesos: [1, 1, 1, 1, 1], regra: "Média simples, sem pesos. Mínimo de 300 em cada prova e na redação.",
+    taxa: "Grátis", enem: "2010 a 2026", aceita2026: true, resultado: "05/02/2027",
+    notaCortes: "Menor nota chamada na ampla concorrência em 2026, contando todas as listas. Em Ciência da Computação, Civil, Elétrica e Mecânica, todos os inscritos na ampla foram chamados.",
+    aviso: "Só dá para escolher um curso. A inscrição vai até 01/02, então espere a nota do Enem 2026 (18/01): o boletim vai junto, com identidade, CPF, histórico e certificado do ensino médio, e os documentos da cota, se usar. Se faltar algum documento, dá para assinar um termo e entregar depois. Quem passar precisa ir ao campus confirmar a matrícula, de 22/02 a 11/03. O edital não diz a hora em que a inscrição fecha: não deixe para o último dia.",
+    cursos: [
+      { curso: "Engenharia de Software", chave: "software", onde: "Alegrete · Noturno", vagas: 30, ac: 12, ref: { valor: 644.84, nome: "Corte 2026" } },
+      { curso: "Engenharia de Computação", chave: "eng-computacao", onde: "Bagé · Noturno", vagas: 10, ac: 2, ref: { valor: 617.58, nome: "Corte 2026" } },
+      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Alegrete · Integral", vagas: 15, ac: 2, ref: { valor: 536.52, nome: "Corte 2026" } },
+      { curso: "Ciência da Computação", chave: "cc", onde: "Alegrete · Noturno", vagas: 25, ac: 9, ref: { valor: 499.84, nome: "Corte 2026" } },
+      { curso: "Engenharia Elétrica", chave: "eletrica", onde: "Alegrete · Integral", vagas: 25, ac: 9, ref: { valor: 485.12, nome: "Corte 2026" } },
+      { curso: "Engenharia Civil", chave: "civil", onde: "Alegrete · Integral", vagas: 15, ac: 2, ref: { valor: 437.58, nome: "Corte 2026" } },
+      { curso: "Engenharia de Produção", chave: "producao", onde: "Bagé · Noturno", vagas: 10, ac: 2, ref: { valor: 401.22, nome: "Corte 2026" } },
+    ],
+    inscricao: "https://inscricoes.unipampa.edu.br/",
+    fonte: { rotulo: "Edital nº 375/2026", url: "https://sites.unipampa.edu.br/ingresso/files/2026/12/sei_2254444_edital_gr_375.pdf" },
+    fonteCortes: { rotulo: "listas de 2026/1", url: "https://sites.unipampa.edu.br/ingresso/ingresso-por-notas-do-enem-e-ensino-medio-2026-1/" },
+  },
+  {
+    // Notas: 10º da lista geral do Edital 03/2026 (2026/2), que contava só o histórico.
+    exame: "udesc-historico", ciclo: "Ingresso 2027", inst: "udesc", sigla: "UDESC", titulo: "Histórico escolar + redação do Enem 2027/1",
+    pesos: null, regra: "Nota final = média do ensino médio (0 a 10) × 0,75 + redação do Enem (0 a 10) × 0,25. Uma redação 800 vale 2 pontos.",
+    taxa: "Grátis", enem: "Qualquer edição desde 2009 (só a redação)", aceita2026: true, resultado: "05/02/2027",
+    notaCortes: "É a nota do 10º colocado em 2026/2, em cursos com 9 ou 10 vagas (5 ou 6 de ampla). Naquela edição só contava o histórico, sem a redação. A lista anda depois das desistências.",
+    aviso: "A inscrição fecha em 25/01 às 23h59 de Brasília, depois de sair a nota do Enem 2026 (18/01). Precisa ter terminado o ensino médio até o dia da inscrição e anexar histórico e certificado de conclusão: boletim não serve. A cota de escola pública pede os três anos em escola pública.",
+    cursos: [
+      { curso: "Análise e Desenvolvimento de Sistemas", chave: "ads", onde: "Joinville · Noturno", vagas: 10, ac: 6, chamadas: [{ nome: "10º em 2026/2", valor: 9.43 }] },
+      { curso: "Ciência da Computação", chave: "cc", onde: "Joinville · Integral", vagas: 10, ac: 6, chamadas: [{ nome: "10º em 2026/2", valor: 9.14 }] },
+      { curso: "Engenharia de Produção", chave: "producao", onde: "Joinville · Vespertino e noturno", vagas: 10, ac: 6, chamadas: [{ nome: "10º em 2026/2", valor: 9.08 }] },
+      { curso: "Engenharia de Software", chave: "software", onde: "Ibirama · Noturno", vagas: 10, ac: 6, chamadas: [{ nome: "10º em 2026/2", valor: 8.97 }] },
+      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Joinville · Integral", vagas: 10, ac: 6, chamadas: [{ nome: "10º em 2026/2", valor: 8.76 }] },
+      { curso: "Sistemas de Informação", chave: "si", onde: "São Bento do Sul · Noturno", vagas: 9, ac: 5, chamadas: [{ nome: "10º em 2026/2", valor: 8.32 }] },
+      { curso: "Engenharia Elétrica", chave: "eletrica", onde: "Joinville · Integral", vagas: 10, ac: 6, chamadas: [{ nome: "10º em 2026/2", valor: 8.15 }] },
+      { curso: "Engenharia Civil", chave: "civil", onde: "Ibirama · Noturno", vagas: 10, ac: 6, chamadas: [{ nome: "10º em 2026/2", valor: 8.04 }] },
+      { curso: "Engenharia Civil", chave: "civil", onde: "Joinville · Integral", vagas: 10, ac: 6, chamadas: [{ nome: "10º em 2026/2", valor: 7.91 }] },
+      { curso: "Sistemas de Informação", chave: "si", onde: "Caçador · Noturno", vagas: 10, ac: 6, chamadas: [{ nome: "10º em 2026/2", valor: 7.39 }] },
+    ],
+    inscricao: "https://www.udesc.br/vestibular/historicoescolar2027-1",
+    fonte: { rotulo: "Edital nº 06/2026", url: "https://www.udesc.br/arquivos/udesc/id_cpmenu/24379/Edital_06_2026___PSHE___2027_1___assinado_Reitor_1791924485586_24379.pdf" },
+    fonteCortes: { rotulo: "lista geral de 2026/2", url: "https://www.udesc.br/arquivos/udesc/id_cpmenu/22487/Processo_Seletivo___Geral_1782931481018_22487.pdf" },
+  },
+  {
     exame: "maisenem-utfpr", ciclo: "Ingresso 2027", inst: "utfpr", sigla: "UTFPR", titulo: "MaisENEM UTFPR 2027/1",
     // Pesos: Anexo II(B) do Edital 65/2026, iguais nos 8 cursos. Cortes: menor nota
     // dos chamados na ampla, na 1ª chamada de 2026/2 (ou 2025/2, se não houve o curso).

@@ -40,7 +40,7 @@ function abaInicial(inst: string | null, aba: string | null): Aba {
   if (aba === "fora" || aba === "sp" || aba === "prouni") return aba;
   if (!inst) return "publicas";
   if (inst === "unicamp" || inst === "usp") return "sp";
-  if (inst && ["unifap", "unir", "impatech", "unifesspa", "ufopa", "ufsb", "uems", "uffs"].includes(inst)) return "fora";
+  if (inst && ["unifap", "unir", "impatech", "unifesspa", "ufopa", "ufsb", "uems", "uffs", "unipampa"].includes(inst)) return "fora";
   const i = INSTITUICOES.find((x) => x.id === inst);
   return i?.tipo === "privada" ? "prouni" : "publicas";
 }
