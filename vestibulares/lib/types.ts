@@ -187,6 +187,8 @@ export interface AppState {
   ultimoBackup?: string;
   /** Você fechou o guia "Primeiros passos" do Painel. */
   boasVindasOculta?: boolean;
+  /** Você fechou o convite para instalar o site como app. */
+  instalarOculto?: boolean;
 }
 
 /** Que tipo de compromisso gera aviso. */

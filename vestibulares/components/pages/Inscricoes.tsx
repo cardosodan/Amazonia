@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { EXAMES } from "@/data/exames";
 import { INSTITUICOES, seloInstituicao, type Instituicao } from "@/data/instituicoes";
+import { rufDe } from "@/data/ruf";
 import { criarAcompanhamento } from "@/data/inicial";
 import { exameDe } from "@/lib/dominio";
 import { dataCurta, dinheiro, hojeISO, normalizar } from "@/lib/format";
@@ -189,6 +190,7 @@ function Quadro({ b, acompanhado, onClick }: { b: Bloco; acompanhado: boolean; o
         <div className="flex items-start justify-between gap-2">
           <span className="font-display truncate text-[21px] font-extrabold leading-tight tracking-[-0.03em] text-ink">{b.sigla}</span>
           <span className="flex shrink-0 items-center gap-1">
+            {b.inst && rufDe(b.inst.id) && <span className="tnum whitespace-nowrap rounded-full bg-inv px-1.5 py-px text-[10.5px] font-semibold text-inv-ink" title="Posição entre as universidades públicas no RUF 2025">RUF #{rufDe(b.inst.id)!.publica}</span>}
             {acompanhado && <IconCheck size={15} className="text-accent" aria-label="Você acompanha" />}
           </span>
         </div>

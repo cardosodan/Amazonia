@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ENEM_UNICAMP, FONTE_ENEM_UNICAMP, MANUAL_ENEM_UNICAMP } from "@/data/enemUnicamp";
 import { ENEM_USP, FONTE_ENEM_USP_2025, FONTE_ENEM_USP_2026, FONTE_ENEM_USP_2026_C3, MODALIDADES_USP, POSICAO_USP, RESOLUCAO_ENEM_USP_2027, type ModalidadeUsp } from "@/data/enemUsp";
 import { INSTITUICOES, temBolsa, type Instituicao } from "@/data/instituicoes";
+import { FONTE_RUF, RUF_2025 } from "@/data/ruf";
 import { mediaEnem, notasDoSisu } from "@/lib/dominio";
 import { cursoDoSite } from "@/lib/cursos";
 import { numero } from "@/lib/format";
@@ -21,12 +22,14 @@ import { Aviso, Badge, Button, Card, CardHeader, Carregando, Chip, cx, LinkButto
 
 type Aba = "publicas" | "sp" | "prouni";
 
-/** Universidades públicas de referência em engenharia e computação (siglas do Sisu). */
-const TOP_SISU = [
-  "UFRJ", "UFMG", "UFRGS", "UFSC", "UFPE", "UNB", "UFSCAR", "UFABC", "UNIFESP", "UFPR", "UFC", "UFBA",
-  "UTFPR", "UFF", "UFV", "UFU", "UFG", "UFRN", "UFCG", "UFPB", "UFES", "UFSM", "UFJF",
-  "UERJ", "UFAM",
-];
+/**
+ * Universidades públicas de ponta (siglas do Sisu): as 50 públicas mais bem
+ * colocadas no RUF 2025, na ordem do ranking, mais a UFAM (Manaus). Unicamp,
+ * Unesp e UFPA não usam o Sisu e ficam de fora desta lista.
+ */
+const RUF_POR_SISU = new Map<string, number>();
+for (const r of RUF_2025) for (const s of INSTITUICOES.find((i) => i.id === r.id)?.sisu ?? []) RUF_POR_SISU.set(s, r.publica);
+const TOP_SISU = [...RUF_POR_SISU.keys(), ...(RUF_POR_SISU.has("UFAM") ? [] : ["UFAM"])];
 
 function abaInicial(inst: string | null): Aba {
   if (!inst) return "publicas";
@@ -80,7 +83,33 @@ export function Chances() {
 interface LinhaCurso { c: CursoOficial; sua: number | null; corte: number | null; margem: number | null; ok: boolean; faltas: string[]; ch: Chance }
 interface Uni { ies: string; nome: string; cidades: string[]; linhas: LinhaCurso[]; passa: LinhaCurso[]; melhor: LinhaCurso | null }
 
-function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foco: string | null }) {
+const SEM_EXTRA: Record<keyof NotasEnem, number> = { ling: 0, hum: 0, nat: 0, mat: 0, red: 0 };
+
+/** Soma os pontos do "E se eu melhorar?" às suas notas (limite de 0 a 1000). */
+function comExtra(n: NotasEnem, extra: Record<keyof NotasEnem, number>): NotasEnem {
+  const out = { ...n };
+  for (const a of AREAS_NOTAS) {
+    const v = n[a.chave];
+    out[a.chave] = v == null ? null : Math.max(0, Math.min(1000, v + extra[a.chave]));
+  }
+  return out;
+}
+
+function contaPassa(base: BaseSisu, notas: NotasEnem, filtro: (c: CursoOficial) => boolean) {
+  let n = 0;
+  for (const c of base.cursos) {
+    if (!filtro(c)) continue;
+    const sua = notaPonderada(notas, c.pesos);
+    const corte = corteAC(c);
+    if (sua != null && corte != null && sua >= corte && atendeMinimos(notas, c).ok) n++;
+  }
+  return n;
+}
+
+function Publicas({ base, notas: notasReais, foco }: { base: BaseSisu; notas: NotasEnem; foco: string | null }) {
+  const [extra, setExtra] = useState(SEM_EXTRA);
+  const simulando = AREAS_NOTAS.some((a) => extra[a.chave] !== 0);
+  const notas = useMemo(() => comExtra(notasReais, extra), [notasReais, extra]);
   const focoSisu = foco ? INSTITUICOES.find((i) => i.id === foco)?.sisu ?? null : null;
   const [escopo, setEscopo] = useState<"top" | "todas">("top");
   const [area, setArea] = useState<string>("todas");
@@ -125,14 +154,66 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
 
   const totalPassa = unis.reduce((s, u) => s + u.passa.length, 0);
   const unisPassa = unis.filter((u) => u.passa.length).length;
+  // quantos cursos você passa com as notas de verdade (para comparar com o "E se")
+  const passaReal = useMemo(() => {
+    if (!simulando) return totalPassa;
+    return contaPassa(base, notasReais, (c) =>
+      c.ult === ult && (area === "todas" || c.area === area) &&
+      (soFoco && focoSisu ? focoSisu.includes(c.ies) : escopo !== "top" || TOP_SISU.includes(c.ies)));
+  }, [simulando, totalPassa, base, notasReais, ult, area, soFoco, focoSisu, escopo]);
   const toggle = (ies: string) => setAbertas((s) => { const n = new Set(s); if (n.has(ies)) n.delete(ies); else n.add(ies); return n; });
 
   return (
     <div className="space-y-4">
       {!completas && <Aviso tom="alerta">Preencha as 5 notas acima (ou registre um simulado) para ver onde você passa. Enquanto isso, a lista mostra as notas de corte.</Aviso>}
       {completas && (
+        <Card className={cx("transition-colors", simulando && "border-info/50")}>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 className="font-display text-[16.5px] font-bold">E se eu melhorar?</h3>
+              <p className="text-[13px] text-ink-2">Mexa nas barras para somar (ou tirar) pontos em cada área e veja a lista mudar na hora. Suas notas salvas não mudam.</p>
+            </div>
+            {simulando && <Button tamanho="sm" variante="fantasma" onClick={() => setExtra(SEM_EXTRA)}>Voltar às minhas notas</Button>}
+          </div>
+          <div className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-5">
+            {AREAS_NOTAS.map((a) => {
+              const v = extra[a.chave];
+              const real = notasReais[a.chave];
+              return (
+                <label key={a.chave} className="block">
+                  <span className="flex items-baseline justify-between text-[12.5px]">
+                    <span className="font-semibold text-ink-2">{a.curto}</span>
+                    <span className="tnum">
+                      <span className="text-ink-3">{real != null ? numero(real, 0) : "—"}</span>
+                      {v !== 0 && <b className={cx("ml-1", v > 0 ? "text-success" : "text-danger")}>{v > 0 ? "+" : ""}{v}</b>}
+                    </span>
+                  </span>
+                  <input
+                    type="range"
+                    min={-50}
+                    max={150}
+                    step={5}
+                    value={v}
+                    onChange={(e) => setExtra((x) => ({ ...x, [a.chave]: Number(e.target.value) }))}
+                    className="faixa mt-1 w-full"
+                    aria-label={`Pontos a mais em ${a.rotulo}`}
+                    style={{ "--pct": `${((v + 50) / 200) * 100}%` } as React.CSSProperties}
+                  />
+                </label>
+              );
+            })}
+          </div>
+          {simulando && (
+            <p className="mt-3 rounded-xl bg-info-soft px-3 py-2 text-[13.5px] text-info">
+              Com essas notas você passaria em <b className="tnum">{totalPassa}</b> curso{totalPassa === 1 ? "" : "s"}
+              {totalPassa !== passaReal && <> ({totalPassa > passaReal ? "+" : ""}{totalPassa - passaReal} em relação às suas notas de agora)</>}.
+            </p>
+          )}
+        </Card>
+      )}
+      {completas && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Stat rotulo="Cursos em que você passaria" valor={totalPassa} tom={totalPassa ? "sucesso" : undefined} detalhe={`Corte de ${ult}, ampla concorrência`} />
+          <Stat rotulo={simulando ? "Cursos em que você passaria (simulação)" : "Cursos em que você passaria"} valor={totalPassa} tom={totalPassa ? "sucesso" : undefined} detalhe={`Corte de ${ult}, ampla concorrência`} />
           <Stat rotulo="Universidades" valor={`${unisPassa} de ${unis.length}`} detalhe={escopo === "top" ? "Entre as de ponta" : "Todas do Sisu"} />
           <Stat rotulo="Sua média simples" valor={numero(mediaEnem(notas) ?? 0, 1)} />
           {(() => {
@@ -156,7 +237,10 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
               opcoes={[{ valor: "top", rotulo: `De ponta (${TOP_SISU.length})` }, { valor: "todas", rotulo: "Todas do Sisu" }]}
             />
           )}
-          <p className="text-[12.5px] text-ink-3">Corte = nota da última pessoa aprovada na chamada regular do Sisu {ult}, ampla concorrência. Cotas: veja o Sisu.</p>
+          <p className="text-[12.5px] text-ink-3">
+            Corte = nota da última pessoa aprovada na chamada regular do Sisu {ult}, ampla concorrência. Cotas: veja o Sisu.
+            {escopo === "top" && <> &ldquo;De ponta&rdquo; = as 50 públicas mais bem colocadas no <a href={FONTE_RUF} target="_blank" rel="noopener noreferrer" className="underline">RUF 2025</a> que usam o Sisu, mais a UFAM. RUF #n = posição entre as públicas.</>}
+          </p>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           <Chip ativo={area === "todas"} onClick={() => setArea("todas")}>Todos os cursos</Chip>
@@ -175,6 +259,11 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
                   <div className="min-w-0">
                     <p className="flex flex-wrap items-baseline gap-x-2">
                       <span className="font-display text-[18px] font-semibold text-ink">{u.ies}</span>
+                      {RUF_POR_SISU.has(u.ies) && (
+                        <span className="tnum whitespace-nowrap rounded-full bg-inv px-2 py-px text-[11px] font-semibold text-inv-ink" title="Posição entre as universidades públicas no RUF 2025">
+                          RUF #{RUF_POR_SISU.get(u.ies)}
+                        </span>
+                      )}
                       <span className="truncate text-[13px] text-ink-3">{u.nome}</span>
                     </p>
                     <p className="text-[12.5px] text-ink-3">{u.cidades.slice(0, 3).join(", ")}{u.cidades.length > 3 ? ` +${u.cidades.length - 3}` : ""} · {u.linhas.length} curso{u.linhas.length > 1 ? "s" : ""} no Sisu{cortes.length ? ` · cortes de ${numero(Math.min(...cortes), 0)} a ${numero(Math.max(...cortes), 0)}` : ""}</p>

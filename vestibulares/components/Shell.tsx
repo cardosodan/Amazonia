@@ -12,6 +12,8 @@ import { BuscaRapida, abrirBusca } from "./BuscaRapida";
 import { VoltarAoTopo } from "./VoltarAoTopo";
 import { Toasts } from "./Toasts";
 import { definirTema, useTema, type Tema } from "@/lib/tema";
+// guarda o convite de instalação do navegador desde a primeira página aberta
+import "@/lib/instalar";
 import {
   IconBell, IconBuilding, IconCalendar, IconChart, IconClipboard, IconCompass, IconGift, IconHome, IconList, IconMonitor, IconMoon, IconSearch,
   IconSettings, IconSun, IconTarget, IconWallet, IconX,

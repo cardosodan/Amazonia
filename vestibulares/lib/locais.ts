@@ -2,7 +2,9 @@
  * Onde ficam as públicas que aparecem no site. Ficam:
  *  - os campi nas capitais dos estados;
  *  - tudo o que fica nos estados de São Paulo e do Rio de Janeiro;
- *  - as muito conhecidas, mesmo no interior (lista abaixo).
+ *  - as muito conhecidas, mesmo no interior (lista abaixo), o que inclui as
+ *    50 públicas mais bem colocadas no RUF 2025 (data/ruf.ts), na cidade-sede
+ *    e no campus principal de engenharia.
  * O resto (campi do interior de universidades menos conhecidas) sai.
  * Os dados completos continuam no arquivo do Sisu.
  */
@@ -22,6 +24,21 @@ const CONHECIDAS: Record<string, string[] | "*"> = {
   UFSM: ["Santa Maria"],
   UFU: ["Uberlândia"],
   UFJF: ["Juiz de Fora"],
+  // top 50 públicas do RUF 2025 com sede fora da capital (ou engenharia fora dela)
+  UFLA: ["Lavras"],
+  UEM: ["Maringá"],
+  UEL: ["Londrina"],
+  UFS: ["São Cristóvão"],
+  UFPEL: ["Pelotas"],
+  UFOP: ["Ouro Preto", "João Monlevade"],
+  UFMT: ["Várzea Grande"],
+  UDESC: ["Joinville"],
+  UNIOESTE: ["Cascavel", "Foz do Iguaçu"],
+  "UNIFAL-MG": ["Alfenas", "Poços de Caldas"],
+  FURG: ["Rio Grande"],
+  UFRPE: ["Cabo de Santo Agostinho"],
+  UFTM: ["Uberaba"],
+  UNIFEI: ["Itajubá", "Itabira"],
 };
 
 /** Saem mesmo estando na capital. */

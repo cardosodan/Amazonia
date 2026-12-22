@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { atualizar, useEstado } from "@/lib/store";
 import { CUSTO_ROTULO, INSTITUICOES, TIPO_ROTULO, seloInstituicao, type Instituicao } from "@/data/instituicoes";
+import { rufDe } from "@/data/ruf";
 import { EXAMES_POR_ID } from "@/data/exames";
 import { type BaseSisu, carregarBase, corteAC } from "@/lib/sisu";
 import { normalizar, numero } from "@/lib/format";
@@ -35,19 +36,23 @@ export function Faculdades() {
   const [tipo, setTipo] = useState<"todas" | Instituicao["tipo"]>("todas");
   const [ingresso, setIngresso] = useState<string[]>([]);
   const [gratuitas, setGratuitas] = useState(false);
+  const [soRuf, setSoRuf] = useState(false);
   const [comparar, setComparar] = useState<string[]>([]);
 
   useEffect(() => { carregarBase().then(setBase).catch(() => setBase(null)); }, []);
 
   const lista = useMemo(() => {
     const q = normalizar(busca);
-    return INSTITUICOES.filter((i) =>
+    const out = INSTITUICOES.filter((i) =>
       (tipo === "todas" || i.tipo === tipo) &&
       (!gratuitas || i.custo === 0) &&
+      (!soRuf || !!rufDe(i.id)) &&
       (ingresso.length === 0 || ingresso.some((g) => i.ingresso.some((x) => x.includes(g)))) &&
       (!q || normalizar(`${i.nome} ${i.sigla} ${i.cidade} ${i.uf} ${i.cursos.join(" ")}`).includes(q)),
     );
-  }, [busca, tipo, ingresso, gratuitas]);
+    // com o filtro do RUF, na ordem do ranking
+    return soRuf ? out.sort((a, b) => rufDe(a.id)!.publica - rufDe(b.id)!.publica) : out;
+  }, [busca, tipo, ingresso, gratuitas, soRuf]);
 
   if (!estado) return <Carregando />;
   const favs = new Set(estado.faculdadesFavoritas);
@@ -85,6 +90,7 @@ export function Faculdades() {
             <Chip key={g} ativo={ingresso.includes(g)} onClick={() => setIngresso((x) => (x.includes(g) ? x.filter((y) => y !== g) : [...x, g]))}>{g}</Chip>
           ))}
           <Chip ativo={gratuitas} onClick={() => setGratuitas(!gratuitas)}>Só gratuitas</Chip>
+          <Chip ativo={soRuf} onClick={() => setSoRuf(!soRuf)}>Top 50 públicas do RUF</Chip>
         </div>
       </Card>
 
@@ -130,7 +136,10 @@ export function Faculdades() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-display text-[16px] font-semibold leading-snug">{i.nome}</p>
-                    <p className="text-[13px] text-ink-3">{i.cidade} – {i.uf}</p>
+                    <p className="text-[13px] text-ink-3">
+                      {i.cidade} – {i.uf}
+                      {rufDe(i.id) && <span className="tnum ml-2 inline-block whitespace-nowrap rounded-full bg-inv px-2 py-px text-[11px] font-semibold text-inv-ink" title={`RUF 2025: ${rufDe(i.id)!.publica}ª entre as públicas, ${rufDe(i.id)!.geral}ª no geral`}>RUF #{rufDe(i.id)!.publica}</span>}
+                    </p>
                   </div>
                   <button
                     type="button"
