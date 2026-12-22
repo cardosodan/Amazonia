@@ -43,6 +43,8 @@ export interface Exame {
   instituicao: string;
   categoria: Categoria;
   cidades: string[];
+  /** Onde a prova (ou a seleção) pode ser feita. "fora" = só presencial em outra cidade: o site não mostra a taxa. */
+  prova?: "manaus" | "online" | "fora";
   resumo: string;
   formato: string;
   ingresso: string[];

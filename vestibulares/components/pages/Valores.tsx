@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { EXAMES } from "@/data/exames";
+import { mostraTaxa, PROVA_ROTULO } from "@/lib/dominio";
 import { useEstado } from "@/lib/store";
 import { dinheiro } from "@/lib/format";
 import type { Exame } from "@/lib/types";
@@ -20,6 +21,7 @@ function Lista({ titulo, linhas }: { titulo: string; linhas: Linha[] }) {
             <div className="min-w-0">
               <Link href={`/vestibulares/?id=${e.id}`} className="font-medium [overflow-wrap:anywhere] hover:underline">{e.nome}</Link>
               <p className="text-[12.5px] text-ink-3 [overflow-wrap:anywhere]">{e.taxaObs ?? e.instituicao}</p>
+              {e.prova && <Badge tom={e.prova === "manaus" ? "sucesso" : "info"} className="mt-1.5">{PROVA_ROTULO[e.prova]}</Badge>}
             </div>
             <div className="shrink-0 text-right">
               <p className="tnum text-[15px] font-semibold">{valor === 0 ? "Gratuita" : dinheiro(valor, moeda)}</p>
@@ -36,7 +38,7 @@ export function Valores() {
   const estado = useEstado();
   if (!estado) return <Carregando />;
 
-  const linhas: Linha[] = [...EXAMES, ...estado.examesCustom].map((e) => {
+  const linhas: Linha[] = [...EXAMES, ...estado.examesCustom].filter(mostraTaxa).map((e) => {
     const a = estado.acompanhamentos[e.id];
     const estrangeira = !!e.moeda && e.moeda !== "BRL";
     // se você digitou o valor em reais no vestibular, ele vale aqui
@@ -51,11 +53,14 @@ export function Valores() {
 
   return (
     <>
-      <PageHeader kicker="Planejar" titulo="Valores das inscrições" sub="Quanto custa se inscrever em cada vestibular, do mais barato ao mais caro." />
+      <PageHeader kicker="Planejar" titulo="Valores das inscrições" sub="Quanto custa se inscrever nos vestibulares que dá para fazer em Manaus ou online, do mais barato ao mais caro." />
       <Lista titulo="Pagas" linhas={pagas} />
       <Lista titulo="Gratuitas" linhas={gratuitas} />
       <Lista titulo="No exterior (em dólar ou euro)" linhas={exterior} />
       <div className="mt-4">
+        <Aviso>Ficaram de fora os vestibulares com prova só presencial em outra cidade: {EXAMES.filter((e) => !mostraTaxa(e)).map((e) => e.nome).join(", ")}. As datas deles continuam em Vestibulares.</Aviso>
+      </div>
+      <div className="mt-3">
         <Aviso>Os valores são os do último edital ou de referência de anos anteriores. Confirme no edital antes de pagar. Quem estudou em escola pública ou tem baixa renda muitas vezes consegue isenção.</Aviso>
       </div>
     </>

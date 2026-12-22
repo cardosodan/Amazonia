@@ -7,7 +7,7 @@ import { EXAMES } from "@/data/exames";
 import { INSTITUICOES, seloInstituicao, type Instituicao } from "@/data/instituicoes";
 import { rufDe } from "@/data/ruf";
 import { criarAcompanhamento } from "@/data/inicial";
-import { exameDe } from "@/lib/dominio";
+import { exameDe, mostraTaxa, PROVA_ROTULO } from "@/lib/dominio";
 import { dataCurta, dinheiro, hojeISO, normalizar } from "@/lib/format";
 import { janelasDe, melhorSituacao, situacao, DIAS_BREVE, type Situacao } from "@/lib/inscricoes";
 import { atualizar, useEstado } from "@/lib/store";
@@ -83,7 +83,7 @@ export function Inscricoes() {
   const params = useSearchParams();
   const selecionado = params.get("f");
   const [filtro, setFiltro] = useState<Filtro>("todas");
-  const [grupo, setGrupo] = useState<Grupo | "bolsa" | "todos">("todos");
+  const [grupo, setGrupo] = useState<Grupo | "bolsa" | "aqui" | "todos">("todos");
   const [busca, setBusca] = useState("");
 
   const abrir = useCallback((id: string | null) => {
@@ -100,7 +100,7 @@ export function Inscricoes() {
   const lista = blocos
     .filter((b) =>
       (filtro === "todas" || (filtro === "abertas" ? b.sit.tipo === "aberta" : b.sit.tipo === "aberta" || b.sit.tipo === "breve")) &&
-      (grupo === "todos" || (grupo === "bolsa" ? !!b.inst && seloInstituicao(b.inst).rotulo === "Bolsa" : b.grupo === grupo)) &&
+      (grupo === "todos" || (grupo === "aqui" ? b.exames.some((e) => e.prova === "manaus" || e.prova === "online" || e.ingresso.some((i) => /enem/i.test(i))) : grupo === "bolsa" ? !!b.inst && seloInstituicao(b.inst).rotulo === "Bolsa" : b.grupo === grupo)) &&
       (!q || normalizar(`${b.sigla} ${b.nome} ${b.local} ${b.exames.map((e) => e.nome).join(" ")} ${b.inst?.cursos.join(" ") ?? ""}`).includes(q)))
     .sort((a, b) => a.sit.ordem - b.sit.ordem || (a.sit.janela?.ini ?? a.sit.janela?.fim ?? "9").localeCompare(b.sit.janela?.ini ?? b.sit.janela?.fim ?? "9") || a.sigla.localeCompare(b.sigla));
   const aberto = blocos.find((b) => b.id === selecionado) ?? null;
@@ -145,13 +145,14 @@ export function Inscricoes() {
       <div className="mb-5 flex flex-wrap gap-2">
         {([
           ["todos", "Todas"],
+          ["aqui", "Dá para fazer de Manaus"],
           ["publica", "Públicas"],
           ["privada", "Particulares"],
           ["bolsa", "Particulares com bolsa"],
           ["nacional", "Programas nacionais"],
           ["exterior", "Exterior"],
           ...(estado.examesCustom.length ? [["custom", "Personalizados"]] : []),
-        ] as [Grupo | "bolsa" | "todos", string][]).map(([v, r]) => (
+        ] as [Grupo | "bolsa" | "aqui" | "todos", string][]).map(([v, r]) => (
           <Chip key={v} ativo={grupo === v} onClick={() => setGrupo(v)}>{r}</Chip>
         ))}
       </div>
@@ -312,13 +313,14 @@ function Processo({ exame, sit, estado, via }: { exame: Exame; sit: Situacao; es
       )}
 
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-2">
-        <span>
+        {exame.prova && <Badge tom={exame.prova === "manaus" ? "sucesso" : exame.prova === "online" ? "info" : "neutro"}>{PROVA_ROTULO[exame.prova]}</Badge>}
+        {mostraTaxa(exame) && <span>
           Taxa:{" "}
           <b className="text-ink">
             {exame.taxa == null ? "—" : exame.taxa === 0 ? "grátis" : exame.moeda && exame.moeda !== "BRL" ? `${exame.moeda} ${exame.taxa}` : dinheiro(exame.taxa)}
           </b>
           {exame.taxa ? " (aprox.)" : ""}
-        </span>
+        </span>}
         {exame.taxaObs && <span className="text-ink-3">{exame.taxaObs}</span>}
       </div>
 

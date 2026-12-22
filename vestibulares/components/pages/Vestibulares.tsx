@@ -5,7 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import { atualizar, useEstado } from "@/lib/store";
 import { CATEGORIAS, EXAMES } from "@/data/exames";
 import { criarAcompanhamento } from "@/data/inicial";
-import { STATUS, TIPOS_EVENTO, corDoExame, exameDe, progressoChecklist } from "@/lib/dominio";
+import { PROVA_ROTULO, STATUS, TIPOS_EVENTO, corDoExame, exameDe, mostraTaxa, progressoChecklist } from "@/lib/dominio";
 import { dataCurta, dinheiro, hojeISO, normalizar, relativo, uid } from "@/lib/format";
 import type { Acompanhamento, AppState, Categoria, Exame, Status, TipoEvento } from "@/lib/types";
 import { IconCheck, IconExternal, IconPlus, IconSearch, IconStar, IconTrash } from "../icons";
@@ -161,7 +161,7 @@ function CartaoAcompanhado({ a, e, onAbrir }: { a: Acompanhamento; e: Exame; onA
         </div>
         <div className="mt-4 flex items-center justify-between text-[12.5px] text-ink-3">
           <span>Checklist {prog.feitos}/{prog.total}</span>
-          <span className="tnum">{a.taxa ? dinheiro(a.taxa) : a.taxa === 0 ? "gratuita" : "taxa —"}</span>
+          <span className="tnum">{!mostraTaxa(e) ? "prova fora de Manaus" : a.taxa ? dinheiro(a.taxa) : a.taxa === 0 ? "gratuita" : "taxa —"}</span>
         </div>
         <Progresso pct={prog.pct} className="mt-1.5" />
         <div className="mt-3 flex gap-0.5 text-warn" aria-label={`Prioridade ${a.prioridade} de 3`}>
@@ -195,13 +195,13 @@ function Detalhe({ estado, exame, onFechar }: { estado: AppState; exame: Exame; 
       <p className="text-[14px] text-ink-2">{exame.resumo}</p>
       <dl className="mt-3 grid gap-3 text-[13.5px] sm:grid-cols-2">
         <div><dt className="font-medium text-ink-3">Formato</dt><dd className="mt-0.5 text-ink">{exame.formato}</dd></div>
-        <div><dt className="font-medium text-ink-3">Onde</dt><dd className="mt-0.5 text-ink">{exame.cidades.join(" · ")}</dd></div>
+        <div><dt className="font-medium text-ink-3">Onde</dt><dd className="mt-0.5 text-ink">{exame.cidades.join(" · ")}</dd>{exame.prova && <dd className="mt-1"><Badge tom={exame.prova === "manaus" ? "sucesso" : exame.prova === "online" ? "info" : "neutro"}>{PROVA_ROTULO[exame.prova]}</Badge></dd>}</div>
         <div><dt className="font-medium text-ink-3">Formas de ingresso</dt><dd className="mt-1 flex flex-wrap gap-1">{exame.ingresso.map((i) => <Badge key={i}>{i}</Badge>)}</dd></div>
-        <div>
+        {mostraTaxa(exame) && <div>
           <dt className="font-medium text-ink-3">Taxa (referência)</dt>
           <dd className="mt-0.5 tnum text-ink">{exame.taxa != null ? (exame.taxa === 0 ? "Gratuita" : `≈ ${dinheiro(exame.taxa, exame.moeda)}`) : "—"}</dd>
           {exame.taxaObs && <dd className="text-[12.5px] text-ink-3">{exame.taxaObs}</dd>}
-        </div>
+        </div>}
       </dl>
       <div className="mt-3">
         <p className="text-[13.5px] font-medium text-ink-3">Cursos de tecnologia/engenharia</p>
@@ -332,7 +332,7 @@ function Detalhe({ estado, exame, onFechar }: { estado: AppState; exame: Exame; 
         </form>
       </Secao>
 
-      <Secao titulo="Taxa de inscrição">
+      {mostraTaxa(exame) && <Secao titulo="Taxa de inscrição">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={`Valor${exame.moeda && exame.moeda !== "BRL" ? ` em R$ (referência: ${dinheiro(exame.taxa, exame.moeda)})` : " (R$)"}`}>
             <NumberInput value={a.taxa} onChange={(v) => mod((x) => { x.taxa = v; })} min={0} />
@@ -340,7 +340,7 @@ function Detalhe({ estado, exame, onFechar }: { estado: AppState; exame: Exame; 
           <div className="flex items-end pb-2"><Checkbox checked={a.taxaPaga} onChange={(v) => mod((x) => { x.taxaPaga = v; })} label="Taxa paga" /></div>
         </div>
         {exame.taxaObs && <p className="mt-2 text-[12.5px] text-ink-3">{exame.taxaObs}</p>}
-      </Secao>
+      </Secao>}
 
       <Secao titulo="Anotações">
         <Textarea value={a.notas} onChange={(e) => mod((x) => { x.notas = e.target.value; })} placeholder="Links, conteúdos que caem, login do portal do candidato (sem senha!), impressões…" />

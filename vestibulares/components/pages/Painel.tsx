@@ -8,7 +8,7 @@ import { compromissos } from "@/lib/avisos";
 import Link from "next/link";
 import { useState } from "react";
 import { atualizar, useEstado } from "@/lib/store";
-import { STATUS, conflitos, exameDe, mediaEnem, todosEventos, totalSat } from "@/lib/dominio";
+import { STATUS, conflitos, exameDe, mediaEnem, mostraTaxa, todosEventos, totalSat } from "@/lib/dominio";
 import { dataCurta, dataLonga, dataMedia, diasAte, dinheiro, hojeISO, numero, relativo, uid } from "@/lib/format";
 import type { AppState, Status } from "@/lib/types";
 import { ProximosEventos } from "../ProximosEventos";
@@ -37,7 +37,7 @@ export function Painel() {
   const eventos = todosEventos(estado);
   // prazos, provas e tarefas com data (o mesmo que entra nos avisos)
   const prox30 = compromissos(estado, hoje).filter((c) => c.data >= hoje && diasAte(c.data) <= 30).length;
-  const taxas = ativos.reduce((s, a) => s + (a.taxa ?? 0), 0);
+  const taxas = ativos.filter((a) => mostraTaxa(exameDe(estado, a.exameId))).reduce((s, a) => s + (a.taxa ?? 0), 0);
   const conf = conflitos(estado);
 
   const enemProva = eventos.find((e) => e.exameId === "enem" && e.tipo === "prova" && e.data >= hoje);
@@ -105,7 +105,7 @@ export function Painel() {
         <div className="grid grid-cols-2 gap-4">
           <Stat rotulo="Vestibulares ativos" valor={<Contador valor={ativos.length} />} detalhe={`${inscritos} com inscrição feita`} />
           <Stat rotulo="Próximos 30 dias" valor={<Contador valor={prox30} />} detalhe="prazos, provas e tarefas" tom={prox30 > 0 ? "acento" : undefined} />
-          <Stat rotulo="Taxas de inscrição" valor={dinheiro(taxas)} detalhe="soma dos que você acompanha" />
+          <Stat rotulo="Taxas de inscrição" valor={dinheiro(taxas)} detalhe="dos que você acompanha e pode fazer em Manaus ou online" />
           <Stat rotulo="Último simulado" valor={ultEnem != null ? numero(ultEnem, 0) : ultSat ?? "—"} detalhe={ultEnem != null ? "média Enem" : ultSat ? "SAT" : "registre em Simulados"} />
         </div>
       </div>

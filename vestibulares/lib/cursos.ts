@@ -41,6 +41,8 @@ export function cursoDoSite(nome: string, grau?: string, ies?: string): CursoSit
   if (/^engenharia (de|da) computacao|^engenharia eletronica e de computacao/.test(n)) return "eng-computacao";
   if (/engenharia de software/.test(n)) return "software";
   if (/^ciencias? (da|de) computacao/.test(n)) return "cc";
+  // em 2026 a UFAM trocou o nome para "Computação" (entrada única, antes Ciência da Computação)
+  if (ies === "UFAM" && n === "computacao") return "cc";
   if (/^sistemas de informacao/.test(n)) return "si";
   if (/^ciencias contabeis/.test(n)) return "contabeis";
   if (ies === "UFABC" && /ciencia e tecnologia/.test(n)) return "bct";

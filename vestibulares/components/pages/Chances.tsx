@@ -26,12 +26,12 @@ type Aba = "publicas" | "sp" | "prouni";
 
 /**
  * Universidades públicas de ponta (siglas do Sisu): as 50 públicas mais bem
- * colocadas no RUF 2025, na ordem do ranking, mais a UFAM (Manaus). Unicamp,
+ * colocadas no RUF 2025, na ordem do ranking (a UFAM, de Manaus, está entre elas). USP, Unicamp,
  * Unesp e UFPA não usam o Sisu e ficam de fora desta lista.
  */
 const RUF_POR_SISU = new Map<string, number>();
-for (const r of RUF_2025) for (const s of INSTITUICOES.find((i) => i.id === r.id)?.sisu ?? []) RUF_POR_SISU.set(s, r.publica);
-const TOP_SISU = [...RUF_POR_SISU.keys(), ...(RUF_POR_SISU.has("UFAM") ? [] : ["UFAM"])];
+for (const r of RUF_2025) for (const s of (r.id === "usp" ? [] : INSTITUICOES.find((i) => i.id === r.id)?.sisu ?? [])) RUF_POR_SISU.set(s, r.publica);
+const TOP_SISU = [...RUF_POR_SISU.keys()];
 
 function abaInicial(inst: string | null): Aba {
   if (!inst) return "publicas";
@@ -128,6 +128,7 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
         : TOP_SISU.indexOf(a.ies) - TOP_SISU.indexOf(b.ies) || a.ies.localeCompare(b.ies));
   }, [base, ult, area, escopo, notas, completas, soFoco, focoSisu]);
 
+  const nTop = useMemo(() => new Set(base.cursos.filter((c) => c.ult === ult && TOP_SISU.includes(c.ies)).map((c) => c.ies)).size, [base, ult]);
   const totalPassa = unis.reduce((s, u) => s + u.passa.length, 0);
   const unisPassa = unis.filter((u) => u.passa.length).length;
   const estadoApp = useEstado();
@@ -187,12 +188,12 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
             <Segmented<"top" | "todas">
               valor={escopo}
               onChange={setEscopo}
-              opcoes={[{ valor: "top", rotulo: `De ponta (${TOP_SISU.length})` }, { valor: "todas", rotulo: "Todas do Sisu" }]}
+              opcoes={[{ valor: "top", rotulo: `De ponta (${nTop})` }, { valor: "todas", rotulo: "Todas do Sisu" }]}
             />
           )}
           <p className="text-[12.5px] text-ink-3">
             Corte = nota da última pessoa aprovada na chamada regular do Sisu {ult}, ampla concorrência. Cotas: veja o Sisu.
-            {escopo === "top" && <> &ldquo;De ponta&rdquo; = as 50 públicas mais bem colocadas no <a href={FONTE_RUF} target="_blank" rel="noopener noreferrer" className="underline">RUF 2025</a> que usam o Sisu, mais a UFAM. RUF #n = posição entre as públicas.</>}
+            {escopo === "top" && <> &ldquo;De ponta&rdquo; = as 50 públicas mais bem colocadas no <a href={FONTE_RUF} target="_blank" rel="noopener noreferrer" className="underline">RUF 2025</a> que tinham algum dos seus cursos no Sisu {ult}. RUF #n = posição entre as públicas.</>}
           </p>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">

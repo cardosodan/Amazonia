@@ -197,14 +197,14 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     id: "ufmg", nome: "UFMG", sigla: "UFMG", tipo: "federal", cidade: "Belo Horizonte", uf: "MG", regiao: "Sudeste",
     ingresso: ["Sisu"], custo: 0,
     cursos: ["Eng. de Computação", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
-    destaque: "Um dos departamentos de computação mais fortes do Brasil, em BH, com custo de vida moderado.",
+    destaque: "Um dos departamentos de computação mais fortes do Brasil, em BH, com custo de vida moderado. No Sisu 2026, Ciência da Computação e Sistemas de Informação tiveram uma entrada só.",
     site: "https://ufmg.br", exames: ["sisu"], sisu: ["UFMG"],
   },
   {
     id: "ufsc", nome: "UFSC", sigla: "UFSC", tipo: "federal", cidade: "Florianópolis", uf: "SC", regiao: "Sul",
     ingresso: ["Sisu", "Vestibular próprio"], custo: 0,
     cursos: ["Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção", "Eng. de Computação (Araranguá)"],
-    destaque: "Florianópolis é um polo de startups de tecnologia.",
+    destaque: "Florianópolis é um polo de startups de tecnologia. 70% das vagas são do vestibular próprio, com prova em Santa Catarina.",
     site: "https://ufsc.br", exames: ["sisu"], sisu: ["UFSC"],
   },
   {
@@ -216,7 +216,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   },
   {
     id: "utfpr", nome: "UTFPR", sigla: "UTFPR", tipo: "federal", cidade: "Curitiba e mais 12 campi", uf: "PR", regiao: "Sul",
-    ingresso: ["Sisu"], custo: 0,
+    ingresso: ["Sisu", "Vestibular próprio"], custo: 0,
     cursos: ["Eng. de Computação", "Eng. de Software", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Universidade tecnológica com o maior número de cursos de tecnologia no Sisu.",
     site: "https://www.utfpr.edu.br", exames: ["sisu"], sisu: ["UTFPR"],
@@ -232,7 +232,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     id: "ufrgs", nome: "UFRGS", sigla: "UFRGS", tipo: "federal", cidade: "Porto Alegre", uf: "RS", regiao: "Sul",
     ingresso: ["Sisu", "Vestibular próprio"], custo: 0,
     cursos: ["Eng. de Computação", "Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
-    destaque: "Instituto de Informática muito bem avaliado.",
+    destaque: "Instituto de Informática muito bem avaliado. 70% das vagas são do vestibular próprio, e 30%, do Sisu.",
     site: "https://www.ufrgs.br", exames: ["sisu"], sisu: ["UFRGS"],
   },
   {
@@ -244,9 +244,9 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   },
   {
     id: "unb", nome: "UnB", sigla: "UnB", tipo: "federal", cidade: "Brasília", uf: "DF", regiao: "Centro-Oeste",
-    ingresso: ["PAS", "Vestibular próprio", "Sisu (poucas vagas)"], custo: 0,
+    ingresso: ["PAS", "Vestibular próprio", "Sisu"], custo: 0,
     cursos: ["Eng. de Computação", "Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
-    destaque: "Oferece poucas vagas no Sisu. A maior parte entra por PAS e pelo vestibular próprio.",
+    destaque: "Novidade: no Sisu 2027 a UnB ampliou a oferta para 1.886 vagas no 1º semestre. Ciência da Computação tem 8. Como quase nenhum desses cursos estava no Sisu 2026, ainda não há corte recente para comparar.",
     site: "https://www.unb.br", exames: ["sisu"], sisu: ["UNB"],
   },
   // ---------------------------------------------------------------- Manaus
@@ -254,7 +254,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     id: "ufam", nome: "UFAM", sigla: "UFAM", tipo: "federal", cidade: "Manaus", uf: "AM", regiao: "Norte",
     ingresso: ["Sisu", "PSC (seriado)"], custo: 0,
     cursos: ["Eng. de Computação", "Eng. de Software", "Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção", "Sistemas de Informação (Itacoatiara)"],
-    destaque: "Plano B em casa, perto do Polo Industrial de Manaus.",
+    destaque: "Plano B em casa, perto do Polo Industrial de Manaus. No Sisu 2026, Ciência da Computação apareceu com o nome “Computação”.",
     site: "https://www.ufam.edu.br", exames: ["ufam", "sisu"], sisu: ["UFAM"],
   },
   {
@@ -276,13 +276,13 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   {
     id: "ufc", nome: "Universidade Federal do Ceará", sigla: "UFC", tipo: "federal", cidade: "Fortaleza", uf: "CE", regiao: "Nordeste",
     ingresso: ["Sisu"], custo: 0,
-    cursos: ["Eng. de Computação", "Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção", "Eng. de Software (Russas/Quixadá)", "Sistemas de Informação (Quixadá)"],
+    cursos: ["Eng. de Computação", "Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção", "Eng. de Software (Russas/Quixadá)", "Sistemas de Informação (Quixadá/Crateús)"],
     destaque: "Centro de Tecnologia grande em Fortaleza, com engenharias e computação.",
     site: "https://www.ufc.br", exames: ["sisu"], sisu: ["UFC"],
   },
   {
     id: "ufpr", nome: "Universidade Federal do Paraná", sigla: "UFPR", tipo: "federal", cidade: "Curitiba", uf: "PR", regiao: "Sul",
-    ingresso: ["Sisu"], custo: 0,
+    ingresso: ["Sisu", "Vestibular próprio"], custo: 0,
     cursos: ["Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção", "Eng. de Software (Jandaia do Sul)"],
     destaque: "Setor de Tecnologia tradicional em Curitiba, polo de software do Sul.",
     site: "https://www.ufpr.br", exames: ["sisu"], sisu: ["UFPR"],
@@ -359,9 +359,9 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   },
   {
     id: "uerj", nome: "Universidade do Estado do Rio de Janeiro", sigla: "UERJ", tipo: "estadual", cidade: "Rio de Janeiro", uf: "RJ", regiao: "Sudeste",
-    ingresso: ["Sisu"], custo: 0,
+    ingresso: ["Vestibular próprio", "Sisu"], custo: 0,
     cursos: ["Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
-    destaque: "Estadual do Rio. Parte das vagas de tecnologia aparece no Sisu; confira também o vestibular estadual próprio.",
+    destaque: "Estadual do Rio. No Sisu 2026 só entraram Produção e Mecânica (Resende e Nova Friburgo). Computação, Elétrica e Civil foram pelo vestibular estadual. Para 2027, a Uerj aprovou mais vagas no Sisu (417).",
     site: "https://www.uerj.br", exames: ["sisu"], sisu: ["UERJ"],
   },
   {
@@ -403,9 +403,9 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   {
     id: "ufpa", nome: "Universidade Federal do Pará", sigla: "UFPA", tipo: "federal", cidade: "Belém", uf: "PA", regiao: "Norte",
     ingresso: ["Processo seletivo próprio (nota do Enem)"], custo: 0,
-    cursos: ["Ciência da Computação", "Sistemas de Informação", "Eng. de Computação", "Eng. Civil", "Eng. Elétrica", "Eng. Mecânica"],
-    destaque: "Não usa o Sisu: tem processo seletivo próprio com a nota do Enem. Confira no edital os cursos e as vagas de cada ano.",
-    site: "https://ufpa.br",
+    cursos: ["Ciência da Computação", "Sistemas de Informação", "Eng. de Computação", "Eng. Civil", "Eng. Elétrica", "Eng. Mecânica", "Eng. de Produção (Abaetetuba/Capanema)"],
+    destaque: "Não usa o Sisu: tem processo seletivo próprio com a nota do Enem, e a inscrição fecha em novembro, antes de sair a nota. Confira no edital os cursos e as vagas de cada ano.",
+    site: "https://ufpa.br", exames: ["ufpa"],
   },
   {
     id: "ufs", nome: "Universidade Federal de Sergipe", sigla: "UFS", tipo: "federal", cidade: "São Cristóvão (Grande Aracaju)", uf: "SE", regiao: "Nordeste",
@@ -515,7 +515,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   {
     id: "unifei", nome: "Universidade Federal de Itajubá", sigla: "Unifei", tipo: "federal", cidade: "Itajubá / Itabira", uf: "MG", regiao: "Sudeste",
     ingresso: ["Sisu"], custo: 0,
-    cursos: ["Ciência da Computação", "Sistemas de Informação", "Eng. de Computação", "Eng. Civil", "Eng. Elétrica", "Eng. Mecânica", "Eng. de Produção"],
+    cursos: ["Ciência da Computação", "Sistemas de Informação", "Eng. de Computação", "Eng. Civil", "Eng. Elétrica", "Eng. Mecânica", "Eng. de Produção", "Eng. de Software (Pouso Alegre)"],
     destaque: "Universidade focada em engenharia, uma das mais antigas do país na área.",
     site: "https://unifei.edu.br", exames: ["sisu"], sisu: ["UNIFEI"],
   },

@@ -27,6 +27,17 @@ export const TIPOS_EVENTO: Record<TipoEvento, { rotulo: string; tom: Tom }> = {
   outro: { rotulo: "Lembrete", tom: "neutro" },
 };
 
+/** Vestibular só presencial em outra cidade: o site não mostra nem soma a taxa. */
+export function mostraTaxa(e?: Exame): boolean {
+  return !!e && e.prova !== "fora";
+}
+
+export const PROVA_ROTULO: Record<NonNullable<Exame["prova"]>, string> = {
+  manaus: "Prova em Manaus",
+  online: "Dá para fazer online",
+  fora: "Prova só fora de Manaus",
+};
+
 export function exameDe(estado: AppState, id: string): Exame | undefined {
   return EXAMES_POR_ID[id] ?? estado.examesCustom.find((e) => e.id === id);
 }

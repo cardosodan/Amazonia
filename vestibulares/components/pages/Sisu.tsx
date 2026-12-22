@@ -640,7 +640,10 @@ function DuasOpcoes({ linhas, opcoes, temNotas, onAbrir, parciais }: { linhas: L
   const achar = (k?: string) => (k ? linhas.find((l) => String(l.c.id) === k) ?? null : null);
   const [o1, o2] = [achar(opcoes[0]), achar(opcoes[1])];
   const dicas: { tom: "sucesso" | "alerta" | "info"; texto: string }[] = [];
-  if (o1 && o2 && temNotas && o1.margem != null && o2.margem != null) {
+  const abaixo = temNotas ? [o1, o2].filter((l): l is Linha => !!l && !l.min.ok) : [];
+  for (const l of abaixo)
+    dicas.push({ tom: "alerta", texto: `${l.c.ies} · ${l.c.curso}: sua nota não chega ao mínimo exigido (${l.min.faltas.join(", ")}). Com isso, o Sisu não deixa concorrer nesse curso, mesmo com a média acima do corte.` });
+  if (o1 && o2 && temNotas && !abaixo.length && o1.margem != null && o2.margem != null) {
     if (o1.margem >= 0 && o2.margem >= 0 && o1.corte != null && o2.corte != null && o1.corte < o2.corte)
       dicas.push({ tom: "alerta", texto: `Você passaria nas duas, mas a 1ª opção tem corte menor. Como o Sisu te coloca na 1ª sempre que dá, a 2ª (${o2.c.ies}) nunca seria usada. Se a 2ª é a que você mais quer, troque a ordem.` });
     else if (o1.margem < 0 && o2.margem < 0)
