@@ -9,6 +9,8 @@ import { STATUS, TIPOS_EVENTO, corDoExame, exameDe, progressoChecklist } from "@
 import { dataCurta, dinheiro, hojeISO, normalizar, relativo, uid } from "@/lib/format";
 import type { Acompanhamento, AppState, Categoria, Exame, Status, TipoEvento } from "@/lib/types";
 import { IconCheck, IconExternal, IconPlus, IconSearch, IconStar, IconTrash } from "../icons";
+import { avisar } from "../Toasts";
+import { soltarConfete } from "@/lib/confete";
 import {
   Aviso, Badge, Button, Card, Carregando, Checkbox, Chip, Field, Input, LinkButton, NumberInput, PageHeader, Painel, Progresso, Segmented, Select, Textarea, Vazio, cx,
 } from "../ui";
@@ -225,7 +227,7 @@ function Detalhe({ estado, exame, onFechar }: { estado: AppState; exame: Exame; 
     return (
       <div className="space-y-4">
         {info}
-        <Button variante="primario" className="w-full" onClick={() => atualizar((s) => { s.acompanhamentos[exame.id] = criarAcompanhamento(exame, "interesse"); })}>
+        <Button variante="primario" className="w-full" onClick={() => { atualizar((s) => { s.acompanhamentos[exame.id] = criarAcompanhamento(exame, "interesse"); }); avisar(`${exame.nome} adicionado aos seus vestibulares`); }}>
           <IconPlus size={16} /> Acompanhar este vestibular
         </Button>
       </div>
@@ -239,7 +241,15 @@ function Detalhe({ estado, exame, onFechar }: { estado: AppState; exame: Exame; 
       <Secao titulo="Meu acompanhamento">
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label="Status">
-            <Select value={a.status} onChange={(e) => mod((x) => { x.status = e.target.value as Status; })}>
+            <Select
+              value={a.status}
+              onChange={(e) => {
+                const novo = e.target.value as Status;
+                mod((x) => { x.status = novo; });
+                if (novo === "aprovado") { soltarConfete(); avisar(`Parabéns pela aprovação em ${exame.nome}!`, "estrela"); }
+                else if (novo === "inscrito") avisar("Inscrição marcada como feita");
+              }}
+            >
               {(Object.keys(STATUS) as Status[]).map((s) => <option key={s} value={s}>{STATUS[s].rotulo}</option>)}
             </Select>
           </Field>

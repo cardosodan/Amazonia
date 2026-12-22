@@ -3,6 +3,7 @@
 import { NotasCard } from "../NotasCard";
 
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { atualizar, useEstado } from "@/lib/store";
 import { notasDoSisu } from "@/lib/dominio";
 import { normalizar, numero } from "@/lib/format";
@@ -13,6 +14,7 @@ import {
 import type { NotasEnem } from "@/lib/types";
 import { GraficoBarras, GraficoLinhas } from "../charts";
 import { IconAlert, IconInfo, IconSearch, IconStar } from "../icons";
+import { avisar } from "../Toasts";
 import {
   Aviso, Badge, Button, Card, CardHeader, Carregando, Chip, Input, PageHeader, Painel, Segmented, Select, Stat, Vazio, cx,
 } from "../ui";
@@ -32,7 +34,9 @@ export function Sisu() {
   const [base, setBase] = useState<BaseSisu | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aba, setAba] = useState<Aba>("explorar");
-  const [busca, setBusca] = useState("");
+  const params = useSearchParams();
+  // a busca rápida (Ctrl+K) abre esta página já filtrada: /sisu/?q=ufrgs civil
+  const [busca, setBusca] = useState(() => params.get("q") ?? "");
   const [areas, setAreas] = useState<string[]>([]);
   const [regioes, setRegioes] = useState<string[]>([]);
   const [uf, setUf] = useState("");
@@ -98,11 +102,14 @@ export function Sisu() {
 
   const ufs = base ? [...new Set(base.cursos.map((c) => c.uf))].sort() : [];
   const favoritos = new Set(estado.sisu.favoritos);
-  const alternarFav = (id: number) =>
+  const alternarFav = (id: number) => {
+    const k = String(id);
+    const tinha = estado.sisu.favoritos.includes(k);
     atualizar((s) => {
-      const k = String(id);
       s.sisu.favoritos = s.sisu.favoritos.includes(k) ? s.sisu.favoritos.filter((x) => x !== k) : [...s.sisu.favoritos, k];
     });
+    avisar(tinha ? "Removido da sua lista" : "Salvo na sua lista do Sisu", tinha ? "info" : "estrela");
+  };
 
   const resetPagina = <T,>(fn: (v: T) => void) => (v: T) => { fn(v); setLimite(PAGINA); };
 
@@ -187,7 +194,7 @@ export function Sisu() {
           </Card>
 
           <div className="mb-2 flex items-center justify-between px-1 text-[13px] text-ink-3">
-            <span>{filtradas.length.toLocaleString("pt-BR")} cursos</span>
+            <span>{filtradas.length.toLocaleString("pt-BR")} {filtradas.length === 1 ? "curso" : "cursos"}</span>
             <span>Nota de corte = ampla concorrência, chamada regular {ultimoAno}</span>
           </div>
 

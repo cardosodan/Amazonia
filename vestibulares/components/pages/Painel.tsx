@@ -8,15 +8,23 @@ import Link from "next/link";
 import { useState } from "react";
 import { atualizar, useEstado } from "@/lib/store";
 import { STATUS, conflitos, exameDe, mediaEnem, todosEventos, totalSat } from "@/lib/dominio";
-import { dataLonga, dataMedia, diasAte, dinheiro, hojeISO, numero, uid } from "@/lib/format";
+import { dataCurta, dataLonga, dataMedia, diasAte, dinheiro, hojeISO, numero, relativo, uid } from "@/lib/format";
 import type { AppState, Status } from "@/lib/types";
 import { ProximosEventos } from "../ProximosEventos";
+import { PrimeirosPassos } from "../PrimeirosPassos";
+import { avisar } from "../Toasts";
+
+function saudacao() {
+  const h = new Date().getHours();
+  return h < 5 ? "Boa noite" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+}
 import { IconAlert, IconChart, IconPlus, IconTarget, IconTrash } from "../icons";
 import { Aviso, Badge, Button, Card, CardHeader, Carregando, Checkbox, Contador, Input, PageHeader, Stat } from "../ui";
 
 export function Painel() {
   const estado = useEstado();
   const [novaTarefa, setNovaTarefa] = useState("");
+  const [dataTarefa, setDataTarefa] = useState("");
   if (!estado) return <Carregando />;
 
   const hoje = hojeISO();
@@ -44,16 +52,19 @@ export function Painel() {
   const diasSemBackup = estado.ultimoBackup ? -diasAte(estado.ultimoBackup) : null;
   const lembrarBackup = temDados && (diasSemBackup == null || diasSemBackup >= 21);
   const feitas = estado.tarefas.filter((t) => t.feito);
+  const comData = pendentes.filter((t) => t.data).length;
 
   return (
     <>
       <PageHeader
         kicker={dataLonga(hoje)}
-        titulo={estado.perfil.nome ? `Olá, ${estado.perfil.nome.split(" ")[0]}.` : "Seu ano de vestibulares"}
+        titulo={estado.perfil.nome ? `${saudacao()}, ${estado.perfil.nome.split(" ")[0]}.` : "Seu ano de vestibulares"}
         sub="Tudo o que importa para entrar em engenharia ou tecnologia fora de Manaus: prazos, provas, notas de corte e valores das inscrições."
       />
 
-      <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+      <PrimeirosPassos estado={estado} />
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1.35fr_1fr]">
         <Card tom="verde" className="relative overflow-hidden">
           <svg aria-hidden viewBox="0 0 200 200" className="pointer-events-none absolute -right-10 -top-10 size-56 opacity-25 gira">
             {Array.from({ length: 12 }, (_, i) => (
@@ -131,28 +142,46 @@ export function Painel() {
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <Card>
-            <CardHeader titulo="Tarefas" sub={`${pendentes.length} pendentes`} />
+            <CardHeader
+              titulo="Tarefas"
+              sub={pendentes.length === 0 ? "Tudo em dia" : `${pendentes.length} pendente${pendentes.length > 1 ? "s" : ""}${comData ? ` · ${comData} com data (entram nos avisos)` : ""}`}
+            />
             <form
-              className="mb-2 flex gap-2"
+              className="mb-2 grid grid-cols-[1fr_auto] gap-2 sm:grid-cols-[1fr_10.5rem_auto]"
               onSubmit={(e) => {
                 e.preventDefault();
                 const texto = novaTarefa.trim();
                 if (!texto) return;
-                atualizar((s) => void s.tarefas.unshift({ id: uid("t"), texto, feito: false }));
+                atualizar((s) => void s.tarefas.unshift({ id: uid("t"), texto, feito: false, ...(dataTarefa ? { data: dataTarefa } : {}) }));
                 setNovaTarefa("");
+                setDataTarefa("");
+                avisar(dataTarefa ? `Tarefa para ${dataCurta(dataTarefa)} adicionada` : "Tarefa adicionada");
               }}
             >
-              <Input value={novaTarefa} onChange={(e) => setNovaTarefa(e.target.value)} placeholder="Nova tarefa…" aria-label="Nova tarefa" />
+              <Input value={novaTarefa} onChange={(e) => setNovaTarefa(e.target.value)} placeholder="Nova tarefa…" aria-label="Nova tarefa" className="min-w-0" />
+              <Input type="date" value={dataTarefa} min={hoje} onChange={(e) => setDataTarefa(e.target.value)} aria-label="Data da tarefa (opcional)" title="Data (opcional)" className="order-3 col-span-2 text-[13.5px] sm:order-none sm:col-span-1" />
               <Button type="submit" variante="primario" aria-label="Adicionar tarefa"><IconPlus /></Button>
             </form>
             <ul>
-              {[...pendentes, ...feitas.slice(0, 3)].map((t) => (
+              {[...pendentes.sort((a, b) => (a.data ?? "9999").localeCompare(b.data ?? "9999")), ...feitas.slice(0, 3)].map((t) => (
                 <li key={t.id} className="group flex items-start justify-between gap-2">
                   <Checkbox
                     checked={t.feito}
                     riscado
-                    onChange={(v) => atualizar((s) => { const x = s.tarefas.find((y) => y.id === t.id); if (x) x.feito = v; })}
-                    label={t.texto}
+                    onChange={(v) => {
+                      atualizar((s) => { const x = s.tarefas.find((y) => y.id === t.id); if (x) x.feito = v; });
+                      if (v) avisar("Tarefa concluída");
+                    }}
+                    label={
+                      <>
+                        {t.texto}
+                        {t.data && !t.feito && (
+                          <Badge tom={diasAte(t.data) < 0 ? "perigo" : diasAte(t.data) <= 7 ? "alerta" : "neutro"} className="ml-2 align-middle !text-[11px]">
+                            {diasAte(t.data) < 0 ? `atrasada · ${dataCurta(t.data)}` : `${dataCurta(t.data)} · ${relativo(t.data)}`}
+                          </Badge>
+                        )}
+                      </>
+                    }
                   />
                   <button
                     type="button"

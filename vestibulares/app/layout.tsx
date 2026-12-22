@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Shell } from "@/components/Shell";
+import { SCRIPT_TEMA } from "@/lib/temaScript";
 import "./globals.css";
 
 // Fontes incluídas no projeto (subconjunto latin, licença OFL) para o build não depender da rede.
@@ -27,7 +28,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${inter.variable} ${bricolage.variable} h-full`}>
+    <html lang="pt-BR" className={`${inter.variable} ${bricolage.variable} h-full`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
       <body className="min-h-full">
         <Shell>{children}</Shell>
       </body>

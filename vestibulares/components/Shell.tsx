@@ -8,24 +8,80 @@ import { proximaProva } from "@/lib/dominio";
 import { dataCurta, diasAte } from "@/lib/format";
 import { cx } from "./ui";
 import { SincronizarAvisos } from "./SincronizarAvisos";
+import { BuscaRapida, abrirBusca } from "./BuscaRapida";
+import { VoltarAoTopo } from "./VoltarAoTopo";
+import { Toasts } from "./Toasts";
+import { definirTema, useTema, type Tema } from "@/lib/tema";
 import {
-  IconBell, IconBuilding, IconCalendar, IconChart, IconClipboard, IconCompass, IconGift, IconHome, IconList, IconSettings, IconTarget, IconWallet, IconX,
+  IconBell, IconBuilding, IconCalendar, IconChart, IconClipboard, IconCompass, IconGift, IconHome, IconList, IconMonitor, IconMoon, IconSearch,
+  IconSettings, IconSun, IconTarget, IconWallet, IconX,
 } from "./icons";
 
 const NAV = [
-  { href: "/", rotulo: "Painel", icone: IconHome },
-  { href: "/inscricoes", rotulo: "Inscrições", icone: IconClipboard },
-  { href: "/vestibulares", rotulo: "Vestibulares", icone: IconList },
-  { href: "/calendario", rotulo: "Calendário", icone: IconCalendar },
-  { href: "/avisos", rotulo: "Avisos", icone: IconBell },
-  { href: "/chances", rotulo: "Onde eu passo", icone: IconCompass },
-  { href: "/sisu", rotulo: "Sisu & notas de corte", icone: IconTarget },
-  { href: "/prouni", rotulo: "ProUni & Fies", icone: IconGift },
-  { href: "/faculdades", rotulo: "Faculdades", icone: IconBuilding },
-  { href: "/simulados", rotulo: "Simulados", icone: IconChart },
-  { href: "/valores", rotulo: "Valores das inscrições", icone: IconWallet },
-  { href: "/ajustes", rotulo: "Ajustes", icone: IconSettings },
+  { href: "/", rotulo: "Painel", icone: IconHome, chaves: "inicio home resumo contagem tarefas" },
+  { href: "/inscricoes", rotulo: "Inscrições", icone: IconClipboard, chaves: "abertas prazos datas" },
+  { href: "/vestibulares", rotulo: "Vestibulares", icone: IconList, chaves: "acompanhar checklist status" },
+  { href: "/calendario", rotulo: "Calendário", icone: IconCalendar, chaves: "datas provas agenda mes" },
+  { href: "/avisos", rotulo: "Avisos", icone: IconBell, chaves: "notificacao lembrete celular google agenda" },
+  { href: "/chances", rotulo: "Onde eu passo", icone: IconCompass, chaves: "chances aprovacao usp unicamp enem-usp federais" },
+  { href: "/sisu", rotulo: "Sisu & notas de corte", icone: IconTarget, chaves: "nota corte pesos simulador federais" },
+  { href: "/prouni", rotulo: "ProUni & Fies", icone: IconGift, chaves: "bolsa financiamento particular" },
+  { href: "/faculdades", rotulo: "Faculdades", icone: IconBuilding, chaves: "universidades comparar favoritas" },
+  { href: "/simulados", rotulo: "Simulados", icone: IconChart, chaves: "notas evolucao acertos tri grafico" },
+  { href: "/valores", rotulo: "Valores das inscrições", icone: IconWallet, chaves: "taxa preco custo dinheiro isencao" },
+  { href: "/ajustes", rotulo: "Ajustes", icone: IconSettings, chaves: "perfil nome backup exportar importar tema escola" },
 ] as const;
+
+const TEMAS: { valor: Tema; rotulo: string; icone: typeof IconSun }[] = [
+  { valor: "sistema", rotulo: "Automático", icone: IconMonitor },
+  { valor: "claro", rotulo: "Claro", icone: IconSun },
+  { valor: "escuro", rotulo: "Escuro", icone: IconMoon },
+];
+
+/** Três botões pequenos: automático (segue o aparelho), claro, escuro. */
+export function SeletorTema({ escuro = true }: { escuro?: boolean }) {
+  const tema = useTema();
+  return (
+    <div role="radiogroup" aria-label="Tema" className={cx("flex rounded-full p-1", escuro ? "bg-white/[0.07]" : "bg-surface-2")}>
+      {TEMAS.map(({ valor, rotulo, icone: Icone }) => {
+        const at = tema === valor;
+        return (
+          <button
+            key={valor}
+            type="button"
+            role="radio"
+            aria-checked={at}
+            title={rotulo}
+            onClick={() => definirTema(valor)}
+            className={cx(
+              "flex h-7 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-[12px] font-medium transition-all duration-200",
+              at
+                ? escuro ? "bg-frame-ink text-frame" : "bg-ink text-surface"
+                : escuro ? "text-frame-ink-2 hover:text-frame-ink" : "text-ink-3 hover:text-ink",
+            )}
+          >
+            <Icone size={14} />
+            <span className={at ? "" : "sr-only"}>{rotulo}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function BotaoBusca() {
+  return (
+    <button
+      type="button"
+      onClick={abrirBusca}
+      className="group mx-1 mb-4 flex h-10 w-[calc(100%-0.5rem)] items-center gap-2.5 rounded-full border border-frame-line bg-white/[0.04] px-3.5 text-[13.5px] text-frame-ink-2 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-frame-ink"
+    >
+      <IconSearch size={16} />
+      Buscar
+      <span className="ml-auto rounded-md border border-frame-line px-1.5 py-px text-[11px] font-semibold tracking-wide">Ctrl K</span>
+    </button>
+  );
+}
 
 function ativo(pathname: string, href: string) {
   const p = pathname.replace(/\/$/, "") || "/";
@@ -72,10 +128,18 @@ function TopoMobile({ pathname }: { pathname: string }) {
         </Link>
         <button
           type="button"
+          onClick={() => { setAberto(false); abrirBusca(); }}
+          aria-label="Buscar"
+          className="ml-auto grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-frame-ink transition active:scale-95"
+        >
+          <IconSearch size={17} />
+        </button>
+        <button
+          type="button"
           onClick={() => setAberto((v) => !v)}
           aria-expanded={aberto}
           aria-controls="menu-mobile"
-          className="ml-auto flex h-9 items-center gap-2 rounded-full bg-white/10 px-3.5 text-[13.5px] font-medium text-frame-ink transition active:scale-95"
+          className="flex h-9 items-center gap-2 rounded-full bg-white/10 px-3.5 text-[13.5px] font-medium text-frame-ink transition active:scale-95"
         >
           {aberto ? <IconX size={16} /> : <span aria-hidden className="flex w-4 flex-col gap-[3px]"><span className="h-0.5 rounded bg-current" /><span className="h-0.5 rounded bg-current" /><span className="h-0.5 rounded bg-current" /></span>}
           <span className="max-w-[9.5rem] truncate">{aberto ? "Fechar" : atual?.rotulo ?? "Menu"}</span>
@@ -101,6 +165,10 @@ function TopoMobile({ pathname }: { pathname: string }) {
                 <span className="min-w-0">{rotulo}</span>
               </Link>
             ))}
+            <div className="col-span-2 mt-1 flex items-center gap-3 rounded-2xl bg-surface-2 py-2 pl-3.5 pr-2">
+              <span className="text-[13px] font-medium text-ink-2">Tema</span>
+              <div className="ml-auto w-[13.5rem]"><SeletorTema escuro={false} /></div>
+            </div>
           </nav>
         </>
       )}
@@ -121,6 +189,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <span className="block text-[12px] text-frame-ink-2">Engenharia & tecnologia</span>
           </span>
         </Link>
+        <BotaoBusca />
         <nav className="flex-1 space-y-1 overflow-y-auto px-1" aria-label="Principal">
           {NAV.map(({ href, rotulo, icone: Icone }) => {
             const at = ativo(pathname, href);
@@ -142,9 +211,13 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
         <div className="space-y-3 px-1 pb-1 pt-4">
           <ProximaProva />
+          <SeletorTema />
           <p className="px-2 text-[11.5px] leading-snug text-frame-ink-2">Seus dados ficam salvos só neste navegador. Faça backup em Ajustes.</p>
         </div>
       </aside>
+      <BuscaRapida nav={NAV} />
+      <Toasts />
+      <VoltarAoTopo />
 
       {/* Topo (mobile) */}
       <TopoMobile pathname={pathname} />

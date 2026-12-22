@@ -10,6 +10,7 @@ import type { Acertos, AppState, NotasEnem, Simulado } from "@/lib/types";
 import { notaPorAcertos, notasDeAcertos } from "@/lib/acertos";
 import { GraficoLinhas } from "../charts";
 import { IconPlus, IconTrash } from "../icons";
+import { avisar } from "../Toasts";
 import { Aviso, Button, Card, CardHeader, Carregando, Field, Input, NumberInput, PageHeader, Segmented, Select, Stat, Textarea, Vazio } from "../ui";
 
 const VAZIO: NotasEnem = { ling: null, hum: null, nat: null, mat: null, red: null };
@@ -49,6 +50,7 @@ export function Simulados() {
         : tipo === "sat" ? { sat } : { outro }),
     };
     atualizar((st) => { st.simulados.push(s); });
+    avisar("Simulado registrado");
     setNome(""); setEnem(VAZIO); setAcertos({ ling: null, hum: null, nat: null, mat: null }); setSat({ ebrw: null, math: null }); setOutro({ acertos: null, total: null }); setObs("");
   };
 

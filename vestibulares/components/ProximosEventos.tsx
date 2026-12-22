@@ -74,7 +74,8 @@ export function ProximosEventos({ estado }: { estado: AppState }) {
               </ul>
             </div>
           )}
-          <div className="cascata grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {/* 4 categorias ficam 2×2 (3 colunas deixariam um buraco) */}
+          <div className={cx("cascata grid gap-3 md:grid-cols-2", grupos.length === 4 ? "2xl:grid-cols-4" : "xl:grid-cols-3")}>
             {grupos.map((g) => (
               <section key={g.id} className="rounded-2xl border border-line bg-surface-2/50 p-4">
                 <div className="flex items-baseline justify-between gap-2">

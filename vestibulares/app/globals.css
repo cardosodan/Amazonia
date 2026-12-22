@@ -45,7 +45,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-tema="claro"]) {
     --frame: #000000;
     --frame-ink: #f4f4f2;
     --frame-ink-2: rgb(244 244 242 / 0.6);
@@ -86,6 +86,49 @@
     --series-5: #e24d8b;
     --series-6: #0aac23;
   }
+}
+
+/* tema escolhido à mão em Ajustes (ou no botão da barra lateral) */
+:root[data-tema="escuro"] {
+  --frame: #000000;
+  --frame-ink: #f4f4f2;
+  --frame-ink-2: rgb(244 244 242 / 0.6);
+  --frame-line: rgb(255 255 255 / 0.09);
+  --bg: #0f1011;
+  --surface: #17181a;
+  --surface-2: #1f2023;
+  --surface-3: #292a2e;
+  --line: #26272b;
+  --line-strong: #393a3f;
+  --ink: #f1f1ee;
+  --ink-2: #b5b6b9;
+  --ink-3: #85868b;
+  --accent: #2bd68a;
+  --accent-ink: #03120a;
+  --accent-soft: #123526;
+  --accent-text: #63e2a8;
+  --inv: #232427;
+  --inv-ink: #f6f6f4;
+  --inv-ink-2: rgb(246 246 244 / 0.66);
+  --info: #86a8ec;
+  --info-soft: #1c2638;
+  --warn: #e6a456;
+  --warn-soft: #36291a;
+  --danger: #ee8a78;
+  --danger-soft: #3a211c;
+  --success: #6fdc9f;
+  --success-soft: #15301f;
+  --purple: #c19ae9;
+  --purple-soft: #2c2236;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 18px 44px -10px rgb(0 0 0 / 0.7);
+  --shadow-accent: 0 8px 22px -8px rgb(43 214 138 / 0.45);
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --series-6: #0aac23;
 }
 
 @theme inline {
@@ -130,6 +173,8 @@ html {
   background: var(--frame);
   color-scheme: light dark;
 }
+html[data-tema="claro"] { color-scheme: light; }
+html[data-tema="escuro"] { color-scheme: dark; }
 
 body {
   background: var(--frame);
@@ -370,3 +415,41 @@ main {
 .gira { animation: gira 48s linear infinite; }
 @keyframes gira { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .gira { animation: none; } }
+
+/* troca de tema: tudo muda de cor junto, suavemente */
+html.trocando-tema *,
+html.trocando-tema *::before,
+html.trocando-tema *::after {
+  transition: background-color 380ms ease, color 380ms ease, border-color 380ms ease, fill 380ms ease, stroke 380ms ease !important;
+}
+
+/* busca rápida: surge levemente de cima, com escala */
+.busca-entrada { animation: busca-entrada 240ms var(--ease-saida) both; }
+@keyframes busca-entrada {
+  from { opacity: 0; transform: translateY(-10px) scale(0.975); }
+}
+
+/* toasts: sobem e somem */
+.toast { animation: toast-entra 320ms var(--ease-saida) both; }
+.toast-sai { animation: toast-sai 320ms ease-in both; }
+@keyframes toast-entra { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+@keyframes toast-sai { to { opacity: 0; transform: translateY(8px) scale(0.97); } }
+
+/* confete da aprovação */
+.confete {
+  position: fixed;
+  top: -16px;
+  z-index: 80;
+  pointer-events: none;
+  border-radius: 2px;
+  animation: confete-cai var(--dur, 2.6s) cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
+}
+@keyframes confete-cai {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate3d(var(--dx, 0px), 105vh, 0) rotate(var(--rot, 720deg)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .busca-entrada, .toast, .toast-sai, .confete { animation: none !important; }
+  .confete { display: none; }
+}

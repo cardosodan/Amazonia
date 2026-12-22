@@ -6,6 +6,7 @@ import { baixarArquivo } from "@/lib/ics";
 import { diasAte, hojeISO } from "@/lib/format";
 import { gerarLinkTransferencia, lerLinkTransferencia, suportaTransferencia } from "@/lib/transferencia";
 import { IconDownload, IconUpload } from "../icons";
+import { SeletorTema } from "../Shell";
 import { Aviso, Button, Card, CardHeader, Carregando, Field, Input, NumberInput, PageHeader } from "../ui";
 
 export function Ajustes() {
@@ -58,6 +59,11 @@ export function Ajustes() {
             <Field label="Cursos de interesse" hint="Separe por vírgula">
               <Input value={p.cursosInteresse.join(", ")} onChange={(e) => atualizar((s) => { s.perfil.cursosInteresse = e.target.value.split(",").map((x) => x.trim()).filter(Boolean); })} />
             </Field>
+          </div>
+          <div className="mt-5 border-t border-line pt-4">
+            <p className="text-[13.5px] font-medium text-ink-3">Aparência</p>
+            <p className="mb-2 text-[13px] text-ink-2">Automático segue o modo claro/escuro do seu aparelho.</p>
+            <div className="max-w-sm"><SeletorTema escuro={false} /></div>
           </div>
         </Card>
 

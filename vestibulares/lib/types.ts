@@ -185,6 +185,8 @@ export interface AppState {
   migracoes?: string[];
   /** Data (ISO) do último backup exportado ou link de transferência gerado. */
   ultimoBackup?: string;
+  /** Você fechou o guia "Primeiros passos" do Painel. */
+  boasVindasOculta?: boolean;
 }
 
 /** Que tipo de compromisso gera aviso. */
