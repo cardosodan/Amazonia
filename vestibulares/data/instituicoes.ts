@@ -367,7 +367,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   {
     id: "ufes", nome: "Universidade Federal do Espírito Santo", sigla: "UFES", tipo: "federal", cidade: "Vitória", uf: "ES", regiao: "Sudeste",
     ingresso: ["Sisu"], custo: 0,
-    cursos: ["Eng. de Computação", "Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
+    cursos: ["Eng. de Computação", "Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção", "Sistemas de Informação (Alegre)"],
     destaque: "Centro Tecnológico em Vitória.",
     site: "https://www.ufes.br", exames: ["sisu"], sisu: ["UFES"],
   },
@@ -557,7 +557,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   {
     id: "ufrpe", nome: "Universidade Federal Rural de Pernambuco", sigla: "UFRPE", tipo: "federal", cidade: "Recife / Cabo de Santo Agostinho", uf: "PE", regiao: "Nordeste",
     ingresso: ["Sisu"], custo: 0,
-    cursos: ["Ciência da Computação", "Eng. Civil", "Eng. Elétrica", "Eng. Mecânica", "Eng. de Computação (Belo Jardim)"],
+    cursos: ["Ciência da Computação", "Sistemas de Informação", "Eng. Civil", "Eng. Elétrica", "Eng. Mecânica", "Eng. de Computação (Belo Jardim)"],
     destaque: "Computação em Recife; engenharias no campus do Cabo de Santo Agostinho, na Grande Recife.",
     site: "https://www.ufrpe.br", exames: ["sisu"], sisu: ["UFRPE"],
   },
