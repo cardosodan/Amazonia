@@ -16,6 +16,7 @@ import type { NotasEnem } from "@/lib/types";
 import { GraficoBarras, GraficoLinhas } from "../charts";
 import { IconAlert, IconInfo, IconSearch, IconStar } from "../icons";
 import { avisar } from "../Toasts";
+import { Pesos } from "../Pesos";
 import {
   Aviso, Badge, Button, Card, CardHeader, Carregando, Chip, Input, NumberInput, PageHeader, Painel, Segmented, Select, Stat, Vazio, cx,
 } from "../ui";
@@ -271,19 +272,6 @@ type Linha = {
   ch: ReturnType<typeof chance>;
   min: { ok: boolean; faltas: string[] };
 };
-
-function Pesos({ p }: { p: number[] }) {
-  const max = Math.max(...p);
-  return (
-    <span className="inline-flex gap-1">
-      {AREAS_NOTAS.map((a, i) => (
-        <span key={a.chave} className={cx("tnum rounded-md px-1.5 py-0.5 text-[11px]", p[i] === max ? "bg-accent-soft font-semibold text-accent-text" : "bg-surface-2 text-ink-3")} title={`${a.rotulo}: peso ${p[i]}`}>
-          {a.curto} {numero(p[i], p[i] % 1 ? 1 : 0)}
-        </span>
-      ))}
-    </span>
-  );
-}
 
 function Tendencia({ t }: { t: Linha["tend"] }) {
   if (!t) return <span className="text-ink-3">—</span>;

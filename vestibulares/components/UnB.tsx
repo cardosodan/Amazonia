@@ -7,6 +7,7 @@ import { rufDe } from "@/data/ruf";
 import { numero } from "@/lib/format";
 import { chance, notaPonderada, porFolga } from "@/lib/sisu";
 import { atualizar, useEstado } from "@/lib/store";
+import { Pesos } from "./Pesos";
 import { avisar } from "./Toasts";
 import type { NotasEnem } from "@/lib/types";
 import { IconStar } from "./icons";
@@ -85,7 +86,7 @@ export function UnB({ notas, area, aberta: inicial }: { notas: NotasEnem; area: 
                       >
                         <IconStar size={16} filled={favs.includes(String(l.sisuId))} />
                       </button>
-                      <span>{l.curso}<span className="block text-[12px] font-normal text-ink-3">{l.campus} · {l.turno} · {l.vagas} vagas de ampla aqui · no Sisu 2027: {l.sisu27[0]} vagas, {l.sisu27[1]} de ampla</span></span>
+                      <span>{l.curso}<span className="block text-[12px] font-normal text-ink-3">{l.campus} · {l.turno} · {l.vagas} vagas de ampla aqui · no Sisu 2027: {l.sisu27[0]} vagas, {l.sisu27[1]} de ampla</span><Pesos p={PESOS_UNB} rotulo="Pesos" className="mt-1.5" /></span>
                     </span>
                   </td>
                   <td data-label="Sua nota" className="tnum px-2 py-2 text-right">{l.sua != null ? numero(l.sua, 1) : "—"}</td>

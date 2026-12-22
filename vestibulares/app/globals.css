@@ -476,3 +476,10 @@ html.trocando-tema *::after {
     background: linear-gradient(90deg, var(--accent), var(--line-strong));
   }
 }
+
+/* iPhone: ao tocar num campo com letra menor que 16px, o Safari dá zoom e a página fica torta */
+@media (max-width: 1023px) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea {
+    font-size: 16px !important;
+  }
+}

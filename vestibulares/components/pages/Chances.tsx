@@ -22,6 +22,7 @@ import { copiar } from "@/lib/compartilhar";
 import { FechandoLogo, ForaDoSisu } from "../ForaDoSisu";
 import { UnB } from "../UnB";
 import { NotasCard } from "../NotasCard";
+import { Pesos } from "../Pesos";
 import { Aviso, Badge, Button, Card, CardHeader, Carregando, Chip, cx, LinkButton, NumberInput, PageHeader, Segmented, Select, Stat } from "../ui";
 
 type Aba = "publicas" | "fora" | "sp" | "prouni";
@@ -282,7 +283,7 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
                                 >
                                   <IconStar size={15} filled={favs.has(String(l.c.id))} />
                                 </button>
-                                <span>{l.c.curso}<span className="block text-[12px] text-ink-3">{l.c.grau} · {l.c.turno}</span></span>
+                                <span>{l.c.curso}<span className="block text-[12px] text-ink-3">{l.c.grau} · {l.c.turno}</span><Pesos p={l.c.pesos} rotulo={`Pesos ${l.c.v27 ? 2027 : l.c.pesosAno}`} className="mt-1.5" /></span>
                               </span>
                             </td>
                             <td data-label="Cidade" data-full className="px-2 py-2 text-ink-2">{l.c.cidade}</td>
@@ -361,7 +362,7 @@ function SaoPaulo({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
             <tbody>
               {linhas.map((l) => (
                 <tr key={l.curso} className="border-t border-line align-top">
-                  <td className="py-2 pr-3 text-ink">{l.curso}<span className="block text-[11.5px] text-ink-3">Mínimos: {l.minimos}</span></td>
+                  <td className="py-2 pr-3 text-ink">{l.curso}<span className="block text-[11.5px] text-ink-3">Mínimos: {l.minimos}</span><Pesos p={l.pesos} rotulo="Pesos 2027" className="mt-1.5" /></td>
                   {[2024, 2025, 2026].map((a) => <td key={a} data-label={String(a)} className={cx("tnum px-2 py-2 text-right", a === 2026 && "font-semibold")}>{l.notas[a]?.[0] != null ? numero(l.notas[a][0]!, 1) : "—"}</td>)}
                   <td data-label="PPI 2026" className="tnum px-2 py-2 text-right text-ink-2">{l.notas[2026]?.[1] != null ? numero(l.notas[2026][1]!, 1) : "—"}</td>
                   <td data-label="Sua nota" className="tnum px-2 py-2 text-right">{l.sua != null ? numero(l.sua, 1) : "—"}</td>
@@ -440,7 +441,7 @@ function EnemUsp({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
           <tbody>
             {linhas.map((l) => (
               <tr key={l.codigoUsp} className="border-t border-line align-top">
-                <td className="py-2 pr-3 text-ink">{l.curso}<span className="block text-[11.5px] text-ink-3">{l.unidade} · {l.turno}</span><span className="block text-[11.5px] text-ink-3">Pesos: {["LC", "CH", "CN", "MT", "Red"].map((r, i) => `${r} ${String(l.pesos[i]).replace(".", ",")}`).join(" · ")}</span></td>
+                <td className="py-2 pr-3 text-ink">{l.curso}<span className="block text-[11.5px] text-ink-3">{l.unidade} · {l.turno}</span><Pesos p={l.pesos} rotulo="Pesos 2027" className="mt-1.5" /></td>
                 <td data-label="2026 · 1ª" className="tnum px-2 py-2 text-right">{l.corte != null ? numero(l.corte, 2) : "—"}</td>
                 <td data-label="2026 · 3ª" className="tnum px-2 py-2 text-right font-semibold">{l.corte3 != null ? numero(l.corte3, 2) : "—"}</td>
                 <td data-label="2025 · 7ª" className="tnum px-2 py-2 text-right text-ink-2">{l.ant != null ? numero(l.ant, 2) : "—"}</td>

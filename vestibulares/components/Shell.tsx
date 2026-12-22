@@ -190,7 +190,7 @@ function TopoMobile({ pathname }: { pathname: string }) {
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   return (
-    <div className="min-h-dvh bg-frame lg:grid lg:grid-cols-[252px_1fr] lg:gap-3 lg:p-3">
+    <div className="min-h-dvh bg-frame lg:grid lg:grid-cols-[252px_minmax(0,1fr)] lg:gap-3 lg:p-3">
       {/* Barra lateral (desktop), sobre a moldura escura */}
       <aside className="sticky top-3 hidden h-[calc(100dvh-1.5rem)] flex-col text-frame-ink lg:flex">
         <Link href="/" className="flex items-center gap-2.5 px-3 pb-6 pt-3 [@media(max-height:860px)]:pb-4">

@@ -9,6 +9,7 @@ import { CURSOS_SITE } from "@/lib/cursos";
 import { dataCurta, diasAte, hojeISO, numero } from "@/lib/format";
 import { chance, notaPonderada, notasCompletas, porFolga } from "@/lib/sisu";
 import type { NotasEnem } from "@/lib/types";
+import { Pesos } from "./Pesos";
 import { linhasUnB } from "./UnB";
 import { Aviso, Badge, Card, cx, LinkButton } from "./ui";
 
@@ -135,6 +136,7 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
               <span className="min-w-0">
                 <span className="font-medium text-ink">{CURSOS_SITE[c.chave]}</span>
                 <span className="block text-[12.5px] text-ink-3">{c.onde}{c.vagas ? ` · ${c.vagas} vagas${c.ac ? `, ${c.ac} de ampla` : ""}` : ""}</span>
+                <Pesos p={p.pesos} rotulo="Pesos" className="mt-1.5" />
                 {m != null && (
                   <span className="mt-1 flex flex-wrap gap-1.5">
                     <Badge tom={ch.tom}>{ch.rotulo}</Badge>
