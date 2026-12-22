@@ -274,7 +274,8 @@ const EXAMES_TODOS: Exame[] = [
     dicas: [
       "Edição 2027.1 pela nota do Enem: média mínima de 580 em um dos três últimos Enems, mais uma dinâmica em grupo obrigatória. Inscrição até 31/03/2027.",
       "Bolsa por mérito no Enem 2026: 40% (média de 651 a 700), 60% (701 a 750), 80% (751 a 799) e 100% (800 ou mais). Também conta a colocação na unidade, e a Barra, no Rio, é a que tem mais bolsas.",
-      "Para a bolsa, pague a taxa e faça a dinâmica antes do resultado. A 1ª mensalidade vence até 28/01/2027, um dia antes do resultado do Sisu.",
+      "Pelo ProUni, bolsa de 100%. Cortes de 2026/1 na ampla concorrência: Computação 693 no Rio, 686 em São Paulo e 635 em BH; Software 735 no Rio e 669 em São Paulo; Produção 673 no Rio, 651 em São Paulo e 688 em BH; Civil 628 em BH. Quem não fez o médio em escola pública entra depois na fila.",
+      "Para a bolsa por mérito, pague a taxa e faça a dinâmica antes do resultado. A 1ª mensalidade vence até 28/01/2027, um dia antes do resultado do Sisu.",
     ],
     site: "https://www.ibmec.br",
     janelas: [{ ciclo: "Ingresso 2027", ini: "2026-08-17", fim: "2027-01-20", confirmada: false, obs: "Prazo para concorrer à bolsa pelo Enem 2026: até as 17h de Manaus. Confirme com o Ibmec. Sem a bolsa, a inscrição vai até 31/03." }],

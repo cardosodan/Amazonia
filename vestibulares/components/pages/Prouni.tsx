@@ -98,8 +98,8 @@ export function Prouni() {
             <Linha ok={emSM == null ? null : integral}>Integral: renda por pessoa ≤ 1,5 SM ({dinheiro(p.salarioMinimo * 1.5)})</Linha>
             <Linha ok={emSM == null ? null : parcial}>Parcial: renda por pessoa ≤ 3 SM ({dinheiro(p.salarioMinimo * 3)})</Linha>
             <Linha ok={escolaOk}>
-              Escola pública ou privada com bolsa integral: prioridade máxima.
-              {!escolaOk && <span className="block text-[12.5px] text-ink-3">Desde a Lei 14.350/2022, quem estudou em escola privada também pode concorrer, mas com prioridade menor (vagas que sobram).</span>}
+              Ensino médio em escola pública ou em particular com bolsa integral
+              <span className="block text-[12.5px] text-ink-3">A fila segue esta ordem, e a nota vale dentro de cada grupo: 1) todo em pública; 2) parte em pública e parte em particular com bolsa integral; 3) parte em pública e parte em particular com bolsa parcial ou sem bolsa; 4) todo em particular com bolsa integral; 5) todo em particular com bolsa parcial ou sem bolsa.</span>
             </Linha>
           </ul>
           <div className="mt-4 rounded-xl border border-line p-3">
