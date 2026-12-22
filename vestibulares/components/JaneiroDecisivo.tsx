@@ -32,6 +32,7 @@ function passos(): Passo[] {
   for (const [exame, titulo, nota] of [
     ["unifap-enem", "Unifap: inscrição fecha", "Grátis, pela nota do Enem"],
     ["unesp-enem", "Unesp-Enem: inscrição fecha", "Não gasta o Sisu"],
+    ["unir-enem", "UNIR: inscrição fecha", "Grátis, não gasta o Sisu"],
     ["pss-enem-ufpr", "UFPR (PSS Enem): inscrição fecha", "Grátis, não gasta o Sisu"],
   ]) {
     const j = janela(exame, "Ingresso 2027");

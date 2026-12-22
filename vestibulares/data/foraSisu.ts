@@ -110,6 +110,15 @@ export const FORA_DO_SISU: ProcessoFora[] = [
     fonte: { rotulo: "resultados do PSS Enem 2026", url: "https://servicos.nc.ufpr.br/PortalNC/Concurso?concurso=PSS+ENEM+2026" },
   },
   {
+    exame: "unir-enem", ciclo: "Ingresso 2027", inst: "unir", sigla: "UNIR", titulo: "Processo Seletivo UNIR 2027",
+    pesos: [1, 1, 1, 1, 1], regra: "Média simples, sem pesos. Zerar uma prova ou a redação elimina.",
+    taxa: "Grátis", enem: "2024 a 2026 (vale a melhor)", aceita2026: true, resultado: "04/02/2027",
+    aviso: "A inscrição vai até 20/01, depois de sair a nota do Enem (18/01). Só dá para escolher um curso. Ainda não achamos a nota de corte: em 2026, Computação teve 15,8 candidatos por vaga. Há também engenharias, mas confira cursos, campus e vagas no Edital nº 08/2026 antes de se inscrever.",
+    cursos: [{ curso: "Ciência da Computação", chave: "cc", onde: "Porto Velho" }],
+    inscricao: "https://processoseletivodiscente.unir.br/discente/",
+    fonte: { rotulo: "resumo dos Editais nº 08 e 09/2026", url: "https://www.pebsp.com/unir-lanca-dois-editais-de-ingresso-em-cursos-de-graduacao-gratuitos-em-2027-dcs/" },
+  },
+  {
     exame: "maisenem-utfpr", ciclo: "Ingresso 2027", inst: "utfpr", sigla: "UTFPR", titulo: "MaisENEM UTFPR 2027/1",
     // Pesos: Anexo II(B) do Edital 65/2026, iguais nos 8 cursos. Cortes: menor nota
     // dos chamados na ampla, na 1ª chamada de 2026/2 (ou 2025/2, se não houve o curso).

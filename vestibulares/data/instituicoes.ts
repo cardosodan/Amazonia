@@ -415,6 +415,13 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     site: "https://www.unifap.br", exames: ["unifap-enem"],
   },
   {
+    id: "unir", nome: "Universidade Federal de Rondônia", sigla: "UNIR", tipo: "federal", cidade: "Porto Velho", uf: "RO", regiao: "Norte",
+    ingresso: ["Processo seletivo próprio (nota do Enem)"], custo: 0,
+    cursos: ["Ciência da Computação"],
+    destaque: "Bacharelados por seleção própria e gratuita com a nota do Enem, sem gastar o Sisu. As vagas por curso estão no Edital nº 08/2026.",
+    site: "https://www.unir.br", exames: ["unir-enem"],
+  },
+  {
     id: "ufs", nome: "Universidade Federal de Sergipe", sigla: "UFS", tipo: "federal", cidade: "São Cristóvão (Grande Aracaju)", uf: "SE", regiao: "Nordeste",
     ingresso: ["Sisu"], custo: 0,
     cursos: ["Ciência da Computação", "Sistemas de Informação", "Eng. de Computação", "Eng. Civil", "Eng. Elétrica", "Eng. Mecânica", "Eng. de Produção"],
