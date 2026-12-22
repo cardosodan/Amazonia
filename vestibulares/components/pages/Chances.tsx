@@ -16,7 +16,9 @@ import {
 } from "@/lib/sisu";
 import { atualizar, useEstado } from "@/lib/store";
 import type { AppState, NotasEnem } from "@/lib/types";
-import { IconExternal } from "../icons";
+import { IconCopy, IconExternal, IconStar } from "../icons";
+import { avisar } from "../Toasts";
+import { copiar } from "@/lib/compartilhar";
 import { NotasCard } from "../NotasCard";
 import { Aviso, Badge, Button, Card, CardHeader, Carregando, Chip, cx, LinkButton, NumberInput, PageHeader, Segmented, Stat } from "../ui";
 
@@ -128,6 +130,25 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
 
   const totalPassa = unis.reduce((s, u) => s + u.passa.length, 0);
   const unisPassa = unis.filter((u) => u.passa.length).length;
+  const estadoApp = useEstado();
+  const favs = new Set(estadoApp?.sisu.favoritos ?? []);
+  const alternarFav = (id: number) => {
+    const k = String(id);
+    const tinha = favs.has(k);
+    atualizar((s) => { s.sisu.favoritos = tinha ? s.sisu.favoritos.filter((x) => x !== k) : [...s.sisu.favoritos, k]; });
+    avisar(tinha ? "Removido da sua lista do Sisu" : "Salvo na sua lista do Sisu", tinha ? "info" : "estrela");
+  };
+  /** Texto da lista para mandar no WhatsApp (só cursos e margens, sem as suas notas). */
+  const copiarLista = () => {
+    const linhas = unis.flatMap((u) => u.passa).sort(porFolga).slice(0, 40);
+    const texto = [
+      `Onde eu passaria no Sisu (corte de ${ult}, ampla concorrência), do mais apertado para o mais folgado:`,
+      "",
+      ...linhas.map((l) => `• ${l.c.ies} · ${l.c.curso} (${l.c.cidade}) +${numero(l.margem ?? 0, 1)}`),
+      ...(totalPassa > linhas.length ? [`…e mais ${totalPassa - linhas.length}.`] : []),
+    ].join("\n");
+    copiar(texto, "Lista copiada. É só colar no WhatsApp.");
+  };
   const toggle = (ies: string) => setAbertas((s) => { const n = new Set(s); if (n.has(ies)) n.delete(ies); else n.add(ies); return n; });
 
   return (
@@ -135,7 +156,17 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
       {!completas && <Aviso tom="alerta">Preencha as 5 notas acima (ou registre um simulado) para ver onde você passa. Enquanto isso, a lista mostra as notas de corte.</Aviso>}
       {completas && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Stat rotulo="Cursos em que você passaria" valor={totalPassa} tom={totalPassa ? "sucesso" : undefined} detalhe={`Corte de ${ult}, ampla concorrência`} />
+          <Stat
+            rotulo="Cursos em que você passaria"
+            valor={totalPassa}
+            tom={totalPassa ? "sucesso" : undefined}
+            detalhe={
+              <span className="flex flex-wrap items-center gap-x-2">
+                Corte de {ult}, ampla concorrência
+                {totalPassa > 0 && <button type="button" onClick={copiarLista} className="inline-flex items-center gap-1 font-medium text-accent-text hover:underline"><IconCopy size={13} /> Copiar lista</button>}
+              </span>
+            }
+          />
           <Stat rotulo="Universidades" valor={`${unisPassa} de ${unis.length}`} detalhe={escopo === "top" ? "Entre as de ponta" : "Todas do Sisu"} />
           <Stat rotulo="Sua média simples" valor={numero(mediaEnem(notas) ?? 0, 1)} />
           {(() => {
@@ -221,7 +252,20 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
                       <tbody>
                         {u.linhas.map((l) => (
                           <tr key={l.c.id} className="border-t border-line">
-                            <td className="px-4 py-2 text-ink">{l.c.curso}<span className="block text-[12px] text-ink-3">{l.c.grau} · {l.c.turno}</span></td>
+                            <td className="px-4 py-2 text-ink">
+                              <span className="flex items-start gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => alternarFav(l.c.id)}
+                                  aria-pressed={favs.has(String(l.c.id))}
+                                  aria-label={favs.has(String(l.c.id)) ? "Tirar da sua lista do Sisu" : "Salvar na sua lista do Sisu"}
+                                  className={cx("mt-0.5 shrink-0 transition active:scale-90", favs.has(String(l.c.id)) ? "text-warn" : "text-ink-3 hover:text-warn")}
+                                >
+                                  <IconStar size={15} filled={favs.has(String(l.c.id))} />
+                                </button>
+                                <span>{l.c.curso}<span className="block text-[12px] text-ink-3">{l.c.grau} · {l.c.turno}</span></span>
+                              </span>
+                            </td>
                             <td data-label="Cidade" data-full className="px-2 py-2 text-ink-2">{l.c.cidade}</td>
                             <td data-label="Sua nota" className="tnum px-2 py-2 text-right">{l.sua != null ? numero(l.sua, 1) : "—"}</td>
                             <td data-label={`Corte ${ult}`} className="tnum px-2 py-2 text-right font-semibold">{l.corte != null ? numero(l.corte, 1) : "—"}</td>
@@ -234,7 +278,7 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
                         ))}
                       </tbody>
                     </table>
-                    <p className="px-4 pb-3 pt-1 text-[12px] text-ink-3">Para pesos, histórico e cotas de cada curso, abra o <Link href="/sisu" className="text-accent-text underline">simulador do Sisu</Link>.</p>
+                    <p className="px-4 pb-3 pt-1 text-[12px] text-ink-3">Toque na estrela para salvar o curso na <Link href="/sisu/" className="text-accent-text underline">sua lista do Sisu</Link>, onde dá para escolher a 1ª e a 2ª opção. Pesos, histórico e cotas também ficam lá.</p>
                   </div>
                 )}
               </Card>

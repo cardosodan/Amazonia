@@ -7,9 +7,10 @@ import { INSTITUICOES, seloInstituicao } from "@/data/instituicoes";
 import { normalizar } from "@/lib/format";
 import { useEstado } from "@/lib/store";
 import { definirTema, useTemaEfetivo } from "@/lib/tema";
+import { compartilharSite } from "@/lib/compartilhar";
 import { Badge, cx } from "./ui";
 import {
-  IconBuilding, IconCornerDownLeft, IconList, IconMoon, IconSearch, IconSun, IconTarget, IconX,
+  IconBuilding, IconCornerDownLeft, IconList, IconMoon, IconSearch, IconShare, IconSun, IconTarget, IconX,
 } from "./icons";
 
 type Icone = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>;
@@ -96,6 +97,15 @@ function Janela({ nav, onFechar }: { nav: readonly ItemNav[]; onFechar: () => vo
       alvo: "",
       texto: "tema escuro claro modo noturno dark light cor",
       acao: () => definirTema(tema === "escuro" ? "claro" : "escuro"),
+    });
+    out.push({
+      id: "a:compartilhar",
+      grupo: "Ações",
+      titulo: "Mandar o site para um amigo",
+      icone: IconShare,
+      alvo: "",
+      texto: "compartilhar enviar amigo whatsapp link convidar",
+      acao: () => { compartilharSite(); },
     });
     for (const i of INSTITUICOES) {
       out.push({

@@ -216,7 +216,10 @@ export function Sisu() {
       )}
 
       {base && aba === "favoritos" && (
-        <Favoritos linhas={linhas.filter((l) => favoritos.has(String(l.c.id)))} anos={base.anos} onAbrir={setAberto} onFav={alternarFav} temNotas={temNotas} />
+        <>
+          <DuasOpcoes linhas={linhas} opcoes={estado.opcoesSisu ?? []} temNotas={temNotas} onAbrir={setAberto} />
+          <Favoritos linhas={linhas.filter((l) => favoritos.has(String(l.c.id)))} anos={base.anos} onAbrir={setAberto} onFav={alternarFav} temNotas={temNotas} opcoes={estado.opcoesSisu ?? []} />
+        </>
       )}
 
       {base && aba === "panorama" && <Panorama base={base} linhas={linhas} temNotas={temNotas} onAbrir={setAberto} />}
@@ -470,7 +473,79 @@ function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: B
   );
 }
 
-function Favoritos({ linhas, anos, onAbrir, onFav, temNotas }: { linhas: Linha[]; anos: number[]; onAbrir: (c: CursoOficial) => void; onFav: (id: number) => void; temNotas: boolean }) {
+/** Marca (ou desmarca) um curso como 1ª (n = 0) ou 2ª (n = 1) opção do Sisu. */
+function definirOpcao(id: number, n: 0 | 1) {
+  const k = String(id);
+  let marcou = false;
+  atualizar((s) => {
+    const o = [...(s.opcoesSisu ?? ["", ""])];
+    while (o.length < 2) o.push("");
+    if (o[n] === k) o[n] = "";
+    else {
+      if (o[1 - n] === k) o[1 - n] = "";
+      o[n] = k;
+      marcou = true;
+    }
+    s.opcoesSisu = o;
+  });
+  avisar(marcou ? `Marcado como ${n + 1}ª opção` : `${n + 1}ª opção desmarcada`, marcou ? "estrela" : "info");
+}
+
+function CaixaOpcao({ l, n, temNotas, onAbrir }: { l: Linha | null; n: 0 | 1; temNotas: boolean; onAbrir: (c: CursoOficial) => void }) {
+  return (
+    <div className={cx("flex min-h-[8.5rem] flex-col rounded-2xl border p-4", l ? "border-line bg-surface" : "border-dashed border-line-strong bg-surface-2/50")}>
+      <p className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-ink-3">{n + 1}ª opção</p>
+      {l ? (
+        <>
+          <button type="button" onClick={() => onAbrir(l.c)} className="mt-1 text-left">
+            <span className="font-display block text-[17px] font-semibold leading-snug text-ink hover:underline"><span className="text-accent-text">{l.c.ies}</span> · {l.c.curso}</span>
+            <span className="block text-[12.5px] text-ink-3">{l.c.cidade} – {l.c.uf} · {l.c.turno}</span>
+          </button>
+          <div className="mt-auto flex flex-wrap items-center gap-2 pt-3 text-[13px]">
+            <span className="tnum text-ink-2">Corte {fmtNota(l.corte)}</span>
+            {temNotas && <span className="tnum text-ink-2">· Sua nota {fmtNota(l.sua)}</span>}
+            {temNotas && <Badge tom={l.ch.tom}>{l.ch.rotulo}{l.margem != null ? ` (${l.margem > 0 ? "+" : ""}${numero(l.margem, 1)})` : ""}</Badge>}
+            <button type="button" onClick={() => definirOpcao(l.c.id, n)} className="ml-auto text-[12.5px] text-ink-3 hover:text-danger">Tirar</button>
+          </div>
+        </>
+      ) : (
+        <p className="mt-2 text-[13px] leading-relaxed text-ink-3">Na tabela abaixo, toque em <b className="text-ink-2">{n + 1}ª</b> no curso que você quer aqui.</p>
+      )}
+    </div>
+  );
+}
+
+/** As duas opções do Sisu lado a lado, com uma leitura rápida da estratégia. */
+function DuasOpcoes({ linhas, opcoes, temNotas, onAbrir }: { linhas: Linha[]; opcoes: string[]; temNotas: boolean; onAbrir: (c: CursoOficial) => void }) {
+  const achar = (k?: string) => (k ? linhas.find((l) => String(l.c.id) === k) ?? null : null);
+  const [o1, o2] = [achar(opcoes[0]), achar(opcoes[1])];
+  const dicas: { tom: "sucesso" | "alerta" | "info"; texto: string }[] = [];
+  if (o1 && o2 && temNotas && o1.margem != null && o2.margem != null) {
+    if (o1.margem >= 0 && o2.margem >= 0 && o1.corte != null && o2.corte != null && o1.corte < o2.corte)
+      dicas.push({ tom: "alerta", texto: `Você passaria nas duas, mas a 1ª opção tem corte menor. Como o Sisu te coloca na 1ª sempre que dá, a 2ª (${o2.c.ies}) nunca seria usada. Se a 2ª é a que você mais quer, troque a ordem.` });
+    else if (o1.margem < 0 && o2.margem < 0)
+      dicas.push({ tom: "alerta", texto: "Pelo corte do último Sisu, as duas opções estão acima da sua nota. Vale ter pelo menos uma com chance alta." });
+    else if (o1.margem < 0 && o2.margem >= 0)
+      dicas.push({ tom: "sucesso", texto: "Boa combinação: uma opção de sonho na 1ª e uma com chance na 2ª." });
+    else if (o1.margem >= 0)
+      dicas.push({ tom: "sucesso", texto: "Pelo corte do último Sisu, você passaria na 1ª opção." });
+  }
+  if (o1 && o2 && o1.c.pesos.join() !== o2.c.pesos.join())
+    dicas.push({ tom: "info", texto: "Os pesos das duas opções são diferentes: a sua nota ponderada muda de um curso para o outro." });
+
+  return (
+    <Card className="mb-4">
+      <CardHeader titulo="Suas 2 opções do Sisu" sub="No Sisu você escolhe até 2 cursos. Se a nota der para a 1ª, você fica nela; a 2ª só conta se não passar na 1ª." />
+      <div className="grid gap-3 md:grid-cols-2">
+        <CaixaOpcao l={o1} n={0} temNotas={temNotas} onAbrir={onAbrir} />
+        <CaixaOpcao l={o2} n={1} temNotas={temNotas} onAbrir={onAbrir} />
+      </div>
+      {dicas.length > 0 && <div className="mt-3 space-y-2">{dicas.map((d) => <Aviso key={d.texto} tom={d.tom}>{d.texto}</Aviso>)}</div>}
+    </Card>
+  );
+}
+
+function Favoritos({ linhas, anos, onAbrir, onFav, temNotas, opcoes }: { linhas: Linha[]; anos: number[]; onAbrir: (c: CursoOficial) => void; onFav: (id: number) => void; temNotas: boolean; opcoes: string[] }) {
   if (!linhas.length) {
     return <Vazio icone={<IconStar size={28} />} titulo="Sua lista está vazia" texto="Na aba Explorar, toque na estrela dos cursos que te interessam para comparar lado a lado aqui." />;
   }
@@ -499,6 +574,23 @@ function Favoritos({ linhas, anos, onAbrir, onFav, temNotas }: { linhas: Linha[]
                     <p className="font-semibold text-ink hover:underline"><span className="text-accent-text">{l.c.ies}</span> · {l.c.curso}</p>
                     <p className="text-[12px] text-ink-3">{l.c.cidade} – {l.c.uf} · {l.c.turno}</p>
                   </button>
+                  <span className="ml-auto flex shrink-0 gap-1">
+                    {([0, 1] as const).map((n) => {
+                      const marcado = opcoes[n] === String(l.c.id);
+                      return (
+                        <button
+                          key={n}
+                          type="button"
+                          onClick={() => definirOpcao(l.c.id, n)}
+                          aria-pressed={marcado}
+                          aria-label={`${marcado ? "Desmarcar" : "Marcar"} como ${n + 1}ª opção do Sisu`}
+                          className={cx("h-7 rounded-full px-2.5 text-[12px] font-semibold transition active:scale-95", marcado ? "bg-ink text-surface" : "border border-line-strong text-ink-2 hover:bg-surface-2")}
+                        >
+                          {n + 1}ª
+                        </button>
+                      );
+                    })}
+                  </span>
                 </div>
               </td>
               {ultimos.map((a) => <td key={a} data-label={`Corte ${a}`} className="px-2 py-2.5 text-right text-ink-2">{fmtNota(l.c.h[String(a)]?.[3])}</td>)}
@@ -512,7 +604,7 @@ function Favoritos({ linhas, anos, onAbrir, onFav, temNotas }: { linhas: Linha[]
           ))}
         </tbody>
       </table>
-      <p className="px-4 py-3 text-[12px] text-ink-3">No Sisu você escolhe até 2 opções. Uma boa estratégia é combinar uma opção de sonho com uma de chance alta.</p>
+      <p className="px-4 py-3 text-[12px] text-ink-3">Toque em 1ª ou 2ª para montar as suas 2 opções do Sisu. Uma boa estratégia é combinar uma opção de sonho com uma de chance alta.</p>
     </Card>
   );
 }

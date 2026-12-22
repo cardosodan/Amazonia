@@ -11,12 +11,14 @@ import { SincronizarAvisos } from "./SincronizarAvisos";
 import { BuscaRapida, abrirBusca } from "./BuscaRapida";
 import { VoltarAoTopo } from "./VoltarAoTopo";
 import { Toasts } from "./Toasts";
+import { Offline } from "./Offline";
+import { compartilharSite } from "@/lib/compartilhar";
 import { definirTema, useTema, type Tema } from "@/lib/tema";
 // guarda o convite de instalação do navegador desde a primeira página aberta
 import "@/lib/instalar";
 import {
   IconBell, IconBuilding, IconCalendar, IconChart, IconClipboard, IconCompass, IconGift, IconHome, IconList, IconMonitor, IconMoon, IconSearch,
-  IconSettings, IconSun, IconTarget, IconWallet, IconX,
+  IconSettings, IconShare, IconSun, IconTarget, IconWallet, IconX,
 } from "./icons";
 
 const NAV = [
@@ -171,6 +173,13 @@ function TopoMobile({ pathname }: { pathname: string }) {
               <span className="text-[13px] font-medium text-ink-2">Tema</span>
               <div className="ml-auto w-[13.5rem]"><SeletorTema escuro={false} /></div>
             </div>
+            <button
+              type="button"
+              onClick={() => { setAberto(false); compartilharSite(); }}
+              className="col-span-2 flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-line px-3 text-[14px] font-medium text-ink-2 transition active:scale-[0.97]"
+            >
+              <IconShare size={16} /> Mandar o site para um amigo
+            </button>
           </nav>
         </>
       )}
@@ -214,10 +223,18 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="space-y-3 px-1 pb-1 pt-4">
           <ProximaProva />
           <SeletorTema />
+          <button
+            type="button"
+            onClick={() => compartilharSite()}
+            className="flex h-9 w-full items-center gap-2 rounded-full px-3 text-[13px] font-medium text-frame-ink-2 transition hover:bg-white/[0.07] hover:text-frame-ink"
+          >
+            <IconShare size={15} /> Mandar para um amigo
+          </button>
           <p className="px-2 text-[11.5px] leading-snug text-frame-ink-2">Seus dados ficam salvos só neste navegador. Faça backup em Ajustes.</p>
         </div>
       </aside>
       <BuscaRapida nav={NAV} />
+      <Offline />
       <Toasts />
       <VoltarAoTopo />
 

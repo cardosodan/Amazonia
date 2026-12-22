@@ -14,6 +14,7 @@ import type { AppState, Status } from "@/lib/types";
 import { ProximosEventos } from "../ProximosEventos";
 import { PrimeirosPassos } from "../PrimeirosPassos";
 import { InstalarConvite } from "../InstalarApp";
+import { JaneiroDecisivo } from "../JaneiroDecisivo";
 import { avisar } from "../Toasts";
 
 function saudacao() {
@@ -67,6 +68,7 @@ export function Painel() {
 
       <PrimeirosPassos estado={estado} />
       <InstalarConvite estado={estado} />
+      <JaneiroDecisivo estado={estado} />
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.35fr_1fr]">
         <Card tom="verde" className="relative overflow-hidden">

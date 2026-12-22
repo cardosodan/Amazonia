@@ -189,6 +189,8 @@ export interface AppState {
   boasVindasOculta?: boolean;
   /** Você fechou o convite para instalar o site como app. */
   instalarOculto?: boolean;
+  /** 1ª e 2ª opção planejadas para o Sisu (ids dos cursos oficiais; "" = vazia). */
+  opcoesSisu?: string[];
 }
 
 /** Que tipo de compromisso gera aviso. */

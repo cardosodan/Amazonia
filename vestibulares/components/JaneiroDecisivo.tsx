@@ -1,0 +1,112 @@
+"use client";
+
+import Link from "next/link";
+import { EXAMES } from "@/data/exames";
+import { dataCurta, diasAte, hojeISO } from "@/lib/format";
+import type { AppState } from "@/lib/types";
+import { Contador, cx } from "./ui";
+
+/** Resultado do Enem 2026: previsão do Inep (ver dica do Enem em data/exames.ts). */
+const RESULTADO_ENEM = "2027-01-18";
+/** Depois disso o quadro some do Painel. */
+const ATE = "2027-02-05";
+
+interface Passo {
+  titulo: string;
+  ini: string;
+  fim?: string;
+  nota: string;
+  confirmada: boolean;
+  href: string;
+}
+
+function janela(id: string, ciclo: string) {
+  return EXAMES.find((e) => e.id === id)?.janelas?.find((j) => j.ciclo === ciclo);
+}
+
+function passos(): Passo[] {
+  const usp = janela("enem-usp", "Ingresso 2027");
+  const sisu = janela("sisu", "Sisu 2027");
+  const prouni = janela("prouni", "ProUni 2027/1");
+  const out: Passo[] = [];
+  if (usp) out.push({ titulo: "Enem-USP: inscrição fecha", ini: usp.fim, nota: "Usa a nota do Enem 2026", confirmada: usp.confirmada, href: "/inscricoes/?f=usp" });
+  out.push({ titulo: "Resultado do Enem 2026", ini: RESULTADO_ENEM, nota: "Previsão do Inep", confirmada: true, href: "/chances/" });
+  if (sisu) out.push({ titulo: "Inscrições do Sisu 2027", ini: sisu.ini!, fim: sisu.fim, nota: "Até 2 opções de curso", confirmada: sisu.confirmada, href: "/sisu/" });
+  if (prouni) out.push({ titulo: "Inscrições do ProUni 2027/1", ini: prouni.ini!, fim: prouni.fim, nota: "Bolsas nas particulares", confirmada: prouni.confirmada, href: "/prouni/" });
+  if (sisu) out.push({ titulo: "Resultado do Sisu 2027", ini: "2027-01-29", nota: "Chamada regular", confirmada: sisu.confirmada, href: "/sisu/" });
+  return out.sort((a, b) => a.ini.localeCompare(b.ini));
+}
+
+/**
+ * As semanas que decidem o ingresso em 2027: resultado do Enem 2026, Sisu e
+ * ProUni. Só aparece até o começo de fevereiro de 2027.
+ */
+export function JaneiroDecisivo({ estado }: { estado: AppState }) {
+  const hoje = hojeISO();
+  if (hoje > ATE) return null;
+  const lista = passos();
+  const diasResultado = diasAte(RESULTADO_ENEM);
+  const proximo = lista.find((p) => (p.fim ?? p.ini) >= hoje);
+  const estimativa = estado.sisu.fonte !== "manual";
+
+  return (
+    <section className="mt-4 overflow-hidden rounded-[24px] bg-inv text-inv-ink" aria-labelledby="janeiro-titulo">
+      <div className="grid gap-6 p-5 md:p-6 lg:grid-cols-[minmax(0,15rem)_1fr]">
+        <div className="flex flex-col">
+          <p className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-inv-ink-2">Janeiro decisivo</p>
+          <h2 id="janeiro-titulo" className="font-display mt-2 text-[22px] font-bold leading-tight tracking-[-0.02em]">
+            {diasResultado > 0 ? "Resultado do Enem 2026 em" : diasResultado === 0 ? "O resultado do Enem sai hoje" : "O resultado do Enem 2026 saiu"}
+          </h2>
+          {diasResultado > 0 && (
+            <p className="font-display tnum mt-1 text-[64px] font-extrabold leading-none tracking-[-0.05em] text-accent">
+              <Contador valor={diasResultado} />
+              <span className="ml-1.5 text-[18px] font-bold tracking-tight text-inv-ink">dia{diasResultado > 1 ? "s" : ""}</span>
+            </p>
+          )}
+          <p className="mt-3 text-[13px] leading-relaxed text-inv-ink-2">
+            {diasResultado > 0
+              ? estimativa
+                ? "Hoje o site usa uma estimativa das suas notas. Quando sair o resultado, troque pela nota oficial em Onde eu passo."
+                : "Quando sair, confira se as notas em Onde eu passo batem com o boletim oficial."
+              : "Coloque a nota oficial em Onde eu passo e escolha as 2 opções do Sisu com calma."}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href="/chances/" className="inline-flex h-9 items-center rounded-full bg-accent px-3.5 text-[13px] font-semibold text-accent-ink transition active:scale-[0.97]">Onde eu passo</Link>
+            <Link href="/sisu/" className="inline-flex h-9 items-center rounded-full border border-white/15 px-3.5 text-[13px] font-medium transition hover:bg-white/[0.07] active:scale-[0.97]">Simular no Sisu</Link>
+          </div>
+        </div>
+
+        <ol className="cascata grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          {lista.map((p) => {
+            const passou = (p.fim ?? p.ini) < hoje;
+            const agora = p.ini <= hoje && (p.fim ?? p.ini) >= hoje;
+            const eProximo = p === proximo;
+            const d = diasAte(p.ini);
+            return (
+              <li key={p.titulo}>
+                <Link
+                  href={p.href}
+                  className={cx(
+                    "flex h-full flex-col rounded-2xl border p-3.5 transition hover:bg-white/[0.06]",
+                    eProximo ? "border-accent/60 bg-white/[0.05]" : "border-white/10",
+                    passou && "opacity-50",
+                  )}
+                >
+                  <span className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-inv-ink-2">
+                    {agora && <span className="pulso h-2 w-2 rounded-full bg-accent" aria-hidden />}
+                    {dataCurta(p.ini)}{p.fim && p.fim !== p.ini ? ` – ${dataCurta(p.fim)}` : ""}
+                  </span>
+                  <span className="mt-1 text-[14.5px] font-semibold leading-snug">{p.titulo}</span>
+                  <span className="mt-auto pt-2 text-[12px] text-inv-ink-2">
+                    {passou ? "Já passou" : agora ? "Acontecendo agora" : `Em ${d} dia${d > 1 ? "s" : ""}`}
+                    {" · "}{p.nota}{!p.confirmada && " (estimada)"}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+  );
+}
