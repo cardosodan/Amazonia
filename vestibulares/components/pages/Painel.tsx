@@ -18,6 +18,7 @@ import { ProximosEventos } from "../ProximosEventos";
 import { PrimeirosPassos } from "../PrimeirosPassos";
 import { InstalarConvite } from "../InstalarApp";
 import { BotaoInscrito } from "../BotaoInscrito";
+import { CartaoInscricao, VIZINHO } from "../CartaoInscricao";
 import { JaneiroDecisivo } from "../JaneiroDecisivo";
 import { avisar } from "../Toasts";
 
@@ -29,7 +30,7 @@ function saudacao() {
   return h < 5 ? "Boa noite" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
 }
 import { IconAlert, IconChart, IconPlus, IconTarget, IconTrash } from "../icons";
-import { Aviso, Badge, Button, Card, CardHeader, Carregando, Checkbox, Contador, Input, PageHeader, Stat } from "../ui";
+import { Aviso, Badge, Button, Card, CardHeader, Carregando, Checkbox, Contador, Input, PageHeader, Stat, cx } from "../ui";
 
 export function Painel() {
   const estado = useEstado();
@@ -269,6 +270,7 @@ export function Painel() {
 /** Inscrições em aberto que faltam fazer, pelo prazo, e as que abrem nos próximos 60 dias. */
 function InscricoesAbertas({ estado }: { estado: AppState }) {
   const [tudo, setTudo] = useState(false);
+  const [aberto, setAberto] = useState<string | null>(null);
   const hoje = hojeISO();
   const itens = [...EXAMES, ...estado.examesCustom]
     .filter((e) => estado.acompanhamentos[e.id] || !(SO_ACOMPANHADOS.includes(e.id) || SEM_ENEM_2026.has(e.id)))
@@ -298,26 +300,34 @@ function InscricoesAbertas({ estado }: { estado: AppState }) {
         acao={<Link href="/inscricoes" className="text-[13px] font-medium text-accent-text hover:underline">Ver todas</Link>}
       />
       {fila.length === 0 && <p className="text-[14px] text-ink-2">Você já fez todas as que estão abertas.</p>}
-      <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid items-start gap-2 md:grid-cols-2 xl:grid-cols-3">
         {fila.slice(0, tudo ? undefined : LIMITE).map(({ e, j, aberta, nome }) => {
           const resta = diasAte(j.fim);
           const abreEm = diasAte(j.ini ?? j.fim);
           return (
-            <li key={`${e.id}-${j.ciclo}`} className="flex flex-col rounded-2xl border border-line bg-surface-2/60 p-3.5">
-              <Link href={`/inscricoes/?f=${alvo(e.id)}`} className="block flex-1 hover:underline">
-                <span className="font-display block text-[15.5px] font-bold leading-snug">{nome}</span>
-                <span className="tnum mt-0.5 block text-[12.5px] text-ink-3">{aberta ? `Fecha em ${dataCurta(j.fim)}` : `${dataCurta(j.ini ?? j.fim)} – ${dataCurta(j.fim)}`}{j.obs ? ` · ${j.obs}` : ""}</span>
-              </Link>
-              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                <span className="flex flex-wrap gap-1.5">
-                  <Badge tom={!aberta ? "info" : resta <= 5 ? "perigo" : "sucesso"}>
-                    {!aberta ? (abreEm === 1 ? "Abre amanhã" : `Abre em ${abreEm} dias`) : resta === 0 ? "Fecha hoje" : resta === 1 ? "Fecha amanhã" : `Faltam ${resta} dias`}
-                  </Badge>
-                  {!j.confirmada && <Badge tom="alerta">estimada</Badge>}
-                </span>
-                {aberta && <BotaoInscrito exameId={e.id} ciclo={j.ciclo} nome={e.nome} curto />}
-              </div>
-            </li>
+            <CartaoInscricao
+              key={`${e.id}-${j.ciclo}`}
+              exameId={e.id}
+              ciclo={j.ciclo}
+              nome={e.nome}
+              aberto={aberto === `${e.id}-${j.ciclo}`}
+              onAlternar={(a) => setAberto(a ? `${e.id}-${j.ciclo}` : null)}
+              className={cx("border-line bg-surface-2/60", aberto && VIZINHO)}
+              rodape={(
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <span className="flex flex-wrap gap-1.5">
+                    <Badge tom={!aberta ? "info" : resta <= 5 ? "perigo" : "sucesso"}>
+                      {!aberta ? (abreEm === 1 ? "Abre amanhã" : `Abre em ${abreEm} dias`) : resta === 0 ? "Fecha hoje" : resta === 1 ? "Fecha amanhã" : `Faltam ${resta} dias`}
+                    </Badge>
+                    {!j.confirmada && <Badge tom="alerta">estimada</Badge>}
+                  </span>
+                  {aberta && <BotaoInscrito exameId={e.id} ciclo={j.ciclo} nome={e.nome} curto />}
+                </div>
+              )}
+            >
+              <span className="font-display block text-[15.5px] font-bold leading-snug">{nome}</span>
+              <span className="tnum mt-0.5 block text-[12.5px] text-ink-3">{aberta ? `Fecha em ${dataCurta(j.fim)}` : `${dataCurta(j.ini ?? j.fim)} – ${dataCurta(j.fim)}`}{j.obs ? ` · ${j.obs}` : ""}</span>
+            </CartaoInscricao>
           );
         })}
       </ul>

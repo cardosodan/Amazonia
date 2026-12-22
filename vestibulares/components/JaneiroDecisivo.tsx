@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { EXAMES } from "@/data/exames";
 import { dataCurta, diasAte, hojeISO } from "@/lib/format";
 import { RESULTADO_ENEM } from "@/lib/janeiro";
 import type { AppState } from "@/lib/types";
 import { inscricaoFeita } from "@/lib/feitas";
 import { BotaoInscrito } from "./BotaoInscrito";
+import { CartaoInscricao, VIZINHO } from "./CartaoInscricao";
 import { Contador, cx } from "./ui";
 
 /** Depois disso o quadro some do Painel. */
@@ -18,8 +20,9 @@ interface Passo {
   fim?: string;
   nota: string;
   confirmada: boolean;
-  href: string;
-  /** Inscrição que dá para marcar como feita. */
+  /** Para onde vai o cartão que não é de inscrição. */
+  href?: string;
+  /** Inscrição: o cartão se expande ali mesmo. */
   inscricao?: { exameId: string; ciclo: string };
 }
 
@@ -32,7 +35,7 @@ function passos(): Passo[] {
   const sisu = janela("sisu", "Sisu 2027");
   const prouni = janela("prouni", "ProUni 2027/1");
   const out: Passo[] = [];
-  if (usp) out.push({ titulo: "Enem-USP: inscrição fecha", ini: usp.fim, nota: "Usa a nota do Enem 2026", confirmada: usp.confirmada, href: "/inscricoes/?f=usp", inscricao: { exameId: "enem-usp", ciclo: "Ingresso 2027" } });
+  if (usp) out.push({ titulo: "Enem-USP: inscrição fecha", ini: usp.fim, nota: "Usa a nota do Enem 2026", confirmada: usp.confirmada, inscricao: { exameId: "enem-usp", ciclo: "Ingresso 2027" } });
   for (const [exame, titulo, nota] of [
     ["unifap-enem", "Unifap: inscrição fecha", "Grátis, pela nota do Enem"],
     ["impa-tech", "IMPA Tech: inscrição fecha", "Grátis, até as 11h de Manaus"],
@@ -41,11 +44,11 @@ function passos(): Passo[] {
     ["pss-enem-ufpr", "UFPR (PSS Enem): inscrição fecha", "Grátis, não gasta o Sisu"],
   ]) {
     const j = janela(exame, "Ingresso 2027");
-    if (j && j.fim >= hojeISO()) out.push({ titulo, ini: j.fim, nota, confirmada: j.confirmada, href: "/chances/?aba=fora", inscricao: { exameId: exame, ciclo: "Ingresso 2027" } });
+    if (j && j.fim >= hojeISO()) out.push({ titulo, ini: j.fim, nota, confirmada: j.confirmada, inscricao: { exameId: exame, ciclo: "Ingresso 2027" } });
   }
   out.push({ titulo: "Resultado do Enem 2026", ini: RESULTADO_ENEM, nota: "Previsão do Inep", confirmada: true, href: "/chances/" });
-  if (sisu) out.push({ titulo: "Inscrições do Sisu 2027", ini: sisu.ini!, fim: sisu.fim, nota: "Até 2 opções de curso", confirmada: sisu.confirmada, href: "/sisu/" });
-  if (prouni) out.push({ titulo: "Inscrições do ProUni 2027/1", ini: prouni.ini!, fim: prouni.fim, nota: "Bolsas nas particulares", confirmada: prouni.confirmada, href: "/prouni/" });
+  if (sisu) out.push({ titulo: "Inscrições do Sisu 2027", ini: sisu.ini!, fim: sisu.fim, nota: "Até 2 opções de curso", confirmada: sisu.confirmada, inscricao: { exameId: "sisu", ciclo: "Sisu 2027" } });
+  if (prouni) out.push({ titulo: "Inscrições do ProUni 2027/1", ini: prouni.ini!, fim: prouni.fim, nota: "Bolsas nas particulares", confirmada: prouni.confirmada, inscricao: { exameId: "prouni", ciclo: "ProUni 2027/1" } });
   if (sisu) out.push({ titulo: "Resultado do Sisu 2027", ini: "2027-01-29", nota: "Chamada regular", confirmada: sisu.confirmada, href: "/sisu/" });
   return out.sort((a, b) => a.ini.localeCompare(b.ini));
 }
@@ -55,6 +58,7 @@ function passos(): Passo[] {
  * ProUni. Só aparece até o começo de fevereiro de 2027.
  */
 export function JaneiroDecisivo({ estado }: { estado: AppState }) {
+  const [aberto, setAberto] = useState<string | null>(null);
   const hoje = hojeISO();
   if (hoje > ATE || estado.avisos.janeiro === false) return null;
   const lista = passos();
@@ -90,33 +94,46 @@ export function JaneiroDecisivo({ estado }: { estado: AppState }) {
           </div>
         </div>
 
-        <ol className="cascata grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        <ol className="cascata grid items-start gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {lista.map((p) => {
             const passou = (p.fim ?? p.ini) < hoje;
             const agora = p.ini <= hoje && (p.fim ?? p.ini) >= hoje;
             const eProximo = p === proximo;
             const d = diasAte(p.ini);
+            const classe = cx(eProximo ? "border-accent/60 bg-white/[0.05]" : "border-white/10", passou && "opacity-50", aberto && VIZINHO);
+            const resumo = (
+              <>
+                <span className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-inv-ink-2">
+                  {agora && <span className="pulso h-2 w-2 rounded-full bg-accent" aria-hidden />}
+                  {dataCurta(p.ini)}{p.fim && p.fim !== p.ini ? ` – ${dataCurta(p.fim)}` : ""}
+                </span>
+                <span className="mt-1 text-[14.5px] font-semibold leading-snug">{p.titulo}</span>
+                <span className="mt-auto pt-2 text-[12px] text-inv-ink-2">
+                  {passou ? "Já passou" : agora ? "Acontecendo agora" : `Em ${d} dia${d > 1 ? "s" : ""}`}
+                  {" · "}{p.nota}{!p.confirmada && " (estimada)"}
+                </span>
+              </>
+            );
+            if (p.inscricao) {
+              const nome = p.titulo.split(":")[0];
+              return (
+                <CartaoInscricao
+                  key={p.titulo}
+                  {...p.inscricao}
+                  nome={nome}
+                  escuro
+                  aberto={aberto === p.titulo}
+                  onAlternar={(a) => setAberto(a ? p.titulo : null)}
+                  className={classe}
+                  rodape={!passou && !p.fim && <BotaoInscrito {...p.inscricao} nome={nome} curto escuro className="mt-3 self-start" />}
+                >
+                  {resumo}
+                </CartaoInscricao>
+              );
+            }
             return (
-              <li
-                key={p.titulo}
-                className={cx(
-                    "flex h-full flex-col rounded-2xl border p-3.5 transition",
-                    eProximo ? "border-accent/60 bg-white/[0.05]" : "border-white/10",
-                    passou && "opacity-50",
-                )}
-              >
-                <Link href={p.href} className="flex flex-1 flex-col hover:underline focus-visible:outline-2 focus-visible:outline-accent">
-                  <span className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-inv-ink-2">
-                    {agora && <span className="pulso h-2 w-2 rounded-full bg-accent" aria-hidden />}
-                    {dataCurta(p.ini)}{p.fim && p.fim !== p.ini ? ` – ${dataCurta(p.fim)}` : ""}
-                  </span>
-                  <span className="mt-1 text-[14.5px] font-semibold leading-snug">{p.titulo}</span>
-                  <span className="mt-auto pt-2 text-[12px] text-inv-ink-2">
-                    {passou ? "Já passou" : agora ? "Acontecendo agora" : `Em ${d} dia${d > 1 ? "s" : ""}`}
-                    {" · "}{p.nota}{!p.confirmada && " (estimada)"}
-                  </span>
-                </Link>
-                {p.inscricao && !passou && <BotaoInscrito {...p.inscricao} nome={p.titulo.split(":")[0]} curto escuro className="mt-3 self-start" />}
+              <li key={p.titulo} className={cx("flex h-full flex-col rounded-2xl border p-3.5 transition", classe)}>
+                <Link href={p.href ?? "/"} className="flex flex-1 flex-col hover:underline focus-visible:outline-2 focus-visible:outline-accent">{resumo}</Link>
               </li>
             );
           })}

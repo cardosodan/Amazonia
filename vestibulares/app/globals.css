@@ -249,6 +249,15 @@ body {
   transform: translateY(0) scale(0.985);
 }
 
+/* Cartão de inscrição que se expande no lugar */
+.expande {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: expande 320ms var(--ease-saida) both;
+}
+.expande > * { min-height: 0; overflow: clip; overflow-clip-margin: 8px; }
+@keyframes expande { from { grid-template-rows: 0.45fr; opacity: 0; } }
+
 /* Barras de progresso crescem ao aparecer */
 .cresce {
   transform-origin: left center;
@@ -282,7 +291,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .entra-pagina > *, .cascata > *, .cresce, .gaveta, .gaveta-fundo, .menu-entrada { animation: none !important; }
+  .entra-pagina > *, .cascata > *, .cresce, .expande, .gaveta, .gaveta-fundo, .menu-entrada { animation: none !important; }
   .pulso::after { animation: none; }
   .levanta, .levanta:hover { transition: none; transform: none; }
 }
