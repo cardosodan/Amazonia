@@ -8,6 +8,7 @@ import { baixarArquivo, gerarICSAvisos } from "@/lib/ics";
 import { ativarPush, desativarPush, noIphone, suportePush, testarPush } from "@/lib/push";
 import { dataCurta, diasAte } from "@/lib/format";
 import type { TipoAviso } from "@/lib/types";
+import { ItemExpansivel } from "../ItemExpansivel";
 import { IconBell, IconCheck, IconDownload, IconMail, IconPhone } from "../icons";
 import { Aviso, Badge, Button, Card, CardHeader, Carregando, Chip, PageHeader, Stat, Vazio, cx } from "../ui";
 
@@ -212,13 +213,15 @@ export function Avisos() {
         ) : (
           <ul className="divide-y divide-line">
             {(verAvisos ? lista : lista.slice(0, 8)).map((l) => (
-              <li key={l.id} className="flex gap-3 py-2.5">
+              <ItemExpansivel key={l.id} alvo={ativos.find((c) => l.id.startsWith(`${c.id}:`))?.alvo} href={l.url} nome={l.titulo} destaque={l.titulo} titulo={l.titulo} className="flex gap-3 py-2.5" classeBotao="block text-[14px] font-medium">
+                {(clicavel) => <>
                 <p className="tnum w-14 shrink-0 pt-0.5 text-[12.5px] font-semibold text-ink-3">{dataCurta(l.quando)}</p>
                 <div className="min-w-0 flex-1">
-                  <Link href={l.url} className="block text-[14px] font-medium hover:underline">{l.titulo}</Link>
+                  {clicavel}
                   <p className="text-[12.5px] text-ink-3">{l.corpo}</p>
                 </div>
-              </li>
+                </>}
+              </ItemExpansivel>
             ))}
           </ul>
         )}
@@ -240,13 +243,14 @@ export function Avisos() {
               const off = !cfg.tipos.includes(c.tipo);
               const n = diasAte(c.data);
               return (
-                <li key={c.id} className={cx("flex items-center gap-3 py-2.5", off && "opacity-50")}>
+                <ItemExpansivel key={c.id} alvo={c.alvo} href={c.url} nome={c.titulo} destaque={<>{c.titulo} · {dataCurta(c.data)}</>} titulo={c.titulo} className={cx("flex items-center gap-3 py-2.5", off && "opacity-50")} classeBotao="line-clamp-2 text-[14px] font-medium">
+                  {(clicavel) => <>
                   <div className={cx("tnum w-14 shrink-0 rounded-xl py-1 text-center", n <= 7 ? "bg-danger-soft text-danger" : n <= 30 ? "bg-warn-soft text-warn" : "bg-surface-2 text-ink-2")}>
                     <p className="text-[15px] font-bold leading-tight">{dataCurta(c.data).split(" ")[0]}</p>
                     <p className="text-[11px] uppercase leading-tight">{dataCurta(c.data).split(" ")[1]}</p>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <Link href={c.url} className="block truncate text-[14px] font-medium hover:underline">{c.titulo}</Link>
+                    {clicavel}
                     <p className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-ink-3">
                       {quandoTexto(c.data)}
                       {!c.confirmada && <Badge tom="alerta">estimada</Badge>}
@@ -254,7 +258,8 @@ export function Avisos() {
                     </p>
                   </div>
                   <Button tamanho="sm" variante="fantasma" onClick={() => silenciar(c.id, true)} aria-label={`Silenciar ${c.titulo}`}>Silenciar</Button>
-                </li>
+                  </>}
+                </ItemExpansivel>
               );
             })}
           </ul>

@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useEstado } from "@/lib/store";
 import { mediaEnem, notasDoSisu } from "@/lib/dominio";
 import { dinheiro, numero } from "@/lib/format";
 import { INSTITUICOES } from "@/data/instituicoes";
 import { IconAlert, IconCheck, IconExternal, IconInfo, IconX } from "../icons";
+import { NotasCard } from "../NotasCard";
 import { DadosProuni } from "../DadosProuni";
 import { Aviso, Badge, Card, CardHeader, Carregando, LinkButton, PageHeader } from "../ui";
 
@@ -22,6 +24,7 @@ function Linha({ ok, children }: { ok: boolean | null; children: React.ReactNode
 
 export function Prouni() {
   const estado = useEstado();
+  const [trocar, setTrocar] = useState(false);
   if (!estado) return <Carregando />;
   const p = estado.perfil;
   const notas = notasDoSisu(estado);
@@ -58,9 +61,10 @@ export function Prouni() {
             <div><p className="text-[12px] text-ink-3">Média Enem</p><p className="tnum font-semibold">{media != null ? numero(media, 1) : "—"}</p></div>
           </div>
           <p className="mt-2 text-[12px] text-ink-3">
-            A média vem das notas da página <Link href="/sisu" className="text-accent-text underline">Sisu</Link> (digitadas ou do simulado escolhido).
+            A média vem das suas notas do Enem. <button type="button" aria-expanded={trocar} onClick={() => setTrocar(!trocar)} className="font-medium text-accent-text underline">{trocar ? "Fechar" : "Trocar a nota"}</button>
           </p>
         </Card>
+        {trocar && <div className="lg:order-last lg:col-span-2"><NotasCard estado={estado} notas={notas} /></div>}
 
         <Card>
           <CardHeader titulo="Resultado da simulação" />

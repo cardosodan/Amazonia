@@ -52,6 +52,8 @@ export interface Exame {
   taxa?: number;
   moeda?: "BRL" | "USD" | "EUR";
   taxaObs?: string;
+  /** O que conferir antes de pagar a taxa, com a regra de devolução do edital. */
+  antesDePagar?: string[];
   /** Cortes de quem não publica nota de corte, na média simples do Enem: reais de outro programa, mínimos do edital e chutes identificados. */
   estimativa?: {
     linhas: { curso: string; oque: string; de: number; ate?: number; chute?: boolean }[];

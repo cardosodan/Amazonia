@@ -1,3 +1,4 @@
+import { alvoDoEvento, type Alvo } from "./alvo";
 import type { AppState, TipoAviso, TipoEvento } from "./types";
 import { eventosComJaneiro, exameDe } from "./dominio";
 import { inscricaoFeita } from "./feitas";
@@ -16,6 +17,8 @@ export interface Compromisso {
   confirmada: boolean;
   /** Caminho dentro do site para abrir ao tocar no aviso. */
   url: string;
+  /** O que abrir no lugar, sem trocar de página. */
+  alvo?: Alvo;
   /** Vestibular de origem, quando houver. */
   exameId?: string;
   /** Só nos resultados: de quem é e o que sai ("Enem-USP 2027", "1ª chamada"). */
@@ -134,6 +137,7 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
         confirmada: ev.confirmada,
         url: ev.url ?? `/vestibulares/?id=${encodeURIComponent(ev.exameId)}`,
         exameId: ev.url ? undefined : ev.exameId,
+        alvo: alvoDoEvento(estado, ev.exameId),
         marco: ehInscricao
           ? {
               papel: ev.tipo === "inscricao-inicio" ? "abre" : "fecha",
@@ -163,8 +167,8 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
       const primeiro = ex!.nome.split(/[\s(]/)[0].toLowerCase();
       const quem = j.ciclo.toLowerCase().includes(primeiro) ? j.ciclo : `${ex!.nome} (${j.ciclo})`;
       const marco = { quem, oque: "a inscrição", inscricao: true, feito: inscricaoFeita(estado, a.exameId, j.ciclo), alvo: { exameId: a.exameId, ciclo: j.ciclo } };
-      if (j.ini) add({ ...base, id: `jan:${a.exameId}:${j.ciclo}:ini`, tipo: "inscricao-inicio", data: j.ini, titulo: `${quem}: inscrições abrem`, marco: { ...marco, papel: "abre", par: j.fim } }, `${a.exameId}|inscricao-inicio|${j.ini}`);
-      add({ ...base, id: `jan:${a.exameId}:${j.ciclo}:fim`, tipo: "inscricao-fim", data: j.fim, titulo: `${quem}: último dia de inscrição`, marco: { ...marco, papel: "fecha", par: j.ini } }, `${a.exameId}|inscricao-fim|${j.fim}`);
+      if (j.ini) add({ ...base, id: `jan:${a.exameId}:${j.ciclo}:ini`, alvo: { exameId: a.exameId, ciclo: j.ciclo }, tipo: "inscricao-inicio", data: j.ini, titulo: `${quem}: inscrições abrem`, marco: { ...marco, papel: "abre", par: j.fim } }, `${a.exameId}|inscricao-inicio|${j.ini}`);
+      add({ ...base, id: `jan:${a.exameId}:${j.ciclo}:fim`, alvo: { exameId: a.exameId, ciclo: j.ciclo }, tipo: "inscricao-fim", data: j.fim, titulo: `${quem}: último dia de inscrição`, marco: { ...marco, papel: "fecha", par: j.ini } }, `${a.exameId}|inscricao-fim|${j.fim}`);
     }
   }
 

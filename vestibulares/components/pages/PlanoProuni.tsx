@@ -50,7 +50,7 @@ export function PlanoProuni() {
         titulo="Plano ProUni"
         sub={`Escolha antes os 2 cursos que você vai pôr no ProUni. Os cortes são da ampla concorrência de ${EDICAO_PROUNI}; quando é de outro ano, está escrito.`}
       />
-      {media != null ? <NotaDoPlano notas={notas} /> : <div className="mb-4"><NotasCard estado={estado} notas={notas} /></div>}
+      {media != null ? <NotaDoPlano estado={estado} notas={notas} /> : <div className="mb-4"><NotasCard estado={estado} notas={notas} /></div>}
 
       <Card className="mb-4">
         <CardHeader titulo="Você pode concorrer?" sub="A renda decide o tamanho da bolsa. Esses dados ficam só no seu aparelho." />

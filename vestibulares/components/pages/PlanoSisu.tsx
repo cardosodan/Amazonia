@@ -9,6 +9,7 @@ import { RESULTADO_ENEM } from "@/lib/janeiro";
 import { itemSisu } from "@/lib/plano";
 import { type BaseSisu, carregarBase, notasCompletas } from "@/lib/sisu";
 import { atualizar, useEstado } from "@/lib/store";
+import { CursoNoPlano } from "../CursoNoPlano";
 import { DuasOpcoes } from "../DuasOpcoes";
 import { IconAlert } from "../icons";
 import { Matricula } from "../Matricula";
@@ -40,7 +41,7 @@ export function PlanoSisu() {
         titulo="Plano Sisu"
         sub="Deixe a 1ª e a 2ª opção escolhidas antes de a inscrição abrir. A nota já é calculada com os pesos de cada curso."
       />
-      {notasCompletas(notas) ? <NotaDoPlano notas={notas} /> : <div className="mb-4"><NotasCard estado={estado} notas={notas} /></div>}
+      {notasCompletas(notas) ? <NotaDoPlano estado={estado} notas={notas} /> : <div className="mb-4"><NotasCard estado={estado} notas={notas} /></div>}
       {erro && <Aviso tom="perigo" icone={<IconAlert size={16} />}>Não consegui carregar a base do Sisu ({erro}). Recarregue a página.</Aviso>}
       {!base && !erro && <div className="skeleton h-96" />}
       {base && (
@@ -52,7 +53,7 @@ export function PlanoSisu() {
             opcoes={opcoes}
             favoritos={estado.sisu.favoritos}
             onFav={(id) => atualizar((s) => { s.sisu.favoritos = s.sisu.favoritos.includes(id) ? s.sisu.favoritos.filter((x) => x !== id) : [...s.sisu.favoritos, id]; })}
-            href={(i) => `/sisu/?q=${encodeURIComponent(`${i.sigla} ${i.curso}`)}`}
+            detalhe={(i) => <CursoNoPlano c={base.cursos.find((c) => String(c.id) === i.id)} notas={notas} />}
           />
         </>
       )}

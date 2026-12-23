@@ -14,6 +14,7 @@ import type { NotasEnem } from "@/lib/types";
 import { normalizar, numero } from "@/lib/format";
 import { IconExternal, IconSearch, IconStar } from "../icons";
 import { Badge, Button, Card, Carregando, Chip, Input, LinkButton, PageHeader, Segmented, Vazio, cx } from "../ui";
+import { DetalheExame } from "../DetalheExame";
 import { TagRuf } from "../TagRuf";
 
 type Resumo = { n: number; min: number | null; max: number | null; top: { curso: string; corte: number; cidade: string }[] };
@@ -63,6 +64,8 @@ export function Faculdades() {
   /** No celular os cartões vêm resumidos; estes estão abertos. */
   const [abertas, setAbertas] = useState<string[]>([]);
   const [pagina, setPagina] = useState({ filtro: "", n: PAGINA });
+  /** Faculdade com as datas da inscrição abertas no cartão. */
+  const [inscricaoDe, setInscricaoDe] = useState<string | null>(null);
 
   useEffect(() => { carregarBase().then(setBase).catch(() => setBase(null)); }, []);
 
@@ -236,11 +239,15 @@ export function Faculdades() {
                     {emComp ? "Comparando" : "Comparar"}
                   </Button>
                   {i.exames?.filter((e) => EXAMES_POR_ID[e]).slice(0, 1).map((e) => (
-                    <Link key={e} href={`/vestibulares/?id=${e}`} className="inline-flex h-8 items-center rounded-xl px-2.5 text-[13px] font-medium text-accent-text hover:bg-accent-soft">
-                      {estado.acompanhamentos[e] ? "Ver vestibular" : "Acompanhar"} →
-                    </Link>
+                    <button key={e} id={`inscricao-${i.id}`} type="button" aria-expanded={inscricaoDe === i.id} onClick={() => setInscricaoDe(inscricaoDe === i.id ? null : i.id)} className="inline-flex h-8 items-center rounded-xl px-2.5 text-[13px] font-medium text-accent-text hover:bg-accent-soft">
+                      {inscricaoDe === i.id ? "Fechar inscrição" : "Datas e inscrição"}
+                    </button>
                   ))}
                 </div>
+                {inscricaoDe === i.id && (() => {
+                  const e = i.exames!.find((x) => EXAMES_POR_ID[x])!;
+                  return <div className="mt-3 rounded-2xl border border-accent/60 p-4"><DetalheExame estado={estado} exameId={e} nome={i.sigla} onFechar={() => { document.getElementById(`inscricao-${i.id}`)?.focus({ preventScroll: true }); setInscricaoDe(null); }} /></div>;
+                })()}
               </Card>
             );
           })}

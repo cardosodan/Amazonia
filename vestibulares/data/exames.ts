@@ -270,6 +270,11 @@ const EXAMES_TODOS: Exame[] = [
     cursos: ["Engenharia de Produção", "Engenharia de Computação", "Engenharia de Software"],
     taxa: 150,
     taxaObs: "Edital 2027.1: R$ 150 em BH, Brasília e Rio, e R$ 200 em São Paulo.",
+    antesDePagar: [
+      "Veja se a sua média alcança a bolsa por mérito: ela começa em 651, e a de 100% só vem com 800 ou mais.",
+      "Pergunte ao Ibmec se a taxa é devolvida. Não encontramos essa regra.",
+      "Quer a bolsa do ProUni? A inscrição nele é grátis e não passa por aqui.",
+    ],
     periodo: [{ etapa: "Vestibular agendado", quando: "o ano todo (para o 1º sem.: set – jan)" }],
     dicas: [
       "Edição 2027.1 pela nota do Enem: média mínima de 580 em um dos três últimos Enems, mais uma dinâmica em grupo obrigatória. Inscrição até 31/03/2027.",
@@ -294,6 +299,10 @@ const EXAMES_TODOS: Exame[] = [
     ingresso: ["Vestibular próprio", "Enem", "ProUni"],
     cursos: ["Inteligência Artificial Aplicada (tecnólogo)", "Administração"],
     taxa: 190,
+    antesDePagar: [
+      "A taxa não é devolvida, segundo o edital.",
+      "Quer a bolsa do ProUni? A inscrição nele é grátis e não passa por aqui.",
+    ],
     periodo: [
       { etapa: "Inscrições", quando: "setembro – fim de novembro" },
       { etapa: "Prova", quando: "fim de novembro, presencial ou online (em 2026: 29/11)" },
@@ -504,6 +513,11 @@ const EXAMES_TODOS: Exame[] = [
     },
     taxa: 150,
     taxaObs: "Pela nota do Enem, R$ 150, ou R$ 100 para renda de até 1,5 salário mínimo por pessoa. O vestibular custa R$ 300.",
+    antesDePagar: [
+      "Quer só a bolsa? Entre em bolsas.espm.br e veja se ela aparece para você. Se disser que não há bolsa disponível, pergunte a bolsasebeneficios@espm.br antes de pagar. Pagar a taxa não te inscreve na bolsa.",
+      "É 1 bolsa de 100% por curso, para a maior média entre quem comprovar a renda.",
+      "A taxa pode ser devolvida: peça o cancelamento a processoseletivo@espm.br até 18/01. Depois disso, não.",
+    ],
     periodo: [{ etapa: "Prova", quando: "fim de novembro (em 2026: 29/11)" }],
     dicas: [
       "Bolsa de 100% pelo Enem: 1 vaga por curso, para a melhor média simples entre os inscritos na bolsa. Exige renda de até R$ 2.431,50 por pessoa.",
@@ -671,6 +685,10 @@ const EXAMES_TODOS: Exame[] = [
     cursos: ["Engenharias e Computação (confira as vagas por curso)"],
     taxa: 50,
     quemPode: "Quem fez o Enem do ano anterior como concluinte ou egresso, não como treineiro. Há ampla concorrência e cotas de escola pública.",
+    antesDePagar: [
+      "Compare sua nota com os cortes em Onde eu passo, na aba Unicamp e USP.",
+      "Veja se você tem isenção: ela vale para quem já foi isento na Fuvest 2027, por exemplo. A resolução não fala em devolver a taxa.",
+    ],
     periodo: [{ etapa: "Inscrições", quando: "dezembro – início de janeiro" }, { etapa: "1ª chamada", quando: "fim de janeiro" }],
     dicas: [
       "Edição 2027 (confirmada pela Fuvest): inscrições de 08/12/2026 a 08/01/2027, com taxa de R$ 50 paga até 11/01/2027, e 1ª chamada em 26/01/2027.",
@@ -727,6 +745,10 @@ const EXAMES_TODOS: Exame[] = [
     cursos: ["Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     taxa: 20,
     quemPode: "Quem já concluiu o ensino médio e fez um dos dois últimos Enems. Há ampla concorrência e cotas de escola pública.",
+    antesDePagar: [
+      "Compare sua nota com a estimativa de corte: de cerca de 740 a 815 nos cursos de tecnologia.",
+      "O manual prevê isenção e desconto na taxa, mas não fala em devolução. Só dá para escolher um curso.",
+    ],
     periodo: [{ etapa: "Inscrições", quando: "fim de novembro – meados de janeiro" }, { etapa: "1ª chamada", quando: "fim de janeiro" }],
     dicas: [
       "Edição 2027: inscrições de 23/11/2026 a 14/01/2027, taxa de R$ 20 paga até 15/01, 1ª chamada em 27/01/2027.",
@@ -903,6 +925,10 @@ const EXAMES_TODOS: Exame[] = [
     cursos: ["Ciência da Computação", "Eng. de Computação", "Eng. de Software", "Sistemas de Informação", "Eng. de Produção", "Eng. Civil", "Eng. Elétrica", "Eng. Mecânica"],
     taxa: 10,
     quemPode: "Quem fez o Enem até o ano anterior ao da inscrição, já tendo concluído o ensino médio naquele ano.",
+    antesDePagar: [
+      "Não pague se você só tem o Enem 2026: esta edição não aceita.",
+      "A taxa só é devolvida se a seleção for cancelada ou se o curso não abrir por falta de inscritos.",
+    ],
     periodo: [{ etapa: "Inscrições", quando: "dezembro – janeiro" }, { etapa: "1ª chamada", quando: "fevereiro" }],
     dicas: [
       "Edição 2027/1: inscrições de 18/12/2026 a 15/01/2027, mas só vale o Enem de 2012 a 2025, e feito no ano em que você terminou o ensino médio ou depois.",

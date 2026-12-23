@@ -2,7 +2,6 @@
 
 import { EXAMES } from "@/data/exames";
 import { FORA_DO_SISU } from "@/data/foraSisu";
-import { INSTITUICOES } from "@/data/instituicoes";
 import { janelasDe } from "@/lib/inscricoes";
 import { compromissos } from "@/lib/avisos";
 import { inscricaoFeita, totalFeitas } from "@/lib/feitas";
@@ -19,8 +18,11 @@ import { PrimeirosPassos } from "../PrimeirosPassos";
 import { InstalarConvite } from "../InstalarApp";
 import { BotaoInscrito } from "../BotaoInscrito";
 import { CartaoInscricao, VIZINHO } from "../CartaoInscricao";
+import { DetalheExame } from "../DetalheExame";
+import { ItemExpansivel } from "../ItemExpansivel";
 import { JaneiroDecisivo } from "../JaneiroDecisivo";
 import { avisar } from "../Toasts";
+import { fazerBackup } from "@/lib/backup";
 
 /** Não aceitam o Enem 2026: só aparecem para quem acompanha. */
 const SEM_ENEM_2026 = new Set(FORA_DO_SISU.filter((p) => !p.aceita2026).map((p) => p.exame));
@@ -36,6 +38,8 @@ export function Painel() {
   const estado = useEstado();
   const [novaTarefa, setNovaTarefa] = useState("");
   const [dataTarefa, setDataTarefa] = useState("");
+  /** Vestibular aberto no funil. */
+  const [funil, setFunil] = useState<string | null>(null);
   if (!estado) return <Carregando />;
 
   const hoje = hojeISO();
@@ -138,7 +142,7 @@ export function Painel() {
         <div className="mt-4">
           <Aviso tom="info">
             {diasSemBackup == null ? "Você ainda não fez backup dos seus dados." : `Seu último backup foi há ${diasSemBackup} dias.`}{" "}
-            Se trocar de celular ou limpar o navegador, perde tudo. <Link href="/ajustes" className="font-semibold underline">Fazer backup agora</Link>
+            Se trocar de celular ou limpar o navegador, perde tudo. <button type="button" onClick={() => { fazerBackup(); avisar("Backup baixado. Guarde o arquivo em um lugar seguro."); }} className="font-semibold underline">Fazer backup agora</button>
           </Aviso>
         </div>
       )}
@@ -218,15 +222,20 @@ export function Painel() {
                 const lista = acomp.filter((a) => a.status === st);
                 if (!lista.length) return null;
                 return (
-                  <div key={st} className="flex items-start gap-3">
+                  <div key={st} className="flex flex-wrap items-start gap-x-3">
                     <span className="mt-0.5 w-24 shrink-0 text-[13px] text-ink-2 sm:w-28">{STATUS[st].rotulo}</span>
                     <div className="flex min-w-0 flex-1 flex-wrap gap-1">
                       {lista.map((a) => (
-                        <Link key={a.exameId} href={`/vestibulares/?id=${a.exameId}`} className="min-w-0 max-w-full">
-                          <Badge tom={STATUS[st].tom} className="max-w-full truncate">{exameDe(estado, a.exameId)?.nome ?? a.exameId}</Badge>
-                        </Link>
+                        <button key={a.exameId} id={`funil-${a.exameId}`} type="button" aria-expanded={funil === a.exameId} onClick={() => setFunil(funil === a.exameId ? null : a.exameId)} className="min-h-7 min-w-0 max-w-full rounded-full focus-visible:outline-2 focus-visible:outline-accent">
+                          <Badge tom={STATUS[st].tom} className={cx("max-w-full truncate", funil === a.exameId && "ring-2 ring-accent")}>{exameDe(estado, a.exameId)?.nome ?? a.exameId}</Badge>
+                        </button>
                       ))}
                     </div>
+                    {lista.some((a) => a.exameId === funil) && (
+                      <div className="mb-1 mt-2 w-full rounded-2xl border border-accent/60 bg-surface p-4">
+                        <DetalheExame key={funil} estado={estado} exameId={funil!} nome={exameDe(estado, funil!)?.nome ?? ""} onFechar={() => { document.getElementById(`funil-${funil}`)?.focus({ preventScroll: true }); setFunil(null); }} />
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -290,7 +299,6 @@ function InscricoesAbertas({ estado }: { estado: AppState }) {
   const breve = itens.filter((i) => !i.aberta && !i.feita).sort((a, b) => (a.j.ini ?? a.j.fim).localeCompare(b.j.ini ?? b.j.fim));
   const feitas = itens.filter((i) => i.feita);
   if (!itens.length) return null;
-  const alvo = (id: string) => INSTITUICOES.find((i) => i.exames?.includes(id) && !["sisu", "enem", "prouni", "fies"].includes(id))?.id ?? id;
   const fila = [...abertas, ...breve];
   const LIMITE = 6;
   return (
@@ -340,10 +348,9 @@ function InscricoesAbertas({ estado }: { estado: AppState }) {
           <p className="mb-1 text-[12.5px] font-semibold uppercase tracking-wide text-ink-3">Já fiz ({feitas.length})</p>
           <ul className="divide-y divide-line">
             {feitas.map(({ e, j, nome }) => (
-              <li key={`${e.id}-${j.ciclo}`} className="flex items-center justify-between gap-3 py-2">
-                <Link href={`/inscricoes/?f=${alvo(e.id)}`} className="min-w-0 text-[14px] text-ink-2 hover:underline">{nome}</Link>
-                <BotaoInscrito exameId={e.id} ciclo={j.ciclo} nome={e.nome} curto />
-              </li>
+              <ItemExpansivel key={`${e.id}-${j.ciclo}`} alvo={{ exameId: e.id, ciclo: j.ciclo }} href="/inscricoes/" nome={nome} titulo={nome} className="flex items-center justify-between gap-3 py-2" classeBotao="min-w-0 text-[14px] text-ink-2">
+                {(clicavel) => <>{clicavel}<BotaoInscrito exameId={e.id} ciclo={j.ciclo} nome={e.nome} curto /></>}
+              </ItemExpansivel>
             ))}
           </ul>
         </div>

@@ -6,6 +6,7 @@ import { CATEGORIAS_EVENTO, categoriaDe, compromissos, ehUrgente, type Compromis
 import { dataCurta, diasAte } from "@/lib/format";
 import type { AppState } from "@/lib/types";
 import { BotaoInscrito } from "./BotaoInscrito";
+import { ItemExpansivel } from "./ItemExpansivel";
 import { IconAlert } from "./icons";
 import { Badge, Card, CardHeader, Segmented, Vazio, cx } from "./ui";
 
@@ -20,20 +21,22 @@ function Linha({ c, compacta }: { c: Compromisso; compacta?: boolean }) {
   const n = diasAte(c.data);
   const [d, m] = dataCurta(c.data).split(" ");
   return (
-    <li className="flex items-center gap-3 py-2">
+    <ItemExpansivel alvo={c.alvo} href={c.url} nome={c.titulo} destaque={<>{c.titulo} · {dataCurta(c.data)}</>} titulo={c.titulo} className="flex items-center gap-3 py-2" classeBotao={cx("block font-medium", compacta ? "line-clamp-2 text-[13.5px]" : "w-full truncate text-[14px]")}>
+      {(clicavel) => <>
       <div className={cx("tnum w-12 shrink-0 rounded-xl py-1 text-center", n <= 7 ? "bg-danger-soft text-danger" : n <= 30 ? "bg-warn-soft text-warn" : "bg-surface-2 text-ink-2")}>
         <p className="text-[14px] font-bold leading-tight">{d}</p>
         <p className="text-[10.5px] uppercase leading-tight">{m}</p>
       </div>
       <div className="min-w-0 flex-1">
-        <Link href={c.url} className={cx("block font-medium hover:underline", compacta ? "line-clamp-2 text-[13.5px]" : "truncate text-[14px]")}>{c.titulo}</Link>
+        {clicavel}
         <p className="flex flex-wrap items-center gap-1.5 text-[12px] text-ink-3">
           {quando(c.data)}
           {!c.confirmada && <Badge tom="alerta" className="!text-[11px]">estimada</Badge>}
         </p>
       </div>
       <JaFiz c={c} />
-    </li>
+      </>}
+    </ItemExpansivel>
   );
 }
 
@@ -47,6 +50,8 @@ function JaFiz({ c, escuro }: { c: Compromisso; escuro?: boolean }) {
 /** Painel: os próximos eventos de tudo que você acompanha, por categoria ou em ordem. */
 export function ProximosEventos({ estado }: { estado: AppState }) {
   const [visao, setVisao] = useState<Visao>("categorias");
+  /** Categorias com a lista inteira aberta. */
+  const [inteiros, setInteiros] = useState<string[]>([]);
   const todos = compromissos(estado).filter((c) => !c.marco?.feito);
   const urgentes = todos.filter((c) => ehUrgente(c)).slice(0, 4);
   const grupos = CATEGORIAS_EVENTO.map((g) => ({ ...g, itens: todos.filter((c) => categoriaDe(c) === g.id) })).filter((g) => g.itens.length);
@@ -75,13 +80,15 @@ export function ProximosEventos({ estado }: { estado: AppState }) {
               <p className="mb-1 flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.12em] text-accent"><IconAlert size={14} /> Atenção agora</p>
               <ul className="grid gap-x-6 sm:grid-cols-2">
                 {urgentes.map((c) => (
-                  <li key={c.id} className="flex items-center justify-between gap-3 border-b border-white/10 py-2 last:border-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-0">
+                  <ItemExpansivel key={c.id} alvo={c.alvo} href={c.url} nome={c.titulo} destaque={<>{c.titulo} · {dataCurta(c.data)}</>} titulo={c.titulo} escuro className="flex items-center justify-between gap-3 border-b border-white/10 py-2 last:border-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-0" classeBotao="line-clamp-2 text-[14px] font-medium">
+                    {(clicavel) => <>
                     <span className="min-w-0">
-                      <Link href={c.url} className="block truncate text-[14px] font-medium hover:underline">{c.titulo}</Link>
+                      {clicavel}
                       <span className="tnum block text-[12.5px] text-inv-ink-2">{dataCurta(c.data)} · {quando(c.data)}</span>
                     </span>
                     <JaFiz c={c} escuro />
-                  </li>
+                    </>}
+                  </ItemExpansivel>
                 ))}
               </ul>
             </div>
@@ -95,8 +102,12 @@ export function ProximosEventos({ estado }: { estado: AppState }) {
                   <span className="tnum text-[12px] text-ink-3">{g.itens.length}</span>
                 </div>
                 <p className="text-[12px] text-ink-3">{g.sub}</p>
-                <ul className="mt-1 divide-y divide-line">{g.itens.slice(0, 4).map((c) => <Linha key={c.id} c={c} compacta />)}</ul>
-                {g.itens.length > 4 && <p className="mt-1 text-[12px] text-ink-3">e mais {g.itens.length - 4} depois</p>}
+                <ul className="mt-1 divide-y divide-line">{g.itens.slice(0, inteiros.includes(g.id) ? undefined : 4).map((c) => <Linha key={c.id} c={c} compacta />)}</ul>
+                {g.itens.length > 4 && (
+                  <button type="button" aria-expanded={inteiros.includes(g.id)} onClick={() => setInteiros((x) => (x.includes(g.id) ? x.filter((y) => y !== g.id) : [...x, g.id]))} className="mt-1 min-h-9 text-[12.5px] font-semibold text-accent-text">
+                    {inteiros.includes(g.id) ? "Mostrar menos" : `Mostrar mais ${g.itens.length - 4}`}
+                  </button>
+                )}
               </section>
             ))}
           </div>

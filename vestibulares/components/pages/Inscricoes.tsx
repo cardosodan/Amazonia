@@ -12,6 +12,7 @@ import { janelasDe, melhorSituacao, situacao, DIAS_BREVE, type Situacao } from "
 import { atualizar, useEstado } from "@/lib/store";
 import type { AppState, Exame } from "@/lib/types";
 import { inscricaoFeita } from "@/lib/feitas";
+import { AntesDePagar } from "../AntesDePagar";
 import { BotaoInscrito } from "../BotaoInscrito";
 import { IconCheck, IconExternal, IconPlus, IconSearch } from "../icons";
 import { Aviso, Badge, Button, Carregando, Chip, cx, Input, LinkButton, PageHeader, Painel, Segmented, Stat, Vazio } from "../ui";
@@ -88,6 +89,12 @@ function tudoFeito(b: Bloco, estado: AppState) {
   return l.length > 0 && l.every((p) => inscricaoFeita(estado, p.exame.id, p.sit.janela!.ciclo));
 }
 
+/** Abertas: a que fecha antes vem primeiro. As outras: a que abre antes. */
+function dataDaOrdem(b: Bloco) {
+  const j = b.sit.janela;
+  return (b.sit.tipo === "aberta" ? j?.fim : j?.ini ?? j?.fim) ?? "9";
+}
+
 /** Quantos quadros aparecem de cada vez. */
 const PAGINA = 24;
 
@@ -111,7 +118,7 @@ export function Inscricoes() {
   if (!estado) return <Carregando />;
 
   const feitas = new Set(blocos.filter((b) => tudoFeito(b, estado)).map((b) => b.id));
-  const abertas = blocos.filter((b) => b.sit.tipo === "aberta" && !feitas.has(b.id));
+  const abertas = blocos.filter((b) => b.sit.tipo === "aberta" && !feitas.has(b.id)).sort((a, b) => dataDaOrdem(a).localeCompare(dataDaOrdem(b)));
   const breve = blocos.filter((b) => b.sit.tipo === "breve");
   const q = normalizar(busca);
   const lista = blocos
@@ -119,7 +126,7 @@ export function Inscricoes() {
       (filtro === "todas" || (filtro === "feitas" ? feitas.has(b.id) : filtro === "abertas" ? b.sit.tipo === "aberta" && !feitas.has(b.id) : b.sit.tipo === "aberta" || b.sit.tipo === "breve")) &&
       (grupo === "todos" || (grupo === "aqui" ? b.exames.some((e) => e.prova === "manaus" || e.prova === "online" || e.ingresso.some((i) => /enem/i.test(i))) : grupo === "bolsa" ? !!b.inst && seloInstituicao(b.inst).rotulo === "Bolsa" : b.grupo === grupo)) &&
       (!q || normalizar(`${b.sigla} ${b.nome} ${b.local} ${b.exames.map((e) => e.nome).join(" ")} ${b.inst?.cursos.join(" ") ?? ""}`).includes(q)))
-    .sort((a, b) => Number(feitas.has(a.id)) - Number(feitas.has(b.id)) || a.sit.ordem - b.sit.ordem || (a.sit.janela?.ini ?? a.sit.janela?.fim ?? "9").localeCompare(b.sit.janela?.ini ?? b.sit.janela?.fim ?? "9") || a.sigla.localeCompare(b.sigla));
+    .sort((a, b) => Number(feitas.has(a.id)) - Number(feitas.has(b.id)) || a.sit.ordem - b.sit.ordem || dataDaOrdem(a).localeCompare(dataDaOrdem(b)) || a.sigla.localeCompare(b.sigla));
   // mudou o filtro: volta para a primeira página
   const chave = `${filtro}|${grupo}|${busca}`;
   const limite = pagina.filtro === chave ? pagina.n : PAGINA;
@@ -378,6 +385,8 @@ function Processo({ exame, sit, estado, via }: { exame: Exame; sit: Situacao; es
       </div>
 
       {exame.estimativa && <Estimativa e={exame.estimativa} media={mediaEnem(notasDoSisu(estado))} />}
+
+      {!via && sit.tipo === "aberta" && !(sit.janela && inscricaoFeita(estado, exame.id, sit.janela.ciclo)) && <AntesDePagar exame={exame} className="mt-3" />}
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {!via && sit.tipo === "aberta" && sit.janela && <BotaoInscrito exameId={exame.id} ciclo={sit.janela.ciclo} nome={exame.nome} className="h-9 text-[13.5px]" />}

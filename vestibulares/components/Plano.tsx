@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { CURSOS_SITE } from "@/lib/cursos";
 import { mediaEnem } from "@/lib/dominio";
@@ -8,27 +7,32 @@ import { dataCurta, hojeISO, numero } from "@/lib/format";
 import { RESULTADO_ENEM } from "@/lib/janeiro";
 import { type ItemPlano, type TipoPlano, PRIORIDADES, ordenar, sugerir, trocarOpcao } from "@/lib/plano";
 import { atualizar } from "@/lib/store";
-import type { NotasEnem } from "@/lib/types";
+import type { AppState, NotasEnem } from "@/lib/types";
 import { SeloRuf, definirOpcao } from "./DuasOpcoes";
 import { IconCheck, IconStar } from "./icons";
+import { NotasCard } from "./NotasCard";
 import { avisar } from "./Toasts";
 import { Badge, Button, Card, CardHeader, Chip, Select, Vazio, cx } from "./ui";
 
 const sinal = (v: number) => `${v > 0 ? "+" : ""}${numero(v, 1)}`;
 
 /** Resumo da nota usada no plano, com o lembrete de refazer a conta quando a nota oficial sair. */
-export function NotaDoPlano({ notas }: { notas: NotasEnem }) {
+export function NotaDoPlano({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
+  const [trocar, setTrocar] = useState(false);
   const media = mediaEnem(notas);
   const saiu = hojeISO() >= RESULTADO_ENEM;
   if (media == null) return null;
   return (
+    <>
     <p className="mb-4 rounded-2xl bg-surface-2 px-4 py-3 text-[13.5px] leading-relaxed text-ink-2">
       Contas feitas com a sua média de <b className="tnum text-ink">{numero(media, 1)}</b>.{" "}
       {saiu
         ? "A nota oficial do Enem 2026 já saiu: confira se é ela que está aqui."
         : `A nota oficial do Enem 2026 sai em ${dataCurta(RESULTADO_ENEM)}. Nesse dia, troque a nota e revise o plano.`}{" "}
-      <Link href="/sisu/" className="font-medium text-accent-text underline">Trocar a nota</Link>
+      <button type="button" aria-expanded={trocar} onClick={() => setTrocar(!trocar)} className="font-medium text-accent-text underline">{trocar ? "Fechar" : "Trocar a nota"}</button>
     </p>
+    {trocar && <div className="mb-4 expande"><div><NotasCard estado={estado} notas={notas} /></div></div>}
+    </>
   );
 }
 
@@ -112,16 +116,18 @@ function Sugestao({ tipo, itens, opcoes }: { tipo: TipoPlano; itens: ItemPlano[]
   );
 }
 
-function LinhaPlano({ tipo, i, opcoes, fav, onFav, href }: { tipo: TipoPlano; i: ItemPlano; opcoes: string[]; fav: boolean; onFav: () => void; href?: string }) {
+function LinhaPlano({ tipo, i, opcoes, fav, onFav, detalhe }: { tipo: TipoPlano; i: ItemPlano; opcoes: string[]; fav: boolean; onFav: () => void; detalhe?: (i: ItemPlano) => ReactNode }) {
+  const [aberto, setAberto] = useState(false);
   const nome = <><span className="text-accent-text">{i.sigla}</span> · {i.curso}</>;
   return (
-    <li className="flex gap-2 py-3 pl-1.5 pr-4">
+    <li className="py-3 pl-1.5 pr-4">
+      <div className="flex gap-2">
       <button type="button" onClick={onFav} aria-pressed={fav} aria-label={`${fav ? "Desmarcar" : "Marcar"} ${i.sigla}, ${i.curso}`} className={cx("grid size-9 shrink-0 place-items-center transition", fav ? "text-warn" : "text-ink-3 hover:text-warn")}>
         <IconStar size={17} filled={fav} />
       </button>
       <div className="flex min-w-0 flex-1 flex-col gap-2 md:flex-row md:items-center md:gap-4">
         <div className="min-w-0 flex-1">
-          {href ? <Link href={href} className="block text-[14.5px] font-semibold leading-snug text-ink hover:underline">{nome}</Link> : <p className="text-[14.5px] font-semibold leading-snug text-ink">{nome}</p>}
+          {detalhe ? <button type="button" aria-expanded={aberto} onClick={() => setAberto(!aberto)} className="block text-left text-[14.5px] font-semibold leading-snug text-ink hover:underline">{nome} <span aria-hidden className={cx("inline-block text-[11px] text-ink-3 transition", aberto && "rotate-180")}>▾</span></button> : <p className="text-[14.5px] font-semibold leading-snug text-ink">{nome}</p>}
           <p className="text-[12.5px] text-ink-3">{i.local} · {i.turno}</p>
           <SeloRuf i={i} />
           {i.obs && <p className="mt-1 text-[12px] leading-snug text-ink-3">{i.obs}</p>}
@@ -152,6 +158,8 @@ function LinhaPlano({ tipo, i, opcoes, fav, onFav, href }: { tipo: TipoPlano; i:
           </span>
         </div>
       </div>
+      </div>
+      {aberto && detalhe && <div className="expande ml-2.5 mt-3"><div className="rounded-2xl bg-surface-2 p-4">{detalhe(i)}</div></div>}
     </li>
   );
 }
@@ -172,8 +180,8 @@ function GrupoPlano({ titulo, itens, linha }: { titulo: ReactNode; itens: ItemPl
 }
 
 /** Sugestão automática e a lista de cursos por prioridade, da menor folga para a maior. */
-export function EscolherOpcoes({ tipo, itens, opcoes, favoritos, onFav, ufInicial = "", href }: {
-  tipo: TipoPlano; itens: ItemPlano[]; opcoes: string[]; favoritos: string[]; onFav: (id: string) => void; ufInicial?: string; href?: (i: ItemPlano) => string;
+export function EscolherOpcoes({ tipo, itens, opcoes, favoritos, onFav, ufInicial = "", detalhe }: {
+  tipo: TipoPlano; itens: ItemPlano[]; opcoes: string[]; favoritos: string[]; onFav: (id: string) => void; ufInicial?: string; /** Ficha que abre embaixo do curso. */ detalhe?: (i: ItemPlano) => ReactNode;
 }) {
   const [uf, setUf] = useState(ufInicial);
   const [noite, setNoite] = useState(false);
@@ -206,7 +214,7 @@ export function EscolherOpcoes({ tipo, itens, opcoes, favoritos, onFav, ufInicia
           key={p.titulo}
           titulo={<><b className="text-ink">{p.titulo}</b> · {p.cursos.map((c) => CURSOS_SITE[c]).join(", ").replace(/, ([^,]*)$/, " e $1")}</>}
           itens={lista.filter((i) => (p.cursos as string[]).includes(i.area))}
-          linha={(i) => <LinhaPlano key={i.id} tipo={tipo} i={i} opcoes={opcoes} fav={favoritos.includes(i.id)} onFav={() => onFav(i.id)} href={href?.(i)} />}
+          linha={(i) => <LinhaPlano key={i.id} tipo={tipo} i={i} opcoes={opcoes} fav={favoritos.includes(i.id)} onFav={() => onFav(i.id)} detalhe={detalhe} />}
         />
       ))}
     </>

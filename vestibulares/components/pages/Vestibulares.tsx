@@ -9,6 +9,7 @@ import { criarAcompanhamento } from "@/data/inicial";
 import { PROVA_ROTULO, STATUS, TIPOS_EVENTO, corDoExame, exameDe, mostraTaxa, progressoChecklist } from "@/lib/dominio";
 import { dataCurta, dinheiro, hojeISO, normalizar, relativo, uid } from "@/lib/format";
 import type { Acompanhamento, AppState, Categoria, Exame, Status, TipoEvento } from "@/lib/types";
+import { AntesDePagar } from "../AntesDePagar";
 import { IconCheck, IconExternal, IconPlus, IconSearch, IconStar, IconTrash } from "../icons";
 import { avisar } from "../Toasts";
 import { soltarConfete } from "@/lib/confete";
@@ -208,6 +209,7 @@ function Detalhe({ estado, exame, onFechar }: { estado: AppState; exame: Exame; 
         <p className="text-[13.5px] font-medium text-ink-3">Cursos de tecnologia/engenharia</p>
         <div className="mt-1 flex flex-wrap gap-1">{exame.cursos.map((c) => <Badge key={c} tom="acento">{c}</Badge>)}</div>
       </div>
+      <AntesDePagar exame={exame} className="mt-3" />
       {exame.periodo.length > 0 && (
         <div className="mt-3">
           <p className="text-[13.5px] font-medium text-ink-3">Período típico</p>

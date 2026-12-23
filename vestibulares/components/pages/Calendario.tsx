@@ -36,7 +36,6 @@ export function Calendario() {
   if (!estado) return <Carregando />;
 
   const filtrados = eventos.filter((e) => !ocultos.includes(e.exameId) && (tipos.length === 0 || tipos.includes(e.tipo)));
-  const exames = [...new Map(eventos.map((e) => [e.exameId, e])).values()];
   const hoje = hojeISO();
 
   const primeiro = new Date(cursor.ano, cursor.mes, 1);
@@ -65,6 +64,12 @@ export function Calendario() {
   const eventosDia = diaSel ? porDia.get(diaSel) ?? [] : [];
   const chaveMes = `${cursor.ano}-${String(cursor.mes + 1).padStart(2, "0")}`;
   const doMesAtual = filtrados.filter((e) => e.data.startsWith(chaveMes));
+  const passadas = doMesAtual.filter((e) => e.data < hoje);
+  const futuras = doMesAtual.filter((e) => e.data >= hoje);
+  // só quem tem data no que está na tela; os escondidos ficam, para dar para mostrar de novo
+  const naTela = eventos.filter((e) => ocultos.includes(e.exameId) || (visao === "mes" ? e.data.startsWith(chaveMes) : e.data >= hoje));
+  const exames = [...new Map(naTela.map((e) => [e.exameId, e])).values()];
+  const linha = (e: EventoComExame) => <EventoLinha key={e.id} ev={e} compacto href={e.exameId === TAREFAS ? "/" : undefined} />;
   const proximoDepois = filtrados.find((e) => e.data.slice(0, 7) > chaveMes && e.data >= hoje);
   const irPara = (iso: string) => { const d = parseISO(iso); setCursor({ ano: d.getFullYear(), mes: d.getMonth() }); setDiaSel(iso); };
 
@@ -90,24 +95,6 @@ export function Calendario() {
             </Chip>
           ))}
         </div>
-      </div>
-
-      <div className="mb-5 flex flex-wrap gap-x-4 gap-y-2">
-        {exames.map((e) => {
-          const off = ocultos.includes(e.exameId);
-          return (
-            <button
-              key={e.exameId}
-              type="button"
-              onClick={() => setOcultos((x) => (off ? x.filter((y) => y !== e.exameId) : [...x, e.exameId]))}
-              className={cx("flex items-center gap-1.5 text-[13px] transition", off ? "text-ink-3 line-through" : "text-ink-2")}
-              aria-pressed={!off}
-            >
-              <span className="size-2.5 rounded-full" style={{ background: off ? "var(--line-strong)" : e.cor }} />
-              {exameDe(estado, e.exameId)?.nome ?? e.exameNome}
-            </button>
-          );
-        })}
       </div>
 
       {visao === "mes" ? (
@@ -177,7 +164,7 @@ export function Calendario() {
                   </h3>
                   <button type="button" onClick={() => setDiaSel(null)} className="text-[12.5px] font-medium text-accent-text hover:underline">Ver o mês</button>
                 </div>
-                {eventosDia.length ? <div className="-mx-2">{eventosDia.map((e) => <EventoLinha key={e.id} ev={e} compacto href={e.exameId === TAREFAS ? "/" : undefined} />)}</div> : <p className="text-[13.5px] text-ink-3">Nenhum evento neste dia.</p>}
+                {eventosDia.length ? <div className="-mx-2">{eventosDia.map(linha)}</div> : <p className="text-[13.5px] text-ink-3">Nenhum evento neste dia.</p>}
               </>
             ) : (
               <>
@@ -185,8 +172,12 @@ export function Calendario() {
                 <p className="mb-2 text-[12.5px] text-ink-3">
                   {doMesAtual.length ? `${doMesAtual.length} ${doMesAtual.length === 1 ? "data" : "datas"} neste mês. Toque num dia para ver só ele.` : "Nenhuma data neste mês."}
                 </p>
-                {doMesAtual.length > 0 && (
-                  <div className="-mx-2 max-h-[460px] overflow-y-auto">{doMesAtual.map((e) => <EventoLinha key={e.id} ev={e} compacto href={e.exameId === TAREFAS ? "/" : undefined} />)}</div>
+                {futuras.length > 0 && <div className="-mx-2 xl:max-h-[460px] xl:overflow-y-auto">{futuras.map(linha)}</div>}
+                {passadas.length > 0 && (
+                  <details className="mt-2">
+                    <summary className="cursor-pointer rounded-lg py-2 text-[13px] font-medium text-accent-text">Já passaram ({passadas.length})</summary>
+                    <div className="-mx-2">{passadas.map(linha)}</div>
+                  </details>
                 )}
                 {proximoDepois && (
                   <button
@@ -221,6 +212,30 @@ export function Calendario() {
             );
           })}
         </div>
+      )}
+
+      {exames.length > 0 && (
+        <section className="mt-5">
+          <h2 className="text-[13.5px] font-semibold text-ink">{visao === "mes" ? "Vestibulares deste mês" : "Vestibulares na agenda"}</h2>
+          <p className="text-[12.5px] text-ink-3">Toque em um para esconder ou mostrar as datas dele.</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {exames.map((e) => {
+              const off = ocultos.includes(e.exameId);
+              return (
+                <button
+                  key={e.exameId}
+                  type="button"
+                  onClick={() => setOcultos((x) => (off ? x.filter((y) => y !== e.exameId) : [...x, e.exameId]))}
+                  className={cx("flex min-h-9 items-center gap-1.5 rounded-full border border-line px-3 text-left text-[13px] transition hover:bg-surface-2", off ? "text-ink-3 line-through" : "bg-surface text-ink-2")}
+                  aria-pressed={!off}
+                >
+                  <span className="size-2.5 shrink-0 rounded-full" style={{ background: off ? "var(--line-strong)" : e.cor }} />
+                  {exameDe(estado, e.exameId)?.nome ?? e.exameNome}
+                </button>
+              );
+            })}
+          </div>
+        </section>
       )}
     </>
   );

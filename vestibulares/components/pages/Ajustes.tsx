@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { atualizar, exportarEstado, resetarEstado, substituirEstado, useEstado } from "@/lib/store";
-import { baixarArquivo } from "@/lib/ics";
+import { fazerBackup } from "@/lib/backup";
 import { diasAte, hojeISO } from "@/lib/format";
 import { gerarLinkTransferencia, lerLinkTransferencia, suportaTransferencia } from "@/lib/transferencia";
 import { IconDownload, IconUpload } from "../icons";
@@ -84,7 +84,7 @@ export function Ajustes() {
             </div>
           )}
           <div className="flex flex-wrap gap-2">
-            <Button onClick={() => { baixarArquivo(`rumo-2027-backup-${hojeISO()}.json`, exportarEstado(), "application/json"); marcarBackup(); }}>
+            <Button onClick={fazerBackup}>
               <IconDownload size={16} /> Baixar arquivo de backup
             </Button>
             <Button onClick={() => arquivo.current?.click()}><IconUpload size={16} /> Restaurar de um arquivo</Button>
