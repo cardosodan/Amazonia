@@ -27,7 +27,7 @@ function janela(id: string, ciclo: string) {
 }
 
 /** Seleções menores: as datas de inscrição só vão para quem acompanha, para não encher a lista de todo mundo. O resultado vai para todos. */
-export const SO_ACOMPANHADOS = ["vo-unesp", "maisenem-utfpr", "espm"];
+export const SO_ACOMPANHADOS = ["vo-unesp", "maisenem-utfpr", "espm", "fgv"];
 
 /** `chave` dos eventos de janeiro → vestibular do catálogo e ciclo. */
 export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]> = {
@@ -47,6 +47,7 @@ export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]
   "j27-udesc": ["udesc-historico", "Ingresso 2027"],
   "j27-ibmec": ["ibmec", "Ingresso 2027"],
   "j27-espm": ["espm", "Ingresso 2027"],
+  "j27-fgv": ["fgv", "Ingresso 2027"],
   "j27-psc": ["ufam", "Ingresso 2027"],
   "j27-uea": ["uea", "Ingresso 2027"],
   "j27-sisu": ["sisu", "Sisu 2027"],
@@ -134,6 +135,7 @@ export const RESULTADOS_2027: Record<string, { nome: string; lista: Resultado[];
     { data: "2027-01-21", titulo: "Resultado da seleção e da 1ª fase da bolsa", extra: true },
     { data: "2027-01-28", titulo: "Resultado da bolsa", extra: true },
   ] },
+  "j27-fgv": { nome: "FGV 2027 (Enem)", lista: [{ data: "2027-01-28", titulo: "Resultado pelo Enem", estimada: true, extra: true }] },
   "j27-ibmec": { nome: "Ibmec 2027 (bolsa pelo Enem)", lista: [{ data: "2027-01-23", titulo: "Resultado da bolsa", estimada: true }] },
   "j27-sisu": { nome: "Sisu 2027", lista: [{ data: "2027-01-29", titulo: "Resultado da chamada regular" }] },
   "j27-prouni": { nome: "ProUni 2027/1", lista: [
@@ -174,6 +176,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     ["pss-enem-ufpr", "j27-ufpr", "PSS Enem UFPR 2027", "ufpr", null],
     ["maisenem-utfpr", "j27-utfpr", "MaisENEM UTFPR 2027", "utfpr", "2027-01-18"],
     ["espm", "j27-espm", "ESPM 2027 (bolsa pelo Enem)", "espm", null],
+    ["fgv", "j27-fgv", "FGV 2027 (Enem)", "fgv-emap", null],
   ] as const) {
     const j = janela(exame, "Ingresso 2027");
     if (!j) continue;
@@ -184,6 +187,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
       { ...base, id: `${chave}-fim`, tipo: "inscricao-fim", titulo: "Fim das inscrições", data: j.fim },
     );
     if (taxa) out.push({ ...base, id: `${chave}-taxa`, tipo: "pagamento", titulo: "Último dia para pagar a taxa", data: taxa });
+    if (exame === "fgv") out.push({ ...base, id: `${chave}-isencao`, tipo: "outro", titulo: "Último dia para pedir isenção da taxa", data: "2027-01-05" });
   }
   const ibmec = janela("ibmec", "Ingresso 2027");
   if (ibmec && (estado.acompanhamentos.ibmec || inscricaoFeita(estado, "ibmec", "Ingresso 2027"))) {

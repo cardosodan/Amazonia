@@ -12,6 +12,7 @@ import { janelasDe, melhorSituacao, situacao, DIAS_BREVE, type Situacao } from "
 import { atualizar, useEstado } from "@/lib/store";
 import type { AppState, Exame } from "@/lib/types";
 import { inscricaoFeita } from "@/lib/feitas";
+import { notaPonderada } from "@/lib/sisu";
 import { AntesDePagar } from "../AntesDePagar";
 import { BotaoInscrito } from "../BotaoInscrito";
 import { IconCheck, IconExternal, IconPlus, IconSearch } from "../icons";
@@ -297,7 +298,7 @@ function Detalhe({ b, estado }: { b: Bloco; estado: AppState }) {
   );
 }
 
-/** Cortes de quem não publica nota (Exame.estimativa), comparados com a média simples. */
+/** Cortes de quem não publica nota (Exame.estimativa), comparados com a sua média. */
 function Estimativa({ e, media }: { e: NonNullable<Exame["estimativa"]>; media: number | null }) {
   return (
     <div className="mt-3 rounded-xl border border-line bg-surface p-3">
@@ -312,13 +313,13 @@ function Estimativa({ e, media }: { e: NonNullable<Exame["estimativa"]>; media: 
             <div className="shrink-0 text-right">
               <p className="tnum text-[14px] font-semibold text-ink">{l.ate ? `${l.de} a ${l.ate}` : l.de}</p>
               {media != null
-                ? <Badge tom={media >= (l.ate ?? l.de) ? "sucesso" : media >= l.de ? "alerta" : "perigo"}>{media >= (l.ate ?? l.de) ? l.chute ? "Boa chance" : `+${numero(media - l.de, 0)}` : media >= l.de ? "Na disputa" : "Abaixo"}</Badge>
+                ? <Badge tom={media >= (l.ate ?? l.de) ? "sucesso" : media >= l.de ? "alerta" : "perigo"}>{media >= (l.ate ?? l.de) ? l.chute ? "Boa chance" : /mínimo/i.test(l.oque) ? "Acima do mínimo" : `+${numero(media - l.de, 0)}` : media >= l.de ? "Na disputa" : "Abaixo"}</Badge>
                 : null}
             </div>
           </li>
         ))}
       </ul>
-      <p className="mt-1 text-[12px] leading-relaxed text-ink-3">{media != null && <>Sua média simples: <b className="tnum text-ink-2">{numero(media, 1)}</b>. </>}{e.base}{e.fonte && <> <a href={e.fonte} target="_blank" rel="noopener noreferrer" className="underline">Fonte dos cortes do Fies</a>.</>}</p>
+      <p className="mt-1 text-[12px] leading-relaxed text-ink-3">{media != null && <>Sua média {e.pesos ? "com os pesos" : "simples"}: <b className="tnum text-ink-2">{numero(media, 1)}</b>. </>}{e.base}{e.fonte && <> <a href={e.fonte} target="_blank" rel="noopener noreferrer" className="underline">Fonte dos cortes do Fies</a>.</>}</p>
     </div>
   );
 }
@@ -384,7 +385,7 @@ function Processo({ exame, sit, estado, via }: { exame: Exame; sit: Situacao; es
         {exame.taxaObs && <span className="text-ink-3">{exame.taxaObs}</span>}
       </div>
 
-      {exame.estimativa && <Estimativa e={exame.estimativa} media={mediaEnem(notasDoSisu(estado))} />}
+      {exame.estimativa && <Estimativa e={exame.estimativa} media={exame.estimativa.pesos ? notaPonderada(notasDoSisu(estado), exame.estimativa.pesos) : mediaEnem(notasDoSisu(estado))} />}
 
       {!via && sit.tipo === "aberta" && !(sit.janela && inscricaoFeita(estado, exame.id, sit.janela.ciclo)) && <AntesDePagar exame={exame} className="mt-3" />}
 

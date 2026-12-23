@@ -122,9 +122,9 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   {
     id: "fgv-emap", nome: "FGV (Fundação Getulio Vargas)", sigla: "FGV", tipo: "privada", cidade: "São Paulo / Rio de Janeiro", uf: "SP", regiao: "Sudeste",
     ingresso: ["Vestibular próprio", "Enem"], custo: 4,
-    cursos: ["Administração (EAESP, São Paulo)", "Direito (FGV Direito SP e Rio)"],
-    destaque: "A FGV não tem nenhum dos seus cursos nem Ciências Contábeis. As alternativas são Administração na EAESP e Direito, ambos entre os mais fortes do país.",
-    bolsas: "Bolsas e crédito educativo próprios da FGV.",
+    cursos: ["Ciência de Dados e Inteligência Artificial (Rio)", "Administração (EAESP, São Paulo)", "Direito (São Paulo e Rio)"],
+    destaque: "Ciência de Dados e Inteligência Artificial fica na FGV EMAp, a escola de matemática aplicada, em Botafogo. Administração e Direito estão entre os mais fortes do país.",
+    bolsas: "Em Ciência de Dados e IA, 100% por mérito para os 2 primeiros do vestibular e o 1º pelo Enem. Também há bolsa por necessidade, de 0% a 100%, e bolsa restituível, que você paga depois.",
     site: "https://vestibular.fgv.br", exames: ["fgv"],
   },
   {

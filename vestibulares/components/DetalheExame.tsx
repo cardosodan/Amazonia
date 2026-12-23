@@ -32,7 +32,7 @@ function dados(estado: AppState, exameId: string, cicloPedido?: string) {
   const fora = FORA_DO_SISU.find((p) => p.exame === exameId && p.ciclo === ciclo);
   const inst = NACIONAIS.includes(exameId) ? undefined : INSTITUICOES.find((i) => i.exames?.includes(exameId));
   const chave = Object.keys(JANEIRO_PARA_EXAME).find((k) => JANEIRO_PARA_EXAME[k][0] === exameId && JANEIRO_PARA_EXAME[k][1] === ciclo);
-  const res = chave ? RESULTADOS_2027[chave]?.lista.find((r) => !r.extra) : undefined;
+  const res = chave ? RESULTADOS_2027[chave]?.lista.find((r) => !r.extra) ?? RESULTADOS_2027[chave]?.lista[0] : undefined;
   // sem o endereço direto do formulário (só um resumo), vai para o site da universidade
   const direto = !fora || fora.inscricao !== fora.fonte.url;
   const aberta = !!j && (j.ini ? j.ini <= hoje : j.confirmada) && j.fim >= hoje;

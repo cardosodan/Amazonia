@@ -58,6 +58,8 @@ export interface Exame {
   estimativa?: {
     linhas: { curso: string; oque: string; de: number; ate?: number; chute?: boolean }[];
     base: string;
+    /** Pesos LC, CH, CN, MT e redação, quando a conta não é a média simples. */
+    pesos?: [number, number, number, number, number];
     /** Página de onde vieram os cortes reais. */
     fonte?: string;
   };
