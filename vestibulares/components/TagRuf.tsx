@@ -7,7 +7,7 @@ interface Tag { top: boolean; texto: string; dica: string }
 const FORA: Tag = { top: false, texto: "Fora do top 50", dica: "Não está entre as 50 universidades públicas mais bem colocadas no RUF 2025" };
 
 /** Públicas que não são universidades e, por isso, não entram no ranking. */
-const PUBLICAS_SEM_RUF = ["fatec", "impatech"];
+const PUBLICAS_SEM_RUF = ["fatec", "impatech", "ilum"];
 
 /** Situação de uma faculdade no RUF 2025 (null para as do exterior). */
 function tagDe(i: Instituicao): Tag | null {

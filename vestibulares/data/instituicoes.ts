@@ -425,6 +425,13 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     site: "https://www.unifap.br", exames: ["unifap-enem"],
   },
   {
+    id: "ilum", nome: "Ilum Escola de Ciência (CNPEM)", sigla: "Ilum", tipo: "federal", cidade: "Campinas", uf: "SP", regiao: "Sudeste",
+    ingresso: ["Nota do Enem e entrevista online"], custo: 0,
+    cursos: ["Ciência e Tecnologia"],
+    destaque: "Curso gratuito do CNPEM, com moradia, transporte e computador. Não é um dos cursos do site: entra a pedido, para o ingresso em 2028.",
+    site: "https://ilum.cnpem.br", exames: ["ilum"],
+  },
+  {
     id: "impatech", nome: "IMPA Tech (Instituto de Matemática Pura e Aplicada)", sigla: "IMPA Tech", tipo: "federal", cidade: "Rio de Janeiro", uf: "RJ", regiao: "Sudeste",
     ingresso: ["Nota de Matemática do Enem e entrevista online"], custo: 0,
     cursos: ["Matemática da Tecnologia e Inovação"],
