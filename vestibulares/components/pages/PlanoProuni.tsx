@@ -52,7 +52,7 @@ export function PlanoProuni() {
       />
       <div className="mb-4">
         <Aviso tom="alerta">
-          <b>Estes cortes não são oficiais.</b> Eles vêm do site particular <a href={FONTE_PROUNI} target="_blank" rel="noopener noreferrer" className="underline">Notas de Corte</a>, que diz usar dados do MEC. Não achamos a lista oficial do MEC para conferir. Use como referência e, na inscrição, siga o corte parcial que aparece no site do MEC.
+          <b>Estes cortes não são oficiais.</b> Eles vêm do site particular <a href={FONTE_PROUNI} target="_blank" rel="noopener noreferrer" className="underline">Notas de Corte</a>, que diz usar dados do MEC. Confira os do seu curso na <a href="https://acessounico.mec.gov.br/busca" target="_blank" rel="noopener noreferrer" className="underline">Busca Avançada do MEC</a>, que mostra as edições anteriores. Na inscrição, siga o corte parcial que aparece no site do MEC.
         </Aviso>
       </div>
       {media != null ? <NotaDoPlano estado={estado} notas={notas} /> : <div className="mb-4"><NotasCard estado={estado} notas={notas} /></div>}
