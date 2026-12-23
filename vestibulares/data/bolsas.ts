@@ -65,8 +65,19 @@ export interface Pagar {
   texto: string;
 }
 
+export type Nota = "sim" | "depende" | "nao";
+export interface Vale { nota: Nota; motivo: string; /** Com esta média no Enem, a resposta muda. */ seMedia?: { min: number; nota: Nota; motivo: string } }
+
 export interface BolsasDaFaculdade {
   resumo: string;
+  /** Vale a pena tentar a bolsa? "agora" só enquanto houver algo aberto ou para abrir logo. */
+  vale: { agora?: Vale; depois: Vale };
+  /** Quando abre a próxima edição. */
+  abre?: string;
+  /** Não tem inscrição aberta, mas pode ter até esta data (ou sem data). */
+  emBreve?: { ate?: string; texto: string };
+  /** Existe bolsa com prazo aberto, mas não dá mais para chegar nela entrando agora. */
+  semTempo?: boolean;
   enem?: { chance: Chance; motivo: string };
   prova?: { chance: Chance; motivo: string };
   tipos: TipoBolsa[];
@@ -80,6 +91,8 @@ export const CONFERIDO_EM = "2026-12-23";
 
 export const BOLSAS: Record<string, BolsasDaFaculdade> = {
   inteli: {
+    vale: { depois: { nota: "sim", motivo: "Mais da metade dos alunos tem bolsa, e ela pode incluir moradia. Dá para pedir isenção da taxa." } },
+    abre: "agosto de 2027",
     resumo: "Bolsa por necessidade, de 50% a 100%, que pode incluir moradia, alimentação, notebook e inglês. 52% dos alunos da graduação têm bolsa.",
     enem: { chance: "boa", motivo: "O Enem pode substituir a prova, e a bolsa é a mesma." },
     prova: { chance: "boa", motivo: "52% dos alunos da graduação são bolsistas." },
@@ -104,6 +117,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     ],
   },
   insper: {
+    vale: { depois: { nota: "sim", motivo: "A bolsa de 100% vem com ajuda para morar em São Paulo, e quem tem esse perfil pode pedir isenção da taxa." } },
+    abre: "junho de 2027",
     resumo: "Bolsa por necessidade: 100% com ajuda para morar em São Paulo, ou 50% e 75%. São cerca de 400 bolsistas em 4 mil alunos (10%).",
     enem: { chance: "media", motivo: "1 em cada 10 alunos tem bolsa, e há poucas vagas pelo Enem: 6 em Computação." },
     prova: { chance: "media", motivo: "1 em cada 10 alunos tem bolsa: cerca de 400 em 4 mil." },
@@ -136,6 +151,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     ],
   },
   fiap: {
+    vale: { depois: { nota: "nao", motivo: "Não há bolsa própria. Aqui, tente pelo ProUni." } },
     resumo: "Não achamos bolsa própria no manual. O caminho para bolsa é o ProUni.",
     enem: { chance: "pessima", motivo: "O manual não traz bolsa pela nota do Enem." },
     prova: { chance: "pessima", motivo: "O manual não traz bolsa pela nota da prova." },
@@ -153,6 +169,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     fontes: [{ nome: "Site da FIAP", url: "https://www.fiap.com.br" }],
   },
   mackenzie: {
+    vale: { depois: { nota: "depende", motivo: "A bolsa olha só a renda, não a nota. Mas são 120 para a universidade toda, e você precisa passar e fazer a pré-matrícula antes de pedir." } },
+    abre: "setembro de 2027, com o vestibular", semTempo: true,
     resumo: "Bolsa filantrópica de 50% ou 100% por renda, com até 120 vagas para toda a universidade, e a Mackenzie pra Você, de 50%, para escola pública.",
     enem: { chance: "media", motivo: "A filantrópica olha a renda, não a nota: até 120 para toda a universidade, incluindo veteranos e pós." },
     prova: { chance: "media", motivo: "A filantrópica olha a renda, não a nota: até 120 para toda a universidade, incluindo veteranos e pós." },
@@ -187,6 +205,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     ],
   },
   pucsp: {
+    vale: { depois: { nota: "depende", motivo: "São poucas para a universidade toda, e você precisa se matricular antes de saber se ganhou." } },
+    abre: "fim de janeiro, só para quem já se matriculou",
     resumo: "Bolsa filantrópica por renda, com 42 de 100% em 2026, e uma bolsa de mérito de 100% por campus.",
     enem: { chance: "media", motivo: "Foram 42 filantrópicas de 100% em 2026, somando todos os cursos." },
     prova: { chance: "media", motivo: "As mesmas 42 filantrópicas, mais uma de mérito por campus." },
@@ -228,6 +248,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     ],
   },
   faap: {
+    vale: { agora: { nota: "nao", motivo: "Com média abaixo de 750, você ainda paga 70% ou mais da mensalidade, e a taxa de R$ 190 não volta.", seMedia: { min: 750, nota: "sim", motivo: "Com a sua média, o desconto é de pelo menos 75%, garantido pela nota." } }, depois: { nota: "nao", motivo: "Com média abaixo de 750, você ainda paga 70% ou mais da mensalidade, e a taxa de R$ 190 não volta.", seMedia: { min: 750, nota: "sim", motivo: "Com a sua média, o desconto é de pelo menos 75%, garantido pela nota." } } },
+    abre: "segundo semestre de 2027",
     resumo: "Todo aprovado pelo Enem com média de 550 ou mais ganha desconto: de 5% a 75%, e 100% acima de 800 para os 10 primeiros.",
     enem: { chance: "media", motivo: "O desconto é garantido pela nota, mas só é grande a partir de 750." },
     prova: { chance: "pessima", motivo: "Só os 10 primeiros colocados ganham, e só o 1º leva 100%." },
@@ -252,6 +274,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     fontes: [{ nome: "Edital 2027.1", url: "https://www.faap.br/wp-content/uploads/2026/10/Edital_Processo_Seletivo_2027-1.pdf" }],
   },
   fei: {
+    vale: { depois: { nota: "nao", motivo: "São só 10 para todos os cursos. Aqui, o ProUni é bem melhor: foram 96 bolsas de 100% em 2026/1." } },
+    abre: "setembro de 2027",
     resumo: "Bolsas de mérito de 100% para 10 pessoas: 7 pela prova e 3 pelo Enem. O volume maior está no ProUni.",
     enem: { chance: "pessima", motivo: "São só 3, somando todos os cursos." },
     prova: { chance: "pessima", motivo: "São só 7, somando todos os cursos." },
@@ -287,6 +311,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     ],
   },
   maua: {
+    vale: { agora: { nota: "depende", motivo: "Escreva antes para bolsas@maua.br. Se sobrou bolsa social, vale. Se não sobrou, você entra pagando a mensalidade cheia." }, depois: { nota: "sim", motivo: "São até 100 bolsas de 100% por renda, e quem teve bolsa na escola pode pedir isenção da taxa." } },
+    abre: "setembro de 2027", emBreve: { ate: "2027-01-25", texto: "Pode ter sobrado bolsa social para quem entra até 25/01" },
     resumo: "Até 100 bolsas sociais de 100% por renda e 45 de excelência por nota: 10 de 100% e 35 de 50%.",
     enem: { chance: "boa", motivo: "13 por nota no Enem, mais até 100 sociais, que aceitam qualquer forma de entrada." },
     prova: { chance: "boa", motivo: "32 por nota na prova, mais até 100 sociais, que aceitam qualquer forma de entrada." },
@@ -324,6 +350,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     ],
   },
   espm: {
+    vale: { agora: { nota: "depende", motivo: "Não vale pagar a taxa só por ela, porque é 1 bolsa por curso. Se você já pagou, vale pedir: a inscrição na bolsa é grátis." }, depois: { nota: "depende", motivo: "Pela prova há mais bolsas: 5 de 100% em São Paulo e 3 no Rio. Mas a taxa é de R$ 300 e a prova é presencial." } },
+    abre: "agosto de 2027",
     resumo: "Pelo Enem, 1 bolsa de 100% por curso em cada rodada. Pela prova são mais: 5 de 100% em Sistemas de Informação (SP) e 3 em Computação (Rio).",
     enem: { chance: "pessima", motivo: "É 1 por curso em cada rodada." },
     prova: { chance: "media", motivo: "São 6 no curso de São Paulo e 4 no do Rio." },
@@ -361,6 +389,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     ],
   },
   link: {
+    vale: { depois: { nota: "nao", motivo: "A taxa é de R$ 580, a bolsa precisa ser devolvida e o edital é só de Administração." } },
     resumo: "Só bolsa parcial que você devolve depois, de 20% a 75%, e o edital é do curso de Administração.",
     prova: { chance: "pessima", motivo: "Não achamos bolsa sem devolução, nem edital de bolsa para Ciência da Computação." },
     tipos: [
@@ -379,6 +408,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     fontes: [{ nome: "Edital de bolsa restituível 2027.1", url: "https://linkschool.lsb.edu.br/hubfs/JORNADA%2027.1/_Edital%20de%20Bolsa%20de%20Estudo%20Restitu%C3%ADvel%202027.1.pdf" }],
   },
   pucminas: {
+    vale: { agora: { nota: "sim", motivo: "É de 100% para renda de até 1,5 salário mínimo por pessoa e usa só a nota do Enem. Falta confirmar se vai valer o Enem 2026." }, depois: { nota: "sim", motivo: "É de 100% para renda de até 1,5 salário mínimo por pessoa e usa só a nota do Enem. Falta confirmar se vai valer o Enem 2026." } },
+    abre: "começo e meio do ano", emBreve: { ate: "2027-02-28", texto: "Em 2026, a inscrição foi até 08/02" },
     resumo: "Bolsas sociais de 100% e 50% por renda, disputadas pela nota do Enem, em todos os campi.",
     enem: { chance: "sem-numero", motivo: "O número por curso sai no edital de cada semestre, e não conseguimos abrir o último." },
     tipos: [
@@ -399,6 +430,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     ],
   },
   itec: {
+    vale: { agora: { nota: "sim", motivo: "Todas as 60 vagas têm 100%, com moradia e alimentação. Faça já o cadastro de interesse. O risco é o MEC demorar a autorizar." }, depois: { nota: "sim", motivo: "Todas as 60 vagas têm 100%, com moradia e alimentação. Faça já o cadastro de interesse. O risco é o MEC demorar a autorizar." } },
+    emBreve: { texto: "Falta o MEC autorizar o curso" },
     resumo: "100% para os 60 alunos da primeira turma, com moradia, alimentação e notebook pelos 4 anos.",
     enem: { chance: "boa", motivo: "Todas as 60 vagas têm bolsa de 100%." },
     tipos: [
@@ -414,6 +447,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     fontes: [{ nome: "Site do ITEC", url: "https://admissoes.itec.org.br" }],
   },
   puccamp: {
+    vale: { depois: { nota: "sim", motivo: "É só 1 bolsa por curso e turno, mas a inscrição é grátis e usa só a nota do Enem. Você não perde nada tentando." } },
+    abre: "maio de 2027",
     resumo: "Vestibular Social pela nota do Enem: 1 bolsa por curso e turno, de 50% ou 100% conforme a renda.",
     enem: { chance: "pessima", motivo: "É 1 por curso e turno." },
     prova: { chance: "pessima", motivo: "Não achamos bolsa para quem entra pela prova." },
@@ -432,6 +467,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     fontes: [{ nome: "Edital do Vestibular Social", url: "https://vestibularsocial.puc-campinas.edu.br/docs/25-11%20-%20Final%20_Edital%20007-2026%20_%20Normas%20do%20Vestibular%20Social%201%C2%BA%20semestre%20de%202027_revisado.pdf" }],
   },
   "fgv-emap": {
+    vale: { agora: { nota: "depende", motivo: "Vale se você conseguir a isenção da taxa, que vai até 05/01. São só 3 bolsas por nota, e a FGV não diz quantas dá por necessidade." }, depois: { nota: "depende", motivo: "São só 3 bolsas por nota, e a FGV não diz quantas dá por necessidade. Peça isenção da taxa." } },
+    abre: "julho de 2027",
     resumo: "Em Ciência de Dados e IA, 100% por mérito para os 2 primeiros da prova e o 1º pelo Enem. Há também bolsa por necessidade, de 0% a 100%, sem número divulgado.",
     enem: { chance: "pessima", motivo: "Por mérito, só o 1º lugar. A bolsa por necessidade existe, mas a FGV não diz quantas são." },
     prova: { chance: "pessima", motivo: "Por mérito, só o 1º e o 2º lugar. A bolsa por necessidade existe, mas a FGV não diz quantas são." },
@@ -459,6 +496,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     fontes: [{ nome: "Edital de bolsas da EMAp 2027.1", url: "https://vestibular.fgv.br/sites/default/files/2026-07/materiais/emap_edital-bolsas_2027-1.pdf" }],
   },
   pucrio: {
+    vale: { depois: { nota: "sim", motivo: "É a particular com mais bolsas pela prova: 61 por nota e 43 por renda nos cursos do site. Mas a prova é só no Rio." } },
+    abre: "julho de 2027",
     resumo: "Muitas bolsas de mérito pela prova (até o 61º lugar) e, pelo Enem, até o 15º. Também há bolsas por renda em cada curso.",
     enem: { chance: "media", motivo: "15 de mérito, de 30% a 70%, e 13 por renda em Engenharia, Computação e IA." },
     prova: { chance: "boa", motivo: "61 de mérito e 43 por renda em Engenharia, Computação e IA." },
@@ -498,6 +537,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     ],
   },
   ibmec: {
+    vale: { agora: { nota: "nao", motivo: "Abaixo de 800 de média não há bolsa de 100%. O desconto menor ainda depende da colocação, e a taxa de R$ 100 não volta.", seMedia: { min: 751, nota: "depende", motivo: "Dá até 80%, mas só se você ficar entre os primeiros da unidade. A taxa de R$ 100 não volta." } }, depois: { nota: "nao", motivo: "Abaixo de 800 de média não há bolsa de 100%. O desconto menor ainda depende da colocação, e a taxa de R$ 100 não volta.", seMedia: { min: 751, nota: "depende", motivo: "Dá até 80%, mas só se você ficar entre os primeiros da unidade. A taxa de R$ 100 não volta." } } },
+    abre: "agosto de 2027",
     resumo: "Mérito pelo Enem 2026, de 40% a 100%, conforme a média e a colocação na unidade. A de 100% é uma por unidade.",
     enem: { chance: "media", motivo: "82 nas 6 unidades, mas só 6 são de 100%." },
     prova: { chance: "media", motivo: "De 10 a 20 por unidade, mas só o 1º lugar leva 100%." },
@@ -534,6 +575,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     fontes: [{ nome: "Edital 2027.1", url: "https://cdn.portal.estacio.br/Edital_IBMEC_2027_1_retificado_2_4653c83587.pdf" }],
   },
   pucrs: {
+    vale: { depois: { nota: "nao", motivo: "A bolsa própria é só para quem mora na região de Porto Alegre. Aqui, tente pelo ProUni." } },
     resumo: "A bolsa própria de 100% é só para pretos, pardos e indígenas que moram e estudaram na região de Porto Alegre. Para os outros, o caminho é o ProUni.",
     enem: { chance: "pessima", motivo: "Pelo Enem, só a Raízes, que é para moradores da região de Porto Alegre." },
     prova: { chance: "pessima", motivo: "O manual do vestibular não traz bolsa por nota." },
@@ -549,6 +591,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     fontes: [{ nome: "Manual do vestibular 2027", url: "https://portal.pucrs.br/wp-content/uploads/2026/09/2026_09_24-vestibular_verao_2027-00-oc_10-demais_cursos-prova_5_dez-manual_do_candidato-v2.pdf" }],
   },
   pucpr: {
+    vale: { depois: { nota: "depende", motivo: "A inscrição é grátis, mas a bolsa é de 50%: você ainda paga metade da mensalidade. Para 100%, tente pelo ProUni." } },
     resumo: "Bolsa social de 50% pela nota do Enem, com 6 por curso e turno no último edital. De 100%, só para o 1º lugar geral da prova e pelo ProUni.",
     enem: { chance: "media", motivo: "6 por curso e turno no último edital, todas de 50%." },
     prova: { chance: "pessima", motivo: "A de 100% é só para o 1º lugar geral." },

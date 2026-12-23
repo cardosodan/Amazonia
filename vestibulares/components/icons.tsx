@@ -21,6 +21,7 @@ export const IconHome = (p: P) => (<svg {...base(p)}><path d="M3 10.5 12 3l9 7.5
 export const IconList = (p: P) => (<svg {...base(p)}><path d="M9 6h12M9 12h12M9 18h12" /><circle cx="4" cy="6" r="1" /><circle cx="4" cy="12" r="1" /><circle cx="4" cy="18" r="1" /></svg>);
 export const IconCalendar = (p: P) => (<svg {...base(p)}><rect x="3" y="4.5" width="18" height="16.5" rx="2.5" /><path d="M3 9.5h18M8 3v3M16 3v3" /></svg>);
 export const IconTarget = (p: P) => (<svg {...base(p)}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.2" /></svg>);
+export const IconCap = (p: P) => (<svg {...base(p)}><path d="m12 4 10 5-10 5L2 9l10-5Z" /><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5M22 9v6" /></svg>);
 export const IconGift = (p: P) => (<svg {...base(p)}><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M5 12v9h14v-9M12 8v13M12 8S10.5 3 8 4s0 4 4 4ZM12 8s1.5-5 4-4 0 4-4 4Z" /></svg>);
 export const IconBuilding = (p: P) => (<svg {...base(p)}><path d="M3 21h18M5 21V8l7-5 7 5v13" /><path d="M9 21v-5h6v5M9 11h.01M15 11h.01" /></svg>);
 export const IconChart = (p: P) => (<svg {...base(p)}><path d="M3 3v18h18" /><path d="m7 15 4-5 3 3 5-7" /></svg>);

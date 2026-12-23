@@ -1,7 +1,7 @@
 "use client";
 
 import { BOLSAS, CONFERIDO_EM, type BolsasDaFaculdade, type Chance, type TipoBolsa } from "@/data/bolsas";
-import { isencao, paraVoce, possoPedir, type Resposta } from "@/lib/bolsas";
+import { isencao, momento, paraVoce, possoPedir, valeAPena, type Resposta } from "@/lib/bolsas";
 import { dataCurta, dinheiro, hojeISO } from "@/lib/format";
 import { rendaEmSM } from "@/lib/plano";
 import type { AppState } from "@/lib/types";
@@ -125,6 +125,27 @@ function prouni(estado: AppState): { tom: "sucesso" | "alerta" | "perigo" | "inf
   return { tom: "sucesso", resposta: "Sim", children: <p>Pela sua renda, bolsa de {sm <= 1.5 ? "100%" : "50%"}. Pede 450 de média no Enem.{fila}</p> };
 }
 
+const VALE = {
+  sim: { rotulo: "Vale a pena", tom: "sucesso" },
+  depende: { rotulo: "Depende", tom: "alerta" },
+  nao: { rotulo: "Não vale a pena", tom: "perigo" },
+} as const;
+
+/** O veredito, com o porquê e até quando (ou quando abre). */
+function Vale({ b, estado, escuro }: { b: BolsasDaFaculdade; estado: AppState; escuro?: boolean }) {
+  const v = valeAPena(b, estado);
+  const m = momento(b, estado);
+  const quando = m.momento === "agora" ? `Aberta até ${dataCurta(m.ate!)}.`
+    : m.momento === "breve" ? `${b.emBreve!.texto}.`
+    : m.momento === "depois" ? (b.abre ? `Próxima: ${b.abre}.` : "Ainda sem data para a próxima.") : null;
+  return (
+    <div className={cx("mt-2 rounded-xl px-3 py-2.5", escuro ? "bg-white/[0.08]" : "bg-surface-2")}>
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-semibold"><Badge tom={VALE[v.nota].tom}>{VALE[v.nota].rotulo}</Badge>{quando && <span>{quando}</span>}</p>
+      <p className={cx("mt-1 text-[13px] leading-relaxed", escuro ? "text-inv-ink" : "text-ink-2")}>{v.motivo}</p>
+    </div>
+  );
+}
+
 /** Resposta curta para o resumo fechado. */
 function ParaVoce({ b, estado, escuro }: { b: BolsasDaFaculdade; estado: AppState; escuro?: boolean }) {
   const v = paraVoce(b, estado);
@@ -192,6 +213,7 @@ export function Bolsas({ id, estado, aberto, escuro, semResumo, className }: { i
         <SelosBolsa id={id} />
       </div>
       {!semResumo && <p className={cx("mt-1.5 text-[13.5px] leading-relaxed", escuro ? "text-inv-ink" : "text-ink-2")}>{b.resumo}</p>}
+      <Vale b={b} estado={estado} escuro={escuro} />
       <ParaVoce b={b} estado={estado} escuro={escuro} />
       <details open={aberto} className="group/bolsas mt-1.5">
         <summary className={cx("inline-flex min-h-9 cursor-pointer list-none items-center text-[13px] font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden", escuro ? "text-inv-ink" : "text-accent-text")}>

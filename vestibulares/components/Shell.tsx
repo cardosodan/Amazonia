@@ -17,7 +17,7 @@ import { definirTema, useTema, type Tema } from "@/lib/tema";
 // guarda o convite de instalação do navegador desde a primeira página aberta
 import "@/lib/instalar";
 import {
-  IconBell, IconBook, IconBuilding, IconCalendar, IconChart, IconClipboard, IconCompass, IconGift, IconHome, IconList, IconMedal, IconMonitor, IconMoon, IconSearch,
+  IconBell, IconBook, IconBuilding, IconCalendar, IconCap, IconChart, IconClipboard, IconCompass, IconGift, IconHome, IconList, IconMedal, IconMonitor, IconMoon, IconSearch,
   IconSettings, IconShare, IconStar, IconSun, IconTarget, IconTrophy, IconWallet, IconX,
 } from "./icons";
 
@@ -30,6 +30,7 @@ const NAV = [
   { href: "/chances", rotulo: "Onde eu passo", icone: IconCompass, chaves: "chances aprovacao usp unicamp enem-usp federais" },
   { href: "/plano-sisu", rotulo: "Plano Sisu", icone: IconStar, chaves: "primeira segunda opcao escolher curso estrategia sugestao" },
   { href: "/plano-prouni", rotulo: "Plano ProUni", icone: IconBook, chaves: "primeira segunda opcao bolsa mackenzie puc fei fiap ibmec estrategia" },
+  { href: "/bolsas", rotulo: "Bolsas", icone: IconCap, chaves: "bolsa desconto merito social renda taxa isencao inteli insper maua faap espm mackenzie puc" },
   { href: "/vagas-olimpicas", rotulo: "Vagas olímpicas", icone: IconMedal, chaves: "obs obgp olimpiada saber geopolitica medalha unesp ufabc" },
   { href: "/aprovacoes", rotulo: "Aprovações", icone: IconTrophy, chaves: "passei aprovado resultado chamada lista espera matricula anotar" },
   { href: "/sisu", rotulo: "Sisu & notas de corte", icone: IconTarget, chaves: "nota corte pesos simulador federais" },

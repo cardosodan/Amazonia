@@ -1,4 +1,4 @@
-import type { BolsasDaFaculdade, Pagar, TipoBolsa } from "@/data/bolsas";
+import type { BolsasDaFaculdade, Nota, Pagar, TipoBolsa } from "@/data/bolsas";
 import { mediaEnem, notasDoSisu } from "./dominio";
 import { dinheiro, hojeISO } from "./format";
 import { rendaEmSM } from "./plano";
@@ -85,4 +85,29 @@ export function paraVoce(b: BolsasDaFaculdade, estado: AppState) {
     nao: nomes((v) => v.resposta === "nao"),
     taxas: comValor.length ? comValor : taxas,
   };
+}
+
+/** Em que pé está a bolsa hoje, para esta pessoa. */
+export type Momento = "agora" | "breve" | "depois" | "nao";
+
+export function momento(b: BolsasDaFaculdade, estado: AppState): { momento: Momento; ate?: string } {
+  const l = b.tipos.filter((t) => !t.devolve).map((t) => ({ t, v: possoPedir(t, estado) })).filter(({ v }) => v.resposta !== "nao");
+  if (!l.length) return { momento: "nao" };
+  const hoje = l.filter(({ t, v }) => !v.fechada && t.fim);
+  const certas = hoje.filter(({ v }) => v.resposta !== "depende");
+  const abertas = (certas.length ? certas : hoje).map(({ t }) => t.fim!).sort();
+  if (abertas.length && !b.semTempo) return { momento: "agora", ate: abertas[0] };
+  if (b.emBreve && (!b.emBreve.ate || b.emBreve.ate >= hojeISO())) return { momento: "breve" };
+  return { momento: "depois" };
+}
+
+/** Vale a pena tentar? Muda com o momento, com a média do Enem e com o perfil. */
+export function valeAPena(b: BolsasDaFaculdade, estado: AppState): { nota: Nota; motivo: string } {
+  const { momento: m } = momento(b, estado);
+  const v = (m === "agora" || m === "breve" ? b.vale.agora : undefined) ?? b.vale.depois;
+  if (m === "nao" && b.vale.depois.nota !== "nao") return { nota: "nao", motivo: "Pelo seu perfil, você não pode pedir as bolsas daqui." };
+  const principal = possoPedir(b.tipos[0], estado);
+  if (v.nota !== "nao" && principal.resposta === "nao") return { nota: "nao", motivo: `A principal bolsa daqui não serve para você. ${principal.motivo}` };
+  const media = mediaEnem(notasDoSisu(estado));
+  return v.seMedia && media != null && media >= v.seMedia.min ? v.seMedia : v;
 }

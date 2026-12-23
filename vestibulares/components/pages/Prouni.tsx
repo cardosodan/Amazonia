@@ -5,11 +5,9 @@ import { useState } from "react";
 import { useEstado } from "@/lib/store";
 import { mediaEnem, notasDoSisu } from "@/lib/dominio";
 import { dinheiro, numero } from "@/lib/format";
-import { BOLSAS } from "@/data/bolsas";
 import { INSTITUICOES } from "@/data/instituicoes";
 import { IconAlert, IconCheck, IconExternal, IconInfo, IconX } from "../icons";
 import { NotasCard } from "../NotasCard";
-import { Bolsas, ordemBolsa } from "../Bolsas";
 import { DadosProuni } from "../DadosProuni";
 import { Aviso, Badge, Card, CardHeader, Carregando, LinkButton, PageHeader } from "../ui";
 
@@ -42,7 +40,6 @@ export function Prouni() {
     emSM == null || notaOk == null ? null : !notaOk ? "nota" : integral ? "integral" : parcial ? "parcial" : "renda";
 
   const comProuni = INSTITUICOES.filter((i) => i.ingresso.includes("ProUni"));
-  const bolsasProprias = INSTITUICOES.filter((i) => i.id in BOLSAS).sort((a, b) => ordemBolsa(a.id) - ordemBolsa(b.id));
 
   return (
     <>
@@ -127,15 +124,8 @@ export function Prouni() {
           </ul>
         </Card>
         <Card>
-          <CardHeader titulo="Bolsas próprias" sub="Da melhor para a pior chance, pelo número de bolsas de cada faculdade. As regras mudam a cada edital." />
-          <ul className="divide-y divide-line">
-            {bolsasProprias.map((i) => (
-              <li key={i.id} className="py-2.5">
-                <p className="text-[14px] font-medium">{i.nome}</p>
-                <Bolsas id={i.id} estado={estado} className="mt-1.5" />
-              </li>
-            ))}
-          </ul>
+          <CardHeader titulo="Bolsas próprias" sub="As bolsas que cada faculdade dá, fora do ProUni: quantas são, se você pode pedir e quanto paga." />
+          <Link href="/bolsas/" className="inline-flex h-10 items-center rounded-full bg-ink px-4 text-[14px] font-medium text-surface">Abrir Bolsas</Link>
         </Card>
       </div>
     </>
