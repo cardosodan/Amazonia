@@ -91,7 +91,7 @@ const EXAMES_TODOS: Exame[] = [
       "Sisu 2027 (edital do MEC de 15/12/2026): inscrições de 19 a 23/01/2027, resultado em 29/01 e lista de espera até 02/02.",
     ],
     site: "https://sisu.mec.gov.br",
-    janelas: [{ ciclo: "Sisu 2027", ini: "2027-01-19", fim: "2027-01-23", confirmada: true, obs: "Resultado em 29/01/2027. Aceita Enem 2024, 2025 e 2026." }],
+    janelas: [{ ciclo: "Sisu 2027", ini: "2027-01-19", fim: "2027-01-23", fechaEm: "2027-01-23T23:59:59-03:00", confirmada: true, obs: "Resultado em 29/01/2027. Aceita Enem 2024, 2025 e 2026." }],
     eventos: [
       { tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: dia(2028, 1, 18) },
       { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2028, 1, 22) },
@@ -272,7 +272,7 @@ const EXAMES_TODOS: Exame[] = [
       { tipo: "prova", titulo: "Vestibular FGV (previsão)", data: dom(2027, 10, 3) },
       { tipo: "resultado", titulo: "Resultado", data: dia(2027, 11, 8) },
     ],
-    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-07-27", fim: "2027-01-08", confirmada: true, obs: "Pela nota do Enem, até as 17h de Manaus. O pedido de isenção da taxa vai até 05/01." }],
+    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-07-27", fim: "2027-01-08", fechaEm: "2027-01-08T17:00:00-04:00", confirmada: true, obs: "Pela nota do Enem, até as 17h de Manaus. O pedido de isenção da taxa vai até 05/01." }],
     checklist: CHECK_PADRAO,
   },
   {
@@ -327,7 +327,7 @@ const EXAMES_TODOS: Exame[] = [
     dicas: ["Para o ingresso em 2028, fique de olho no Vestibular Social, em novembro. Em 2027 ele usou o Enem de 2010 a 2025. A bolsa de 100% pede renda de até 1,5 salário mínimo por pessoa."],
     site: "https://vestibular.puc-campinas.edu.br",
     eventos: [],
-    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-11-23", fim: "2027-01-27", confirmada: true, obs: "Pela nota do Enem, até as 22h59 de Manaus. Resultado em 04/02." }],
+    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-11-23", fim: "2027-01-27", fechaEm: "2027-01-27T22:59:59-04:00", confirmada: true, obs: "Pela nota do Enem, até as 22h59 de Manaus. Resultado em 04/02." }],
   },
   {
     id: "ibmec",
@@ -355,7 +355,7 @@ const EXAMES_TODOS: Exame[] = [
       "Para a bolsa por mérito, pague a taxa e faça a dinâmica antes do resultado. A 1ª mensalidade vence até 28/01/2027, um dia antes do resultado do Sisu.",
     ],
     site: "https://www.ibmec.br",
-    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-08-17", fim: "2027-01-20", confirmada: false, obs: "Prazo para concorrer à bolsa pelo Enem 2026: até as 17h de Manaus. Confirme com o Ibmec. Sem a bolsa, a inscrição vai até 31/03." }],
+    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-08-17", fim: "2027-01-20", fechaEm: "2027-01-20T17:00:00-04:00", confirmada: false, obs: "Prazo para concorrer à bolsa pelo Enem 2026: até as 17h de Manaus. Confirme com o Ibmec. Sem a bolsa, a inscrição vai até 31/03." }],
     eventos: [{ tipo: "outro", titulo: "Meta: ver o edital 2028 do Ibmec", data: dia(2027, 9, 30) }],
     checklist: [...CHECK_PADRAO.slice(0, 2), "Escolher campus", "Perguntar sobre bolsa por desempenho"],
   },
@@ -640,7 +640,7 @@ const EXAMES_TODOS: Exame[] = [
     checklist: CHECK_PADRAO,
     janelas: [
       { ciclo: "Ingresso 2027", fim: "2026-11-26", confirmada: true },
-      { ciclo: "Ingresso 2027 (vagas que sobraram)", ini: "2026-12-01", fim: "2027-02-04", confirmada: true, obs: "Pela nota do Enem 2021 a 2026, até as 22h de Manaus. Resultado a partir de 10/12 e matrícula até 12/02." },
+      { ciclo: "Ingresso 2027 (vagas que sobraram)", ini: "2026-12-01", fim: "2027-02-04", fechaEm: "2027-02-04T22:00:00-04:00", confirmada: true, obs: "Pela nota do Enem 2021 a 2026, até as 22h de Manaus. Resultado a partir de 10/12 e matrícula até 12/02." },
     ],
   },
   {
@@ -872,7 +872,7 @@ const EXAMES_TODOS: Exame[] = [
       "Até 2 cursos, com uma olimpíada para cada um. Veja os cursos que aceitam na página Vagas olímpicas.",
     ],
     site: "https://www.vunesp.com.br/vnsp2606",
-    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-12-11", fim: "2027-01-03", confirmada: true, obs: "Precisa de medalha na OBS ou na OBGP. Grátis. Fecha às 22h59 de Manaus." }],
+    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-12-11", fim: "2027-01-03", fechaEm: "2027-01-03T22:59:59-04:00", confirmada: true, obs: "Precisa de medalha na OBS ou na OBGP. Grátis. Fecha às 22h59 de Manaus." }],
     eventos: [
       { tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: dia(2027, 12, 10) },
       { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2028, 1, 3) },
@@ -900,7 +900,7 @@ const EXAMES_TODOS: Exame[] = [
       "Média do último aprovado em 2026 (23 vagas): 743,3 na 1ª chamada e 514,4 na última. Em 2027 são só 5 vagas, então o corte deve subir.",
     ],
     site: "https://servicos.nc.ufpr.br/PortalNC/Concurso?concurso=PSSENEM2027",
-    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-12-11", fim: "2027-01-22", confirmada: true, obs: "Vale o Enem de 2022 a 2026. Fecha às 17h." }],
+    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-12-11", fim: "2027-01-22", fechaEm: "2027-01-22T17:00:00-03:00", confirmada: true, obs: "Vale o Enem de 2022 a 2026. Fecha às 17h de Brasília (16h de Manaus)." }],
     eventos: [
       { tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: dia(2027, 12, 11) },
       { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2028, 1, 21) },
@@ -926,7 +926,7 @@ const EXAMES_TODOS: Exame[] = [
       "Edição 2027: inscrições gratuitas de 07/12 a 23/12/2026, antes de sair a nota do Enem.",
     ],
     site: "https://depsec.unifap.br/concursos/processos/6b0eaf7830a89f87deb4cf72",
-    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-12-07", fim: "2026-12-23", confirmada: true, obs: "Vale o Enem 2025 ou 2026. Fecha às 23h59 de Macapá." }],
+    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-12-07", fim: "2026-12-23", fechaEm: "2026-12-23T23:59:59-03:00", confirmada: true, obs: "Vale o Enem 2025 ou 2026. Fecha às 23h59 de Macapá." }],
     eventos: [
       { tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: dia(2027, 12, 7) },
       { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2027, 12, 22) },
@@ -985,7 +985,7 @@ const EXAMES_TODOS: Exame[] = [
       "Depois de finalizar a inscrição não dá para trocar a unidade nem a forma de ingresso.",
     ],
     site: "https://impatech.edu.br/processo-seletivo/atual/",
-    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-11-03", fim: "2026-12-23", confirmada: true, obs: "Fecha às 12h de Brasília (11h de Manaus). Vale o Enem 2024, 2025 ou 2026." }],
+    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-11-03", fim: "2026-12-23", fechaEm: "2026-12-23T12:00:00-03:00", confirmada: true, obs: "Fecha às 12h de Brasília (11h de Manaus). Vale o Enem 2024, 2025 ou 2026." }],
     eventos: [],
     checklist: ["Separar os documentos em PDF ou JPG", "Fazer a inscrição no site do IMPA Tech", "Ver a lista da 2ª fase em 20/01", "Marcar a entrevista até 22/01", "Fazer a entrevista online, de 23 a 27/01", "Fazer a matrícula até 05/02"],
   },
@@ -1029,7 +1029,7 @@ const EXAMES_TODOS: Exame[] = [
     periodo: [{ etapa: "Inscrições", quando: "outubro – janeiro" }, { etapa: "Resultado", quando: "começo de fevereiro" }],
     dicas: ["Peça logo o histórico e o certificado na escola: boletim não serve."],
     site: "https://www.udesc.br/vestibular/historicoescolar2027-1",
-    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-10-13", fim: "2027-01-25", confirmada: true, obs: "Fecha às 23h59 de Brasília." }],
+    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-10-13", fim: "2027-01-25", fechaEm: "2027-01-25T23:59:59-03:00", confirmada: true, obs: "Fecha às 23h59 de Brasília." }],
     eventos: [],
     checklist: ["Pedir histórico e certificado na escola", "Digitar as notas do histórico e anexar os documentos"],
   },

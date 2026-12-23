@@ -24,6 +24,17 @@ export function hojeISO(): string {
   return toISO(new Date());
 }
 
+/** O prazo já acabou? Olha a hora exata quando ela é conhecida; sem ela, vale até o fim do dia. */
+export function fechou(p: { fim: string; fechaEm?: string }, agora: Date = new Date()): boolean {
+  return p.fim < toISO(agora) || (!!p.fechaEm && agora.getTime() >= Date.parse(p.fechaEm));
+}
+
+/** "11h", "22h59": a hora do fechamento em Manaus. */
+export function horaDeManaus(instante: string): string {
+  const [h, m] = new Date(instante).toLocaleTimeString("pt-BR", { timeZone: "America/Manaus", hour: "2-digit", minute: "2-digit", hour12: false }).split(":");
+  return `${Number(h)}h${m === "00" ? "" : m}`;
+}
+
 export function diasAte(iso: string, base: Date = new Date()): number {
   const a = new Date(base.getFullYear(), base.getMonth(), base.getDate()).getTime();
   const b = parseISO(iso).getTime();

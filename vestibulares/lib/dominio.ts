@@ -49,6 +49,8 @@ export interface EventoComExame extends Evento {
   cor: string;
   /** Para onde ir ao tocar, quando não é a página do vestibular. */
   url?: string;
+  /** Hora exata em que o prazo acaba, quando o edital diz. */
+  fechaEm?: string;
 }
 
 const PALETA = ["#2f7a5f", "#3466b8", "#b4570f", "#8a3fb0", "#b8326b", "#0f7f8c", "#7a6a12", "#5b5bd6", "#a33c2b", "#3d7d2a"];

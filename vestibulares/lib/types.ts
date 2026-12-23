@@ -12,6 +12,8 @@ export interface Janela {
   /** ISO; ausente quando só o prazo final foi divulgado. */
   ini?: string;
   fim: string;
+  /** Hora exata em que fecha, com fuso ("2026-12-23T12:00:00-03:00"). Sem ela, vale o dia inteiro. */
+  fechaEm?: string;
   confirmada: boolean;
   obs?: string;
 }

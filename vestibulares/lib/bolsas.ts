@@ -1,6 +1,6 @@
 import type { BolsasDaFaculdade, Isencao, Nota, TipoBolsa } from "@/data/bolsas";
 import { mediaEnem, notasDoSisu } from "./dominio";
-import { dinheiro, hojeISO } from "./format";
+import { dinheiro, fechou, hojeISO } from "./format";
 import { rendaEmSM } from "./plano";
 import type { AppState, Perfil } from "./types";
 
@@ -17,7 +17,7 @@ function escolaServe(regra: TipoBolsa["escola"], escola: Perfil["escola"]) {
 export function possoPedir(t: TipoBolsa, estado: AppState): Veredito {
   const p = estado.perfil;
   const r = t.regra ?? {};
-  const fechada = !!t.aindaNao || (!!t.fim && t.fim < hojeISO());
+  const fechada = !!t.aindaNao || (!!t.fim && fechou({ fim: t.fim, fechaEm: t.fechaEm }));
   const v = (resposta: Resposta, motivo: string): Veredito => ({ resposta, motivo, fechada });
   if (r.nao) return v("nao", r.nao);
   if (r.regiao && !p.cidadeOrigem.includes(r.regiao)) return v("nao", `É só para quem mora e fez o médio na região de ${r.regiao}.`);

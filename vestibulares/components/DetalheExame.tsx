@@ -7,7 +7,7 @@ import { INSTITUICOES } from "@/data/instituicoes";
 import { criarAcompanhamento } from "@/data/inicial";
 import { exameDe, mostraTaxa } from "@/lib/dominio";
 import { inscricaoFeita } from "@/lib/feitas";
-import { dataCurta, diasAte, dinheiro, hojeISO } from "@/lib/format";
+import { dataCurta, diasAte, dinheiro, fechou, hojeISO } from "@/lib/format";
 import { janelasDe, situacao } from "@/lib/inscricoes";
 import { JANEIRO_PARA_EXAME, RESULTADOS_2027 } from "@/lib/janeiro";
 import { atualizar } from "@/lib/store";
@@ -36,7 +36,7 @@ function dados(estado: AppState, exameId: string, cicloPedido?: string) {
   const res = chave ? RESULTADOS_2027[chave]?.lista.find((r) => !r.extra) ?? RESULTADOS_2027[chave]?.lista[0] : undefined;
   // sem o endereço direto do formulário (só um resumo), vai para o site da universidade
   const direto = !fora || fora.inscricao !== fora.fonte.url;
-  const aberta = !!j && (j.ini ? j.ini <= hoje : j.confirmada) && j.fim >= hoje;
+  const aberta = !!j && (j.ini ? j.ini <= hoje : j.confirmada) && !fechou(j);
   const mais = exameId === "sisu" ? { href: "/plano-sisu/", rotulo: "Abrir o Plano Sisu" }
     : exameId === "prouni" ? { href: "/plano-prouni/", rotulo: "Abrir o Plano ProUni" }
     : exameId === "fies" ? { href: "/prouni/", rotulo: "Ver ProUni & Fies" }
@@ -53,7 +53,7 @@ function dados(estado: AppState, exameId: string, cicloPedido?: string) {
     : [];
   return {
     // fechou e o resultado ainda não saiu: dá para marcar que se inscreveu, e os avisos das próximas etapas chegam
-    marcavel: aberta || (!!j && j.fim < hoje && !!res && res.data >= hoje),
+    marcavel: aberta || (!!j && fechou(j) && !!res && res.data >= hoje),
     exame, j, ciclo, aberta, mais, datas, instId: inst?.id,
     // Sisu e ProUni: o nome do catálogo traz outro ano, o do ciclo é o certo
     nome: inst?.sigla ?? fora?.sigla ?? (NACIONAIS.includes(exameId) && ciclo && !ciclo.startsWith("Ingresso") ? ciclo : exame.nome),

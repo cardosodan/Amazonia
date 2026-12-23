@@ -6,7 +6,7 @@ import { IconExternal } from "@/components/icons";
 import { Aviso, Badge, Card, Carregando, LinkButton, PageHeader, Segmented } from "@/components/ui";
 import { EXAMES } from "@/data/exames";
 import { INSCRICAO_UNESP, MANUAL_UNESP, NAO_ACEITAM, UNESP_OUTROS, UNESP_PRINCIPAIS, type Olimpiada, type VagaUnesp } from "@/data/vagasOlimpicas";
-import { dataCurta, diasAte, hojeISO } from "@/lib/format";
+import { dataCurta, diasAte, fechou, hojeISO } from "@/lib/format";
 import { useEstado } from "@/lib/store";
 
 type Filtro = "todas" | Olimpiada;
@@ -21,7 +21,7 @@ export function VagasOlimpicas() {
 
   const j = EXAMES.find((e) => e.id === "vo-unesp")?.janelas?.[0];
   const dias = j ? diasAte(j.fim) : -1;
-  const aberta = !!j && j.ini! <= hojeISO() && dias >= 0;
+  const aberta = !!j && j.ini! <= hojeISO() && !fechou(j);
   const passa = (v: VagaUnesp) => filtro === "todas" || v.aceita.includes(filtro);
   const principais = UNESP_PRINCIPAIS.filter(passa);
   const outros = UNESP_OUTROS.filter(passa);

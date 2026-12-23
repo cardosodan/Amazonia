@@ -11,7 +11,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { atualizar, useEstado } from "@/lib/store";
 import { STATUS, conflitos, exameDe, mediaEnem, mostraTaxa, todosEventos, totalSat } from "@/lib/dominio";
-import { dataCurta, dataLonga, dataMedia, diasAte, dinheiro, hojeISO, numero, relativo, uid } from "@/lib/format";
+import { dataCurta, dataLonga, dataMedia, diasAte, dinheiro, fechou, hojeISO, numero, relativo, uid } from "@/lib/format";
 import type { AppState, Status } from "@/lib/types";
 import { ProximosEventos } from "../ProximosEventos";
 import { PrimeirosPassos } from "../PrimeirosPassos";
@@ -285,7 +285,7 @@ function InscricoesAbertas({ estado }: { estado: AppState }) {
   const itens = [...EXAMES, ...estado.examesCustom]
     .filter((e) => estado.acompanhamentos[e.id] || !(SO_ACOMPANHADOS.includes(e.id) || SEM_ENEM_2026.has(e.id)))
     .flatMap((e) => janelasDe(e, estado.acompanhamentos[e.id]).map((j) => ({ e, j })))
-    .filter(({ j }) => j.fim >= hoje && diasAte(j.ini ?? j.fim) <= 60)
+    .filter(({ j }) => !fechou(j) && diasAte(j.ini ?? j.fim) <= 60)
     .map(({ e, j }) => {
       const primeiro = e.nome.split(/[\s(]/)[0].toLowerCase();
       return {

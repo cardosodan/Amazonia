@@ -18,6 +18,8 @@ export interface EventoJaneiro {
   tipo: TipoEvento;
   titulo: string;
   data: string;
+  /** Hora exata em que o prazo acaba, quando o edital diz. */
+  fechaEm?: string;
   confirmada: boolean;
   url: string;
 }
@@ -169,7 +171,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     const base = { exameId: "j27-usp", exameNome: "Enem-USP 2027", confirmada: usp.confirmada, url: "/inscricoes/?f=usp" };
     out.push(
       { ...base, id: "j27-usp-ini", tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: usp.ini! },
-      { ...base, id: "j27-usp-fim", tipo: "inscricao-fim", titulo: "Fim das inscrições", data: usp.fim },
+      { ...base, id: "j27-usp-fim", tipo: "inscricao-fim", titulo: "Fim das inscrições", data: usp.fim, fechaEm: usp.fechaEm },
       { ...base, id: "j27-usp-taxa", tipo: "pagamento", titulo: "Último dia para pagar a taxa", data: "2027-01-11" },
     );
   }
@@ -196,7 +198,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     const base = { exameId: chave, exameNome: nome, confirmada: j.confirmada, url: exame === "vo-unesp" ? "/vagas-olimpicas/" : `/inscricoes/?f=${inst}` };
     out.push(
       { ...base, id: `${chave}-ini`, tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: j.ini! },
-      { ...base, id: `${chave}-fim`, tipo: "inscricao-fim", titulo: "Fim das inscrições", data: j.fim },
+      { ...base, id: `${chave}-fim`, tipo: "inscricao-fim", titulo: "Fim das inscrições", data: j.fim, fechaEm: j.fechaEm },
     );
     if (taxa) out.push({ ...base, id: `${chave}-taxa`, tipo: "pagamento", titulo: "Último dia para pagar a taxa", data: taxa });
     if (exame === "fgv") out.push({ ...base, id: `${chave}-isencao`, tipo: "outro", titulo: "Último dia para pedir isenção da taxa", data: "2027-01-05" });
@@ -210,7 +212,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
   const ibmec = janela("ibmec", "Ingresso 2027");
   if (ibmec && (estado.acompanhamentos.ibmec || inscricaoFeita(estado, "ibmec", "Ingresso 2027"))) {
     const base = { exameId: "j27-ibmec", exameNome: "Ibmec 2027 (bolsa pelo Enem)", confirmada: ibmec.confirmada, url: "/inscricoes/?f=ibmec" };
-    out.push({ ...base, id: "j27-ibmec-fim", tipo: "inscricao-fim", titulo: "Último dia para concorrer à bolsa", data: ibmec.fim });
+    out.push({ ...base, id: "j27-ibmec-fim", tipo: "inscricao-fim", titulo: "Último dia para concorrer à bolsa", data: ibmec.fim, fechaEm: ibmec.fechaEm });
     if (inscricaoFeita(estado, "ibmec", "Ingresso 2027")) out.push({ ...base, id: "j27-ibmec-mens", tipo: "pagamento", titulo: "1ª mensalidade, para quem ganhou a bolsa", data: "2027-01-28" });
   }
   out.push({ id: "j27-enem-res", exameId: "j27-enem", exameNome: "Enem 2026", tipo: "resultado", titulo: "Resultado", data: RESULTADO_ENEM, confirmada: true, url: "/chances/" });
@@ -219,7 +221,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     const base = { exameId: "j27-sisu", exameNome: "Sisu 2027", confirmada: sisu.confirmada, url: "/plano-sisu/" };
     out.push(
       { ...base, id: "j27-sisu-ini", tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: sisu.ini! },
-      { ...base, id: "j27-sisu-fim", tipo: "inscricao-fim", titulo: "Fim das inscrições", data: sisu.fim },
+      { ...base, id: "j27-sisu-fim", tipo: "inscricao-fim", titulo: "Fim das inscrições", data: sisu.fim, fechaEm: sisu.fechaEm },
       { ...base, id: "j27-sisu-espera", tipo: "outro", titulo: "Último dia para entrar na lista de espera", data: "2027-02-02" },
     );
   }
@@ -228,7 +230,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     const base = { exameId: "j27-prouni", exameNome: "ProUni 2027/1", confirmada: prouni.confirmada, url: "/plano-prouni/" };
     out.push(
       { ...base, id: "j27-prouni-ini", tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: prouni.ini! },
-      { ...base, id: "j27-prouni-fim", tipo: "inscricao-fim", titulo: "Fim das inscrições", data: prouni.fim },
+      { ...base, id: "j27-prouni-fim", tipo: "inscricao-fim", titulo: "Fim das inscrições", data: prouni.fim, fechaEm: prouni.fechaEm },
     );
   }
   const unb = janela("acesso-enem-unb", "Ingresso 2027/2");
@@ -236,7 +238,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     const base = { exameId: "j27-unb", exameNome: "Acesso Enem UnB 2027", confirmada: unb.confirmada, url: "/chances/?inst=unb" };
     out.push(
       { ...base, id: "j27-unb-ini", tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: unb.ini! },
-      { ...base, id: "j27-unb-fim", tipo: "inscricao-fim", titulo: "Fim das inscrições", data: unb.fim },
+      { ...base, id: "j27-unb-fim", tipo: "inscricao-fim", titulo: "Fim das inscrições", data: unb.fim, fechaEm: unb.fechaEm },
     );
   }
   for (const [chave, { nome, lista }] of Object.entries(RESULTADOS_2027)) {

@@ -3,7 +3,7 @@ import type { AppState, TipoAviso, TipoEvento } from "./types";
 import { eventosComJaneiro, exameDe } from "./dominio";
 import { inscricaoFeita } from "./feitas";
 import { JANEIRO_PARA_EXAME } from "./janeiro";
-import { hojeISO, parseISO, toISO } from "./format";
+import { fechou, hojeISO, horaDeManaus, parseISO, toISO } from "./format";
 
 /** Algo com data que pode gerar aviso: prazo, prova, resultado, tarefa… */
 export interface Compromisso {
@@ -27,6 +27,8 @@ export interface Compromisso {
    * Quando a data abre ou fecha um período de inscrição.
    * Serve para escrever avisos como "falta 1 semana para abrir a inscrição".
    */
+  /** Hora exata em que o prazo acaba, quando o edital diz. */
+  fechaEm?: string;
   marco?: {
     papel: "abre" | "fecha";
     /** "Fuvest", "Enem-USP 2027" */
@@ -103,7 +105,7 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
   const out: Compromisso[] = [];
   const vistos = new Set<string>();
   const add = (c: Compromisso, chave: string) => {
-    if (c.data < hoje || vistos.has(chave)) return;
+    if (c.data < hoje || fechou({ fim: c.data, fechaEm: c.fechaEm }) || vistos.has(chave)) return;
     vistos.add(chave);
     out.push(c);
   };
@@ -131,6 +133,7 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
         id: `ev:${ev.exameId}:${ev.id}`,
         tipo,
         data: ev.data,
+        fechaEm: ev.fechaEm,
         titulo: `${ev.exameNome}: ${oQue}${ev.hora ? ` (${ev.hora})` : ""}`,
         resultado: ev.tipo === "resultado" ? { quem: ev.exameNome, oque: ev.titulo } : undefined,
         origem: ev.exameNome,
@@ -168,7 +171,7 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
       const quem = j.ciclo.toLowerCase().includes(primeiro) ? j.ciclo : `${ex!.nome} (${j.ciclo})`;
       const marco = { quem, oque: "a inscrição", inscricao: true, feito: inscricaoFeita(estado, a.exameId, j.ciclo), alvo: { exameId: a.exameId, ciclo: j.ciclo } };
       if (j.ini) add({ ...base, id: `jan:${a.exameId}:${j.ciclo}:ini`, alvo: { exameId: a.exameId, ciclo: j.ciclo }, tipo: "inscricao-inicio", data: j.ini, titulo: `${quem}: inscrições abrem`, marco: { ...marco, papel: "abre", par: j.fim } }, `${a.exameId}|inscricao-inicio|${j.ini}`);
-      add({ ...base, id: `jan:${a.exameId}:${j.ciclo}:fim`, alvo: { exameId: a.exameId, ciclo: j.ciclo }, tipo: "inscricao-fim", data: j.fim, titulo: `${quem}: último dia de inscrição`, marco: { ...marco, papel: "fecha", par: j.ini } }, `${a.exameId}|inscricao-fim|${j.fim}`);
+      add({ ...base, id: `jan:${a.exameId}:${j.ciclo}:fim`, alvo: { exameId: a.exameId, ciclo: j.ciclo }, tipo: "inscricao-fim", data: j.fim, fechaEm: j.fechaEm, titulo: `${quem}: último dia de inscrição`, marco: { ...marco, papel: "fecha", par: j.ini } }, `${a.exameId}|inscricao-fim|${j.fim}`);
     }
   }
 
@@ -235,7 +238,8 @@ export function textoAviso(c: Compromisso, d: number): { titulo: string; corpo: 
     : d === 1 ? (inscricao ? "amanhã é o último dia de inscrição" : `${oque} acaba amanhã`)
     : `${falta(d)} para acabar ${oque}`;
   const dica = inscricao && m.alvo ? " Já se inscreveu? Marque no site e estes avisos param." : "";
-  return { titulo: `${quem}: ${t}`, corpo: `${d === 0 ? "Fecha hoje" : `Fecha ${quando}`}.${estimada}${dica}` };
+  const hora = c.fechaEm ? `, às ${horaDeManaus(c.fechaEm)} de Manaus` : "";
+  return { titulo: `${quem}: ${t}`, corpo: `${d === 0 ? "Fecha hoje" : `Fecha ${quando}`}${hora}.${estimada}${dica}` };
 }
 
 /**

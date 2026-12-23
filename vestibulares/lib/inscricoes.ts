@@ -1,6 +1,6 @@
 import type { Acompanhamento, Exame, Janela } from "./types";
 import type { Tom } from "./dominio";
-import { dataCurta, diasAte, MESES, parseISO } from "./format";
+import { dataCurta, diasAte, fechou, MESES, parseISO } from "./format";
 
 export type TipoSituacao = "aberta" | "breve" | "futura" | "encerrada" | "sem-data";
 
@@ -49,7 +49,7 @@ export function situacao(janelas: Janela[], hoje = new Date(), semData?: string)
   if (!janelas.length && semData) return { tipo: "sem-data", rotulo: semData, tom: "info", ordem: ORDEM.aberta + 0.5 };
   if (!janelas.length) return { tipo: "sem-data", rotulo: "Consulte o site", tom: "neutro", ordem: ORDEM["sem-data"] };
 
-  const aberta = janelas.find((j) => diasAte(j.fim, hoje) >= 0 && (j.ini ? diasAte(j.ini, hoje) <= 0 : j.confirmada));
+  const aberta = janelas.find((j) => !fechou(j, hoje) && (j.ini ? diasAte(j.ini, hoje) <= 0 : j.confirmada));
   if (aberta) {
     const resta = diasAte(aberta.fim, hoje);
     return {
@@ -87,7 +87,8 @@ export function situacao(janelas: Janela[], hoje = new Date(), semData?: string)
     };
   }
 
-  const ultima = janelas[janelas.length - 1];
+  // a que fechou por último: pode haver outra, sem data de abertura, que ainda nem chegou
+  const ultima = janelas.filter((j) => fechou(j, hoje)).at(-1) ?? janelas[janelas.length - 1];
   return { tipo: "encerrada", rotulo: "Encerrada", detalhe: `Fechou em ${dataCurta(ultima.fim)}`, tom: "neutro", ordem: ORDEM.encerrada, janela: ultima };
 }
 

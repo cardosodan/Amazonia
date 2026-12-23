@@ -6,7 +6,7 @@ import { ENEM_USP } from "@/data/enemUsp";
 import { EXAMES } from "@/data/exames";
 import { FORA_DO_SISU, type ProcessoFora } from "@/data/foraSisu";
 import { CURSOS_SITE } from "@/lib/cursos";
-import { dataCurta, diasAte, hojeISO, numero } from "@/lib/format";
+import { dataCurta, diasAte, fechou, hojeISO, numero } from "@/lib/format";
 import { chance, notaPonderada, notasCompletas, porFolga } from "@/lib/sisu";
 import type { NotasEnem } from "@/lib/types";
 import { inscricaoFeita } from "@/lib/feitas";
@@ -21,10 +21,11 @@ function prazo(exame: string, ciclo: string) {
   if (!j) return null;
   const hoje = hojeISO();
   const d = diasAte(j.fim);
-  const aberta = (j.ini ?? j.fim) <= hoje && j.fim >= hoje;
+  const encerrada = fechou(j);
+  const aberta = (j.ini ?? j.fim) <= hoje && !encerrada;
   return {
-    j, aberta, encerrada: j.fim < hoje,
-    texto: j.fim < hoje ? "Encerrada" : !aberta ? `Abre em ${dataCurta(j.ini!)}${j.confirmada ? "" : " (estimado)"}` : d === 0 ? "Fecha hoje" : d === 1 ? "Fecha amanhã" : `Até ${dataCurta(j.fim)} · ${d} dias`,
+    j, aberta, encerrada,
+    texto: encerrada ? "Encerrada" : !aberta ? `Abre em ${dataCurta(j.ini!)}${j.confirmada ? "" : " (estimado)"}` : d === 0 ? "Fecha hoje" : d === 1 ? "Fecha amanhã" : `Até ${dataCurta(j.fim)} · ${d} dias`,
     urgente: aberta && d <= 3,
   };
 }

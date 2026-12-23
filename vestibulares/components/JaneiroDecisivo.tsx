@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { EXAMES } from "@/data/exames";
-import { dataCurta, diasAte, hojeISO } from "@/lib/format";
+import { dataCurta, diasAte, fechou, hojeISO } from "@/lib/format";
 import { participa, RESULTADO_ENEM } from "@/lib/janeiro";
 import type { AppState } from "@/lib/types";
 import { inscricaoFeita } from "@/lib/feitas";
@@ -45,7 +45,7 @@ function passos(estado: AppState): Passo[] {
     ["udesc-historico", "UDESC: inscrição fecha", "Grátis: histórico e redação do Enem"],
   ]) {
     const j = janela(exame, "Ingresso 2027");
-    if (j && j.fim >= hojeISO()) out.push({ titulo, ini: j.fim, nota, confirmada: j.confirmada, inscricao: { exameId: exame, ciclo: "Ingresso 2027" } });
+    if (j && !fechou(j)) out.push({ titulo, ini: j.fim, nota, confirmada: j.confirmada, inscricao: { exameId: exame, ciclo: "Ingresso 2027" } });
   }
   if (participa(estado, "impa-tech", "Ingresso 2027")) out.push({ titulo: "IMPA Tech: marcar a entrevista", ini: "2027-01-20", fim: "2027-01-22", nota: "Se você estiver na lista da 2ª fase", confirmada: true, href: "/vestibulares/?id=impa-tech" });
   out.push({ titulo: "Resultado do Enem 2026", ini: RESULTADO_ENEM, nota: "Previsão do Inep", confirmada: true, href: "/chances/" });

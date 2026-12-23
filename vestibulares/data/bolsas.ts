@@ -25,6 +25,8 @@ export interface TipoBolsa {
   manter?: string;
   /** Último dia para pedir, do ciclo mais recente. */
   fim?: string;
+  /** Hora exata em que fecha, com fuso, quando o edital diz. */
+  fechaEm?: string;
   prazo?: string;
   /** Financiamento: o valor é devolvido depois. */
   devolve?: boolean;
@@ -505,7 +507,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     tipos: [
       {
         nome: "Mérito", valor: "100%", quantas: "Em Ciência de Dados e IA, 3: os 2 primeiros da prova e o 1º pelo Enem.", via: "ambos",
-        quem: "Qualquer pessoa, pela classificação.", como: "Automática.", fim: "2027-01-08", prazo: "É o prazo de quem entra pelo Enem.",
+        quem: "Qualquer pessoa, pela classificação.", como: "Automática.", fim: "2027-01-08", fechaEm: "2027-01-08T17:00:00-04:00", prazo: "É o prazo de quem entra pelo Enem.",
         pagar: { taxa: "R$ 135", texto: "É a taxa pelo Enem. No vestibular, são R$ 275. Ela só volta se você pedir em até 7 dias." },
       },
       {

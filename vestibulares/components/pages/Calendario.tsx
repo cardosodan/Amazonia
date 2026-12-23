@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useEstado } from "@/lib/store";
 import { TIPOS_EVENTO, eventosComJaneiro, exameDe, type EventoComExame } from "@/lib/dominio";
-import { MESES_LONGOS, hojeISO, parseISO, toISO } from "@/lib/format";
+import { MESES_LONGOS, fechou, hojeISO, parseISO, toISO } from "@/lib/format";
 import { baixarArquivo, gerarICS } from "@/lib/ics";
 import type { TipoEvento } from "@/lib/types";
 import { EventoLinha } from "../EventoLinha";
@@ -37,6 +37,7 @@ export function Calendario() {
 
   const filtrados = eventos.filter((e) => !ocultos.includes(e.exameId) && (tipos.length === 0 || tipos.includes(e.tipo)));
   const hoje = hojeISO();
+  const jaFoi = (e: EventoComExame) => fechou({ fim: e.data, fechaEm: e.fechaEm });
 
   const primeiro = new Date(cursor.ano, cursor.mes, 1);
   const inicio = new Date(primeiro);
@@ -56,7 +57,7 @@ export function Calendario() {
     });
 
   const agendaPorMes = new Map<string, EventoComExame[]>();
-  for (const e of filtrados.filter((x) => x.data >= hoje)) {
+  for (const e of filtrados.filter((x) => !jaFoi(x))) {
     const k = e.data.slice(0, 7);
     agendaPorMes.set(k, [...(agendaPorMes.get(k) ?? []), e]);
   }
@@ -64,13 +65,13 @@ export function Calendario() {
   const eventosDia = diaSel ? porDia.get(diaSel) ?? [] : [];
   const chaveMes = `${cursor.ano}-${String(cursor.mes + 1).padStart(2, "0")}`;
   const doMesAtual = filtrados.filter((e) => e.data.startsWith(chaveMes));
-  const passadas = doMesAtual.filter((e) => e.data < hoje);
-  const futuras = doMesAtual.filter((e) => e.data >= hoje);
+  const passadas = doMesAtual.filter(jaFoi);
+  const futuras = doMesAtual.filter((e) => !jaFoi(e));
   // só quem tem data no que está na tela; os escondidos ficam, para dar para mostrar de novo
-  const naTela = eventos.filter((e) => ocultos.includes(e.exameId) || (visao === "mes" ? e.data.startsWith(chaveMes) : e.data >= hoje));
+  const naTela = eventos.filter((e) => ocultos.includes(e.exameId) || (visao === "mes" ? e.data.startsWith(chaveMes) : !jaFoi(e)));
   const exames = [...new Map(naTela.map((e) => [e.exameId, e])).values()];
   const linha = (e: EventoComExame) => <EventoLinha key={e.id} ev={e} compacto href={e.exameId === TAREFAS ? "/" : undefined} />;
-  const proximoDepois = filtrados.find((e) => e.data.slice(0, 7) > chaveMes && e.data >= hoje);
+  const proximoDepois = filtrados.find((e) => e.data.slice(0, 7) > chaveMes && !jaFoi(e));
   const irPara = (iso: string) => { const d = parseISO(iso); setCursor({ ano: d.getFullYear(), mes: d.getMonth() }); setDiaSel(iso); };
 
   return (

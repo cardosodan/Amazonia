@@ -2,7 +2,7 @@
 
 import { BOLSAS, CONFERIDO_EM, type BolsasDaFaculdade, type Chance, type Isencao, type TipoBolsa } from "@/data/bolsas";
 import { isencao, momento, paraVoce, possoPedir, valeAPena, type Resposta } from "@/lib/bolsas";
-import { dataCurta, dinheiro, hojeISO } from "@/lib/format";
+import { dataCurta, dinheiro, fechou } from "@/lib/format";
 import { rendaEmSM } from "@/lib/plano";
 import type { AppState } from "@/lib/types";
 import type { ReactNode } from "react";
@@ -118,7 +118,7 @@ function SeusDados({ p, escuro }: { p: AppState["perfil"]; escuro?: boolean }) {
 }
 
 function Tipo({ t, isento, estado, escuro }: { t: TipoBolsa; isento: Isencao; estado: AppState; escuro?: boolean }) {
-  const aberta = !!t.fim && t.fim >= hojeISO();
+  const aberta = !!t.fim && !fechou({ fim: t.fim, fechaEm: t.fechaEm });
   const v = possoPedir(t, estado);
   const semTaxa = t.pagar.gratis ? null : isencao(isento, estado.perfil);
   const linhas: [string, string | undefined][] = [["Quanto", t.valor], ["Quantas", t.quantas], ["Quem pode", t.quem], ["Como", t.como], ["Para manter", t.manter], ["Prazo", t.prazo]];

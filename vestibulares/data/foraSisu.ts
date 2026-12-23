@@ -117,7 +117,7 @@ export const FORA_DO_SISU: ProcessoFora[] = [
     exame: "impa-tech", ciclo: "Ingresso 2027", inst: "impatech", sigla: "IMPA Tech", titulo: "Processo Seletivo 2027, pela nota do Enem",
     pesos: [0, 0, 0, 1, 0], regra: "Na 1ª fase conta só a nota de Matemática do Enem.",
     taxa: "Grátis", enem: "2024 a 2026 (vale a melhor)", aceita2026: true, resultado: "29/01/2027",
-    aviso: "A inscrição fecha em 23/12 às 12h de Brasília (11h de Manaus). A lista da 2ª fase sai em 20/01, com os 144 melhores pelo Enem, já contando as cotas. Quem estiver nela precisa marcar a entrevista até 22/01 e faz a entrevista online de 23 a 27/01. A matrícula no Rio vai de 29/01 a 05/02. Se a nota do Enem 2026 atrasar, quem só tem esse Enem fica de fora. As vagas de Teresina ainda dependem do MEC. Não achamos nota de corte publicada.",
+    aviso: "A inscrição foi até 23/12, às 12h de Brasília (11h de Manaus). A lista da 2ª fase sai em 20/01, com os 144 melhores pelo Enem, já contando as cotas. Quem estiver nela precisa marcar a entrevista até 22/01 e faz a entrevista online de 23 a 27/01. A matrícula no Rio vai de 29/01 a 05/02. Se a nota do Enem 2026 atrasar, quem só tem esse Enem fica de fora. As vagas de Teresina ainda dependem do MEC. Não achamos nota de corte publicada.",
     cursos: [
       { curso: "Matemática da Tecnologia e Inovação", onde: "Rio de Janeiro", vagas: 40 },
       { curso: "Matemática da Tecnologia e Inovação", onde: "Teresina", vagas: 20 },
