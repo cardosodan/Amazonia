@@ -1,4 +1,4 @@
-import type { BolsasDaFaculdade, Nota, Pagar, TipoBolsa } from "@/data/bolsas";
+import type { BolsasDaFaculdade, Isencao, Nota, TipoBolsa } from "@/data/bolsas";
 import { mediaEnem, notasDoSisu } from "./dominio";
 import { dinheiro, hojeISO } from "./format";
 import { rendaEmSM } from "./plano";
@@ -60,15 +60,19 @@ export function possoPedir(t: TipoBolsa, estado: AppState): Veredito {
   return v("sim", partes.join(" ") || "Não tem exigência de renda nem de escola. Vale a colocação.");
 }
 
-/** A pessoa pode pedir para não pagar a taxa? null quando não existe isenção. */
-export function isencao(pagar: Pagar, p: Perfil): { resposta: Resposta; texto: string } | null {
-  const i = pagar.isencao;
-  if (!i) return null;
-  if (!escolaServe(i.escola, p.escola)) return { resposta: "nao", texto: "Há isenção da taxa, mas só para quem fez escola pública ou teve bolsa na particular." };
-  const sm = rendaEmSM(p);
-  if (i.rendaMax && sm == null) return { resposta: "falta", texto: `Dá para pedir isenção se a renda for de até ${dinheiro(i.rendaMax * p.salarioMinimo)} por pessoa. ${i.como}` };
-  if (i.rendaMax && sm! > i.rendaMax) return { resposta: "nao", texto: "Há isenção da taxa, mas a sua renda passa do limite." };
-  return { resposta: "sim", texto: `Você pode pedir isenção. ${i.como}` };
+/** A pessoa pode pedir para não pagar a taxa, ou pagar menos? null quando não há isenção para pedir. */
+export function isencao(i: Isencao, p: Perfil): { resposta: Resposta; texto: string } | null {
+  if (i.tem !== "sim" && i.tem !== "desconto") return null;
+  const oque = i.tem === "sim" ? "isenção da taxa" : "desconto na taxa";
+  if (!escolaServe(i.escola, p.escola)) return { resposta: "nao", texto: `Há ${oque}, mas não para quem fez a sua escola.` };
+  if (i.rendaMax && !(i.publicaSemRenda && p.escola === "publica")) {
+    const sm = rendaEmSM(p);
+    const teto = dinheiro(i.rendaMax * p.salarioMinimo);
+    if (sm == null) return { resposta: "falta", texto: `Você pode pedir ${oque} se a renda for de até ${teto} por pessoa.` };
+    if (sm > i.rendaMax) return { resposta: "nao", texto: `Há ${oque}, mas a sua renda passa de ${teto} por pessoa.` };
+  }
+  const se = i.seBolsista && p.escola !== "publica" ? i.seBolsista : null;
+  return { resposta: se ? "depende" : "sim", texto: `Você pode pedir ${oque}${se ? `, ${se}` : ""}.` };
 }
 
 /** Junta as bolsas que não precisam ser devolvidas pela resposta, para o resumo. */

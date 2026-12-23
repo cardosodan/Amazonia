@@ -1,6 +1,6 @@
 "use client";
 
-import { BOLSAS, CONFERIDO_EM, type BolsasDaFaculdade, type Chance, type TipoBolsa } from "@/data/bolsas";
+import { BOLSAS, CONFERIDO_EM, type BolsasDaFaculdade, type Chance, type Isencao, type TipoBolsa } from "@/data/bolsas";
 import { isencao, momento, paraVoce, possoPedir, valeAPena, type Resposta } from "@/lib/bolsas";
 import { dataCurta, dinheiro, hojeISO } from "@/lib/format";
 import { rendaEmSM } from "@/lib/plano";
@@ -66,6 +66,29 @@ function Pergunta({ nome, tom, resposta, escuro, children }: { nome: string; tom
   );
 }
 
+const TEM: Record<Isencao["tem"], { rotulo: string; tom: "sucesso" | "alerta" | "perigo" | "neutro" }> = {
+  sim: { rotulo: "Tem isenção", tom: "sucesso" },
+  desconto: { rotulo: "Só desconto", tom: "alerta" },
+  gratis: { rotulo: "Já é grátis", tom: "sucesso" },
+  nao: { rotulo: "Não tem", tom: "perigo" },
+  "sem-dado": { rotulo: "Não achamos", tom: "neutro" },
+};
+
+/** Passo a passo para não pagar a taxa. */
+function ComoIsentar({ i, estado, escuro }: { i: Isencao; estado: AppState; escuro?: boolean }) {
+  const v = isencao(i, estado.perfil);
+  const fraco = escuro ? "text-inv-ink-2" : "text-ink-3";
+  return (
+    <div className={cx("mt-3 rounded-xl border px-3 py-2.5 text-[13px] leading-relaxed", escuro ? "border-white/15" : "border-line-strong")}>
+      <p className="flex flex-wrap items-center gap-1.5 text-[14px] font-semibold">Isenção da taxa <Badge tom={TEM[i.tem].tom}>{TEM[i.tem].rotulo}</Badge></p>
+      {v && <p className="mt-1 font-medium">{v.texto}</p>}
+      <p className="mt-1"><span className={cx("font-medium", fraco)}>{v ? "Quem pode: " : ""}</span>{i.quem}</p>
+      {i.passos && <ol className="mt-1.5 list-decimal space-y-1 pl-5">{i.passos.map((x) => <li key={x} className="[overflow-wrap:anywhere]">{x}</li>)}</ol>}
+      {i.prazo && <p className="mt-1.5"><span className={cx("font-medium", fraco)}>Prazo: </span>{i.prazo}</p>}
+    </div>
+  );
+}
+
 /** De onde saem as respostas, com os dados editáveis ali mesmo. */
 function SeusDados({ p, escuro }: { p: AppState["perfil"]; escuro?: boolean }) {
   const sm = rendaEmSM(p);
@@ -82,10 +105,10 @@ function SeusDados({ p, escuro }: { p: AppState["perfil"]; escuro?: boolean }) {
   );
 }
 
-function Tipo({ t, estado, escuro }: { t: TipoBolsa; estado: AppState; escuro?: boolean }) {
+function Tipo({ t, isento, estado, escuro }: { t: TipoBolsa; isento: Isencao; estado: AppState; escuro?: boolean }) {
   const aberta = !!t.fim && t.fim >= hojeISO();
   const v = possoPedir(t, estado);
-  const semTaxa = isencao(t.pagar, estado.perfil);
+  const semTaxa = t.pagar.gratis ? null : isencao(isento, estado.perfil);
   const linhas: [string, string | undefined][] = [["Quanto", t.valor], ["Quantas", t.quantas], ["Quem pode", t.quem], ["Como", t.como], ["Para manter", t.manter], ["Prazo", t.prazo]];
   return (
     <li className="py-3 first:pt-1 last:pb-0">
@@ -101,7 +124,7 @@ function Tipo({ t, estado, escuro }: { t: TipoBolsa; estado: AppState; escuro?: 
           {v.fechada && v.resposta !== "nao" && <p>{t.aindaNao ? "A inscrição ainda não abriu." : "Esta edição já fechou."}</p>}
         </Pergunta>
         <Pergunta nome="Precisa pagar?" tom={t.pagar.gratis ? "sucesso" : /^R/.test(t.pagar.taxa) ? "alerta" : "neutro"} resposta={t.pagar.taxa} escuro={escuro}>
-          {semTaxa && <p className={cx(semTaxa.resposta === "sim" && "font-medium")}>{semTaxa.texto}</p>}
+          {semTaxa && <p className={cx(semTaxa.resposta === "sim" && "font-medium")}>{semTaxa.texto} {semTaxa.resposta !== "nao" && "Veja como em “Isenção da taxa”, no começo."}</p>}
           <p>{t.pagar.texto}</p>
         </Pergunta>
       </div>
@@ -151,10 +174,12 @@ function ParaVoce({ b, estado, escuro }: { b: BolsasDaFaculdade; estado: AppStat
   const v = paraVoce(b, estado);
   const linhas = ([["Pode agora", v.agora], ["Pode quando abrir", v.proxima], ["Falta a sua renda", v.falta], ["Depende", v.depende], ["Não pode", v.nao]] as const).filter(([, l]) => l.length);
   if (!linhas.length) return null;
+  const livre = isencao(b.isencao, estado.perfil);
   return (
     <dl className={cx("mt-1.5 space-y-0.5 text-[13px] leading-relaxed", escuro ? "text-inv-ink" : "text-ink")}>
       {linhas.map(([r, l]) => <div key={r}><dt className="inline font-semibold">{r}: </dt><dd className="inline">{l.join(", ")}</dd></div>)}
-      {v.taxas.length > 0 && <div><dt className="inline font-semibold">Taxa: </dt><dd className="inline">{v.taxas.join(" ou ")}</dd></div>}
+      {v.taxas.length > 0 && <div><dt className="inline font-semibold">Taxa: </dt><dd className="inline">{v.taxas.join(", ")}</dd></div>}
+      {livre && livre.resposta !== "nao" && <div><dt className="inline font-semibold">{b.isencao.tem === "sim" ? "Isenção" : "Desconto"}: </dt><dd className="inline">{livre.texto}</dd></div>}
     </dl>
   );
 }
@@ -173,8 +198,9 @@ function Conteudo({ b, estado, escuro }: { b: BolsasDaFaculdade; estado: AppStat
         ))}
       </dl>
       <SeusDados p={estado.perfil} escuro={escuro} />
+      <ComoIsentar i={b.isencao} estado={estado} escuro={escuro} />
       <ul className={cx("mt-3 divide-y border-t pt-2", escuro ? "divide-white/10 border-white/10" : "divide-line border-line")}>
-        {b.tipos.map((t) => <Tipo key={t.nome} t={t} estado={estado} escuro={escuro} />)}
+        {b.tipos.map((t) => <Tipo key={t.nome} t={t} isento={b.isencao} estado={estado} escuro={escuro} />)}
         {b.prouni && (
           <li className="py-3 last:pb-0">
             <p className="text-[14px] font-semibold">ProUni</p>

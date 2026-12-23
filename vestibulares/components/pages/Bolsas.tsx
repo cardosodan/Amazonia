@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { BOLSAS } from "@/data/bolsas";
+import { BOLSAS, type BolsasDaFaculdade } from "@/data/bolsas";
 import { INSTITUICOES } from "@/data/instituicoes";
-import { momento, valeAPena, type Momento } from "@/lib/bolsas";
+import { isencao, momento, valeAPena, type Momento } from "@/lib/bolsas";
 import { rendaEmSM } from "@/lib/plano";
 import { useEstado } from "@/lib/store";
+import type { AppState } from "@/lib/types";
 import { Bolsas, ordemBolsa } from "../Bolsas";
 import { DadosProuni } from "../DadosProuni";
 import { TagRuf } from "../TagRuf";
@@ -20,19 +21,25 @@ const GRUPOS: { id: Momento; chip: string; titulo: string; sub: string }[] = [
 ];
 const NOTA = { sim: 0, depende: 1, nao: 2 };
 
+/** Dá para esta pessoa concorrer sem pagar, ou pagando menos. */
+function semTaxa(b: BolsasDaFaculdade, estado: AppState) {
+  const v = isencao(b.isencao, estado.perfil);
+  return b.isencao.tem === "gratis" || (!!v && v.resposta !== "nao");
+}
+
 export function BolsasPagina() {
   const estado = useEstado();
-  const [filtro, setFiltro] = useState<Momento | "todas" | "vale">("todas");
+  const [filtro, setFiltro] = useState<Momento | "todas" | "vale" | "isencao">("todas");
   if (!estado) return <Carregando />;
   const p = estado.perfil;
   const semRenda = rendaEmSM(p) == null;
 
   const todas = INSTITUICOES.filter((i) => i.id in BOLSAS)
-    .map((i) => ({ i, m: momento(BOLSAS[i.id], estado), nota: valeAPena(BOLSAS[i.id], estado).nota }))
+    .map((i) => ({ i, m: momento(BOLSAS[i.id], estado), nota: valeAPena(BOLSAS[i.id], estado).nota, livre: semTaxa(BOLSAS[i.id], estado) }))
     .sort((a, b) => (a.m.ate ?? "9").localeCompare(b.m.ate ?? "9") || NOTA[a.nota] - NOTA[b.nota] || ordemBolsa(a.i.id) - ordemBolsa(b.i.id));
-  const passa = (x: (typeof todas)[number], f: typeof filtro) => f === "todas" || (f === "vale" ? x.nota === "sim" : x.m.momento === f);
+  const passa = (x: (typeof todas)[number], f: typeof filtro) => f === "todas" || (f === "vale" ? x.nota === "sim" : f === "isencao" ? x.livre : x.m.momento === f);
   const conta = (f: typeof filtro) => todas.filter((x) => passa(x, f)).length;
-  const chips: [typeof filtro, string][] = [["todas", "Todas"], ["vale", "Vale a pena"], ...GRUPOS.map((g): [typeof filtro, string] => [g.id, g.chip])];
+  const chips: [typeof filtro, string][] = [["todas", "Todas"], ["vale", "Vale a pena"], ...GRUPOS.map((g): [typeof filtro, string] => [g.id, g.chip]), ["isencao", "Sem taxa ou com isenção"]];
 
   return (
     <>

@@ -590,7 +590,7 @@ const EXAMES_TODOS: Exame[] = [
       fonte: "https://notasdecorte.com.br/fies/escola-superior-de-propaganda-e-marketing-636",
     },
     taxa: 150,
-    taxaObs: "Pela nota do Enem, R$ 150, ou R$ 100 para renda de até 1,5 salário mínimo por pessoa. O vestibular custa R$ 300.",
+    taxaObs: "Pela nota do Enem, R$ 150, ou R$ 100 para renda de até 1,5 salário mínimo por pessoa. O vestibular custa R$ 300, ou R$ 100 nas mesmas condições.",
     antesDePagar: [
       "Quer só a bolsa? Entre em bolsas.espm.br e veja se ela aparece para você. Se disser que não há bolsa disponível, pergunte a bolsasebeneficios@espm.br antes de pagar. Pagar a taxa não te inscreve na bolsa.",
       "Pelo Enem, é 1 bolsa de 100% por curso em cada rodada, para a maior média entre quem comprovar a renda. Pela prova são mais: 5 em São Paulo e 3 no Rio, mas esse prazo já fechou.",
