@@ -5,6 +5,8 @@
  * "sisu" liga a instituição à sigla usada nos relatórios oficiais do Sisu, e a
  * página Faculdades mostra os números reais (cursos e notas de corte).
  */
+import { BOLSAS } from "./bolsas";
+
 export interface Instituicao {
   id: string;
   nome: string;
@@ -17,6 +19,7 @@ export interface Instituicao {
   custo: 0 | 1 | 2 | 3 | 4;
   cursos: string[];
   destaque: string;
+  /** Só do exterior. As das particulares ficam em data/bolsas.ts. */
   bolsas?: string;
   site: string;
   exames?: string[];
@@ -31,7 +34,6 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Processo seletivo próprio"], custo: 4,
     cursos: ["Eng. de Computação", "Eng. de Software", "Ciência da Computação", "Sistemas de Informação"],
     destaque: "Ensino 100% por projetos com empresas parceiras, desde o 1º módulo.",
-    bolsas: "Programa de bolsas por necessidade que pode cobrir mensalidade, moradia, alimentação e transporte.",
     site: "https://www.inteli.edu.br", exames: ["inteli"],
   },
   {
@@ -39,7 +41,6 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Vestibular próprio", "Enem"], custo: 4,
     cursos: ["Eng. de Computação", "Ciência da Computação", "Eng. Mecânica"],
     destaque: "Engenharia com laboratórios maker (FabLab) e projetos com empresas.",
-    bolsas: "Programa de bolsas por necessidade financeira, que pode cobrir até 100% da mensalidade.",
     site: "https://www.insper.edu.br", exames: ["insper"],
   },
   {
@@ -47,7 +48,6 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Vestibular online", "Enem", "ProUni"], custo: 2,
     cursos: ["Eng. de Software", "Ciência da Computação", "Sistemas de Informação"],
     destaque: "Foco total em tecnologia, com desafios práticos ligados ao mercado.",
-    bolsas: "Descontos e bolsas por desempenho no vestibular ou no Enem.",
     site: "https://www.fiap.com.br", exames: ["fiap"],
   },
   {
@@ -55,7 +55,6 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Vestibular próprio", "Enem", "ProUni", "Fies"], custo: 3,
     cursos: ["Eng. de Computação", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Escola de Engenharia tradicional no centro de SP.",
-    bolsas: "Bolsas filantrópicas por renda, além do ProUni.",
     site: "https://www.mackenzie.br", exames: ["mackenzie"],
   },
   {
@@ -70,7 +69,6 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Vestibular próprio", "Enem", "ProUni"], custo: 4,
     cursos: ["Inteligência Artificial Aplicada (tecnólogo)", "Administração"],
     destaque: "Em 2027 não abre engenharia nem computação: mostramos os cursos mais próximos.",
-    bolsas: "Bolsa pela nota do Enem: 5% (550 a 599), 15% (600 a 699), 30% (700 a 749), 75% (750 a 799) e 100% (acima de 800, para os 10 primeiros). No ProUni, só bolsas de 100%.",
     site: "https://www.faap.br", exames: ["faap"],
   },
   {
@@ -85,7 +83,6 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Vestibular próprio", "Enem", "ProUni", "Fies"], custo: 3,
     cursos: ["Eng. de Computação", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Muitos laboratórios e parcerias com a indústria.",
-    bolsas: "Bolsas sociais por renda e bolsas de excelência acadêmica para ingressantes pelo vestibular ou pelo Enem. Entrou no ProUni em 2026/2, com 49 bolsas de 100%. Aceita Fies.",
     site: "https://maua.br", exames: ["maua"],
   },
   {
@@ -93,7 +90,6 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Vestibular próprio", "Enem"], custo: 4,
     cursos: ["Ciência de Dados e Negócios (antigo Sistemas de Informação)", "Ciência de Dados e IA (Rio)"],
     destaque: "Escola de negócios para quem quer tecnologia aplicada a negócios e marketing digital.",
-    bolsas: "Não está na lista do ProUni. Tem bolsa própria de 100% pela nota do Enem, para renda de até 1,5 salário mínimo por pessoa.",
     site: "https://www.espm.br", exames: ["espm"],
   },
   // ---------------------------------------------------------------- privadas RJ e outras
@@ -102,7 +98,6 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Processo seletivo próprio (online + entrevista)"], custo: 4,
     cursos: ["Ciência da Computação"],
     destaque: "Escola focada em empreendedorismo e tecnologia, com imersões internacionais.",
-    bolsas: "Sistema próprio de bolsas (indique o interesse na inscrição). Reportagens citam cerca de 350 bolsistas entre 950 alunos.",
     site: "https://lsb.edu.br", exames: ["link"],
   },
   {
@@ -117,7 +112,6 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Enem", "Redação pessoal e entrevista"], custo: 0,
     cursos: ["Ciência da Computação"],
     destaque: "Faculdade nova, mantida por doações (Fundação Behring, Telles Foundation e outros), com moradia no campus. Ainda depende da autorização do MEC.",
-    bolsas: "100% para os 60 alunos da primeira turma, com moradia, alimentação e notebook pelos 4 anos.",
     site: "https://www.itec.org.br", exames: ["itec"],
   },
   {
@@ -125,7 +119,6 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Vestibular próprio", "Enem", "ProUni", "Fies"], custo: 3,
     cursos: ["Eng. de Computação", "Eng. de Software", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Campinas é polo de tecnologia, perto da Unicamp e de centros de pesquisa.",
-    bolsas: "Vestibular Social com bolsas de 50% e 100% por renda, além do ProUni.",
     site: "https://www.puc-campinas.edu.br", exames: ["puccamp"],
   },
   {
@@ -133,7 +126,6 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Vestibular próprio", "Enem"], custo: 4,
     cursos: ["Ciência de Dados e Inteligência Artificial (Rio)", "Administração (EAESP, São Paulo)", "Direito (São Paulo e Rio)"],
     destaque: "Ciência de Dados e Inteligência Artificial fica na FGV EMAp, a escola de matemática aplicada, em Botafogo. Administração e Direito estão entre os mais fortes do país.",
-    bolsas: "Em Ciência de Dados e IA, 100% por mérito para os 2 primeiros do vestibular e o 1º pelo Enem. Também há bolsa por necessidade, de 0% a 100%, e bolsa restituível, que você paga depois.",
     site: "https://vestibular.fgv.br", exames: ["fgv"],
   },
   {
@@ -141,7 +133,6 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Enem", "Vestibular próprio", "ProUni", "Fies"], custo: 4,
     cursos: ["Eng. de Computação", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Referência em engenharia e computação no Rio, com muita pesquisa (o Lua nasceu lá).",
-    bolsas: "Bolsas de ação social próprias da universidade, além do ProUni.",
     site: "https://www.puc-rio.br", exames: ["pucrio"],
   },
   {
@@ -149,7 +140,6 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Vestibular agendado", "Enem", "Histórico escolar", "ProUni"], custo: 3,
     cursos: ["Eng. de Produção", "Eng. de Computação", "Eng. de Software"],
     destaque: "Vários campi e vestibular agendado ao longo do ano.",
-    bolsas: "Bolsas por desempenho no vestibular ou no Enem.",
     site: "https://www.ibmec.br", exames: ["ibmec"],
   },
   {
@@ -583,7 +573,7 @@ export function seloInstituicao(i: Instituicao): { rotulo: "Pública" | "Bolsa" 
 }
 
 export function temBolsa(i: Instituicao): boolean {
-  return i.tipo === "privada" && (!!i.bolsas || i.ingresso.includes("ProUni"));
+  return i.tipo === "privada" && (i.ingresso.includes("ProUni") || !!BOLSAS[i.id]?.tipos.some((t) => !t.devolve));
 }
 
 export const CUSTO_ROTULO = ["Gratuita", "$", "$$", "$$$", "$$$$"];

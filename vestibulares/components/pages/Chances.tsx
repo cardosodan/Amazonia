@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ENEM_UNICAMP, FONTE_ENEM_UNICAMP, MANUAL_ENEM_UNICAMP } from "@/data/enemUnicamp";
 import { ENEM_USP, FONTE_ENEM_USP_2025, FONTE_ENEM_USP_2026, FONTE_ENEM_USP_2026_C3, MODALIDADES_USP, POSICAO_USP, RESOLUCAO_ENEM_USP_2027, type ModalidadeUsp } from "@/data/enemUsp";
+import { BOLSAS } from "@/data/bolsas";
 import { INSTITUICOES, temBolsa, type Instituicao } from "@/data/instituicoes";
 import { FONTE_RUF, RUF_2025 } from "@/data/ruf";
 import { mediaEnem, notasDoSisu } from "@/lib/dominio";
@@ -21,6 +22,7 @@ import { avisar } from "../Toasts";
 import { copiar } from "@/lib/compartilhar";
 import { FechandoLogo, ForaDoSisu } from "../ForaDoSisu";
 import { UnB } from "../UnB";
+import { Bolsas, ordemBolsa } from "../Bolsas";
 import { NotasCard } from "../NotasCard";
 import { Pesos } from "../Pesos";
 import { Aviso, Badge, Button, Card, CardHeader, Carregando, Chip, cx, LinkButton, NumberInput, PageHeader, Segmented, Select, Stat } from "../ui";
@@ -481,7 +483,7 @@ function ProuniTops({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
   const bolsa = emSM == null ? null : emSM <= 1.5 ? "integral (100%)" : emSM <= 3 ? "parcial (50%)" : null;
 
   const comProuni = INSTITUICOES.filter((i) => i.tipo === "privada" && i.ingresso.includes("ProUni"));
-  const soPropria = INSTITUICOES.filter((i) => temBolsa(i) && !i.ingresso.includes("ProUni"));
+  const soPropria = INSTITUICOES.filter((i) => temBolsa(i) && !i.ingresso.includes("ProUni")).sort((a, b) => ordemBolsa(a.id) - ordemBolsa(b.id));
 
   return (
     <div className="space-y-5">
@@ -505,7 +507,7 @@ function ProuniTops({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
           sub="O MEC não publica as notas de corte do ProUni em dados abertos. Durante a inscrição, o sistema mostra a nota de corte parcial de cada curso todo dia. Anote aqui para comparar com a sua média simples (é ela que o ProUni usa)."
         />
         <ul className="grid gap-3 md:grid-cols-2">
-          {comProuni.map((i) => <ProuniItem key={i.id} i={i} corte={estado.prouniCortes[i.id] ?? null} media={media} />)}
+          {comProuni.map((i) => <ProuniItem key={i.id} i={i} estado={estado} corte={estado.prouniCortes[i.id] ?? null} media={media} />)}
         </ul>
       </Card>
 
@@ -518,7 +520,7 @@ function ProuniTops({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
                 <p className="font-semibold text-ink">{i.sigla} <span className="font-normal text-ink-3">· {i.cidade}</span></p>
                 <Badge tom="roxo">Bolsa</Badge>
               </div>
-              <p className="mt-1.5 text-[13.5px] text-ink-2">{i.bolsas}</p>
+              <Bolsas id={i.id} estado={estado} className="mt-1.5" />
               <a href={i.site} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-accent-text">Site oficial <IconExternal size={13} /></a>
             </li>
           ))}
@@ -528,7 +530,7 @@ function ProuniTops({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
   );
 }
 
-function ProuniItem({ i, corte, media }: { i: Instituicao; corte: number | null; media: number | null }) {
+function ProuniItem({ i, estado, corte, media }: { i: Instituicao; estado: AppState; corte: number | null; media: number | null }) {
   const margem = corte != null && media != null ? media - corte : null;
   const ch = chance(margem);
   return (
@@ -551,7 +553,7 @@ function ProuniItem({ i, corte, media }: { i: Instituicao; corte: number | null;
           )}
         </p>
       </div>
-      {i.bolsas && <p className="mt-2 text-[12.5px] text-ink-3">Também tem: {i.bolsas}</p>}
+      {i.id in BOLSAS && <><p className="mb-1.5 mt-3 text-[12.5px] font-medium text-ink-3">Fora do ProUni</p><Bolsas id={i.id} estado={estado} /></>}
     </li>
   );
 }

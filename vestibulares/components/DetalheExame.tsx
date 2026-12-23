@@ -13,6 +13,7 @@ import { JANEIRO_PARA_EXAME, RESULTADOS_2027 } from "@/lib/janeiro";
 import { atualizar } from "@/lib/store";
 import type { AppState } from "@/lib/types";
 import { AntesDePagar } from "./AntesDePagar";
+import { Bolsas } from "./Bolsas";
 import { BotaoInscrito } from "./BotaoInscrito";
 import { IconX } from "./icons";
 import { avisar } from "./Toasts";
@@ -51,7 +52,7 @@ function dados(estado: AppState, exameId: string, cicloPedido?: string) {
       .filter((e) => e.data >= hoje && e.tipo !== "inscricao-inicio" && e.tipo !== "inscricao-fim").sort((a, b) => a.data.localeCompare(b.data)).slice(0, 3)
     : [];
   return {
-    exame, j, ciclo, aberta, mais, datas,
+    exame, j, ciclo, aberta, mais, datas, instId: inst?.id,
     // Sisu e ProUni: o nome do catálogo traz outro ano, o do ciclo é o certo
     nome: inst?.sigla ?? fora?.sigla ?? (NACIONAIS.includes(exameId) && ciclo && !ciclo.startsWith("Ingresso") ? ciclo : exame.nome),
     sub: inst
@@ -126,6 +127,7 @@ export function DetalheExame({ estado, exameId, ciclo, nome, destaque, escuro, f
         {d.aberta && <p className={cx("mt-3 text-[13px] font-semibold", !escuro && (resta <= 5 ? "text-danger" : "text-success"), escuro && "text-accent")}>{resta === 0 ? "Fecha hoje" : resta === 1 ? "Fecha amanhã" : `Faltam ${resta} dias`}</p>}
         {d.j?.obs && <p className={cx("mt-1.5 text-[12.5px] leading-relaxed", fraco)}>{d.j.obs}</p>}
         {primario && <AntesDePagar exame={d.exame} escuro={escuro} className="mt-3" />}
+        <Bolsas id={d.instId} estado={estado} escuro={escuro} className="mt-3" />
         <div className="mt-4 flex flex-wrap gap-2">
           <a
             href={linkSeguro(d.link)}

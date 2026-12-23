@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { EXAMES } from "@/data/exames";
+import { BOLSAS } from "@/data/bolsas";
 import { INSTITUICOES, seloInstituicao, type Instituicao } from "@/data/instituicoes";
 import { criarAcompanhamento } from "@/data/inicial";
 import { exameDe, mediaEnem, mostraTaxa, notasDoSisu, PROVA_ROTULO } from "@/lib/dominio";
@@ -14,6 +15,7 @@ import type { AppState, Exame } from "@/lib/types";
 import { inscricaoFeita } from "@/lib/feitas";
 import { notaPonderada } from "@/lib/sisu";
 import { AntesDePagar } from "../AntesDePagar";
+import { Bolsas, SelosBolsa } from "../Bolsas";
 import { BotaoInscrito } from "../BotaoInscrito";
 import { IconCheck, IconExternal, IconPlus, IconSearch } from "../icons";
 import { Aviso, Badge, Button, Carregando, Chip, cx, Input, LinkButton, PageHeader, Painel, Segmented, Stat, Vazio } from "../ui";
@@ -244,6 +246,7 @@ function Quadro({ b, estado, feito, acompanhado, onClick }: { b: Bloco; estado: 
           {b.inst ? (() => { const s = seloInstituicao(b.inst); return <Badge tom={s.tom} className="uppercase tracking-wide text-[10.5px]">{s.rotulo}</Badge>; })()
             : <span className="text-[11.5px] font-medium text-ink-3">{GRUPO_ROTULO[b.grupo]}</span>}
           {b.inst && <TagRuf inst={b.inst} />}
+          {b.inst && <SelosBolsa id={b.inst.id} className="text-[11px]" />}
         </span>
       </button>
       {alvo && <BotaoInscrito exameId={alvo.exame.id} ciclo={alvo.sit.janela!.ciclo} nome={minhas.length > 1 ? alvo.exame.nome : b.sigla} curto className="mx-3 mb-3" />}
@@ -265,6 +268,7 @@ function Detalhe({ b, estado }: { b: Bloco; estado: AppState }) {
       <div className="flex flex-wrap items-center gap-2">
         {b.inst && (() => { const s = seloInstituicao(b.inst); return <Badge tom={s.tom}>{s.rotulo}</Badge>; })()}
         <Badge tom={b.sit.tom}>{b.sit.rotulo}</Badge>
+        {b.inst && <SelosBolsa id={b.inst.id} />}
         <span className="text-[13px] text-ink-3">{b.local}</span>
       </div>
       {b.inst?.destaque && <p className="text-[14px] leading-relaxed text-ink-2">{b.inst.destaque}</p>}
@@ -279,10 +283,10 @@ function Detalhe({ b, estado }: { b: Bloco; estado: AppState }) {
         <Processo key={exame.id} exame={exame} sit={sit} estado={estado} via={exame.id === "sisu" && b.grupo !== "nacional"} />
       ))}
 
-      {b.inst?.bolsas && (
+      {b.inst && (b.inst.bolsas || b.inst.id in BOLSAS) && (
         <div>
-          <h3 className="mb-1 text-[13px] font-semibold uppercase tracking-wide text-ink-3">Bolsas</h3>
-          <p className="text-[14px] text-ink-2">{b.inst.bolsas}</p>
+          <h3 className="mb-1.5 text-[13px] font-semibold uppercase tracking-wide text-ink-3">Bolsas</h3>
+          {b.inst.bolsas ? <p className="text-[14px] text-ink-2">{b.inst.bolsas}</p> : <Bolsas id={b.inst.id} estado={estado} aberto />}
         </div>
       )}
 
@@ -354,7 +358,7 @@ function Processo({ exame, sit, estado, via }: { exame: Exame; sit: Situacao; es
               <tr className="text-left text-[12px] text-ink-3">
                 <th className="py-1 pr-3 font-medium">Ciclo</th>
                 <th className="py-1 pr-3 font-medium">Inscrições</th>
-                <th className="py-1 font-medium">Data</th>
+                <th className="py-1 font-medium max-sm:hidden">Data</th>
               </tr>
             </thead>
             <tbody>
@@ -363,9 +367,10 @@ function Processo({ exame, sit, estado, via }: { exame: Exame; sit: Situacao; es
                   <td className="py-1.5 pr-3 text-ink-2">{j.ciclo}</td>
                   <td className="tnum py-1.5 pr-3 text-ink">
                     {j.ini ? `${dataCurta(j.ini)} → ${dataCurta(j.fim)}` : `até ${dataCurta(j.fim)}`} <span className="text-ink-3">{j.fim.slice(0, 4)}</span>
+                    <span className="ml-1.5 sm:hidden"><Badge tom={j.confirmada ? "sucesso" : "neutro"}>{j.confirmada ? "Confirmada" : "Estimada"}</Badge></span>
                     {j.obs && <p className="text-[12px] text-ink-3">{j.obs}</p>}
                   </td>
-                  <td className="py-1.5"><Badge tom={j.confirmada ? "sucesso" : "neutro"}>{j.confirmada ? "Confirmada" : "Estimada"}</Badge></td>
+                  <td className="py-1.5 max-sm:hidden"><Badge tom={j.confirmada ? "sucesso" : "neutro"}>{j.confirmada ? "Confirmada" : "Estimada"}</Badge></td>
                 </tr>
               ))}
             </tbody>

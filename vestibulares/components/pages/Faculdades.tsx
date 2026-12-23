@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { atualizar, useEstado } from "@/lib/store";
+import { BOLSAS } from "@/data/bolsas";
 import { CUSTO_ROTULO, INSTITUICOES, TIPO_ROTULO, seloInstituicao, type Instituicao } from "@/data/instituicoes";
 import { rufDe } from "@/data/ruf";
 import { ACESSO_ENEM_UNB } from "@/data/unb";
@@ -14,6 +15,7 @@ import type { NotasEnem } from "@/lib/types";
 import { normalizar, numero } from "@/lib/format";
 import { IconExternal, IconSearch, IconStar } from "../icons";
 import { Badge, Button, Card, Carregando, Chip, Input, LinkButton, PageHeader, Segmented, Vazio, cx } from "../ui";
+import { Bolsas } from "../Bolsas";
 import { DetalheExame } from "../DetalheExame";
 import { TagRuf } from "../TagRuf";
 
@@ -143,7 +145,7 @@ export function Faculdades() {
                 ["Ingresso", (i: Instituicao) => i.ingresso.join(", ")],
                 ["Cursos", (i: Instituicao) => i.cursos.join(", ")],
                 [`Sisu ${ult ?? ""}`, (i: Instituicao) => { const r = resumoSisu(base, i.sisu); return r && r.n ? `${r.n} cursos · corte ${numero(r.min, 0)}–${numero(r.max, 0)}` : "—"; }],
-                ["Bolsas", (i: Instituicao) => i.bolsas ?? "—"],
+                ["Bolsas", (i: Instituicao) => i.bolsas ?? BOLSAS[i.id]?.resumo ?? "—"],
               ].map(([rot, fn]) => (
                 <tr key={rot as string} className="border-t border-line align-top">
                   <th className="w-36 py-2 pr-3 text-left font-medium text-ink-3">{rot as string}</th>
@@ -230,6 +232,7 @@ export function Faculdades() {
                 )}
                 {i.sisu && i.id !== "unb" && r && r.n === 0 && <p className={cx("mt-3 rounded-xl bg-surface-2 p-3 text-[12.5px] text-ink-3", so)}>Não ofertou nenhum dos seus cursos no Sisu {ult}.</p>}
                 {i.bolsas && <p className={cx("mt-3 text-[12.5px] text-ink-2", so)}><span className="font-medium">Bolsas:</span> {i.bolsas}</p>}
+                <Bolsas id={i.id} estado={estado} className="mt-3" />
                 <button type="button" aria-expanded={aberta} aria-label={`${aberta ? "Ver menos de" : "Cursos e detalhes de"} ${i.nome}`} onClick={() => setAbertas((x) => (aberta ? x.filter((y) => y !== i.id) : [...x, i.id]))} className="mt-1 min-h-9 self-start text-[13px] font-semibold text-accent-text md:hidden">
                   {aberta ? "Ver menos" : "Cursos e detalhes"}
                 </button>

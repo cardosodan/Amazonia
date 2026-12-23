@@ -308,14 +308,14 @@ const EXAMES_TODOS: Exame[] = [
     categoria: "privada",
     cidades: ["Campinas – SP"],
     prova: "online",
-    resumo: "Engenharias, Software e Sistemas de Informação em Campinas. Tem ProUni e um vestibular social com bolsas de 50% e 100%.",
+    resumo: "Engenharias, Software e Sistemas de Informação em Campinas. Tem ProUni e um vestibular social com 1 bolsa por curso e turno, de 50% ou 100%.",
     formato: "Nota do Enem de 2013 a 2026, com média de 450 ou mais, ou vestibular próprio.",
     ingresso: ["Vestibular próprio", "Enem", "ProUni"],
     cursos: ["Engenharia de Computação", "Engenharia de Software", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia Civil", "Engenharia de Produção", "Sistemas de Informação"],
     taxa: 58,
     taxaObs: "Pela nota do Enem, sem prova.",
     antesDePagar: [
-      "Esta inscrição não dá bolsa. As de 50% e 100% eram do Vestibular Social, que fechou em 18/12.",
+      "Esta inscrição não dá bolsa. As de 50% e 100% eram do Vestibular Social, que fechou para novas inscrições em 15/12.",
       "Com bolsa de 100%, o caminho agora é o ProUni, que não cobra taxa.",
       "A taxa de R$ 58 não é devolvida, segundo o edital.",
     ],
@@ -408,7 +408,7 @@ const EXAMES_TODOS: Exame[] = [
     taxa: 580,
     taxaObs: "Valor do edital 2026.2 de Administração. Confirme no edital atual do seu curso.",
     periodo: [{ etapa: "Processo seletivo", quando: "várias turmas por ano (confira o edital)" }],
-    dicas: ["Marque interesse em bolsa já no formulário de inscrição."],
+    dicas: ["A bolsa daqui você devolve depois de formado, e o edital é só de Administração. Pergunte se há bolsa para Ciência da Computação antes de pagar a taxa."],
     site: "https://lsb.edu.br/processo-seletivo",
     eventos: [],
   },
@@ -428,7 +428,7 @@ const EXAMES_TODOS: Exame[] = [
       { etapa: "1º processo (inscrições)", quando: "agosto – meados de setembro (em 2026: 4/8 a 17/9)" },
       { etapa: "Vestibular online", quando: "setembro (em 2026: 19/9); há outros processos depois" },
     ],
-    dicas: ["Bolsas e descontos costumam depender do desempenho na redação ou no Enem."],
+    dicas: ["O manual da FIAP não traz bolsa própria por nota. Bolsa de 100% ou 50%, só pelo ProUni."],
     site: "https://www.fiap.com.br",
     eventos: [
       { tipo: "inscricao-inicio", titulo: "Abertura das inscrições (1º processo)", data: dia(2027, 8, 3) },
@@ -436,7 +436,7 @@ const EXAMES_TODOS: Exame[] = [
       { tipo: "prova", titulo: "Vestibular online", data: sab(2027, 9, 3) },
       { tipo: "resultado", titulo: "Resultado do 1º processo", data: dia(2027, 9, 21) },
     ],
-    checklist: [...CHECK_PADRAO.slice(0, 2), "Escrever a redação", "Comparar com bolsa pelo Enem"],
+    checklist: [...CHECK_PADRAO.slice(0, 2), "Escrever a redação", "Ver as bolsas do ProUni"],
     janelas: [
       { ciclo: "Ingresso 2027 (1º processo)", ini: "2026-08-04", fim: "2026-09-17", confirmada: true, obs: "Prova online em 19/09/2026." },
     ],
@@ -492,8 +492,8 @@ const EXAMES_TODOS: Exame[] = [
     ],
     antesDePagar: [
       "Esta rodada não aceita o Enem 2026, só o de 2023, 2024 ou 2025. A outra opção é a prova presencial em São Paulo, em 21/01.",
-      "Não conte com bolsa: a Mackenzie pra Você (50%) é só para quem fez todo o médio em escola pública e valia para a 1ª rodada. Com bolsa de 100%, o caminho é o ProUni, que não cobra taxa.",
-      "São R$ 200, e o edital desta rodada não fala em devolver a taxa.",
+      "A bolsa filantrópica, de 50% ou 100% por renda, só pode ser pedida até 25/01 e exige pré-matrícula. A matrícula desta rodada começa em 02/02, então as datas não batem: você entraria pagando e tentaria a bolsa no semestre seguinte.",
+      "São R$ 200, e o edital desta rodada não fala em devolver a taxa. Com bolsa de 100% desde o começo, o caminho é o ProUni, que não cobra taxa.",
     ],
     dicas: ["Vagas da 2ª rodada em Higienópolis: Computação 40, Civil 30, Elétrica 20, Produção 20, Mecânica 10 e Sistemas de Informação 5. Ciência da Computação não entrou."],
     site: "https://www.mackenzie.br",
@@ -593,7 +593,7 @@ const EXAMES_TODOS: Exame[] = [
     taxaObs: "Pela nota do Enem, R$ 150, ou R$ 100 para renda de até 1,5 salário mínimo por pessoa. O vestibular custa R$ 300.",
     antesDePagar: [
       "Quer só a bolsa? Entre em bolsas.espm.br e veja se ela aparece para você. Se disser que não há bolsa disponível, pergunte a bolsasebeneficios@espm.br antes de pagar. Pagar a taxa não te inscreve na bolsa.",
-      "É 1 bolsa de 100% por curso, para a maior média entre quem comprovar a renda.",
+      "Pelo Enem, é 1 bolsa de 100% por curso em cada rodada, para a maior média entre quem comprovar a renda. Pela prova são mais: 5 em São Paulo e 3 no Rio, mas esse prazo já fechou.",
       "A taxa pode ser devolvida: peça o cancelamento a processoseletivo@espm.br até 18/01. Depois disso, não.",
     ],
     periodo: [{ etapa: "Prova", quando: "fim de novembro (em 2026: 29/11)" }],
@@ -628,7 +628,7 @@ const EXAMES_TODOS: Exame[] = [
     periodo: [{ etapa: "Prova", quando: "novembro – dezembro" }],
     antesDePagar: [
       "Quem entra agora não disputa a bolsa de 100% das 3 maiores notas do Enem: ela era só da rodada que fechou em 30/11.",
-      "Não encontramos o edital desta rodada. Confirme no site da FEI o prazo, se vale o Enem 2026 e se a taxa de R$ 50 é devolvida.",
+      "Vale o Enem de 2021 a 2026, e a taxa é de R$ 50. O edital não fala em devolver a taxa. Quem desiste até 10 dias antes das aulas recebe de volta só metade da matrícula.",
     ],
     dicas: ["Para o ingresso em 2028, inscreva-se na rodada normal: em 2027, foram 10 bolsas de 100%, 7 para os primeiros do vestibular e 3 para os primeiros pelo Enem."],
     site: "https://portal.fei.edu.br",
@@ -640,7 +640,7 @@ const EXAMES_TODOS: Exame[] = [
     checklist: CHECK_PADRAO,
     janelas: [
       { ciclo: "Ingresso 2027", fim: "2026-11-26", confirmada: true },
-      { ciclo: "Ingresso 2027 (vagas que sobraram)", ini: "2026-12-01", fim: "2027-02-04", confirmada: false, obs: "Pela nota do Enem. Prazo divulgado pela imprensa em setembro." },
+      { ciclo: "Ingresso 2027 (vagas que sobraram)", ini: "2026-12-01", fim: "2027-02-04", confirmada: true, obs: "Pela nota do Enem 2021 a 2026, até as 22h de Manaus. Resultado a partir de 10/12 e matrícula até 12/02." },
     ],
   },
   {

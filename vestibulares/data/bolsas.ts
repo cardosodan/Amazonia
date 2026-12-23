@@ -1,0 +1,481 @@
+/**
+ * Bolsas de cada particular do site, lidas nos editais oficiais em 23/12/2026.
+ *
+ * O selo de chance mede só a quantidade de bolsas da própria faculdade, separada
+ * por quem entra pelo Enem e por quem faz a prova. O ProUni fica à parte.
+ * Critério:
+ * - boa: dezenas de bolsas nos cursos do site, ou uma parte grande da turma
+ * - média: algumas por curso, ou por faixa de nota
+ * - péssima: uma por curso, só os primeiros lugares, só para devolver depois, ou nenhuma
+ * - sem número: a faculdade não divulga, ou não encontramos, quantas são
+ */
+export type Chance = "boa" | "media" | "pessima" | "sem-numero";
+
+export interface TipoBolsa {
+  nome: string;
+  /** Quanto cobre. */
+  valor: string;
+  quantas: string;
+  /** Como se disputa: nota do Enem, prova da faculdade, qualquer uma, ou o processo próprio. */
+  via: "enem" | "prova" | "ambos" | "processo";
+  quem: string;
+  /** Só quando a regra exclui quem não se encaixa. */
+  escola?: "publica" | "publica-ou-bolsista";
+  como: string;
+  manter?: string;
+  /** Último dia para pedir, do ciclo mais recente. */
+  fim?: string;
+  prazo?: string;
+  /** Financiamento: o valor é devolvido depois. */
+  devolve?: boolean;
+}
+
+export interface BolsasDaFaculdade {
+  resumo: string;
+  enem?: { chance: Chance; motivo: string };
+  prova?: { chance: Chance; motivo: string };
+  tipos: TipoBolsa[];
+  prouni?: string;
+  /** O que não deu para confirmar. */
+  duvidas?: string[];
+  fontes: { nome: string; url: string }[];
+}
+
+export const CONFERIDO_EM = "2026-12-23";
+
+export const BOLSAS: Record<string, BolsasDaFaculdade> = {
+  inteli: {
+    resumo: "Bolsa por necessidade, de 50% a 100%, que pode incluir moradia, alimentação, notebook e inglês. 52% dos alunos da graduação têm bolsa.",
+    enem: { chance: "boa", motivo: "O Enem pode substituir a prova, e a bolsa é a mesma." },
+    prova: { chance: "boa", motivo: "52% dos alunos da graduação são bolsistas." },
+    tipos: [
+      {
+        nome: "Programa de Bolsas", valor: "100%, 75% ou 50%, e pode somar moradia, alimentação, notebook e inglês",
+        quantas: "O edital não diz quantas. Hoje, 52% dos alunos da graduação têm bolsa.",
+        via: "processo",
+        quem: "Renda de até 1,5 salário mínimo por pessoa para 100% e até 3 para 50%. Quem ganha mais também pode pedir, com análise do caso. Não importa o tipo de escola.",
+        como: "Só dá para pedir na inscrição do vestibular. Tem documentos, carta de recomendação, análise das contas pelo Open Finance e duas entrevistas.",
+        manter: "Média geral de 7,0 ou mais, 80% de presença e nenhuma reprovação. Na terceira recuperação do curso, perde.",
+        fim: "2026-10-05", prazo: "A próxima deve abrir em agosto de 2027.",
+      },
+    ],
+    duvidas: ["Quantas bolsas saem por turma."],
+    fontes: [
+      { nome: "Edital de bolsas 2027", url: "https://web.inteli.edu.br/hubfs/Gradua%C3%A7%C3%A3o/2027_Bolsas_Edital_Processo_Seletivo_Gradua%C3%A7%C3%A3o_Inteli.pdf" },
+      { nome: "Regulamento", url: "https://www.inteli.edu.br/wp-content/uploads/2026/01/regulamento_do_programa_de_bolsas.pdf" },
+      { nome: "Número de bolsistas (Catraca Livre)", url: "https://catracalivre.com.br/educacao/inteli-abre-inscricoes-para-bolsas-de-ate-100-para-cursos-de-graduacao/" },
+    ],
+  },
+  insper: {
+    resumo: "Bolsa por necessidade: 100% com ajuda para morar em São Paulo, ou 50% e 75%. São cerca de 400 bolsistas em 4 mil alunos (10%).",
+    enem: { chance: "media", motivo: "1 em cada 10 alunos tem bolsa, e há poucas vagas pelo Enem: 6 em Computação." },
+    prova: { chance: "media", motivo: "1 em cada 10 alunos tem bolsa: cerca de 400 em 4 mil." },
+    tipos: [
+      {
+        nome: "Bolsa integral", valor: "100%, mais auxílio para se manter. Não devolve.",
+        quantas: "O edital não diz quantas saem por ano.",
+        via: "ambos", escola: "publica-ou-bolsista",
+        quem: "Renda de até 2 salários mínimos por pessoa, de 17 a 24 anos, com o médio em escola pública ou em particular com bolsa de 100%.",
+        como: "Só dá para pedir na inscrição do vestibular. Depois, não. Quem tem esse perfil também pode pedir isenção da taxa.",
+        fim: "2026-09-17", prazo: "A próxima deve abrir em junho de 2027.",
+      },
+      {
+        nome: "Bolsa parcial", valor: "50% ou 75%. Não devolve.",
+        quantas: "O edital não diz quantas saem por ano.",
+        via: "ambos",
+        quem: "Renda acima de 2 e até 4,5 salários mínimos por pessoa. Não dá auxílio para moradia.",
+        como: "Pedida na inscrição, junto com o vestibular.",
+        fim: "2026-09-17",
+      },
+    ],
+    duvidas: ["Quantas bolsas saem por ano e em cada curso."],
+    fontes: [
+      { nome: "Edital 2027.1", url: "https://cdn.blog.estrategiavestibulares.com.br/vestibulares/wp-content/uploads/2026/07/Edital-2027_1-insper.pdf" },
+      { nome: "Número de bolsistas (IstoÉ Dinheiro, 2025)", url: "https://istoedinheiro.com.br/insper-alunos-bolsistas" },
+    ],
+  },
+  fiap: {
+    resumo: "Não achamos bolsa própria no manual. O caminho para bolsa é o ProUni.",
+    enem: { chance: "pessima", motivo: "O manual não traz bolsa pela nota do Enem." },
+    prova: { chance: "pessima", motivo: "O manual não traz bolsa pela nota da prova." },
+    tipos: [
+      {
+        nome: "Plano Estendido", valor: "Não é bolsa: estica o pagamento do curso por mais tempo",
+        quantas: "Não informado.", via: "ambos", quem: "Alunos matriculados.",
+        como: "Pedido à própria FIAP.", devolve: true,
+      },
+    ],
+    prouni: "Bolsas de 100% e de 50%.",
+    duvidas: ["A FIAP faz campanhas de desconto que mudam ao longo do ano. Pergunte antes de se matricular."],
+    fontes: [{ nome: "Site da FIAP", url: "https://www.fiap.com.br" }],
+  },
+  mackenzie: {
+    resumo: "Bolsa filantrópica de 50% ou 100% por renda, com até 120 vagas para toda a universidade, e a Mackenzie pra Você, de 50%, para escola pública.",
+    enem: { chance: "media", motivo: "A filantrópica olha a renda, não a nota: até 120 para toda a universidade, incluindo veteranos e pós." },
+    prova: { chance: "media", motivo: "A filantrópica olha a renda, não a nota: até 120 para toda a universidade, incluindo veteranos e pós." },
+    tipos: [
+      {
+        nome: "Filantrópica", valor: "100% ou 50%, no curso todo",
+        quantas: "Até 120, divididas entre calouros, veteranos, pós e todas as unidades.",
+        via: "ambos",
+        quem: "Renda de até 1,5 salário mínimo por pessoa para 100%, e de 1,5 a 3 para 50%. Não importa o tipo de escola.",
+        como: "Só depois de passar: é preciso ter pré-matrícula ativa e contrato assinado. Cada pessoa participa de uma chamada só.",
+        manter: "Rendimento de pelo menos 75%.",
+        fim: "2027-01-25",
+        prazo: "São três chamadas: 10 a 17/12, 5 a 12/01 e 18 a 25/01. Quem entrar pela 2ª rodada só se matricula a partir de 02/02, depois da última. Nesse caso, resta tentar no semestre seguinte, já como aluno.",
+      },
+      {
+        nome: "Mackenzie pra Você", valor: "50%, no curso todo",
+        quantas: "Em Higienópolis: Computação 5 (noite), Eng. de Computação 8, Civil 10, Produção 10, Elétrica 6, Mecânica 6 e Sistemas 8. Em Alphaville: Computação 8 e Sistemas 8. Em Campinas: Produção 8.",
+        via: "ambos", escola: "publica-ou-bolsista",
+        quem: "Quem fez todo o médio em escola pública. Se sobrar vaga, pode ir para quem teve bolsa de 100% em particular durante todo o médio.",
+        como: "Pela classificação na prova ou no Enem, só na 1ª rodada do vestibular.",
+        fim: "2026-12-16", prazo: "A próxima deve abrir com o vestibular, em setembro de 2027.",
+      },
+    ],
+    prouni: "Participa. O número de bolsas por curso não é divulgado antes da inscrição.",
+    fontes: [
+      { nome: "Edital da filantrópica", url: "https://www.mackenzie.br/fileadmin/ARQUIVOS/Public/top/setor-bolsas/ARQUIVOS/EDITAL_GERSF_009.2026_-_Filantropia_Ensino_Superior_2027.01.pdf" },
+      { nome: "Página de bolsas", url: "https://www.mackenzie.br/responsabilidade-social/coordenacao-de-bolsas-de-estudo/filantropia/graduacao" },
+    ],
+  },
+  pucsp: {
+    resumo: "Bolsa filantrópica por renda, com 42 de 100% em 2026, e uma bolsa de mérito de 100% por campus.",
+    enem: { chance: "media", motivo: "Foram 42 filantrópicas de 100% em 2026, somando todos os cursos." },
+    prova: { chance: "media", motivo: "As mesmas 42 filantrópicas, mais uma de mérito por campus." },
+    tipos: [
+      {
+        nome: "Filantrópica (Fundasp)", valor: "100%, ou 50% se sobrar",
+        quantas: "42 de 100% em 2026, 13 delas para pretos, pardos e indígenas. Vale para todos os cursos.",
+        via: "ambos",
+        quem: "Renda de até 1,5 salário mínimo por pessoa para 100% e até 3 para 50%.",
+        como: "Primeiro a matrícula, depois o pedido. A fila segue a colocação no vestibular ou a média do Enem.",
+        manter: "Aprovação em 75% das matérias e documentos todo ano. Não dá para mudar de curso.",
+        fim: "2026-02-11", prazo: "Em 2026, a inscrição foi de 29/01 a 11/02. O edital de 2027 ainda não saiu.",
+      },
+      {
+        nome: "Mérito do 1º lugar", valor: "100%", quantas: "1 por campus.", via: "prova",
+        quem: "O 1º lugar geral do Vestibular de Verão.", como: "Automática, pela classificação.", fim: "2026-10-02",
+      },
+      {
+        nome: "Mérito por curso", valor: "50%", quantas: "1 por curso.", via: "prova", escola: "publica",
+        quem: "O 1º lugar do curso, se fez o médio em escola pública.", como: "Pela classificação no vestibular.",
+        manter: "Aprovação em 75% das matérias.", fim: "2026-10-02",
+      },
+      {
+        nome: "Ser PUC", valor: "100% ou 50%, por 1 ano", quantas: "Varia a cada edital.", via: "ambos",
+        quem: "Alunos com renda de até 1,5 salário mínimo por pessoa (100%) ou até 3 (50%).",
+        como: "Por edital próprio, quando abre.", prazo: "Nenhum edital aberto agora.",
+      },
+    ],
+    prouni: "Participa.",
+    fontes: [
+      { nome: "Edital Fundasp 2026", url: "https://www.pucsp.br/sites/default/files/download/bolsas/2026/fundasp-graduacao/Edital-de-Bolsas-Fundasp-Graduacao-1o-Semestre-2026-Alunos-Ingressantes.pdf" },
+      { nome: "Bolsa Ser PUC", url: "https://www.fundasp.org.br/ativa-e-solidaria/bolsa-estudo-ser-puc/" },
+    ],
+  },
+  faap: {
+    resumo: "Todo aprovado pelo Enem com média de 550 ou mais ganha desconto: de 5% a 75%, e 100% acima de 800 para os 10 primeiros.",
+    enem: { chance: "media", motivo: "O desconto é garantido pela nota, mas só é grande a partir de 750." },
+    prova: { chance: "pessima", motivo: "Só os 10 primeiros colocados ganham, e só o 1º leva 100%." },
+    tipos: [
+      {
+        nome: "Bolsa pela nota do Enem", valor: "5% (550 a 599), 15% (600 a 699), 30% (700 a 749), 75% (750 a 799) e 100% (800 ou mais)",
+        quantas: "Sem limite até 75%. A de 100% é só para os 10 primeiros.",
+        via: "enem", quem: "Qualquer aprovado. Conta a média simples de um dos últimos 5 Enems.",
+        como: "Automática, sem análise de renda.",
+        manter: "Média de 7,0 ou mais em todas as matérias e nenhuma reprovação. Vale o curso todo.",
+        fim: "2027-03-01",
+      },
+      {
+        nome: "Bolsa pela prova", valor: "1º lugar 100%, 2º 80%, 3º 75%, 4º 70%, e segue caindo até 40% no 10º",
+        quantas: "10.", via: "prova", quem: "Os 10 primeiros do vestibular presencial.", como: "Pela classificação.", fim: "2026-11-27",
+      },
+    ],
+    prouni: "Só bolsas de 100%.",
+    fontes: [{ nome: "Edital 2027.1", url: "https://www.faap.br/wp-content/uploads/2026/10/Edital_Processo_Seletivo_2027-1.pdf" }],
+  },
+  fei: {
+    resumo: "Bolsas de mérito de 100% para 10 pessoas: 7 pela prova e 3 pelo Enem. O volume maior está no ProUni.",
+    enem: { chance: "pessima", motivo: "São só 3, somando todos os cursos." },
+    prova: { chance: "pessima", motivo: "São só 7, somando todos os cursos." },
+    tipos: [
+      {
+        nome: "Mérito pelo Enem", valor: "100%, no curso todo", quantas: "3, somando todos os cursos.", via: "enem",
+        quem: "As 3 maiores notas do Enem 2026, com 70 pontos ou mais no cálculo da FEI. Só na 1ª opção de curso.",
+        como: "Automática, pela classificação. Conta só quem se inscreveu na rodada normal, até 30/11. Nas vagas que sobraram, não há bolsa.",
+        manter: "Média de 7,0 ou mais e aprovação em tudo. Se perder, pode recuperar quando a nota voltar.",
+        fim: "2026-11-30", prazo: "A próxima deve abrir em setembro de 2027.",
+      },
+      {
+        nome: "Mérito pela prova", valor: "100%, no curso todo", quantas: "7, somando todos os cursos.", via: "prova",
+        quem: "Os 7 primeiros do vestibular, com 75 pontos ou mais.", como: "Automática, pela classificação.",
+        manter: "As mesmas regras da bolsa pelo Enem.", fim: "2026-11-26",
+      },
+      {
+        nome: "Crédito Educativo (Fundacred)", valor: "50% da mensalidade, para pagar depois de formado", quantas: "Depende do orçamento do ano.", via: "ambos", devolve: true,
+        quem: "Alunos matriculados, com renda familiar de até R$ 15.000 e fiador.",
+        como: "Não tem juros, mas cobra 0,35% ao mês sobre as parcelas na hora de devolver.", fim: "2027-01-20",
+      },
+    ],
+    prouni: "Em 2026/1, foram 96 bolsas de 100% e 96 de 50%. Em 2026/2, 29 de 100% e 28 de 50%.",
+    fontes: [
+      { nome: "Regulamento das bolsas de mérito", url: "https://fei.edu.br/sites/documentos/Portaria-P-27-2026-Bolsas-de-Merito-de-Desempenho-Academico1-2027.pdf" },
+      { nome: "Edital 2027.1", url: "https://fei.edu.br/sites/documentos/1-27-Edital-de-Processo-Seletivo.pdf" },
+      { nome: "Bolsas do ProUni 2026/1", url: "https://fei.edu.br/sites/documentos/Comunicado-R-02-2026-bolsas-PROUNI-1-sem-2026.pdf" },
+    ],
+  },
+  maua: {
+    resumo: "Até 100 bolsas sociais de 100% por renda e 45 de excelência por nota: 10 de 100% e 35 de 50%.",
+    enem: { chance: "boa", motivo: "13 por nota no Enem, mais até 100 sociais, que aceitam qualquer forma de entrada." },
+    prova: { chance: "boa", motivo: "32 por nota na prova, mais até 100 sociais, que aceitam qualquer forma de entrada." },
+    tipos: [
+      {
+        nome: "Bolsa social", valor: "100%", quantas: "Até 100.", via: "ambos", escola: "publica-ou-bolsista",
+        quem: "Renda de até 1,5 salário mínimo por pessoa e médio em escola pública ou em particular com bolsa. Pede nota 5,0 na prova ou média de 500 no Enem.",
+        como: "Inscrição própria, depois do vestibular. Todos disputam a mesma lista.",
+        manter: "Vale 1 ano e precisa ser renovada.",
+        fim: "2026-12-13", prazo: "As que sobrarem podem ir para quem entrar pelas vagas remanescentes. Pergunte em bolsas@maua.br.",
+      },
+      {
+        nome: "Excelência acadêmica", valor: "100% ou 50%",
+        quantas: "45. Pela prova presencial, 7 de 100% e 25 de 50%. Pelo Enem, 3 de 100% e 10 de 50%.", via: "ambos",
+        quem: "Nota 7,0 na prova presencial, ou média simples de 700 no Enem 2023, 2024 ou 2025. O Enem 2026 não vale.",
+        como: "Automática, pela classificação. Não vale para as vagas remanescentes.",
+        manter: "Coeficiente de rendimento de 7,0 ou mais.", fim: "2026-11-25",
+      },
+      {
+        nome: "Crédito Educativo (FMBR)", valor: "Até 50% da mensalidade, ou mais se for aprovado", quantas: "Depende do dinheiro do fundo.", via: "ambos", devolve: true,
+        quem: "Aprovados que já pagaram a pré-matrícula, com fiador.",
+        como: "Você começa a pagar até um ano depois de se formar, com correção pelo IPCA. A renovação é a cada período e pode mudar de valor.", fim: "2027-01-10",
+      },
+    ],
+    prouni: "Entrou no meio de 2026, com 49 bolsas de 100%. Falta confirmar 2027.",
+    fontes: [
+      { nome: "Edital da bolsa social", url: "https://d3ntm6wabt0juc.cloudfront.net/uploads/edital-11-2026-processo-seletivo-bolsa-social-processo-seletivo-de-verao-maua-2027-manifesto-1_20260908152001_pzLkt05D.pdf" },
+      { nome: "Edital das bolsas de excelência", url: "https://d3ntm6wabt0juc.cloudfront.net/uploads/edital-12-2026-bolsas-de-estudo-excelencia-academica-processo-seletivo-de-verao-2027-manifesto-2_20260909090728_EOR9DN6Z.pdf" },
+    ],
+  },
+  espm: {
+    resumo: "Pelo Enem, 1 bolsa de 100% por curso em cada rodada. Pela prova são mais: 5 de 100% em Sistemas de Informação (SP) e 3 em Computação (Rio).",
+    enem: { chance: "pessima", motivo: "É 1 por curso em cada rodada." },
+    prova: { chance: "media", motivo: "São 6 no curso de São Paulo e 4 no do Rio." },
+    tipos: [
+      {
+        nome: "Bolsa Social pelo Enem", valor: "100%, no curso todo",
+        quantas: "1 por curso em cada uma das 3 rodadas. São 51 no total da ESPM.", via: "enem",
+        quem: "Renda de até 1,5 salário mínimo por pessoa. Não importa o tipo de escola.",
+        como: "Leva a maior média entre quem comprovar a renda. É uma inscrição separada, em espm.br/bolsas: pagar a taxa não inscreve na bolsa.",
+        manter: "Pode perder por mau desempenho.", fim: "2027-01-19",
+      },
+      {
+        nome: "Bolsa Social pelo vestibular", valor: "100% ou 50%, no curso todo",
+        quantas: "75 no total. Sistemas de Informação (SP): 5 de 100% e 1 de 50%. Computação (Rio): 3 de 100% e 1 de 50%.", via: "prova",
+        quem: "Renda de até 1,5 salário mínimo por pessoa para 100%, e de 1,5 a 3 para 50%. Não importa o tipo de escola.",
+        como: "Pelas melhores classificações na 1ª chamada do vestibular, que é presencial.",
+        manter: "Pode perder por mau desempenho.", fim: "2026-11-30", prazo: "A próxima deve abrir em agosto de 2027.",
+      },
+      {
+        nome: "Bolsa restituível", valor: "30%, 50% ou 70%, para pagar depois de formado", quantas: "O edital não limita.", via: "ambos", devolve: true,
+        quem: "Renda de 2 a 5 salários mínimos por pessoa e fiador.",
+        como: "Você paga em 4 anos depois de se formar, sem juros, com correção pelo IPCA. Se o pedido for negado, dá para pedir a matrícula de volta até 12/02.", fim: "2027-01-19",
+      },
+    ],
+    fontes: [
+      { nome: "Edital da bolsa pelo Enem", url: "https://www.espm.br/wp-content/uploads/Edital-Bacharelado-Bolsa-Social-Meritocratca-ENEM-2027.1.pdf" },
+      { nome: "Edital da bolsa pelo vestibular", url: "https://www.espm.br/wp-content/uploads/Edital-Bacharelado-Bolsa-Social-Meritocratica-Vestibular-2027.1-REV-20082026-v2.pdf" },
+      { nome: "Edital da restituível", url: "https://www.espm.br/wp-content/uploads/Edital-Bacharelado-Bolsa-Parcial-Restituivel-2027.1-REV-20082026-v2-1.pdf" },
+    ],
+  },
+  link: {
+    resumo: "Só bolsa parcial que você devolve depois, de 20% a 75%, e o edital é do curso de Administração.",
+    prova: { chance: "pessima", motivo: "Não achamos bolsa sem devolução, nem edital de bolsa para Ciência da Computação." },
+    tipos: [
+      {
+        nome: "Bolsa restituível", valor: "De 20% a 75%, para pagar depois de formado",
+        quantas: "Até 15% das vagas, cerca de 30.", via: "processo", devolve: true,
+        quem: "Quem comprovar necessidade, com fiador e nota promissória. O edital é só de Administração.",
+        como: "Precisa marcar na inscrição. Quem marca disputa só as vagas com bolsa e, se for negado, não pode entrar pagando.",
+        manter: "Passar em todas as matérias, com 85% de presença em cada uma.",
+        fim: "2026-10-09", prazo: "Depois de formado, há 1 ano de folga e de 4 a 8 anos para pagar, com correção pelo IPCA.",
+      },
+    ],
+    duvidas: ["Se Ciência da Computação tem alguma bolsa. Pergunte antes de pagar a taxa."],
+    fontes: [{ nome: "Edital de bolsa restituível 2027.1", url: "https://linkschool.lsb.edu.br/hubfs/JORNADA%2027.1/_Edital%20de%20Bolsa%20de%20Estudo%20Restitu%C3%ADvel%202027.1.pdf" }],
+  },
+  pucminas: {
+    resumo: "Bolsas sociais de 100% e 50% por renda, disputadas pela nota do Enem, em todos os campi.",
+    enem: { chance: "sem-numero", motivo: "O número por curso sai no edital de cada semestre, e não conseguimos abrir o último." },
+    tipos: [
+      {
+        nome: "Bolsa social", valor: "100% ou 50%", quantas: "O edital traz o número por curso, campus e turno. Não conseguimos abrir.", via: "enem",
+        quem: "Renda de até 1,5 salário mínimo por pessoa para 100%, e de 1,5 a 3 para 50%.",
+        como: "Inscrição própria em pucminas.br/bolsa. A fila segue a média do Enem. Em 2026, valeram as provas de 2016 a 2025.",
+        fim: "2026-07-19", prazo: "Abre duas vezes por ano. No começo de 2026, foi até 08/02. O edital de 2027 ainda não apareceu: olhe o site em janeiro.",
+      },
+    ],
+    prouni: "Participa.",
+    duvidas: ["Quantas bolsas há em cada curso.", "Se vai aceitar o Enem 2026 e se cobra taxa."],
+    fontes: [
+      { nome: "Página das bolsas", url: "https://www.pucminas.br/bolsa" },
+      { nome: "Aviso de fevereiro de 2026 (Arquidiocese de BH)", url: "https://arquidiocesebh.org.br/noticias/bolsas-sociais-processo-seletivo-para-a-puc-minas/" },
+    ],
+  },
+  itec: {
+    resumo: "100% para os 60 alunos da primeira turma, com moradia, alimentação e notebook pelos 4 anos.",
+    enem: { chance: "boa", motivo: "Todas as 60 vagas têm bolsa de 100%." },
+    tipos: [
+      {
+        nome: "Bolsa para todos", valor: "100%, mais moradia, alimentação e notebook pelos 4 anos", quantas: "60, uma para cada vaga da primeira turma.", via: "enem",
+        quem: "Qualquer aprovado, de qualquer escola e renda. É obrigatório morar no campus.",
+        como: "Vem junto com a aprovação. Quem precisar pode pedir também um auxílio mensal.",
+        prazo: "O edital só sai depois da autorização do MEC. O cadastro de interesse já está aberto.",
+      },
+    ],
+    duvidas: ["Quando o MEC autoriza o curso. Sem isso, a turma de 2027 pode atrasar."],
+    fontes: [{ nome: "Site do ITEC", url: "https://admissoes.itec.org.br" }],
+  },
+  puccamp: {
+    resumo: "Vestibular Social pela nota do Enem: 1 bolsa por curso e turno, de 50% ou 100% conforme a renda.",
+    enem: { chance: "pessima", motivo: "É 1 por curso e turno." },
+    prova: { chance: "pessima", motivo: "Não achamos bolsa para quem entra pela prova." },
+    tipos: [
+      {
+        nome: "Vestibular Social", valor: "100% ou 50%",
+        quantas: "1 em cada: Civil manhã, Civil noite, Eng. de Computação, Produção, Software, Elétrica, Mecânica e Sistemas de Informação.", via: "enem",
+        quem: "Renda de até 1,5 salário mínimo por pessoa para 100% e até 3 para 50%. Média de 450 ou mais no Enem.",
+        como: "Inscrição grátis e separada da normal. Valeram os Enems de 2010 a 2025. Há lista de espera.",
+        fim: "2026-12-15", prazo: "Resultado de 04/02 a 03/03. A próxima deve abrir em maio de 2027.",
+      },
+    ],
+    prouni: "Participa.",
+    fontes: [{ nome: "Edital do Vestibular Social", url: "https://vestibularsocial.puc-campinas.edu.br/docs/25-11%20-%20Final%20_Edital%20007-2026%20_%20Normas%20do%20Vestibular%20Social%201%C2%BA%20semestre%20de%202027_revisado.pdf" }],
+  },
+  "fgv-emap": {
+    resumo: "Em Ciência de Dados e IA, 100% por mérito para os 2 primeiros da prova e o 1º pelo Enem. Há também bolsa por necessidade, de 0% a 100%, sem número divulgado.",
+    enem: { chance: "pessima", motivo: "Por mérito, só o 1º lugar. A bolsa por necessidade existe, mas a FGV não diz quantas são." },
+    prova: { chance: "pessima", motivo: "Por mérito, só o 1º e o 2º lugar. A bolsa por necessidade existe, mas a FGV não diz quantas são." },
+    tipos: [
+      {
+        nome: "Mérito", valor: "100%", quantas: "Em Ciência de Dados e IA, 3: os 2 primeiros da prova e o 1º pelo Enem.", via: "ambos",
+        quem: "Qualquer pessoa, pela classificação.", como: "Automática.",
+      },
+      {
+        nome: "Demanda social", valor: "De 0% a 100%, conforme a análise", quantas: "Não divulgado.", via: "ambos",
+        quem: "Quem comprovar necessidade. O edital não fixa um teto de renda.", como: "Só depois do resultado, com documentos da família.",
+        manter: "É analisada de novo a cada semestre.", prazo: "As datas para quem entra pelo Enem ainda vão ser publicadas.",
+      },
+      {
+        nome: "Restituível", valor: "Até 100%, para pagar depois de formado", quantas: "Não divulgado.", via: "ambos", devolve: true,
+        quem: "Quem comprovar necessidade.", como: "Correção pelo IPCA.",
+      },
+    ],
+    duvidas: ["Quantas bolsas por necessidade saem por ano."],
+    fontes: [{ nome: "Edital de bolsas da EMAp 2027.1", url: "https://vestibular.fgv.br/sites/default/files/2026-07/materiais/emap_edital-bolsas_2027-1.pdf" }],
+  },
+  pucrio: {
+    resumo: "Muitas bolsas de mérito pela prova (até o 61º lugar) e, pelo Enem, até o 15º. Também há bolsas por renda em cada curso.",
+    enem: { chance: "media", motivo: "15 de mérito, de 30% a 70%, e 13 por renda em Engenharia, Computação e IA." },
+    prova: { chance: "boa", motivo: "61 de mérito e 43 por renda em Engenharia, Computação e IA." },
+    tipos: [
+      {
+        nome: "Desempenho", valor: "Pela prova: 100% até o 5º lugar, 70% até o 12º, 50% até o 21º e 30% até o 61º. Pelo Enem: 70% para o 1º, 50% até o 4º e 30% até o 15º.",
+        quantas: "61 pela prova e 15 pelo Enem, somando Engenharias, Computação e IA.", via: "ambos",
+        quem: "Qualquer pessoa, só na 1ª opção de curso.", como: "Automática, pela classificação.",
+        manter: "Aprovação em pelo menos 75% das matérias.", fim: "2026-09-07", prazo: "A próxima deve abrir em julho de 2027.",
+      },
+      {
+        nome: "Socioeconômica", valor: "Filantrópica de 100% ou 50%, e Bolsa PUC de 10% a 50%",
+        quantas: "Pela prova: Engenharias 24 filantrópicas e 6 PUC, Computação 6 e 4, IA 2 e 1. Pelo Enem: Engenharias 6 e 2, Computação 2 e 1, IA 1 e 1.", via: "ambos",
+        quem: "Na filantrópica, renda de até 1,5 salário mínimo por pessoa para 100% e até 3 para 50%.",
+        como: "Só na 1ª chamada e na 1ª opção. Há um limite de colocação: pelo Enem, 73º nas Engenharias, 16º em Computação e 11º em IA.",
+        manter: "Aprovação em pelo menos 75% das matérias.", fim: "2026-09-07",
+      },
+      {
+        nome: "Behring Scholars", valor: "100%, 70%, 50% ou 30%", quantas: "O equivalente a até 13 de 100%.", via: "ambos",
+        quem: "Aprovados em Computação, Eng. de Computação ou IA.", como: "Formulário próprio, além do vestibular.", fim: "2026-10-21",
+      },
+      {
+        nome: "Transformação Social em IA", valor: "80%", quantas: "10.", via: "prova",
+        quem: "Os 10 primeiros da prova em Inteligência Artificial.", como: "Pela classificação.", fim: "2026-09-07",
+      },
+    ],
+    prouni: "Participa.",
+    fontes: [
+      { nome: "Bolsas de desempenho", url: "https://www.puc-rio.br/vestibular/202612/pdf/IE03_2026-INSTRUCAO-ESPECIAL-Bolsas-de-Desempenho-V2.pdf" },
+      { nome: "Behring Scholars", url: "https://www.puc-rio.br/vestibular/202612/pdf/Edital-Behring-Scholars-PUC-Rio-2027.1.pdf" },
+      { nome: "Página do vestibular", url: "https://www.puc-rio.br/vestibular/" },
+    ],
+  },
+  ibmec: {
+    resumo: "Mérito pelo Enem 2026, de 40% a 100%, conforme a média e a colocação na unidade. A de 100% é uma por unidade.",
+    enem: { chance: "media", motivo: "82 nas 6 unidades, mas só 6 são de 100%." },
+    prova: { chance: "media", motivo: "De 10 a 20 por unidade, mas só o 1º lugar leva 100%." },
+    tipos: [
+      {
+        nome: "Mérito pelo Enem", valor: "100% (800 ou mais), 80% (751 a 799), 60% (701 a 750) e 40% (651 a 700)",
+        quantas: "Barra 30, BH 18, Botafogo 12, Paulista 10, Faria Lima 6 e Brasília 6. A de 100% é só para o 1º de cada unidade.", via: "enem",
+        quem: "Precisa da média e da colocação ao mesmo tempo. Só vale o Enem 2026.",
+        como: "Taxa paga e dinâmica em grupo feita antes do resultado.", fim: "2027-01-20",
+      },
+      {
+        nome: "Mérito pelo vestibular", valor: "100% para o 1º da unidade, e 80%, 60%, 40% ou 30% para os seguintes",
+        quantas: "Até o 20º lugar na Barra e em BH, e até o 10º nas outras.", via: "prova",
+        quem: "Os primeiros de cada unidade.", como: "Pela classificação.",
+      },
+      {
+        nome: "Socioeconômica", valor: "100%", quantas: "2 no Rio e 1 em cada uma das outras unidades.", via: "ambos",
+        quem: "Aprovados que comprovarem necessidade. O edital não fixa um teto de renda.", como: "Inscrição própria.",
+        manter: "Aprovação em 80% das matérias.", fim: "2026-12-11",
+      },
+      {
+        nome: "Olimpíadas", valor: "50% para o 1º, 40% para o 2º e 30% para o 3º", quantas: "3 no Brasil todo.", via: "processo",
+        quem: "Os 3 melhores entre quem entra por olimpíadas.", como: "Pela classificação, com a dinâmica em grupo feita.", fim: "2027-01-08",
+      },
+    ],
+    prouni: "1 bolsa de 100% por unidade.",
+    fontes: [{ nome: "Edital 2027.1", url: "https://cdn.portal.estacio.br/Edital_IBMEC_2027_1_retificado_2_4653c83587.pdf" }],
+  },
+  pucrs: {
+    resumo: "A bolsa própria de 100% é só para pretos, pardos e indígenas que moram e estudaram na região de Porto Alegre. Para os outros, o caminho é o ProUni.",
+    enem: { chance: "pessima", motivo: "Pelo Enem, só a Raízes, que é para moradores da região de Porto Alegre." },
+    prova: { chance: "pessima", motivo: "O manual do vestibular não traz bolsa por nota." },
+    tipos: [
+      {
+        nome: "Raízes", valor: "100%", quantas: "39 na última edição divulgada, somando todos os cursos.", via: "enem",
+        quem: "Só pretos, pardos e indígenas, com renda baixa, que moram e fizeram o médio na região de Porto Alegre.", como: "Inscrição própria, junto com a do vestibular pela nota do Enem.",
+      },
+    ],
+    prouni: "Só bolsas de 100%.",
+    fontes: [{ nome: "Manual do vestibular 2027", url: "https://portal.pucrs.br/wp-content/uploads/2026/09/2026_09_24-vestibular_verao_2027-00-oc_10-demais_cursos-prova_5_dez-manual_do_candidato-v2.pdf" }],
+  },
+  pucpr: {
+    resumo: "Bolsa social de 50% pela nota do Enem, com 6 por curso e turno no último edital. De 100%, só para o 1º lugar geral da prova e pelo ProUni.",
+    enem: { chance: "media", motivo: "6 por curso e turno no último edital, todas de 50%." },
+    prova: { chance: "pessima", motivo: "A de 100% é só para o 1º lugar geral." },
+    tipos: [
+      {
+        nome: "Bolsa social", valor: "50%",
+        quantas: "246 no edital do 2º semestre de 2025: 6 em cada turno de Computação, Eng. de Computação, Software, Sistemas, Civil, Mecânica e Produção, em Curitiba.", via: "enem",
+        quem: "Renda de até 3 salários mínimos por pessoa e média de 450 no Enem, de 2013 em diante. Quem já se matriculou na PUCPR não pode pedir.",
+        como: "Inscrição grátis e própria, com documentos da família. Não entre pelo vestibular antes, porque isso tira você da disputa.",
+        manter: "Aprovação em 75% das matérias. São duas tolerâncias.",
+        fim: "2025-08-11", prazo: "Só existe quando abre edital. O de 2027 ainda não apareceu.",
+      },
+      {
+        nome: "1º lugar geral", valor: "100%, no curso todo", quantas: "1.", via: "prova", quem: "O 1º lugar geral do vestibular.", como: "Automática.",
+        manter: "Aprovação em 75% das matérias.",
+      },
+      {
+        nome: "Mérito", valor: "30%", quantas: "Não divulgado.", via: "prova", quem: "Os melhores do vestibular.", como: "Pela classificação.",
+        manter: "Aprovação em 75% das matérias.",
+      },
+    ],
+    prouni: "Mais de 3 mil bolsas em janeiro de 2026 e mais de 800 no meio do ano, somando todos os cursos.",
+    duvidas: ["Se haverá edital de bolsa social para o 1º semestre de 2027."],
+    fontes: [
+      { nome: "Edital da bolsa social (2025)", url: "https://static.pucpr.br/pucpr/2025/07/edital-02-2025_processo-seletivo-bolsas-sociais-vf.pdf" },
+      { nome: "Página da bolsa social", url: "https://www.pucpr.br/bolsas-financiamentos-pucpr/bolsa-social/" },
+    ],
+  },
+};

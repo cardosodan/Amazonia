@@ -9,7 +9,9 @@ import { criarAcompanhamento } from "@/data/inicial";
 import { PROVA_ROTULO, STATUS, TIPOS_EVENTO, corDoExame, exameDe, mostraTaxa, progressoChecklist } from "@/lib/dominio";
 import { dataCurta, dinheiro, hojeISO, normalizar, relativo, uid } from "@/lib/format";
 import type { Acompanhamento, AppState, Categoria, Exame, Status, TipoEvento } from "@/lib/types";
+import { INSTITUICOES } from "@/data/instituicoes";
 import { AntesDePagar } from "../AntesDePagar";
+import { Bolsas } from "../Bolsas";
 import { IconCheck, IconExternal, IconPlus, IconSearch, IconStar, IconTrash } from "../icons";
 import { avisar } from "../Toasts";
 import { soltarConfete } from "@/lib/confete";
@@ -210,6 +212,7 @@ function Detalhe({ estado, exame, onFechar }: { estado: AppState; exame: Exame; 
         <div className="mt-1 flex flex-wrap gap-1">{exame.cursos.map((c) => <Badge key={c} tom="acento">{c}</Badge>)}</div>
       </div>
       <AntesDePagar exame={exame} className="mt-3" />
+      <Bolsas id={INSTITUICOES.find((i) => i.exames?.includes(exame.id))?.id} estado={estado} className="mt-3" />
       {exame.periodo.length > 0 && (
         <div className="mt-3">
           <p className="text-[13.5px] font-medium text-ink-3">Período típico</p>
