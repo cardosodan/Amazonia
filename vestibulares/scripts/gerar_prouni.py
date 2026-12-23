@@ -1,108 +1,126 @@
 #!/usr/bin/env python3
 """
-Gera data/prouniCortes.ts com as notas de corte do ProUni nas particulares do site.
+Atualiza data/prouniCortes.ts com os cortes oficiais do ProUni, direto do painel público do MEC.
 
-Uso: python3 -I scripts/gerar_prouni.py <pasta com as páginas HTML salvas>
+Uso: python3 -I scripts/gerar_prouni.py
 
-As páginas são as de cada curso em https://notasdecorte.com.br/prouni/<curso>
-(o site reproduz os números divulgados pelo MEC), salvas como <curso>.html.
-Só entra a ampla concorrência em cursos presenciais (sem EaD nem semipresencial).
+O painel (PAINEL, abaixo) é o que a Busca Avançada do MEC abre. O script faz a mesma
+consulta que a página faz ao mostrar a tabela. Só atualiza os cursos que já estão em
+data/prouniCortes.ts; os outros das mesmas faculdades ele lista no fim, sem incluir.
+Para incluir um, ponha a linha dele lá com "corte": null e rode de novo.
+
+Só vale a ampla concorrência em cursos presenciais. O 450 é a nota mínima do ProUni e
+aparece no painel até em Medicina, então não conta como corte: nesse caso entra a
+edição seguinte da lista EDICOES.
 """
-import html, json, pathlib, re, statistics, sys, unicodedata
+import json, pathlib, re, statistics, unicodedata, urllib.request
 
-# Cursos que em 2026/1 só tiveram corte de cota publicado: vale o da ampla de 2025/1
-# (Notas de Corte e Quero Bolsa, que reproduzem o MEC). Conferidos em 22/12/2026.
-# Quando a fonte de 2025 traz duas linhas para o mesmo curso, fica a mais alta.
-CORTES_2025 = {
-    "pu-mackenzie-cc-sao-paulo-higienopolis-matutino-100": 689,
-    "pu-puc-sp-cc-sao-paulo-consolacao-matutino-100": 693,
-    "pu-puc-campinas-eng-computacao-campinas-sede-integral-100": 680,
-    "pu-puc-campinas-mecanica-campinas-sede-integral-100": 668,
-    "pu-fei-mecanica-sao-bernardo-do-campo-sede-matutino-100": 622,
-    "pu-ibmec-software-belo-horizonte-funcionarios-integral-100": 679,
-    "pu-puc-minas-si-belo-horizonte-barreiro-noturno-100": 720,
-    "pu-puc-minas-software-belo-horizonte-coracao-eucaristico-matutino-100": 714,
-    "pu-pucpr-cc-curitiba--noturno-100": 694,
-    "pu-pucpr-software-curitiba--matutino-100": 676,
-    "pu-pucpr-software-curitiba--matutino-50": 611,
-    "pu-pucrs-cc-porto-alegre--integral-100": 726,
-    "pu-pucrs-mecanica-porto-alegre--noturno-100": 680,
-}
+CHAVE = "663c9f63-1c45-40a3-844e-14e7304e3780"  # id público do relatório, vem no próprio link
+PAINEL = "https://app.powerbi.com/view?r=eyJrIjoiNjYzYzlmNjMtMWM0NS00MGEzLTg0NGUtMTRlNzMwNGUzNzgwIiwidCI6ImI4YzI1OTMyLTVlNzYtNGIyYi05YzUzLWQ0MTc0NWU5YzkyZCJ9&pageName=770a9251f6f1a310fafc"
+API = "https://wabi-brazil-south-d-primary-api.analysis.windows.net/public/reports/querydata?synchronous=true"
+MODELO = 651913
+MINIMA = 450
 
-# A Mauá entrou no ProUni em 2026/2, sem corte publicado. Cursos e turnos: https://maua.br/graduacao/maua-para-todos
-MAUA = [("eng-computacao", "São Caetano do Sul", "Integral"), ("mecanica", "São Caetano do Sul", "Integral"), ("cc", "São Caetano do Sul", "Matutino"),
-        ("si", "São Caetano do Sul", "Matutino"), ("cc", "São Paulo", "Integral")]
+# A primeira é a que o site mostra; as outras entram, nesta ordem, quando falta corte nela.
+EDICOES = ["1-2026", "1-2025", "2-2026", "2-2025"]
 
 CURSOS = {
-    "engenharia-de-computacao": "eng-computacao", "engenharia-de-software": "software", "ciencia-da-computacao": "cc",
-    "sistemas-de-informacao": "si", "engenharia-mecanica": "mecanica",
+    "ENGENHARIA DE COMPUTAÇÃO": "eng-computacao", "ENGENHARIA DA COMPUTAÇÃO": "eng-computacao", "ENGENHARIA DE SOFTWARE": "software",
+    "CIÊNCIA DA COMPUTAÇÃO": "cc", "CIÊNCIAS DA COMPUTAÇÃO": "cc", "SISTEMAS DE INFORMAÇÃO": "si", "ENGENHARIA MECÂNICA": "mecanica",
 }
-CIDADES = {"Sao Paulo": "São Paulo", "Sao Bernardo do Campo": "São Bernardo do Campo"}
+# Trecho do nome no painel -> sigla no site
+SIGLAS = {
+    "PRESBITERIANA MACKENZIE": "Mackenzie", "INACIANA": "FEI", "FIAP - CENTRO": "FIAP", "IBMEC": "Ibmec", "MAUÁ DE TECNOLOGIA": "Mauá",
+    "CATÓLICA DE SÃO PAULO": "PUC-SP", "CATÓLICA DE CAMPINAS": "PUC-Campinas", "CATÓLICA DO RIO DE JANEIRO": "PUC-Rio",
+    "CATÓLICA DE MINAS GERAIS": "PUC Minas", "CATÓLICA DO RIO GRANDE DO SUL": "PUCRS", "CATÓLICA DO PARANÁ": "PUCPR",
+}
+A_DISTANCIA = {"EAD", "SEMIPRESENCIAL", "CURSO A DISTÂNCIA"}
+COLUNAS = ["NOME_IES", "NOME_CAMPUS", "Selecione Município", "Selecione UF", "Selecione Curso", "TURNO", "TIPO_BOLSA", "TIPO_COTA", "NOTA_CORTE", "CODIGO_CURSO"]
 
 
-def sigla(i):
-    if i.startswith("Universidade Presbiteriana Mackenzie"): return "Mackenzie"
-    if "Inaciana" in i: return "FEI"
-    if i.startswith("Fiap"): return "FIAP"
-    if "Ibmec" in i: return "Ibmec"
-    m = re.match(r"Pontifícia Universidade Católica (?:de|do) (.+)", i)
-    return {"São Paulo": "PUC-SP", "Campinas": "PUC-Campinas", "Rio de Janeiro": "PUC-Rio", "Minas Gerais": "PUC Minas",
-            "Rio Grande do Sul": "PUCRS", "Paraná": "PUCPR"}.get(m[1]) if m else None
+def consulta(colunas, filtros):
+    """Lê a tabela do painel e desfaz a compactação do Power BI (dicionários e valores repetidos)."""
+    col = lambda p: {"Column": {"Expression": {"SourceRef": {"Source": "d"}}, "Property": p}}
+    q = {
+        "Version": 2, "From": [{"Name": "d", "Entity": "Dados Painel PROUNI", "Type": 0}],
+        "Select": [{**col(p), "Name": f"d.{p}"} for p in colunas],
+        "Where": [{"Condition": {"In": {"Expressions": [col(k)], "Values": [[{"Literal": {"Value": "'" + v.replace("'", "''") + "'"}}] for v in vs]}}} for k, vs in filtros.items()],
+        "OrderBy": [{"Direction": 1, "Expression": col(colunas[0])}],
+    }
+    linhas, seguinte = [], None
+    while True:
+        janela = {"Count": 30000, **({"RestartTokens": seguinte} if seguinte else {})}
+        binding = {"Primary": {"Groupings": [{"Projections": list(range(len(colunas)))}]}, "DataReduction": {"DataVolume": 6, "Primary": {"Window": janela}}, "Version": 1}
+        corpo = {"version": "1.0.0", "queries": [{"Query": {"Commands": [{"SemanticQueryDataShapeCommand": {"Query": q, "Binding": binding}}]}, "QueryId": ""}], "cancelQueries": [], "modelId": MODELO}
+        r = urllib.request.Request(API, json.dumps(corpo).encode(), {"Content-Type": "application/json", "X-PowerBI-ResourceKey": CHAVE})
+        ds = json.load(urllib.request.urlopen(r, timeout=50))["results"][0]["result"]["data"]["dsr"]["DS"][0]
+        dic, antes, esquema = ds.get("ValueDicts", {}), [], None
+        for x in ds["PH"][0]["DM0"]:
+            esquema = x.get("S", esquema)
+            valores, repete, nulo, linha = iter(x.get("C", [])), x.get("R", 0), x.get("Ø", 0), []
+            for i, s in enumerate(esquema):
+                if nulo >> i & 1: linha.append(None)
+                elif repete >> i & 1: linha.append(antes[i])
+                else:
+                    v = x[s["N"]] if s["N"] in x else next(valores)
+                    linha.append(dic[s["DN"]][v] if "DN" in s and isinstance(v, int) else v)
+            antes = linha
+            linhas.append(linha)
+        seguinte = ds.get("RT")
+        if not seguinte: return linhas
 
 
-def campus(c):
-    for de, para in (("(marquês de Paranaguá)", ""), ("Campus ", ""), (" - Sede", ""), ("Pucpr - ", ""), ("Barra I - Ibmec", "Barra"),
-                     ("Belo Horizonte - Funcionários", "Funcionários"), ("Fiap Rio de Janeiro - ", ""), ("Fiap - Porto Alegre - ", ""),
-                     ("Central - Porto Alegre", ""), (" (edifício Dom Cabral)", ""), ("Unidade ", "")):
-        c = c.replace(de, para)
-    c = c.strip(" -")
-    return "" if c in ("Curitiba",) else c
+def simples(s):
+    return unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower()
 
 
-def slug(s):
-    s = unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower()
-    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+def sigla(ies):
+    return next((v for k, v in SIGLAS.items() if k in ies.upper()), None)
 
 
-itens, edicao, subidas = {}, None, []
-for arq, chave in CURSOS.items():
-    t = (pathlib.Path(sys.argv[1]) / f"{arq}.html").read_text(encoding="utf8", errors="ignore")
-    ed = re.search(r"em (20\d\d\.\d)", re.sub("<[^>]+>", "", t))[1]
-    assert edicao in (None, ed), "páginas de edições diferentes"
-    edicao = ed
-    for tr in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", t):
-        c = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "|", x))).strip(" |") for x in re.findall(r"(?s)<td[^>]*>(.*?)</td>", tr)]
-        if len(c) < 6: continue
-        inst, camp, local, turno, bolsa, nota = c[:6]
-        s, cid, uf = sigla(inst), *local.rsplit(" - ", 1)
-        m = re.match(r"(\d+)[\s|]+(AC|PPI|V)\b", nota)
-        # PUC Minas e PUCPR: só os campi da capital, como no resto do site
-        if not s or not m or "EaD" in turno or "Semipresencial" in turno or (uf not in ("SP", "RJ") and cid not in ("Belo Horizonte", "Curitiba", "Porto Alegre")): continue
-        turno = turno.split(" · ")[-1]
-        pct = 100 if bolsa == "Integral" else 50
-        k = f"pu-{slug(s)}-{chave}-{slug(cid)}-{slug(campus(camp))}-{slug(turno)}-{pct}"
-        x = itens.setdefault(k, {"id": k, "sigla": s, "curso": chave, "campus": campus(camp), "cidade": CIDADES.get(cid, cid), "uf": uf, "turno": turno, "bolsa": pct, "corte": None})
-        if m[2] == "AC":
-            x["corte"] = max(x["corte"] or 0, int(m[1]))
-            antes = re.search(r"Nota de corte no ProUni 2025\.1: (\d+)", tr)
-            if antes: subidas.append(int(m[1]) - int(antes[1]))
+# (sigla, curso, cidade, campus, turno, bolsa) -> {edição: {"AMP" | "PPI": maior corte}}
+cortes = {}
+for ed in EDICOES:
+    nomes = [n for (n,) in consulta(["Selecione Curso"], {"Selecione Edição": [ed]}) if n and n.upper() in CURSOS]
+    for ies, camp, cid, uf, curso, turno, bolsa, cota, nota, _ in consulta(COLUNAS, {"Selecione Edição": [ed], "Selecione Curso": nomes, "Selecione UF": ["SP", "RJ", "MG", "PR", "RS"]}):
+        s = sigla(ies)
+        if not s or turno.upper() in A_DISTANCIA or cota == "PCD": continue
+        k = (s, CURSOS[curso.upper()], simples(cid), simples(camp), simples(turno), 50 if "PARCIAL" in bolsa.upper() else 100)
+        e = cortes.setdefault(k, {}).setdefault(ed, {})
+        # dois códigos para o mesmo curso e turno: fica o corte mais alto
+        if nota is not None and float(nota) > MINIMA: e[cota] = max(e.get(cota, 0), float(nota))
 
-for k, v in CORTES_2025.items():
-    x = itens[k]
-    if x["corte"] is None: x.update(corte=v, ano=2025)
-for chave, cid, turno in MAUA:
-    k = f"pu-maua-{chave}-{slug(cid)}-{slug(turno)}-100"
-    itens[k] = {"id": k, "sigla": "Mauá", "curso": chave, "campus": "", "cidade": cid, "uf": "SP", "turno": turno, "bolsa": 100, "corte": None}
-subida = round(statistics.median(subidas))
-ordem = sorted(itens.values(), key=lambda x: (x["sigla"], x["curso"], -(x["corte"] or 0), x["id"]))
+subidas = {}
+for ed in EDICOES[1:]:
+    d = [e[EDICOES[0]]["AMP"] - e[ed]["AMP"] for e in cortes.values() if "AMP" in e.get(EDICOES[0], {}) and "AMP" in e.get(ed, {})]
+    subidas[ed] = round(statistics.median(d)), len(d)
+
+bonita = lambda ed: "/".join(reversed(ed.split("-")))
 saida = pathlib.Path(__file__).resolve().parent.parent / "data" / "prouniCortes.ts"
+itens = [json.loads(l.strip().rstrip(",")) for l in saida.read_text(encoding="utf8").splitlines() if l.startswith('  {"id"')]
+usados = set()
+for x in itens:
+    ks = [k for k in cortes if k[:3] == (x["sigla"], x["curso"], simples(x["cidade"])) and k[4:] == (simples(x["turno"]), x["bolsa"]) and simples(x["campus"]) in k[3]]
+    assert len(ks) == 1, (x["id"], ks)
+    usados.add(ks[0])
+    eds = cortes[ks[0]]
+    for c in ("ano", "edicao", "cota", "corte"): x.pop(c, None)
+    ed = next((e for e in EDICOES if "AMP" in eds.get(e, {})), None)
+    x["corte"] = eds[ed]["AMP"] if ed else None
+    if ed and ed != EDICOES[0]:
+        x["edicao"] = bonita(ed)
+        cota = eds.get(EDICOES[0], {}).get("PPI", 0)
+        if cota > x["corte"] + subidas[ed][0]: x["cota"] = cota
+
+itens.sort(key=lambda x: (x["sigla"], x["curso"], -(x["corte"] or 0), x["id"]))
+atual = bonita(EDICOES[0])
 saida.write_text(f'''/**
- * Notas de corte do ProUni {edicao.replace(".", "/")} na ampla concorrência, nas particulares do site
- * (só presenciais). `corte: null` = sem corte da ampla publicado.
- * Gerado por scripts/gerar_prouni.py. Não edite à mão.
+ * Cortes oficiais do ProUni {atual} na ampla concorrência, nas particulares do site (só presenciais),
+ * tirados do painel público do MEC. `corte: null` = o MEC não mostra corte em nenhuma edição recente.
+ * Gerado por scripts/gerar_prouni.py, que explica como incluir um curso.
  */
-export const EDICAO_PROUNI = "{edicao.replace(".", "/")}";
-export const FONTE_PROUNI = "https://notasdecorte.com.br/prouni";
+export const EDICAO_PROUNI = "{atual}";
+export const FONTE_PROUNI = "{PAINEL}";
 
 export interface CorteProuni {{
   id: string;
@@ -115,13 +133,20 @@ export interface CorteProuni {{
   /** Tamanho da bolsa: 100 (integral) ou 50 (parcial). */
   bolsa: 100 | 50;
   corte: number | null;
-  /** Só quando o corte não é da última edição, que só teve corte de cota publicado. */
-  ano?: number;
+  /** Edição do corte, só quando não é a {atual} (nela o painel mostra 450, a nota mínima, ou o curso não estava). */
+  edicao?: keyof typeof SUBIDAS_PROUNI;
+  /** Corte da cota (PPI) em {atual}, só quando já passou da estimativa da ampla. */
+  cota?: number;
 }}
 
-/** Quanto os cortes da ampla subiram de 2025/1 para {edicao.replace(".", "/")} nestas faculdades (mediana de {len(subidas)} cursos). */
-export const SUBIDA_DESDE_2025 = {subida};
+/** Quantos pontos os cortes da ampla de {atual} ficaram acima dos de cada edição, nestas faculdades (mediana). */
+export const SUBIDAS_PROUNI = {{
+''' + "".join(f'  "{bonita(e)}": {v}, // {n} cursos\n' for e, (v, n) in subidas.items()) + '''} as const;
 
 export const CORTES_PROUNI: CorteProuni[] = [
-''' + "".join("  " + json.dumps(x, ensure_ascii=False) + ",\n" for x in ordem) + "];\n", encoding="utf8")
-print(edicao, len(ordem), "itens; subida mediana", subida, "em", len(subidas), "; sem corte:", [x["id"] for x in ordem if x["corte"] is None])
+''' + "".join("  " + json.dumps(x, ensure_ascii=False) + ",\n" for x in itens) + "];\n", encoding="utf8")
+print(len(itens), "cursos; subidas", subidas)
+print("De outra edição:", [(x["id"], x["edicao"], x["corte"], x.get("cota")) for x in itens if "edicao" in x])
+print("Sem corte:", [x["id"] for x in itens if x["corte"] is None])
+print("Fora do site:")
+for k in sorted(set(cortes) - usados): print(" ", *k, {bonita(e): v.get("AMP") for e, v in cortes[k].items()})

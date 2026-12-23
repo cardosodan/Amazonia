@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { EXAMES } from "@/data/exames";
-import { EDICAO_PROUNI, FONTE_PROUNI, SUBIDA_DESDE_2025 } from "@/data/prouniCortes";
+import { EDICAO_PROUNI, FONTE_PROUNI, SUBIDAS_PROUNI } from "@/data/prouniCortes";
 import { FONTE_RUF } from "@/data/ruf";
 import { mediaEnem, notasDoSisu } from "@/lib/dominio";
 import { dataCurta, dinheiro, hojeISO } from "@/lib/format";
@@ -48,11 +48,11 @@ export function PlanoProuni() {
       <PageHeader
         kicker={est ? `Deve abrir por volta de ${dataCurta(PROUNI.ini!)}` : `Inscrição de ${dataCurta(PROUNI.ini!)} a ${dataCurta(PROUNI.fim)}`}
         titulo="Plano ProUni"
-        sub={`Escolha antes os 2 cursos que você vai pôr no ProUni. Os cortes são da ampla concorrência de ${EDICAO_PROUNI}; quando é de outro ano, está escrito.`}
+        sub={`Escolha antes os 2 cursos que você vai pôr no ProUni. Os cortes são da ampla concorrência de ${EDICAO_PROUNI}; quando é de outra edição, está escrito.`}
       />
       <div className="mb-4">
-        <Aviso tom="alerta">
-          <b>Estes cortes não são oficiais.</b> Eles vêm do site particular <a href={FONTE_PROUNI} target="_blank" rel="noopener noreferrer" className="underline">Notas de Corte</a>, que diz usar dados do MEC. Confira os do seu curso na <a href="https://acessounico.mec.gov.br/busca" target="_blank" rel="noopener noreferrer" className="underline">Busca Avançada do MEC</a>, que mostra as edições anteriores. Na inscrição, siga o corte parcial que aparece no site do MEC. Ficar acima do corte de um ano passado não garante a bolsa.
+        <Aviso tom="info">
+          <b>Estes cortes são oficiais.</b> Eles vêm do <a href={FONTE_PROUNI} target="_blank" rel="noopener noreferrer" className="underline">painel do MEC</a>, onde você pode conferir cada um. Mas são de edições passadas: ficar acima deles não garante a bolsa. Na inscrição, siga o corte parcial que aparece no site do MEC.
         </Aviso>
       </div>
       {media != null ? <NotaDoPlano estado={estado} notas={notas} /> : <div className="mb-4"><NotasCard estado={estado} notas={notas} /></div>}
@@ -114,7 +114,7 @@ export function PlanoProuni() {
         </ul>
       </Card>
       <p className="mt-6 text-[12px] leading-relaxed text-ink-3">
-        Cortes do ProUni {EDICAO_PROUNI} no site <a href={FONTE_PROUNI} target="_blank" rel="noopener noreferrer" className="underline">Notas de Corte</a>, que não é oficial, mas diz usar dados do MEC. Quando em 2026 só achamos o corte de cota, usamos o da ampla de 2025/1 (Notas de Corte e <a href="https://querobolsa.com.br/prouni/notas-de-corte" target="_blank" rel="noopener noreferrer" className="underline">Quero Bolsa</a>) e, como os cortes subiram cerca de {SUBIDA_DESDE_2025} pontos desde então, a chance desses cursos já desconta essa subida. Só entram cursos presenciais das particulares do site. Corte passado não garante o próximo. O top 50 é a posição entre todas as universidades no <a href={FONTE_RUF} target="_blank" rel="noopener noreferrer" className="underline">RUF 2025</a>. FEI, FIAP, Ibmec e Mauá não são universidades e, por isso, não entram nesse ranking.
+        Cortes do ProUni {EDICAO_PROUNI} no <a href={FONTE_PROUNI} target="_blank" rel="noopener noreferrer" className="underline">painel oficial do MEC</a>, que não diz de qual chamada eles são. Em alguns cursos o painel mostra 450, a nota mínima do ProUni, até em Medicina: por isso não tratamos 450 como corte e usamos o de outra edição, que está escrita ao lado. Os cortes de {EDICAO_PROUNI} ficaram cerca de {SUBIDAS_PROUNI["2025/1"]} pontos acima dos de 2025/1 e {SUBIDAS_PROUNI["2026/2"]} acima dos de 2026/2, e a chance desses cursos já desconta isso. Só entram cursos presenciais das particulares do site. Corte passado não garante o próximo. O top 50 é a posição entre todas as universidades no <a href={FONTE_RUF} target="_blank" rel="noopener noreferrer" className="underline">RUF 2025</a>. FEI, FIAP, Ibmec e Mauá não são universidades e, por isso, não entram nesse ranking.
       </p>
     </>
   );

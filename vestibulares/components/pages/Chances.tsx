@@ -7,6 +7,7 @@ import { ENEM_UNICAMP, FONTE_ENEM_UNICAMP, MANUAL_ENEM_UNICAMP } from "@/data/en
 import { ENEM_USP, FONTE_ENEM_USP_2025, FONTE_ENEM_USP_2026, FONTE_ENEM_USP_2026_C3, MODALIDADES_USP, POSICAO_USP, RESOLUCAO_ENEM_USP_2027, type ModalidadeUsp } from "@/data/enemUsp";
 import { BOLSAS } from "@/data/bolsas";
 import { INSTITUICOES, temBolsa, type Instituicao } from "@/data/instituicoes";
+import { FONTE_PROUNI } from "@/data/prouniCortes";
 import { FONTE_RUF, RUF_2025 } from "@/data/ruf";
 import { mediaEnem, notasDoSisu } from "@/lib/dominio";
 import { cursoDoSite } from "@/lib/cursos";
@@ -504,7 +505,7 @@ function ProuniTops({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
       <Card>
         <CardHeader
           titulo="Particulares top com ProUni"
-          sub={<>Veja os cortes das edições anteriores na <a href="https://acessounico.mec.gov.br/busca" target="_blank" rel="noopener noreferrer" className="underline">Busca Avançada do MEC</a>. Durante a inscrição, o sistema mostra o corte parcial de cada curso todo dia. Anote aqui para comparar com a sua média simples (é ela que o ProUni usa).</>}
+          sub={<>Veja os cortes oficiais das edições anteriores no <a href={FONTE_PROUNI} target="_blank" rel="noopener noreferrer" className="underline">painel do MEC</a>. Durante a inscrição, o sistema mostra o corte parcial de cada curso todo dia. Anote aqui para comparar com a sua média simples (é ela que o ProUni usa).</>}
         />
         <ul className="grid gap-3 md:grid-cols-2">
           {comProuni.map((i) => <ProuniItem key={i.id} i={i} estado={estado} corte={estado.prouniCortes[i.id] ?? null} media={media} />)}

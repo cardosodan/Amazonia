@@ -1,4 +1,4 @@
-import { CORTES_PROUNI, SUBIDA_DESDE_2025 } from "@/data/prouniCortes";
+import { CORTES_PROUNI, type CorteProuni, EDICAO_PROUNI, SUBIDAS_PROUNI } from "@/data/prouniCortes";
 import { RUF_PARTICULARES, rufDe } from "@/data/ruf";
 import { CURSOS_SITE, type CursoSite } from "./cursos";
 import { CAPITAIS } from "./locais";
@@ -62,20 +62,8 @@ const ESTREIAS_SISU: Record<string, string> = {
   "1750681": "mesmo curso, em Campina Grande: 746,2",
 };
 
-/** Bolsas do ProUni em que não achamos o corte da ampla. */
-const SEM_CORTE_PROUNI: Record<string, string> = {
-  "pu-fei-cc-sao-paulo-liberdade-noturno-100": "Campus novo no ProUni: em 2026 só achamos corte de cota. Para comparar, à tarde, no mesmo campus: 687",
-};
-
-/** Cortes de 2025 em que a cota de 2026 já passou da estimativa: a ampla de hoje deve estar pelo menos nesse valor. */
-const COTA_2026: Record<string, number> = { "pu-puc-sp-cc-sao-paulo-consolacao-matutino-100": 733 };
-
-/** Dois sites com cortes diferentes para a mesma bolsa de 2026/1. */
-const DIVERGENTES: Record<string, string> = {
-  "pu-puc-campinas-software-campinas-sede-matutino-100": "Outro site mostra 684,64 para esta mesma bolsa. Confira na Busca Avançada do MEC",
-};
-
-const SEM_CORTE_MAUA = "A Mauá entrou no ProUni no meio de 2026, com 49 bolsas de 100% somando todos os cursos. Não achamos o corte, e falta confirmar se ela continua em 2027";
+/** Cursos da Mauá em que o painel do MEC só mostra 450, a nota mínima. */
+const SEM_CORTE_MAUA = "O painel do MEC mostra 450, que é a nota mínima do ProUni, e não um corte. A Mauá entrou no meio de 2026, e falta confirmar se ela continua em 2027";
 
 /** FIAP Aclimação ("Sede"): na lista de vagas do 2º semestre de 2026, só cursos online. */
 const FIAP_SEDE = /^pu-fiap-.*-sao-paulo-sede-/;
@@ -108,21 +96,30 @@ export function itemSisu(c: CursoOficial, notas: NotasEnem): ItemPlano {
  */
 export const FOLGA_FILA = 20;
 
+/** Explica o corte que não é da última edição e o que esperar dele. */
+function obsProuni(c: CorteProuni, estimado: number): string | undefined {
+  if (FIAP_SEDE.test(c.id)) return OBS_FIAP_SEDE;
+  if (c.corte == null) return SEM_CORTE_MAUA;
+  if (!c.edicao) return undefined;
+  if (c.sigla === "Mauá") return `A Mauá entrou no ProUni no meio de 2026, quando os cortes são mais baixos. No começo do ano, conte com perto de ${estimado}. Falta confirmar se ela continua em 2027`;
+  const falta = `Em ${EDICAO_PROUNI} o MEC mostra 450, que é a nota mínima, e não um corte`;
+  return c.cota ? `${falta}. O da cota foi ${Math.round(c.cota)}, então o da ampla deve estar perto disso ou acima` : `${falta}. Pela alta média, hoje seria perto de ${estimado}`;
+}
+
 export function itensProuni(media: number | null, atrasNaFila: boolean, bolsa: 100 | 50): ItemPlano[] {
   return CORTES_PROUNI.filter((c) => c.bolsa === bolsa).map((c) => {
     const margem = media != null && c.corte != null ? media - c.corte : null;
-    // corte de 2025: desconta o quanto os cortes subiram de lá para cá
-    const cota = COTA_2026[c.id];
-    const subida = !c.ano || !c.corte ? 0 : cota ? cota - c.corte : SUBIDA_DESDE_2025;
+    // corte de outra edição: desconta o quanto os de agora costumam ficar acima dela
+    const subida = !c.edicao || !c.corte ? 0 : c.cota ? c.cota - c.corte : SUBIDAS_PROUNI[c.edicao];
     const desconto = (atrasNaFila ? FOLGA_FILA : 0) + subida;
     return {
       id: c.id, sigla: c.sigla, curso: CURSOS_SITE[c.curso], area: c.curso,
       local: `${c.campus ? `${c.campus}, ` : ""}${c.cidade} – ${c.uf}`, uf: c.uf, capital: CAPITAIS[c.uf] === c.cidade,
       // "Integral" confundiria com a bolsa integral
-      turno: c.turno === "Integral" ? "Dia todo" : c.turno, corte: c.corte, corteNome: `Corte ${c.ano ?? 2026}, não oficial:`,
+      turno: c.turno === "Integral" ? "Dia todo" : c.turno, corte: c.corte, corteNome: `Corte oficial ${c.edicao ?? EDICAO_PROUNI}:`,
       sua: media, margem, ch: chance(margem == null ? null : margem - desconto), faltas: [],
-      incerto: FIAP_SEDE.test(c.id) || undefined,
-      obs: SEM_CORTE_PROUNI[c.id] ?? DIVERGENTES[c.id] ?? (FIAP_SEDE.test(c.id) ? OBS_FIAP_SEDE : c.sigla === "Mauá" ? SEM_CORTE_MAUA : c.ano && c.corte ? (cota ? `Em 2026 só achamos corte de cota, e ele já foi ${cota}. O da ampla deve estar perto disso ou acima` : `Em 2026 só achamos corte de cota. Pela alta média, hoje seria perto de ${c.corte + subida}`) : undefined),
+      incerto: FIAP_SEDE.test(c.id) || c.sigla === "Mauá" || undefined,
+      obs: obsProuni(c, Math.round((c.corte ?? 0) + subida)),
       selo: seloRuf(RUF_PARTICULARES[c.sigla], "Não entra no RUF"),
     };
   });
