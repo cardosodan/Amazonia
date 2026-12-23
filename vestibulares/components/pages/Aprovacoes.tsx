@@ -79,7 +79,7 @@ export function Aprovacoes() {
   };
   const anotarResultado = (ev: EventoComExame) => {
     const id = catalogoDe(ev);
-    const onde = VARIAS.includes(id) ? "" : (ev.exameNome.match(/USP|Unicamp|Unesp|UFPR|UTFPR|Unifap|IMPA Tech|UNIR|UFPA|UFAM|UEA|Unifal|Unifesspa|UFSB|Ufopa|UFFS|UnB/)?.[0] ?? ev.exameNome);
+    const onde = VARIAS.includes(id) ? "" : (ev.exameNome.match(/USP|Unicamp|Unesp|UFPR|UTFPR|Unifap|IMPA Tech|UNIR|UFPA|UFAM|UEA|UEMS|Unifal|Unifesspa|UFSB|Ufopa|UFFS|UnB/)?.[0] ?? ev.exameNome);
     setForm(nova({ onde, processo: ev.exameNome, data: ev.data <= hojeISO() ? ev.data : hojeISO() }));
   };
 
@@ -169,7 +169,7 @@ export function Aprovacoes() {
             {visiveis.map((ev) => {
               const n = diasAte(ev.data);
               const id = catalogoDe(ev);
-              const site = exameDe(estado, id)?.site;
+              const site = exameDe(estado, id)?.site ?? RESULTADOS_2027[ev.exameId]?.site;
               return (
                 <li key={`${ev.exameId}:${ev.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
                   <div className={cx("tnum w-14 shrink-0 rounded-xl py-1 text-center", n <= 0 ? "bg-success-soft text-success" : n <= 7 ? "bg-warn-soft text-warn" : "bg-surface-2 text-ink-2")}>

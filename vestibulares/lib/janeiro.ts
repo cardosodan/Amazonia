@@ -47,6 +47,7 @@ export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]
   "j27-unifesspa": ["unifesspa-enem", "Ingresso 2027"],
   "j27-ufsb": ["ufsb-enem", "Ingresso 2027"],
   "j27-ufopa": ["ufopa-enem", "Ingresso 2027"],
+  "j27-uems": ["prouems", "Ingresso 2027"],
   "j27-uffs": ["seletivo-uffs", "Ingresso 2027"],
   "j27-udesc": ["udesc-historico", "Ingresso 2027"],
   "j27-ibmec": ["ibmec", "Ingresso 2027"],
@@ -68,8 +69,9 @@ interface Resultado {
 /**
  * Quando sai o resultado de cada processo com entrada em 2027. O resultado
  * principal de todos vira aviso; as outras chamadas, só de quem está no processo.
+ * `site` é para processo que não está mais no catálogo, mas cujo resultado ainda interessa.
  */
-export const RESULTADOS_2027: Record<string, { nome: string; lista: Resultado[] }> = {
+export const RESULTADOS_2027: Record<string, { nome: string; lista: Resultado[]; site?: string }> = {
   "j27-usp": { nome: "Enem-USP 2027", lista: [
     { data: "2027-01-26", titulo: "1ª chamada" },
     { data: "2027-02-05", titulo: "2ª chamada", extra: true },
@@ -134,6 +136,7 @@ export const RESULTADOS_2027: Record<string, { nome: string; lista: Resultado[] 
   ] },
   "j27-ufsb": { nome: "UFSB 2027 (Enem)", lista: [{ data: "2027-01-22", titulo: "1ª convocação" }] },
   "j27-ufopa": { nome: "Ufopa 2027 (Enem)", lista: [{ data: "2027-01-25", titulo: "1ª chamada" }] },
+  "j27-uems": { nome: "ProUEMS 2027 (Enem)", lista: [{ data: "2027-01-27", titulo: "Resultado final" }], site: "https://estude.uems.br/prouems-enem" },
   "j27-uffs": { nome: "Seletivo UFFS 2027 (Enem)", lista: [{ data: "2027-02-03", titulo: "Resultado final" }] },
   "j27-udesc": { nome: "UDESC 2027 (histórico escolar)", lista: [
     { data: "2027-02-01", titulo: "Inscrições aceitas", extra: true },
