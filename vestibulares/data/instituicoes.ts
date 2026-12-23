@@ -113,11 +113,20 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     site: "https://www.pucminas.br",
   },
   {
+    id: "itec", nome: "ITEC (Instituto de Tecnologia e Computação)", sigla: "ITEC", tipo: "privada", cidade: "Gravataí", uf: "RS", regiao: "Sul",
+    ingresso: ["Enem", "Redação pessoal e entrevista"], custo: 0,
+    cursos: ["Ciência da Computação"],
+    destaque: "Faculdade nova, mantida por doações (Fundação Behring, Telles Foundation e outros), com moradia no campus. Ainda depende da autorização do MEC.",
+    bolsas: "100% para os 60 alunos da primeira turma, com moradia, alimentação e notebook pelos 4 anos.",
+    site: "https://www.itec.org.br", exames: ["itec"],
+  },
+  {
     id: "puccamp", nome: "PUC-Campinas", sigla: "PUC-Campinas", tipo: "privada", cidade: "Campinas", uf: "SP", regiao: "Sudeste",
     ingresso: ["Vestibular próprio", "Enem", "ProUni", "Fies"], custo: 3,
-    cursos: ["Eng. de Computação", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Civil", "Eng. de Produção"],
+    cursos: ["Eng. de Computação", "Eng. de Software", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Campinas é polo de tecnologia, perto da Unicamp e de centros de pesquisa.",
-    site: "https://www.puc-campinas.edu.br",
+    bolsas: "Vestibular Social com bolsas de 50% e 100% por renda, além do ProUni.",
+    site: "https://www.puc-campinas.edu.br", exames: ["puccamp"],
   },
   {
     id: "fgv-emap", nome: "FGV (Fundação Getulio Vargas)", sigla: "FGV", tipo: "privada", cidade: "São Paulo / Rio de Janeiro", uf: "SP", regiao: "Sudeste",

@@ -27,7 +27,7 @@ function janela(id: string, ciclo: string) {
 }
 
 /** Seleções menores: as datas de inscrição só vão para quem acompanha, para não encher a lista de todo mundo. O resultado vai para todos. */
-export const SO_ACOMPANHADOS = ["vo-unesp", "maisenem-utfpr", "espm", "fgv"];
+export const SO_ACOMPANHADOS = ["vo-unesp", "maisenem-utfpr", "espm", "fgv", "mackenzie", "fei", "maua", "puccamp"];
 
 /** `chave` dos eventos de janeiro → vestibular do catálogo e ciclo. */
 export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]> = {
@@ -48,6 +48,10 @@ export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]
   "j27-ibmec": ["ibmec", "Ingresso 2027"],
   "j27-espm": ["espm", "Ingresso 2027"],
   "j27-fgv": ["fgv", "Ingresso 2027"],
+  "j27-mackenzie": ["mackenzie", "Ingresso 2027.1 (2ª rodada)"],
+  "j27-fei": ["fei", "Ingresso 2027 (vagas que sobraram)"],
+  "j27-maua": ["maua", "Ingresso 2027 (vagas que sobraram)"],
+  "j27-puccamp": ["puccamp", "Ingresso 2027"],
   "j27-psc": ["ufam", "Ingresso 2027"],
   "j27-uea": ["uea", "Ingresso 2027"],
   "j27-sisu": ["sisu", "Sisu 2027"],
@@ -136,6 +140,9 @@ export const RESULTADOS_2027: Record<string, { nome: string; lista: Resultado[];
     { data: "2027-01-28", titulo: "Resultado da bolsa", extra: true },
   ] },
   "j27-fgv": { nome: "FGV 2027 (Enem)", lista: [{ data: "2027-01-28", titulo: "Resultado pelo Enem", estimada: true, extra: true }] },
+  "j27-mackenzie": { nome: "Mackenzie 2027 (2ª rodada)", lista: [{ data: "2027-02-02", titulo: "Resultado", extra: true }] },
+  "j27-maua": { nome: "Mauá 2027 (vagas que sobraram)", lista: [{ data: "2027-01-27", titulo: "Resultado", extra: true }] },
+  "j27-puccamp": { nome: "PUC-Campinas 2027 (Enem)", lista: [{ data: "2027-02-04", titulo: "Resultado pelo Enem", extra: true }] },
   "j27-ibmec": { nome: "Ibmec 2027 (bolsa pelo Enem)", lista: [{ data: "2027-01-23", titulo: "Resultado da bolsa", estimada: true }] },
   "j27-sisu": { nome: "Sisu 2027", lista: [{ data: "2027-01-29", titulo: "Resultado da chamada regular" }] },
   "j27-prouni": { nome: "ProUni 2027/1", lista: [
@@ -177,10 +184,15 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     ["maisenem-utfpr", "j27-utfpr", "MaisENEM UTFPR 2027", "utfpr", "2027-01-18"],
     ["espm", "j27-espm", "ESPM 2027 (bolsa pelo Enem)", "espm", null],
     ["fgv", "j27-fgv", "FGV 2027 (Enem)", "fgv-emap", null],
+    ["mackenzie", "j27-mackenzie", "Mackenzie 2027 (2ª rodada)", "mackenzie", null],
+    ["fei", "j27-fei", "FEI 2027 (vagas que sobraram)", "fei", null],
+    ["maua", "j27-maua", "Mauá 2027 (vagas que sobraram)", "maua", null],
+    ["puccamp", "j27-puccamp", "PUC-Campinas 2027 (Enem)", "puccamp", null],
   ] as const) {
-    const j = janela(exame, "Ingresso 2027");
+    const ciclo = JANEIRO_PARA_EXAME[chave][1];
+    const j = janela(exame, ciclo);
     if (!j) continue;
-    if (SO_ACOMPANHADOS.includes(exame) && !estado.acompanhamentos[exame] && !inscricaoFeita(estado, exame, "Ingresso 2027")) continue;
+    if (SO_ACOMPANHADOS.includes(exame) && !estado.acompanhamentos[exame] && !inscricaoFeita(estado, exame, ciclo)) continue;
     const base = { exameId: chave, exameNome: nome, confirmada: j.confirmada, url: exame === "vo-unesp" ? "/vagas-olimpicas/" : `/inscricoes/?f=${inst}` };
     out.push(
       { ...base, id: `${chave}-ini`, tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: j.ini! },

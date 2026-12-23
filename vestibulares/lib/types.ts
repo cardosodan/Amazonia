@@ -71,6 +71,8 @@ export interface Exame {
   custom?: boolean;
   /** Janelas de inscrição de ciclos que não estão em `eventos` (ex.: o ciclo atual). */
   janelas?: Janela[];
+  /** O que dá para fazer hoje num processo que ainda não tem data (ex.: cadastro de interesse no `site`). */
+  semData?: string;
   /** Quem pode se inscrever, quando há restrição (escola pública, medalhistas…). */
   quemPode?: string;
 }

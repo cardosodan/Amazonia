@@ -45,7 +45,7 @@ const GRUPO_ROTULO: Record<Grupo, string> = {
 const NACIONAIS = ["enem", "sisu", "prouni", "fies"];
 
 function montarBlocos(estado: AppState): Bloco[] {
-  const sit = (e: Exame) => situacao(janelasDe(e, estado.acompanhamentos[e.id]));
+  const sit = (e: Exame) => situacao(janelasDe(e, estado.acompanhamentos[e.id]), undefined, e.semData);
   const bloco = (b: Omit<Bloco, "sit" | "porExame">): Bloco => {
     const porExame = b.exames.map((exame) => ({ exame, sit: sit(exame) }));
     return {
@@ -391,7 +391,7 @@ function Processo({ exame, sit, estado, via }: { exame: Exame; sit: Situacao; es
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {!via && sit.tipo === "aberta" && sit.janela && <BotaoInscrito exameId={exame.id} ciclo={sit.janela.ciclo} nome={exame.nome} className="h-9 text-[13.5px]" />}
-        <LinkButton href={exame.site} className="h-9 text-[13.5px]"><IconExternal size={14} /> {via ? "Site do Sisu" : "Página da inscrição"}</LinkButton>
+        <LinkButton href={exame.site} className="h-9 text-[13.5px]"><IconExternal size={14} /> {via ? "Site do Sisu" : exame.semData ? "Fazer o cadastro" : "Página da inscrição"}</LinkButton>
         {acomp ? (
           <Link href={`/vestibulares/?id=${exame.id}`} className="inline-flex h-9 items-center rounded-xl px-3 text-[13.5px] font-medium text-accent-text hover:bg-accent-soft">
             <IconCheck size={14} className="mr-1" /> No seu plano · editar datas

@@ -44,7 +44,9 @@ export function janelasDe(exame: Exame, acomp?: Acompanhamento): Janela[] {
   return out.sort((a, b) => a.fim.localeCompare(b.fim));
 }
 
-export function situacao(janelas: Janela[], hoje = new Date()): Situacao {
+export function situacao(janelas: Janela[], hoje = new Date(), semData?: string): Situacao {
+  // já dá para fazer alguma coisa: aparece logo depois das abertas
+  if (!janelas.length && semData) return { tipo: "sem-data", rotulo: semData, tom: "info", ordem: ORDEM.aberta + 0.5 };
   if (!janelas.length) return { tipo: "sem-data", rotulo: "Consulte o site", tom: "neutro", ordem: ORDEM["sem-data"] };
 
   const aberta = janelas.find((j) => diasAte(j.fim, hoje) >= 0 && (j.ini ? diasAte(j.ini, hoje) <= 0 : j.confirmada));

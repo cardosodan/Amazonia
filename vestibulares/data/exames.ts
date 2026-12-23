@@ -276,6 +276,60 @@ const EXAMES_TODOS: Exame[] = [
     checklist: CHECK_PADRAO,
   },
   {
+    id: "itec",
+    nome: "ITEC",
+    instituicao: "Instituto de Tecnologia e Computação",
+    categoria: "tecnologia",
+    cidades: ["Online"],
+    prova: "online",
+    resumo:
+      "Faculdade nova só de Ciência da Computação, em Gravataí, perto de Porto Alegre. Os 60 alunos da primeira turma terão bolsa de 100% com moradia, alimentação e notebook pelos 4 anos. A inscrição ainda não abriu, porque o curso depende do MEC, mas já dá para deixar o cadastro de interesse e receber o aviso do edital.",
+    formato:
+      "Sem prova própria e 100% online. Contam o Enem dos últimos 3 anos (ou SAT, ACT, IB ou outro vestibular do edital), medalhas em olimpíadas, o histórico, as atividades fora da escola, uma redação sobre você e a entrevista.",
+    ingresso: ["Enem", "Redação pessoal e entrevista"],
+    cursos: ["Ciência da Computação"],
+    quemPode: "Qualquer pessoa, de qualquer escola e renda. Morar no campus é obrigatório.",
+    periodo: [{ etapa: "Inscrições", quando: "depois da autorização do MEC, sem data ainda" }],
+    dicas: [
+      "Faça o cadastro de interesse em admissoes.itec.org.br: é por ali que eles avisam quando o edital sair. O cadastro não é a inscrição.",
+      "A primeira turma está prevista para 2027, mas pode atrasar: em setembro de 2026, a obra do campus estava com 40% dos serviços prontos.",
+      "Adiante o que já dá: histórico em PDF, lista de projetos e atividades e um rascunho da redação sobre a sua trajetória.",
+      "Quem precisar também pode pedir um auxílio mensal para despesas pessoais.",
+    ],
+    site: "https://admissoes.itec.org.br",
+    semData: "Cadastro de interesse aberto",
+    eventos: [],
+    checklist: ["Fazer o cadastro de interesse", "Separar o histórico escolar em PDF", "Listar projetos, cursos e atividades", "Rascunhar a redação sobre a sua trajetória"],
+  },
+  {
+    id: "puccamp",
+    nome: "PUC-Campinas",
+    instituicao: "Pontifícia Universidade Católica de Campinas",
+    categoria: "privada",
+    cidades: ["Campinas – SP"],
+    prova: "online",
+    resumo: "Engenharias, Software e Sistemas de Informação em Campinas. Tem ProUni e um vestibular social com bolsas de 50% e 100%.",
+    formato: "Nota do Enem de 2013 a 2026, com média de 450 ou mais, ou vestibular próprio.",
+    ingresso: ["Vestibular próprio", "Enem", "ProUni"],
+    cursos: ["Engenharia de Computação", "Engenharia de Software", "Engenharia Elétrica", "Engenharia Mecânica", "Engenharia Civil", "Engenharia de Produção", "Sistemas de Informação"],
+    taxa: 58,
+    taxaObs: "Pela nota do Enem, sem prova.",
+    antesDePagar: [
+      "Esta inscrição não dá bolsa. As de 50% e 100% eram do Vestibular Social, que fechou em 18/12.",
+      "Com bolsa de 100%, o caminho agora é o ProUni, que não cobra taxa.",
+      "A taxa de R$ 58 não é devolvida, segundo o edital.",
+    ],
+    periodo: [
+      { etapa: "Inscrições do vestibular", quando: "até o começo de outubro" },
+      { etapa: "Inscrições pelo Enem", quando: "fim de novembro – fim de janeiro" },
+      { etapa: "Vestibular Social (bolsas)", quando: "fim de novembro – meados de dezembro" },
+    ],
+    dicas: ["Para o ingresso em 2028, fique de olho no Vestibular Social, em novembro. Em 2027 ele usou o Enem de 2010 a 2025. A bolsa de 100% pede renda de até 1,5 salário mínimo por pessoa."],
+    site: "https://vestibular.puc-campinas.edu.br",
+    eventos: [],
+    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-11-23", fim: "2027-01-27", confirmada: true, obs: "Pela nota do Enem, até as 22h59 de Manaus. Resultado em 04/02." }],
+  },
+  {
     id: "ibmec",
     nome: "Ibmec",
     instituicao: "Ibmec",
@@ -436,7 +490,12 @@ const EXAMES_TODOS: Exame[] = [
       { etapa: "Inscrições", quando: "setembro – meados de novembro" },
       { etapa: "Prova", quando: "fim de novembro" },
     ],
-    dicas: [],
+    antesDePagar: [
+      "Esta rodada não aceita o Enem 2026, só o de 2023, 2024 ou 2025. A outra opção é a prova presencial em São Paulo, em 21/01.",
+      "Não conte com bolsa: a Mackenzie pra Você (50%) é só para quem fez todo o médio em escola pública e valia para a 1ª rodada. Com bolsa de 100%, o caminho é o ProUni, que não cobra taxa.",
+      "São R$ 200, e o edital desta rodada não fala em devolver a taxa.",
+    ],
+    dicas: ["Vagas da 2ª rodada em Higienópolis: Computação 40, Civil 30, Elétrica 20, Produção 20, Mecânica 10 e Sistemas de Informação 5. Ciência da Computação não entrou."],
     site: "https://www.mackenzie.br",
     eventos: [
       { tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: dia(2027, 9, 7) },
@@ -447,6 +506,7 @@ const EXAMES_TODOS: Exame[] = [
     checklist: CHECK_PADRAO,
     janelas: [
       { ciclo: "Ingresso 2027.1 (Higienópolis, engenharias)", ini: "2026-09-08", fim: "2026-11-11", confirmada: true },
+      { ciclo: "Ingresso 2027.1 (2ª rodada)", ini: "2026-12-08", fim: "2027-01-13", confirmada: true, obs: "Enem 2023, 2024 ou 2025, ou prova em São Paulo. Resultado em 02/02." },
     ],
   },
   {
@@ -566,7 +626,11 @@ const EXAMES_TODOS: Exame[] = [
     taxa: 90,
     taxaObs: "R$ 90 na prova e R$ 50 usando a nota do Enem (valores de 2026).",
     periodo: [{ etapa: "Prova", quando: "novembro – dezembro" }],
-    dicas: [],
+    antesDePagar: [
+      "Quem entra agora não disputa a bolsa de 100% das 3 maiores notas do Enem: ela era só da rodada que fechou em 30/11.",
+      "Não encontramos o edital desta rodada. Confirme no site da FEI o prazo, se vale o Enem 2026 e se a taxa de R$ 50 é devolvida.",
+    ],
+    dicas: ["Para o ingresso em 2028, inscreva-se na rodada normal: em 2027, foram 10 bolsas de 100%, 7 para os primeiros do vestibular e 3 para os primeiros pelo Enem."],
     site: "https://portal.fei.edu.br",
     eventos: [
       { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2027, 11, 25) },
@@ -576,6 +640,7 @@ const EXAMES_TODOS: Exame[] = [
     checklist: CHECK_PADRAO,
     janelas: [
       { ciclo: "Ingresso 2027", fim: "2026-11-26", confirmada: true },
+      { ciclo: "Ingresso 2027 (vagas que sobraram)", ini: "2026-12-01", fim: "2027-02-04", confirmada: false, obs: "Pela nota do Enem. Prazo divulgado pela imprensa em setembro." },
     ],
   },
   {
@@ -597,7 +662,13 @@ const EXAMES_TODOS: Exame[] = [
       "Vagas remanescentes de 2027: inscrição até 25/01/2027 pela nota do Enem 2024, 2025 ou 2026 (média mínima de 500) ou prova online em 26/01. Resultado em 27/01.",
       "Bolsa social própria: renda de até 1,5 salário mínimo por pessoa e ensino médio em escola pública ou em particular com bolsa. As que sobrarem podem ir para quem entrar pelas vagas remanescentes. Pergunte em bolsas@maua.br antes de pagar a taxa.",
     ],
+    antesDePagar: [
+      "Escreva para bolsas@maua.br e pergunte se sobrou bolsa social para quem entrar agora. O edital diz que as que sobrarem podem ir para esta rodada, mas não garante. Ela exige renda de até 1,5 salário mínimo por pessoa e médio em escola pública ou em particular com bolsa.",
+      "Peça também a isenção da taxa, em relacionamento@maua.br. Na 1ª rodada, quem teve bolsa em escola particular podia pedir. Confirme se vale nesta.",
+      "Não encontramos a regra de devolução da taxa. Sem bolsa, você paga a mensalidade cheia.",
+    ],
     site: "https://maua.br",
+    janelas: [{ ciclo: "Ingresso 2027 (vagas que sobraram)", ini: "2026-12-17", fim: "2027-01-25", confirmada: true, obs: "Enem 2024, 2025 ou 2026, com média de 500 ou mais, ou prova online em 26/01. Resultado em 27/01." }],
     eventos: [
       { tipo: "inscricao-fim", titulo: "Fim das inscrições (prova presencial)", data: dia(2027, 11, 25) },
       { tipo: "prova", titulo: "Vestibular Mauá (previsão)", data: sab(2027, 12, 2) },
