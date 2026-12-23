@@ -46,6 +46,8 @@ export interface ItemPlano {
   ruf?: number;
   /** Selo do ranking, que aparece em todos os cursos: top 50 ou não. */
   selo: { top: boolean; texto: string };
+  /** A oferta pode não se repetir: aparece na lista, mas não entra na sugestão. */
+  incerto?: boolean;
 }
 
 /**
@@ -69,6 +71,10 @@ const SEM_CORTE_PROUNI: Record<string, string> = {
 const COTA_2026: Record<string, number> = { "pu-puc-sp-cc-sao-paulo-consolacao-matutino-100": 733 };
 
 const SEM_CORTE_MAUA = "A Mauá entrou no ProUni no meio de 2026, com 49 bolsas de 100% somando todos os cursos. O corte não foi publicado, e falta confirmar se ela continua em 2027";
+
+/** FIAP Aclimação ("Sede"): na lista de vagas do 2º semestre de 2026, só cursos online. */
+const FIAP_SEDE = /^pu-fiap-.*-sao-paulo-sede-/;
+const OBS_FIAP_SEDE = "Fica na Aclimação. No ProUni do 2º semestre de 2026, essa unidade só teve cursos online. Confirme se o presencial voltou antes de escolher";
 
 /** Selo do RUF: no Sisu, a posição é entre as públicas; no ProUni, entre todas as universidades. */
 function seloRuf(pos: number | undefined, semRanking: string): ItemPlano["selo"] {
@@ -110,7 +116,8 @@ export function itensProuni(media: number | null, atrasNaFila: boolean, bolsa: 1
       // "Integral" confundiria com a bolsa integral
       turno: c.turno === "Integral" ? "Dia todo" : c.turno, corte: c.corte, corteNome: `Corte ${c.ano ?? 2026}`,
       sua: media, margem, ch: chance(margem == null ? null : margem - desconto), faltas: [],
-      obs: SEM_CORTE_PROUNI[c.id] ?? (c.sigla === "Mauá" ? SEM_CORTE_MAUA : c.ano && c.corte ? (cota ? `Em 2026 só saiu corte de cota, e ele já foi ${cota}. O da ampla deve estar perto disso ou acima` : `Em 2026 só saiu corte de cota. Pela alta média, hoje seria perto de ${c.corte + subida}`) : undefined),
+      incerto: FIAP_SEDE.test(c.id) || undefined,
+      obs: SEM_CORTE_PROUNI[c.id] ?? (FIAP_SEDE.test(c.id) ? OBS_FIAP_SEDE : c.sigla === "Mauá" ? SEM_CORTE_MAUA : c.ano && c.corte ? (cota ? `Em 2026 só saiu corte de cota, e ele já foi ${cota}. O da ampla deve estar perto disso ou acima` : `Em 2026 só saiu corte de cota. Pela alta média, hoje seria perto de ${c.corte + subida}`) : undefined),
       selo: seloRuf(RUF_PARTICULARES[c.sigla], "Não entra no RUF"),
     };
   });
@@ -132,7 +139,7 @@ export const ordenar = (a: ItemPlano, b: ItemPlano) => porFolga({ ...a, ok: !a.f
 export function sugerir(itens: ItemPlano[]): [ItemPlano | null, ItemPlano | null] {
   const melhor = (a: ItemPlano, b: ItemPlano) =>
     prioridadeDe(a.area) - prioridadeDe(b.area) || (a.ruf ?? 999) - (b.ruf ?? 999) || (b.corte ?? 0) - (a.corte ?? 0);
-  const passa = itens.filter((i) => i.margem != null && i.ch.ordem <= 1 && !i.faltas.length).sort(melhor);
+  const passa = itens.filter((i) => i.margem != null && i.ch.ordem <= 1 && !i.faltas.length && !i.incerto).sort(melhor);
   const primeira = passa[0] ?? null;
   const segunda = passa.find((i) => i.ch.ordem === 0 && i.id !== primeira?.id && i.sigla !== primeira?.sigla)
     ?? passa.find((i) => i.ch.ordem === 0 && i.id !== primeira?.id) ?? null;

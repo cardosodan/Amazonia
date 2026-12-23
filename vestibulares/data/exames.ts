@@ -351,7 +351,7 @@ const EXAMES_TODOS: Exame[] = [
     dicas: [
       "Edição 2027.1 pela nota do Enem: média mínima de 580 em um dos três últimos Enems, mais uma dinâmica em grupo obrigatória. Inscrição até 31/03/2027.",
       "Bolsa por mérito no Enem 2026: 40% (média de 651 a 700), 60% (701 a 750), 80% (751 a 799) e 100% (800 ou mais). Também conta a colocação na unidade, e a Barra, no Rio, é a que tem mais bolsas.",
-      "Pelo ProUni, bolsa de 100%. Cortes de 2026/1 na ampla concorrência: Computação 693 no Rio, 686 em São Paulo e 635 em BH; Software 735 no Rio e 669 em São Paulo; Produção 673 no Rio, 651 em São Paulo e 688 em BH; Civil 628 em BH. Quem não fez o médio em escola pública entra depois na fila.",
+      "Pelo ProUni, bolsa de 100%. Cortes não oficiais de 2026/1 na ampla concorrência, do site Notas de Corte: Computação 693 no Rio, 686 em São Paulo e 635 em BH; Software 735 no Rio e 669 em São Paulo; Produção 673 no Rio, 651 em São Paulo e 688 em BH; Civil 628 em BH. Quem não fez o médio em escola pública entra depois na fila.",
       "Para a bolsa por mérito, pague a taxa e faça a dinâmica antes do resultado. A 1ª mensalidade vence até 28/01/2027, um dia antes do resultado do Sisu.",
     ],
     site: "https://www.ibmec.br",
@@ -380,7 +380,7 @@ const EXAMES_TODOS: Exame[] = [
       { etapa: "Prova", quando: "fim de novembro, presencial ou online (em 2026: 29/11)" },
     ],
     dicas: [
-      "Pelo ProUni, só há bolsas de 100%. Cortes de 2026/1 na ampla concorrência: Inteligência Artificial 601, Administração 662 (manhã).",
+      "Pelo ProUni, só há bolsas de 100%. Cortes não oficiais de 2026/1 na ampla concorrência, do site Notas de Corte: Inteligência Artificial 601, Administração 662 (manhã).",
     ],
     site: "https://www.faap.br",
     eventos: [
@@ -580,13 +580,13 @@ const EXAMES_TODOS: Exame[] = [
     cursos: ["Ciência de Dados e Negócios (SP)", "Ciência de Dados e Inteligência Artificial (Rio)"],
     estimativa: {
       linhas: [
-        { curso: "Ciência de Dados e Negócios (SP)", oque: "Entrar pelo Fies, corte real de 2026/1 (590 em 2025/1)", de: 611 },
+        { curso: "Ciência de Dados e Negócios (SP)", oque: "Entrar pelo Fies, corte não oficial de 2026/1 (590 em 2025/1)", de: 611 },
         { curso: "Ciência de Dados e Negócios (SP)", oque: "Entrar pagando: mínimo do edital, 16 vagas", de: 580 },
         { curso: "Ciência de Dados e Negócios (SP)", oque: "Bolsa de 100%, 1 vaga", de: 660, ate: 730, chute: true },
         { curso: "Ciência de Dados e IA (Rio)", oque: "Entrar pagando: mínimo do edital, 22 vagas", de: 580 },
         { curso: "Ciência de Dados e IA (Rio)", oque: "Bolsa de 100%, 1 vaga", de: 660, ate: 730, chute: true },
       ],
-      base: "A ESPM não publica os cortes da bolsa dela. No Fies, o curso de São Paulo ainda aparece como Sistemas de Informação e é o menos concorrido da ESPM em São Paulo: os outros fecharam entre 658 e 713 na ampla. O chute da bolsa sobe em relação a isso porque só o 1º colocado leva, e olha também para o ProUni 2026/1, em que as bolsas de 100% em Computação e Sistemas nas particulares de São Paulo e do Rio fecharam quase todas entre 640 e 700. Também precisa de 600 na redação.",
+      base: "A ESPM não publica os cortes da bolsa dela. Os do Fies e do ProUni vêm do site Notas de Corte, que não é oficial. No Fies, o curso de São Paulo ainda aparece como Sistemas de Informação e é o menos concorrido da ESPM em São Paulo: os outros fecharam entre 658 e 713 na ampla. O chute da bolsa sobe em relação a isso porque só o 1º colocado leva, e olha também para o ProUni 2026/1, em que as bolsas de 100% em Computação e Sistemas nas particulares de São Paulo e do Rio fecharam quase todas entre 640 e 700. Também precisa de 600 na redação.",
       fonte: "https://notasdecorte.com.br/fies/escola-superior-de-propaganda-e-marketing-636",
     },
     taxa: 150,
