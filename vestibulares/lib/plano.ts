@@ -102,6 +102,7 @@ function obsProuni(c: CorteProuni, estimado: number): string | undefined {
   if (c.corte == null) return SEM_CORTE_MAUA;
   if (!c.edicao) return undefined;
   if (c.sigla === "Mauá") return `A Mauá entrou no ProUni no meio de 2026, quando os cortes são mais baixos. No começo do ano, conte com perto de ${estimado}. Falta confirmar se ela continua em 2027`;
+  if (c.ausente) return `Não apareceu no ProUni ${EDICAO_PROUNI}. Confirme se ele abre em 2027/1 antes de escolher. Se abrir, conte com perto de ${estimado}`;
   const falta = `Em ${EDICAO_PROUNI} o MEC mostra 450, que é a nota mínima, e não um corte`;
   return c.cota ? `${falta}. O da cota foi ${Math.round(c.cota)}, então o da ampla deve estar perto disso ou acima` : `${falta}. Pela alta média, hoje seria perto de ${estimado}`;
 }
@@ -118,7 +119,7 @@ export function itensProuni(media: number | null, atrasNaFila: boolean, bolsa: 1
       // "Integral" confundiria com a bolsa integral
       turno: c.turno === "Integral" ? "Dia todo" : c.turno, corte: c.corte, corteNome: `Corte oficial ${c.edicao ?? EDICAO_PROUNI}:`,
       sua: media, margem, ch: chance(margem == null ? null : margem - desconto), faltas: [],
-      incerto: FIAP_SEDE.test(c.id) || c.sigla === "Mauá" || undefined,
+      incerto: FIAP_SEDE.test(c.id) || c.sigla === "Mauá" || c.ausente || undefined,
       obs: obsProuni(c, Math.round((c.corte ?? 0) + subida)),
       selo: seloRuf(RUF_PARTICULARES[c.sigla], "Não entra no RUF"),
     };

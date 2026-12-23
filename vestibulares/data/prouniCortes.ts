@@ -19,6 +19,8 @@ export interface CorteProuni {
   corte: number | null;
   /** Edição do corte, só quando não é a 2026/1 (nela o painel mostra 450, a nota mínima, ou o curso não estava). */
   edicao?: keyof typeof SUBIDAS_PROUNI;
+  /** O curso nem apareceu no ProUni 2026/1: pode não abrir de novo no começo do ano. */
+  ausente?: boolean;
   /** Corte da cota (PPI) em 2026/1, só quando já passou da estimativa da ampla. */
   cota?: number;
 }
@@ -54,18 +56,22 @@ export const CORTES_PROUNI: CorteProuni[] = [
   {"id": "pu-ibmec-eng-computacao-rio-de-janeiro-barra-integral-100", "sigla": "Ibmec", "curso": "eng-computacao", "campus": "Barra", "cidade": "Rio de Janeiro", "uf": "RJ", "turno": "Integral", "bolsa": 100, "corte": 693.02},
   {"id": "pu-ibmec-eng-computacao-sao-paulo-faria-lima-integral-100", "sigla": "Ibmec", "curso": "eng-computacao", "campus": "Faria Lima", "cidade": "São Paulo", "uf": "SP", "turno": "Integral", "bolsa": 100, "corte": 685.96},
   {"id": "pu-ibmec-eng-computacao-belo-horizonte-funcionarios-integral-100", "sigla": "Ibmec", "curso": "eng-computacao", "campus": "Funcionários", "cidade": "Belo Horizonte", "uf": "MG", "turno": "Integral", "bolsa": 100, "corte": 634.84},
+  {"id": "pu-ibmec-mecanica-rio-de-janeiro-barra-integral-100", "sigla": "Ibmec", "curso": "mecanica", "campus": "Barra", "cidade": "Rio de Janeiro", "uf": "RJ", "turno": "Integral", "bolsa": 100, "corte": 608.32, "edicao": "2025/1", "ausente": true},
   {"id": "pu-ibmec-software-rio-de-janeiro-barra-integral-100", "sigla": "Ibmec", "curso": "software", "campus": "Barra", "cidade": "Rio de Janeiro", "uf": "RJ", "turno": "Integral", "bolsa": 100, "corte": 734.68},
   {"id": "pu-ibmec-software-belo-horizonte-funcionarios-integral-100", "sigla": "Ibmec", "curso": "software", "campus": "Funcionários", "cidade": "Belo Horizonte", "uf": "MG", "turno": "Integral", "bolsa": 100, "corte": 679.94, "edicao": "2025/1"},
   {"id": "pu-ibmec-software-sao-paulo-faria-lima-integral-100", "sigla": "Ibmec", "curso": "software", "campus": "Faria Lima", "cidade": "São Paulo", "uf": "SP", "turno": "Integral", "bolsa": 100, "corte": 669.1},
   {"id": "pu-mackenzie-cc-barueri-alphaville-noturno-100", "sigla": "Mackenzie", "curso": "cc", "campus": "Alphaville", "cidade": "Barueri", "uf": "SP", "turno": "Noturno", "bolsa": 100, "corte": 724.5},
+  {"id": "pu-mackenzie-cc-sao-paulo-higienopolis-noturno-100", "sigla": "Mackenzie", "curso": "cc", "campus": "Higienópolis", "cidade": "São Paulo", "uf": "SP", "turno": "Noturno", "bolsa": 100, "corte": 691.52, "edicao": "2025/1", "ausente": true},
   {"id": "pu-mackenzie-cc-sao-paulo-higienopolis-matutino-100", "sigla": "Mackenzie", "curso": "cc", "campus": "Higienópolis", "cidade": "São Paulo", "uf": "SP", "turno": "Matutino", "bolsa": 100, "corte": 689.34, "edicao": "2025/1"},
   {"id": "pu-mackenzie-eng-computacao-sao-paulo-higienopolis-noturno-100", "sigla": "Mackenzie", "curso": "eng-computacao", "campus": "Higienópolis", "cidade": "São Paulo", "uf": "SP", "turno": "Noturno", "bolsa": 100, "corte": 717.5},
   {"id": "pu-mackenzie-eng-computacao-sao-paulo-higienopolis-vespertino-100", "sigla": "Mackenzie", "curso": "eng-computacao", "campus": "Higienópolis", "cidade": "São Paulo", "uf": "SP", "turno": "Vespertino", "bolsa": 100, "corte": 713.26},
   {"id": "pu-mackenzie-mecanica-sao-paulo-higienopolis-integral-100", "sigla": "Mackenzie", "curso": "mecanica", "campus": "Higienópolis", "cidade": "São Paulo", "uf": "SP", "turno": "Integral", "bolsa": 100, "corte": 711.18},
+  {"id": "pu-mackenzie-si-sao-paulo-higienopolis-matutino-100", "sigla": "Mackenzie", "curso": "si", "campus": "Higienópolis", "cidade": "São Paulo", "uf": "SP", "turno": "Matutino", "bolsa": 100, "corte": 694.92, "edicao": "2025/1"},
   {"id": "pu-mackenzie-si-barueri-alphaville-noturno-100", "sigla": "Mackenzie", "curso": "si", "campus": "Alphaville", "cidade": "Barueri", "uf": "SP", "turno": "Noturno", "bolsa": 100, "corte": 692.5},
-  {"id": "pu-maua-cc-sao-caetano-do-sul-matutino-100", "sigla": "Mauá", "curso": "cc", "campus": "", "cidade": "São Caetano do Sul", "uf": "SP", "turno": "Matutino", "bolsa": 100, "corte": 616.56, "edicao": "2026/2"},
-  {"id": "pu-maua-cc-sao-paulo-integral-100", "sigla": "Mauá", "curso": "cc", "campus": "", "cidade": "São Paulo", "uf": "SP", "turno": "Integral", "bolsa": 100, "corte": 613.98, "edicao": "2026/2"},
-  {"id": "pu-maua-eng-computacao-sao-caetano-do-sul-integral-100", "sigla": "Mauá", "curso": "eng-computacao", "campus": "", "cidade": "São Caetano do Sul", "uf": "SP", "turno": "Integral", "bolsa": 100, "corte": 653.94, "edicao": "2026/2"},
+  {"id": "pu-mackenzie-si-sao-paulo-higienopolis-noturno-100", "sigla": "Mackenzie", "curso": "si", "campus": "Higienópolis", "cidade": "São Paulo", "uf": "SP", "turno": "Noturno", "bolsa": 100, "corte": 676.38, "edicao": "2025/1", "ausente": true},
+  {"id": "pu-maua-cc-sao-caetano-do-sul-matutino-100", "sigla": "Mauá", "curso": "cc", "campus": "", "cidade": "São Caetano do Sul", "uf": "SP", "turno": "Matutino", "bolsa": 100, "corte": 616.56, "edicao": "2026/2", "ausente": true},
+  {"id": "pu-maua-cc-sao-paulo-integral-100", "sigla": "Mauá", "curso": "cc", "campus": "", "cidade": "São Paulo", "uf": "SP", "turno": "Integral", "bolsa": 100, "corte": 613.98, "edicao": "2026/2", "ausente": true},
+  {"id": "pu-maua-eng-computacao-sao-caetano-do-sul-integral-100", "sigla": "Mauá", "curso": "eng-computacao", "campus": "", "cidade": "São Caetano do Sul", "uf": "SP", "turno": "Integral", "bolsa": 100, "corte": 653.94, "edicao": "2026/2", "ausente": true},
   {"id": "pu-maua-mecanica-sao-caetano-do-sul-integral-100", "sigla": "Mauá", "curso": "mecanica", "campus": "", "cidade": "São Caetano do Sul", "uf": "SP", "turno": "Integral", "bolsa": 100, "corte": null},
   {"id": "pu-maua-si-sao-caetano-do-sul-matutino-100", "sigla": "Mauá", "curso": "si", "campus": "", "cidade": "São Caetano do Sul", "uf": "SP", "turno": "Matutino", "bolsa": 100, "corte": null},
   {"id": "pu-puc-minas-cc-belo-horizonte-coracao-eucaristico-matutino-100", "sigla": "PUC Minas", "curso": "cc", "campus": "Coração Eucarístico", "cidade": "Belo Horizonte", "uf": "MG", "turno": "Matutino", "bolsa": 100, "corte": 737.64},
@@ -89,6 +95,7 @@ export const CORTES_PROUNI: CorteProuni[] = [
   {"id": "pu-pucpr-cc-curitiba--matutino-100", "sigla": "PUCPR", "curso": "cc", "campus": "", "cidade": "Curitiba", "uf": "PR", "turno": "Matutino", "bolsa": 100, "corte": 699.58},
   {"id": "pu-pucpr-cc-curitiba--noturno-100", "sigla": "PUCPR", "curso": "cc", "campus": "", "cidade": "Curitiba", "uf": "PR", "turno": "Noturno", "bolsa": 100, "corte": 693.52, "edicao": "2025/1"},
   {"id": "pu-pucpr-cc-curitiba--noturno-50", "sigla": "PUCPR", "curso": "cc", "campus": "", "cidade": "Curitiba", "uf": "PR", "turno": "Noturno", "bolsa": 50, "corte": 630.22},
+  {"id": "pu-pucpr-eng-computacao-curitiba--noturno-100", "sigla": "PUCPR", "curso": "eng-computacao", "campus": "", "cidade": "Curitiba", "uf": "PR", "turno": "Noturno", "bolsa": 100, "corte": 681.56},
   {"id": "pu-pucpr-mecanica-curitiba--noturno-100", "sigla": "PUCPR", "curso": "mecanica", "campus": "", "cidade": "Curitiba", "uf": "PR", "turno": "Noturno", "bolsa": 100, "corte": 708.9},
   {"id": "pu-pucpr-mecanica-curitiba--matutino-100", "sigla": "PUCPR", "curso": "mecanica", "campus": "", "cidade": "Curitiba", "uf": "PR", "turno": "Matutino", "bolsa": 100, "corte": 683.92},
   {"id": "pu-pucpr-mecanica-curitiba--matutino-50", "sigla": "PUCPR", "curso": "mecanica", "campus": "", "cidade": "Curitiba", "uf": "PR", "turno": "Matutino", "bolsa": 50, "corte": 643.06},

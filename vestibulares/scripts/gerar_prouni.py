@@ -104,11 +104,12 @@ for x in itens:
     assert len(ks) == 1, (x["id"], ks)
     usados.add(ks[0])
     eds = cortes[ks[0]]
-    for c in ("ano", "edicao", "cota", "corte"): x.pop(c, None)
+    for c in ("edicao", "ausente", "cota", "corte"): x.pop(c, None)
     ed = next((e for e in EDICOES if "AMP" in eds.get(e, {})), None)
     x["corte"] = eds[ed]["AMP"] if ed else None
     if ed and ed != EDICOES[0]:
         x["edicao"] = bonita(ed)
+        if EDICOES[0] not in eds: x["ausente"] = True
         cota = eds.get(EDICOES[0], {}).get("PPI", 0)
         if cota > x["corte"] + subidas[ed][0]: x["cota"] = cota
 
@@ -135,6 +136,8 @@ export interface CorteProuni {{
   corte: number | null;
   /** Edição do corte, só quando não é a {atual} (nela o painel mostra 450, a nota mínima, ou o curso não estava). */
   edicao?: keyof typeof SUBIDAS_PROUNI;
+  /** O curso nem apareceu no ProUni {atual}: pode não abrir de novo no começo do ano. */
+  ausente?: boolean;
   /** Corte da cota (PPI) em {atual}, só quando já passou da estimativa da ampla. */
   cota?: number;
 }}
