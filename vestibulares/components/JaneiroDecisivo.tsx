@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { EXAMES } from "@/data/exames";
 import { dataCurta, diasAte, hojeISO } from "@/lib/format";
-import { RESULTADO_ENEM } from "@/lib/janeiro";
+import { participa, RESULTADO_ENEM } from "@/lib/janeiro";
 import type { AppState } from "@/lib/types";
 import { inscricaoFeita } from "@/lib/feitas";
 import { BotaoInscrito } from "./BotaoInscrito";
@@ -30,7 +30,7 @@ function janela(id: string, ciclo: string) {
   return EXAMES.find((e) => e.id === id)?.janelas?.find((j) => j.ciclo === ciclo);
 }
 
-function passos(): Passo[] {
+function passos(estado: AppState): Passo[] {
   const usp = janela("enem-usp", "Ingresso 2027");
   const sisu = janela("sisu", "Sisu 2027");
   const prouni = janela("prouni", "ProUni 2027/1");
@@ -47,6 +47,7 @@ function passos(): Passo[] {
     const j = janela(exame, "Ingresso 2027");
     if (j && j.fim >= hojeISO()) out.push({ titulo, ini: j.fim, nota, confirmada: j.confirmada, inscricao: { exameId: exame, ciclo: "Ingresso 2027" } });
   }
+  if (participa(estado, "impa-tech", "Ingresso 2027")) out.push({ titulo: "IMPA Tech: marcar a entrevista", ini: "2027-01-20", fim: "2027-01-22", nota: "Se você estiver na lista da 2ª fase", confirmada: true, href: "/vestibulares/?id=impa-tech" });
   out.push({ titulo: "Resultado do Enem 2026", ini: RESULTADO_ENEM, nota: "Previsão do Inep", confirmada: true, href: "/chances/" });
   if (sisu) out.push({ titulo: "Inscrições do Sisu 2027", ini: sisu.ini!, fim: sisu.fim, nota: "Até 2 opções de curso", confirmada: sisu.confirmada, inscricao: { exameId: "sisu", ciclo: "Sisu 2027" } });
   if (prouni) out.push({ titulo: "Inscrições do ProUni 2027/1", ini: prouni.ini!, fim: prouni.fim, nota: "Bolsas nas particulares", confirmada: prouni.confirmada, inscricao: { exameId: "prouni", ciclo: "ProUni 2027/1" } });
@@ -62,7 +63,7 @@ export function JaneiroDecisivo({ estado }: { estado: AppState }) {
   const [aberto, setAberto] = useState<string | null>(null);
   const hoje = hojeISO();
   if (hoje > ATE || estado.avisos.janeiro === false) return null;
-  const lista = passos();
+  const lista = passos(estado);
   const diasResultado = diasAte(RESULTADO_ENEM);
   const feita = (p: Passo) => !!p.inscricao && inscricaoFeita(estado, p.inscricao.exameId, p.inscricao.ciclo);
   const proximo = lista.find((p) => (p.fim ?? p.ini) >= hoje && !feita(p));

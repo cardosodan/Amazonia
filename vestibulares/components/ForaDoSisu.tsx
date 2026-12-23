@@ -190,7 +190,7 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
       <p className="mt-3 text-[12.5px] leading-relaxed text-ink-3">{p.regra} {p.aceita2026 && p.aviso}</p>
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
         {!pr?.encerrada && p.inscricao !== p.fonte.url && <LinkButton href={p.inscricao} variante={p.aceita2026 && !feita ? "primario" : undefined}>{p.aceita2026 && !feita ? "Fazer a inscrição" : "Site oficial"}</LinkButton>}
-        {pr?.aberta && p.aceita2026 && <BotaoInscrito exameId={p.exame} ciclo={p.ciclo} nome={p.sigla} />}
+        {(pr?.aberta || pr?.encerrada) && p.aceita2026 && <BotaoInscrito exameId={p.exame} ciclo={p.ciclo} nome={p.sigla} />}
         <a href={p.fonte.url} target="_blank" rel="noopener noreferrer" className="text-[12.5px] text-accent-text underline">Fonte: {p.fonte.rotulo}</a>
         {p.fonteCortes && <a href={p.fonteCortes.url} target="_blank" rel="noopener noreferrer" className="text-[12.5px] text-accent-text underline">Cortes: {p.fonteCortes.rotulo}</a>}
       </div>

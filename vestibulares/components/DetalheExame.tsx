@@ -52,6 +52,8 @@ function dados(estado: AppState, exameId: string, cicloPedido?: string) {
       .filter((e) => e.data >= hoje && e.tipo !== "inscricao-inicio" && e.tipo !== "inscricao-fim").sort((a, b) => a.data.localeCompare(b.data)).slice(0, 3)
     : [];
   return {
+    // fechou e o resultado ainda não saiu: dá para marcar que se inscreveu, e os avisos das próximas etapas chegam
+    marcavel: aberta || (!!j && j.fim < hoje && !!res && res.data >= hoje),
     exame, j, ciclo, aberta, mais, datas, instId: inst?.id,
     // Sisu e ProUni: o nome do catálogo traz outro ano, o do ciclo é o certo
     nome: inst?.sigla ?? fora?.sigla ?? (NACIONAIS.includes(exameId) && ciclo && !ciclo.startsWith("Ingresso") ? ciclo : exame.nome),
@@ -140,7 +142,7 @@ export function DetalheExame({ estado, exameId, ciclo, nome, destaque, escuro, f
           >
             {primario ? d.rotulo : "Site oficial"}
           </a>
-          {d.aberta && d.ciclo && <BotaoInscrito exameId={exameId} ciclo={d.ciclo} nome={nome} curto escuro={escuro} className="h-10 px-4 text-[14px]" />}
+          {d.marcavel && d.ciclo && <BotaoInscrito exameId={exameId} ciclo={d.ciclo} nome={nome} curto escuro={escuro} className="h-10 px-4 text-[14px]" />}
           {!acomp && !d.aberta && (
             <button
               type="button"

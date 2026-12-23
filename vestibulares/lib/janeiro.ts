@@ -116,7 +116,7 @@ export const RESULTADOS_2027: Record<string, { nome: string; lista: Resultado[];
     { data: "2027-02-01", titulo: "Resultado final", estimada: true },
   ] },
   "j27-impa": { nome: "IMPA Tech 2027 (Enem)", lista: [
-    { data: "2027-01-20", titulo: "Lista da 2ª fase (entrevistas)", extra: true },
+    { data: "2027-01-20", titulo: "Lista da 2ª fase (marque a entrevista até 22/01)", extra: true },
     { data: "2027-01-29", titulo: "Resultado final" },
   ] },
   "j27-unir": { nome: "UNIR 2027 (Enem)", lista: [
@@ -156,7 +156,7 @@ export const RESULTADOS_2027: Record<string, { nome: string; lista: Resultado[];
 };
 
 /** Você acompanha o processo (e não encerrou) ou marcou a inscrição como feita. */
-function participa(estado: AppState, exame: string, ciclo: string) {
+export function participa(estado: AppState, exame: string, ciclo: string) {
   const status = estado.acompanhamentos[exame]?.status;
   return (!!status && status !== "desistiu" && status !== "nao-aprovado") || inscricaoFeita(estado, exame, ciclo);
 }
@@ -200,6 +200,12 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     );
     if (taxa) out.push({ ...base, id: `${chave}-taxa`, tipo: "pagamento", titulo: "Último dia para pagar a taxa", data: taxa });
     if (exame === "fgv") out.push({ ...base, id: `${chave}-isencao`, tipo: "outro", titulo: "Último dia para pedir isenção da taxa", data: "2027-01-05" });
+    // prazos de quem já se inscreveu: perder a marcação da entrevista tira a pessoa da seleção
+    if (exame === "impa-tech" && participa(estado, exame, ciclo)) out.push(
+      { ...base, id: `${chave}-marcar`, tipo: "outro", titulo: "Último dia para marcar a entrevista, se você estiver na lista da 2ª fase", data: "2027-01-22" },
+      { ...base, id: `${chave}-entrevista`, tipo: "prova", titulo: "Começam as entrevistas online (até 27/01)", data: "2027-01-23" },
+      { ...base, id: `${chave}-matricula`, tipo: "matricula", titulo: "Último dia da matrícula no Rio (até 16h de Manaus)", data: "2027-02-05" },
+    );
   }
   const ibmec = janela("ibmec", "Ingresso 2027");
   if (ibmec && (estado.acompanhamentos.ibmec || inscricaoFeita(estado, "ibmec", "Ingresso 2027"))) {
