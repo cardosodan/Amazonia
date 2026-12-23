@@ -7,6 +7,7 @@ import { rendaEmSM } from "@/lib/plano";
 import type { AppState } from "@/lib/types";
 import type { ReactNode } from "react";
 import { DadosProuni } from "./DadosProuni";
+import { IconExternal } from "./icons";
 import { Badge, cx } from "./ui";
 
 const CHANCE: Record<Chance, { rotulo: string; tom: "sucesso" | "alerta" | "perigo" | "neutro"; ordem: number }> = {
@@ -74,6 +75,16 @@ const TEM: Record<Isencao["tem"], { rotulo: string; tom: "sucesso" | "alerta" | 
   "sem-dado": { rotulo: "Não achamos", tom: "neutro" },
 };
 
+/** Atalho para pedir a isenção. */
+function LinkIsencao({ i, escuro }: { i: Isencao; escuro?: boolean }) {
+  if (!i.link) return null;
+  return (
+    <a href={i.link.url} target="_blank" rel="noopener noreferrer" className={cx("mt-1 inline-flex min-h-9 items-center gap-1 text-[13px] font-semibold underline underline-offset-2", escuro ? "text-inv-ink" : "text-accent-text")}>
+      {i.link.nome} <IconExternal size={13} />
+    </a>
+  );
+}
+
 /** Passo a passo para não pagar a taxa. */
 function ComoIsentar({ i, estado, escuro }: { i: Isencao; estado: AppState; escuro?: boolean }) {
   const v = isencao(i, estado.perfil);
@@ -85,6 +96,7 @@ function ComoIsentar({ i, estado, escuro }: { i: Isencao; estado: AppState; escu
       <p className="mt-1"><span className={cx("font-medium", fraco)}>{v ? "Quem pode: " : ""}</span>{i.quem}</p>
       {i.passos && <ol className="mt-1.5 list-decimal space-y-1 pl-5">{i.passos.map((x) => <li key={x} className="[overflow-wrap:anywhere]">{x}</li>)}</ol>}
       {i.prazo && <p className="mt-1.5"><span className={cx("font-medium", fraco)}>Prazo: </span>{i.prazo}</p>}
+      <LinkIsencao i={i} escuro={escuro} />
     </div>
   );
 }
@@ -126,6 +138,7 @@ function Tipo({ t, isento, estado, escuro }: { t: TipoBolsa; isento: Isencao; es
         <Pergunta nome="Precisa pagar?" tom={t.pagar.gratis ? "sucesso" : /^R/.test(t.pagar.taxa) ? "alerta" : "neutro"} resposta={t.pagar.taxa} escuro={escuro}>
           {semTaxa && <p className={cx(semTaxa.resposta === "sim" && "font-medium")}>{semTaxa.texto} {semTaxa.resposta !== "nao" && "Veja como em “Isenção da taxa”, no começo."}</p>}
           <p>{t.pagar.texto}</p>
+          <LinkIsencao i={isento} escuro={escuro} />
         </Pergunta>
       </div>
       <dl className="mt-1.5 space-y-1 text-[13px] leading-relaxed">

@@ -72,6 +72,8 @@ export interface Isencao {
   rendaMax?: number;
   /** Quem fez escola pública não precisa comprovar renda. */
   publicaSemRenda?: boolean;
+  /** Onde pedir (ou onde concorrer sem pagar). */
+  link?: { nome: string; url: string };
   /** Condição de quem fez particular com bolsa, que o site não consegue conferir. */
   seBolsista?: string;
   passos?: string[];
@@ -105,7 +107,7 @@ export const CONFERIDO_EM = "2026-12-23";
 
 export const BOLSAS: Record<string, BolsasDaFaculdade> = {
   inteli: {
-    isencao: { tem: "sim", escola: "publica-ou-qualquer-bolsa", rendaMax: 3, quem: "Renda de até 3 salários mínimos por pessoa, com o médio em escola pública ou em particular com bolsa integral ou parcial. Precisa pedir a bolsa também.", passos: ["Na inscrição, marque “sim” no pedido de bolsa, na aba Dados Pessoais.", "Na aba de pagamento, marque que quer a isenção da taxa.", "Anexe a declaração de isenção preenchida e assinada. O modelo está no Anexo I do edital.", "A resposta chega por e-mail em até 5 dias úteis."], prazo: "Fecha antes da inscrição. Na última edição, foi de 05/08 a 28/09." },
+    isencao: { tem: "sim", escola: "publica-ou-qualquer-bolsa", rendaMax: 3, quem: "Renda de até 3 salários mínimos por pessoa, com o médio em escola pública ou em particular com bolsa integral ou parcial. Precisa pedir a bolsa também.", passos: ["Na inscrição, marque “sim” no pedido de bolsa, na aba Dados Pessoais.", "Na aba de pagamento, marque que quer a isenção da taxa.", "Anexe a declaração de isenção preenchida e assinada. O modelo está no Anexo I do edital.", "A resposta chega por e-mail em até 5 dias úteis."], prazo: "Fecha antes da inscrição. Na última edição, foi de 05/08 a 28/09.", link: { nome: "Página da inscrição do Inteli", url: "https://www.inteli.edu.br/processo-seletivo/" } },
     vale: { depois: { nota: "sim", motivo: "Mais da metade dos alunos tem bolsa, e ela pode incluir moradia. Dá para pedir isenção da taxa." } },
     abre: "agosto de 2027",
     resumo: "Bolsa por necessidade, de 50% a 100%, que pode incluir moradia, alimentação, notebook e inglês. 52% dos alunos da graduação têm bolsa.",
@@ -132,7 +134,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     ],
   },
   insper: {
-    isencao: { tem: "sim", escola: "publica-ou-bolsista", rendaMax: 2, quem: "Quem tem perfil de bolsa integral: renda de até 2 salários mínimos por pessoa, de 17 a 24 anos, com o médio em escola pública ou em particular com bolsa de 100%.", passos: ["Na inscrição, peça a bolsa integral. Depois não dá para trocar.", "Preencha os dados da família e envie a carta de recomendação de um professor ou da direção.", "O edital não explica o pedido da isenção em si. Pergunte ao Insper antes de pagar."], prazo: "Dentro da inscrição, que na última edição foi de 16/06 a 17/09." },
+    isencao: { tem: "sim", escola: "publica-ou-bolsista", rendaMax: 2, quem: "Quem tem perfil de bolsa integral: renda de até 2 salários mínimos por pessoa, de 17 a 24 anos, com o médio em escola pública ou em particular com bolsa de 100%.", passos: ["Na inscrição, peça a bolsa integral. Depois não dá para trocar.", "Preencha os dados da família e envie a carta de recomendação de um professor ou da direção.", "O edital não explica o pedido da isenção em si. Pergunte ao Insper antes de pagar."], prazo: "Dentro da inscrição, que na última edição foi de 16/06 a 17/09.", link: { nome: "Página da inscrição do Insper", url: "https://www.insper.edu.br/pt/cursos/vestibular/inscricao" } },
     vale: { depois: { nota: "sim", motivo: "A bolsa de 100% vem com ajuda para morar em São Paulo, e quem tem esse perfil pode pedir isenção da taxa. Atenção: quem já concluiu mais de 1 semestre em outra faculdade perde o direito." } },
     abre: "junho de 2027",
     resumo: "Bolsa por necessidade: 100% com ajuda para morar em São Paulo, ou 50% e 75%. São cerca de 400 bolsistas em 4 mil alunos (10%).",
@@ -167,7 +169,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     ],
   },
   fiap: {
-    isencao: { tem: "nao", quem: "O manual não fala em isenção. Para não pagar nada, o caminho é o ProUni." },
+    isencao: { tem: "nao", quem: "O manual não fala em isenção. Para não pagar nada, o caminho é o ProUni.", link: { nome: "Abrir o ProUni, que é grátis", url: "https://acessounico.mec.gov.br/prouni" } },
     vale: { depois: { nota: "nao", motivo: "Não há bolsa própria. Aqui, tente pelo ProUni." } },
     resumo: "Não achamos bolsa própria no manual. O caminho para bolsa é o ProUni.",
     enem: { chance: "pessima", motivo: "O manual não traz bolsa pela nota do Enem." },
@@ -186,7 +188,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     fontes: [{ nome: "Site da FIAP", url: "https://www.fiap.com.br" }],
   },
   mackenzie: {
-    isencao: { tem: "nao", quem: "O edital da rodada aberta não prevê isenção. Para não pagar nada, o caminho é o ProUni." },
+    isencao: { tem: "nao", quem: "O edital da rodada aberta não prevê isenção. Para não pagar nada, o caminho é o ProUni.", link: { nome: "Abrir o ProUni, que é grátis", url: "https://acessounico.mec.gov.br/prouni" } },
     vale: { depois: { nota: "depende", motivo: "A bolsa olha só a renda, não a nota. Mas são 120 para a universidade toda, e você precisa passar e fazer a pré-matrícula antes de pedir." } },
     abre: "setembro de 2027, com o vestibular", semTempo: true,
     resumo: "Bolsa filantrópica de 50% ou 100% por renda, com até 120 vagas para toda a universidade, e a Mackenzie pra Você, de 50%, para escola pública.",
@@ -223,7 +225,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     ],
   },
   pucsp: {
-    isencao: { tem: "nao", quem: "O edital do vestibular não prevê isenção. Para não pagar nada, o caminho é o ProUni." },
+    isencao: { tem: "nao", quem: "O edital do vestibular não prevê isenção. Para não pagar nada, o caminho é o ProUni.", link: { nome: "Abrir o ProUni, que é grátis", url: "https://acessounico.mec.gov.br/prouni" } },
     vale: { depois: { nota: "depende", motivo: "São poucas para a universidade toda, e você precisa se matricular antes de saber se ganhou." } },
     abre: "fim de janeiro, só para quem já se matriculou",
     resumo: "Bolsa filantrópica por renda, com 42 de 100% em 2026, e uma bolsa de mérito de 100% por campus.",
@@ -267,7 +269,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     ],
   },
   faap: {
-    isencao: { tem: "nao", quem: "O edital só isenta quem já tem diploma ou vem transferido de outra faculdade. Para não pagar nada, o caminho é o ProUni." },
+    isencao: { tem: "nao", quem: "O edital só isenta quem já tem diploma ou vem transferido de outra faculdade. Para não pagar nada, o caminho é o ProUni.", link: { nome: "Abrir o ProUni, que é grátis", url: "https://acessounico.mec.gov.br/prouni" } },
     vale: { agora: { nota: "nao", motivo: "Com média abaixo de 750, você ainda paga 70% ou mais da mensalidade, e a taxa de R$ 190 não volta.", seMedia: { min: 750, nota: "sim", motivo: "Com a sua média, o desconto é de pelo menos 75%, garantido pela nota." } }, depois: { nota: "nao", motivo: "Com média abaixo de 750, você ainda paga 70% ou mais da mensalidade, e a taxa de R$ 190 não volta.", seMedia: { min: 750, nota: "sim", motivo: "Com a sua média, o desconto é de pelo menos 75%, garantido pela nota." } } },
     abre: "segundo semestre de 2027",
     resumo: "Todo aprovado pelo Enem com média de 550 ou mais ganha desconto: de 5% a 75%, e 100% acima de 800 para os 10 primeiros.",
@@ -294,7 +296,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     fontes: [{ nome: "Edital 2027.1", url: "https://www.faap.br/wp-content/uploads/2026/10/Edital_Processo_Seletivo_2027-1.pdf" }],
   },
   fei: {
-    isencao: { tem: "nao", quem: "O edital e o manual não falam em isenção. Para não pagar nada, o caminho é o ProUni." },
+    isencao: { tem: "nao", quem: "O edital e o manual não falam em isenção. Para não pagar nada, o caminho é o ProUni.", link: { nome: "Abrir o ProUni, que é grátis", url: "https://acessounico.mec.gov.br/prouni" } },
     vale: { depois: { nota: "nao", motivo: "São só 10 para todos os cursos. Aqui, o ProUni é bem melhor: foram 96 bolsas de 100% em 2026/1." } },
     abre: "setembro de 2027",
     resumo: "Bolsas de mérito de 100% para 10 pessoas: 7 pela prova e 3 pelo Enem. O volume maior está no ProUni.",
@@ -332,7 +334,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     ],
   },
   maua: {
-    isencao: { tem: "sim", escola: "publica-ou-bolsista", quem: "Quem fez o médio em escola pública ou em particular com bolsa de 100%. O edital da bolsa social fala também em bolsa parcial, então vale perguntar.", passos: ["Mande um e-mail para relacionamento@maua.br pedindo a isenção.", "Anexe a declaração da escola que comprova a bolsa, ou o comprovante da escola pública.", "Se aprovarem, você recebe um cupom. Use-o na hora de pagar."], prazo: "O edital não dá uma data: peça antes de pagar. A regra é da 1ª rodada, então confirme no e-mail se vale nas vagas que sobraram." },
+    isencao: { tem: "sim", escola: "publica-ou-bolsista", quem: "Quem fez o médio em escola pública ou em particular com bolsa de 100%. O edital da bolsa social fala também em bolsa parcial, então vale perguntar.", passos: ["Mande um e-mail para relacionamento@maua.br pedindo a isenção.", "Anexe a declaração da escola que comprova a bolsa, ou o comprovante da escola pública.", "Se aprovarem, você recebe um cupom. Use-o na hora de pagar."], prazo: "O edital não dá uma data: peça antes de pagar. A regra é da 1ª rodada, então confirme no e-mail se vale nas vagas que sobraram.", link: { nome: "Pedir por e-mail à Mauá", url: "mailto:relacionamento@maua.br?subject=Pedido%20de%20isen%C3%A7%C3%A3o%20da%20taxa%20do%20vestibular&body=Ol%C3%A1%21%20Gostaria%20de%20pedir%20a%20isen%C3%A7%C3%A3o%20da%20taxa%20de%20inscri%C3%A7%C3%A3o%20do%20vestibular.%20Fiz%20todo%20o%20ensino%20m%C3%A9dio%20em%20%5Bescola%20p%C3%BAblica%20/%20escola%20particular%20com%20bolsa%20de%20100%25%5D%20e%20envio%20o%20comprovante%20em%20anexo.%0A%0AA%20isen%C3%A7%C3%A3o%20vale%20tamb%C3%A9m%20para%20as%20vagas%20remanescentes%3F%0A%0ANome%20completo%3A%0ACPF%3A%0A%0AObrigado%28a%29%21" } },
     vale: { agora: { nota: "depende", motivo: "Escreva antes para bolsas@maua.br. Se sobrou bolsa social, vale. Se não sobrou, você entra pagando a mensalidade cheia." }, depois: { nota: "sim", motivo: "São até 100 bolsas de 100% por renda, e quem teve bolsa na escola pode pedir isenção da taxa." } },
     abre: "setembro de 2027", emBreve: { ate: "2027-01-25", texto: "Pode ter sobrado bolsa social para quem entra até 25/01" },
     resumo: "Até 100 bolsas sociais de 100% por renda e 45 de excelência por nota: 10 de 100% e 35 de 50%.",
@@ -372,7 +374,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     ],
   },
   espm: {
-    isencao: { tem: "desconto", rendaMax: 1.5, publicaSemRenda: true, quem: "Não há isenção total. A taxa cai para R$ 100, no Enem e na prova, para quem fez escola pública ou tem renda de até 1,5 salário mínimo por pessoa.", passos: ["Se você fez escola particular, digite o código na hora de pagar. Pelo Enem, é ESPM27-2701 em São Paulo e ESPM27 no Rio. Na prova, é ESPMVEST-2701 em São Paulo e ESPMVEST no Rio.", "Se fez escola pública, marque “rede pública” no formulário.", "Guarde os comprovantes de renda: a ESPM confere na matrícula."], prazo: "Até o fim da inscrição. Os códigos são da edição 2027.1 e devem mudar na próxima." },
+    isencao: { tem: "desconto", rendaMax: 1.5, publicaSemRenda: true, quem: "Não há isenção total. A taxa cai para R$ 100, no Enem e na prova, para quem fez escola pública ou tem renda de até 1,5 salário mínimo por pessoa.", passos: ["Se você fez escola particular, digite o código na hora de pagar. Pelo Enem, é ESPM27-2701 em São Paulo e ESPM27 no Rio. Na prova, é ESPMVEST-2701 em São Paulo e ESPMVEST no Rio.", "Se fez escola pública, marque “rede pública” no formulário.", "Guarde os comprovantes de renda: a ESPM confere na matrícula."], prazo: "Até o fim da inscrição. Os códigos são da edição 2027.1 e devem mudar na próxima.", link: { nome: "Abrir as bolsas da ESPM", url: "https://www.espm.br/bolsas" } },
     vale: { agora: { nota: "depende", motivo: "Não vale pagar a taxa só por ela, porque é 1 bolsa por curso. Se você já pagou, vale pedir: a inscrição na bolsa é grátis." }, depois: { nota: "depende", motivo: "Pela prova há mais bolsas: 5 de 100% em São Paulo e 3 no Rio. Mas a prova é presencial. A taxa é de R$ 100 para renda baixa e de R$ 300 para os outros." } },
     abre: "agosto de 2027",
     resumo: "Pelo Enem, 1 bolsa de 100% por curso em cada rodada. Pela prova são mais: 5 de 100% em Sistemas de Informação (SP) e 3 em Computação (Rio).",
@@ -432,7 +434,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     fontes: [{ nome: "Edital de bolsa restituível 2027.1", url: "https://linkschool.lsb.edu.br/hubfs/JORNADA%2027.1/_Edital%20de%20Bolsa%20de%20Estudo%20Restitu%C3%ADvel%202027.1.pdf" }],
   },
   pucminas: {
-    isencao: { tem: "sem-dado", quem: "Não conseguimos abrir o edital das bolsas para ver se há taxa." },
+    isencao: { tem: "sem-dado", quem: "Não conseguimos abrir o edital das bolsas para ver se há taxa.", link: { nome: "Abrir as bolsas da PUC Minas", url: "https://www.pucminas.br/bolsa" } },
     vale: { agora: { nota: "sim", motivo: "É de 100% para renda de até 1,5 salário mínimo por pessoa e usa só a nota do Enem. Falta confirmar se vai valer o Enem 2026." }, depois: { nota: "sim", motivo: "É de 100% para renda de até 1,5 salário mínimo por pessoa e usa só a nota do Enem. Falta confirmar se vai valer o Enem 2026." } },
     abre: "começo e meio do ano", emBreve: { ate: "2027-02-28", texto: "Em 2026, a inscrição foi até 08/02" },
     resumo: "Bolsas sociais de 100% e 50% por renda, disputadas pela nota do Enem, em todos os campi.",
@@ -455,7 +457,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     ],
   },
   itec: {
-    isencao: { tem: "sem-dado", quem: "O edital ainda não saiu." },
+    isencao: { tem: "sem-dado", quem: "O edital ainda não saiu.", link: { nome: "Fazer o cadastro de interesse", url: "https://admissoes.itec.org.br" } },
     vale: { agora: { nota: "sim", motivo: "Todas as 60 vagas têm 100%, com moradia e alimentação. Faça já o cadastro de interesse. O risco é o MEC demorar a autorizar." }, depois: { nota: "sim", motivo: "Todas as 60 vagas têm 100%, com moradia e alimentação. Faça já o cadastro de interesse. O risco é o MEC demorar a autorizar." } },
     emBreve: { texto: "Falta o MEC autorizar o curso" },
     resumo: "100% para os 60 alunos da primeira turma, com moradia, alimentação e notebook pelos 4 anos.",
@@ -473,7 +475,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     fontes: [{ nome: "Site do ITEC", url: "https://admissoes.itec.org.br" }],
   },
   puccamp: {
-    isencao: { tem: "gratis", quem: "O Vestibular Social já é grátis para todos. A inscrição normal, de R$ 58, não prevê isenção.", passos: ["Entre pelo site do Vestibular Social, e não pela inscrição normal.", "Envie os documentos de renda da família no formulário."] },
+    isencao: { tem: "gratis", quem: "O Vestibular Social já é grátis para todos. A inscrição normal, de R$ 58, não prevê isenção.", passos: ["Entre pelo site do Vestibular Social, e não pela inscrição normal.", "Envie os documentos de renda da família no formulário."], link: { nome: "Abrir o Vestibular Social", url: "https://vestibularsocial.puc-campinas.edu.br/" } },
     vale: { depois: { nota: "sim", motivo: "É só 1 bolsa por curso e turno, mas a inscrição é grátis e usa só a nota do Enem. Você não perde nada tentando." } },
     abre: "maio de 2027",
     resumo: "Vestibular Social pela nota do Enem: 1 bolsa por curso e turno, de 50% ou 100% conforme a renda.",
@@ -494,7 +496,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     fontes: [{ nome: "Edital do Vestibular Social", url: "https://vestibularsocial.puc-campinas.edu.br/docs/25-11%20-%20Final%20_Edital%20007-2026%20_%20Normas%20do%20Vestibular%20Social%201%C2%BA%20semestre%20de%202027_revisado.pdf" }],
   },
   "fgv-emap": {
-    isencao: { tem: "sim", escola: "publica-ou-bolsista", seBolsista: "se a bolsa da escola foi dada pela condição socioeconômica", quem: "Quem fez todo o médio em escola pública, ou em particular com bolsa de 100% dada pela condição socioeconômica. Bolsa só por desempenho não vale.", passos: ["Peça à escola uma declaração em papel timbrado, com carimbo e assinatura da direção. Ela precisa dizer que a bolsa foi integral, durante todo o médio, e dada pela sua condição socioeconômica.", "Se fez escola pública e já concluiu, basta o histórico escolar assinado e carimbado.", "Anexe o documento na própria inscrição, em vestibular.fgv.br.", "Acompanhe a resposta em “Acompanhe sua Inscrição”. Ela pode levar 7 dias úteis. Se negarem, dá para pagar a taxa."], prazo: "Pela nota do Enem, até 05/01/2027. A inscrição fecha em 08/01, então envie o quanto antes." },
+    isencao: { tem: "sim", escola: "publica-ou-bolsista", seBolsista: "se a bolsa da escola foi dada pela condição socioeconômica", quem: "Quem fez todo o médio em escola pública, ou em particular com bolsa de 100% dada pela condição socioeconômica. Bolsa só por desempenho não vale.", passos: ["Peça à escola uma declaração em papel timbrado, com carimbo e assinatura da direção. Ela precisa dizer que a bolsa foi integral, durante todo o médio, e dada pela sua condição socioeconômica.", "Se fez escola pública e já concluiu, basta o histórico escolar assinado e carimbado.", "Anexe o documento na própria inscrição, em vestibular.fgv.br.", "Acompanhe a resposta em “Acompanhe sua Inscrição”. Ela pode levar 7 dias úteis. Se negarem, dá para pagar a taxa."], prazo: "Pela nota do Enem, até 05/01/2027. A inscrição fecha em 08/01, então envie o quanto antes.", link: { nome: "Pedir na inscrição da FGV", url: "https://processoseletivo.fgv.br/EGCDI/inscricao" } },
     vale: { agora: { nota: "depende", motivo: "Vale se você conseguir a isenção da taxa, que vai até 05/01. São só 3 bolsas por nota, e a FGV não diz quantas dá por necessidade." }, depois: { nota: "depende", motivo: "São só 3 bolsas por nota, e a FGV não diz quantas dá por necessidade. Peça isenção da taxa." } },
     abre: "julho de 2027",
     resumo: "Em Ciência de Dados e IA, 100% por mérito para os 2 primeiros da prova e o 1º pelo Enem. Há também bolsa por necessidade, de 0% a 100%, sem número divulgado.",
@@ -524,7 +526,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     fontes: [{ nome: "Edital de bolsas da EMAp 2027.1", url: "https://vestibular.fgv.br/sites/default/files/2026-07/materiais/emap_edital-bolsas_2027-1.pdf" }],
   },
   pucrio: {
-    isencao: { tem: "nao", quem: "O edital não prevê isenção da taxa de R$ 200. Para não pagar nada, o caminho é o ProUni." },
+    isencao: { tem: "nao", quem: "O edital não prevê isenção da taxa de R$ 200. Para não pagar nada, o caminho é o ProUni.", link: { nome: "Abrir o ProUni, que é grátis", url: "https://acessounico.mec.gov.br/prouni" } },
     vale: { depois: { nota: "sim", motivo: "É a particular com mais bolsas pela prova: 61 por nota e 43 por renda nos cursos do site. Mas a prova é só no Rio." } },
     abre: "julho de 2027",
     resumo: "Muitas bolsas de mérito pela prova (até o 61º lugar) e, pelo Enem, até o 15º. Também há bolsas por renda em cada curso.",
@@ -566,7 +568,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     ],
   },
   ibmec: {
-    isencao: { tem: "nao", quem: "O edital não prevê isenção. Para não pagar nada, o caminho é o ProUni." },
+    isencao: { tem: "nao", quem: "O edital não prevê isenção. Para não pagar nada, o caminho é o ProUni.", link: { nome: "Abrir o ProUni, que é grátis", url: "https://acessounico.mec.gov.br/prouni" } },
     vale: { agora: { nota: "nao", motivo: "Abaixo de 800 de média não há bolsa de 100%. O desconto menor ainda depende da colocação, e a taxa de R$ 100 não volta.", seMedia: { min: 751, nota: "depende", motivo: "Dá até 80%, mas só se você ficar entre os primeiros da unidade. A taxa de R$ 100 não volta." } }, depois: { nota: "nao", motivo: "Abaixo de 800 de média não há bolsa de 100%. O desconto menor ainda depende da colocação, e a taxa de R$ 100 não volta.", seMedia: { min: 751, nota: "depende", motivo: "Dá até 80%, mas só se você ficar entre os primeiros da unidade. A taxa de R$ 100 não volta." } } },
     abre: "agosto de 2027",
     resumo: "Mérito pelo Enem 2026, de 40% a 100%, conforme a média e a colocação na unidade. A de 100% é uma por unidade.",
@@ -605,7 +607,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     fontes: [{ nome: "Edital 2027.1", url: "https://cdn.portal.estacio.br/Edital_IBMEC_2027_1_retificado_2_4653c83587.pdf" }],
   },
   pucrs: {
-    isencao: { tem: "nao", quem: "Só para quem passa na análise da bolsa Raízes, que é para moradores da região de Porto Alegre. Para não pagar nada, o caminho é o ProUni." },
+    isencao: { tem: "nao", quem: "Só para quem passa na análise da bolsa Raízes, que é para moradores da região de Porto Alegre. Para não pagar nada, o caminho é o ProUni.", link: { nome: "Abrir o ProUni, que é grátis", url: "https://acessounico.mec.gov.br/prouni" } },
     vale: { depois: { nota: "nao", motivo: "A bolsa própria é só para quem mora na região de Porto Alegre. Aqui, tente pelo ProUni." } },
     resumo: "A bolsa própria de 100% é só para pretos, pardos e indígenas que moram e estudaram na região de Porto Alegre. Para os outros, o caminho é o ProUni.",
     enem: { chance: "pessima", motivo: "Pelo Enem, só a Raízes, que é para moradores da região de Porto Alegre." },
@@ -622,7 +624,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     fontes: [{ nome: "Manual do vestibular 2027", url: "https://portal.pucrs.br/wp-content/uploads/2026/09/2026_09_24-vestibular_verao_2027-00-oc_10-demais_cursos-prova_5_dez-manual_do_candidato-v2.pdf" }],
   },
   pucpr: {
-    isencao: { tem: "gratis", quem: "A inscrição do vestibular e a da bolsa social são grátis para todos." },
+    isencao: { tem: "gratis", quem: "A inscrição do vestibular e a da bolsa social são grátis para todos.", link: { nome: "Abrir a bolsa social da PUCPR", url: "https://www.pucpr.br/bolsas-financiamentos-pucpr/bolsa-social/" } },
     vale: { depois: { nota: "depende", motivo: "A inscrição é grátis, mas a bolsa é de 50%: você ainda paga metade da mensalidade. Para 100%, tente pelo ProUni." } },
     resumo: "Bolsa social de 50% pela nota do Enem, com 6 por curso e turno no último edital. De 100%, só para o 1º lugar geral da prova e pelo ProUni.",
     enem: { chance: "media", motivo: "6 por curso e turno no último edital, todas de 50%." },
