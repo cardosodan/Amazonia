@@ -27,7 +27,7 @@ function janela(id: string, ciclo: string) {
 }
 
 /** Seleções menores: as datas de inscrição só vão para quem acompanha, para não encher a lista de todo mundo. O resultado vai para todos. */
-export const SO_ACOMPANHADOS = ["unifal-remanescentes", "unifesspa-enem", "ufsb-enem", "ufopa-enem", "seletivo-uffs", "vo-unesp", "maisenem-utfpr"];
+export const SO_ACOMPANHADOS = ["vo-unesp", "maisenem-utfpr", "espm"];
 
 /** `chave` dos eventos de janeiro → vestibular do catálogo e ciclo. */
 export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]> = {
@@ -43,14 +43,10 @@ export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]
   "j27-unir": ["unir-enem", "Ingresso 2027"],
   "j27-impa": ["impa-tech", "Ingresso 2027"],
   "j27-ufpa": ["ufpa", "Ingresso 2027"],
-  "j27-unifal": ["unifal-remanescentes", "Ingresso 2027"],
-  "j27-unifesspa": ["unifesspa-enem", "Ingresso 2027"],
-  "j27-ufsb": ["ufsb-enem", "Ingresso 2027"],
-  "j27-ufopa": ["ufopa-enem", "Ingresso 2027"],
   "j27-uems": ["prouems", "Ingresso 2027"],
-  "j27-uffs": ["seletivo-uffs", "Ingresso 2027"],
   "j27-udesc": ["udesc-historico", "Ingresso 2027"],
   "j27-ibmec": ["ibmec", "Ingresso 2027"],
+  "j27-espm": ["espm", "Ingresso 2027"],
   "j27-psc": ["ufam", "Ingresso 2027"],
   "j27-uea": ["uea", "Ingresso 2027"],
   "j27-sisu": ["sisu", "Sisu 2027"],
@@ -129,18 +125,14 @@ export const RESULTADOS_2027: Record<string, { nome: string; lista: Resultado[];
     { data: "2027-01-22", titulo: "2ª chamada", estimada: true },
     { data: "2027-02-19", titulo: "3ª chamada", estimada: true, extra: true },
   ] },
-  "j27-unifal": { nome: "Unifal 2027 (histórico escolar)", lista: [{ data: "2027-02-15", titulo: "Resultado final" }] },
-  "j27-unifesspa": { nome: "Unifesspa 2027 (Enem)", lista: [
-    { data: "2027-01-26", titulo: "Resultado preliminar", extra: true },
-    { data: "2027-01-29", titulo: "Resultado final" },
-  ] },
-  "j27-ufsb": { nome: "UFSB 2027 (Enem)", lista: [{ data: "2027-01-22", titulo: "1ª convocação" }] },
-  "j27-ufopa": { nome: "Ufopa 2027 (Enem)", lista: [{ data: "2027-01-25", titulo: "1ª chamada" }] },
   "j27-uems": { nome: "ProUEMS 2027 (Enem)", lista: [{ data: "2027-01-27", titulo: "Resultado final" }], site: "https://estude.uems.br/prouems-enem" },
-  "j27-uffs": { nome: "Seletivo UFFS 2027 (Enem)", lista: [{ data: "2027-02-03", titulo: "Resultado final" }] },
   "j27-udesc": { nome: "UDESC 2027 (histórico escolar)", lista: [
     { data: "2027-02-01", titulo: "Inscrições aceitas", extra: true },
     { data: "2027-02-05", titulo: "Resultado final" },
+  ] },
+  "j27-espm": { nome: "ESPM 2027 (bolsa pelo Enem)", lista: [
+    { data: "2027-01-21", titulo: "Resultado da seleção e da 1ª fase da bolsa", extra: true },
+    { data: "2027-01-28", titulo: "Resultado da bolsa", extra: true },
   ] },
   "j27-ibmec": { nome: "Ibmec 2027 (bolsa pelo Enem)", lista: [{ data: "2027-01-23", titulo: "Resultado da bolsa", estimada: true }] },
   "j27-sisu": { nome: "Sisu 2027", lista: [{ data: "2027-01-29", titulo: "Resultado da chamada regular" }] },
@@ -178,14 +170,10 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     ["unesp-enem", "j27-unesp", "Unesp-Enem 2027", "unesp", "2027-01-15"],
     ["vo-unesp", "j27-vounesp", "Unesp Olimpíadas 2027", "unesp", null],
     ["unir-enem", "j27-unir", "UNIR 2027 (Enem)", "unir", null],
-    ["unifal-remanescentes", "j27-unifal", "Unifal 2027 (histórico escolar)", "unifal", null],
-    ["unifesspa-enem", "j27-unifesspa", "Unifesspa 2027 (Enem)", "unifesspa", null],
-    ["ufsb-enem", "j27-ufsb", "UFSB 2027 (Enem)", "ufsb", null],
-    ["ufopa-enem", "j27-ufopa", "Ufopa 2027 (Enem)", "ufopa", null],
-    ["seletivo-uffs", "j27-uffs", "Seletivo UFFS 2027 (Enem)", "uffs", null],
     ["udesc-historico", "j27-udesc", "UDESC 2027 (histórico escolar)", "udesc", null],
     ["pss-enem-ufpr", "j27-ufpr", "PSS Enem UFPR 2027", "ufpr", null],
     ["maisenem-utfpr", "j27-utfpr", "MaisENEM UTFPR 2027", "utfpr", "2027-01-18"],
+    ["espm", "j27-espm", "ESPM 2027 (bolsa pelo Enem)", "espm", null],
   ] as const) {
     const j = janela(exame, "Ingresso 2027");
     if (!j) continue;

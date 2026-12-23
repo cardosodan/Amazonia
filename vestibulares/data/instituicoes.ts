@@ -44,7 +44,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   },
   {
     id: "fiap", nome: "FIAP", sigla: "FIAP", tipo: "privada", cidade: "São Paulo", uf: "SP", regiao: "Sudeste",
-    ingresso: ["Vestibular online", "Enem"], custo: 2,
+    ingresso: ["Vestibular online", "Enem", "ProUni"], custo: 2,
     cursos: ["Eng. de Software", "Ciência da Computação", "Sistemas de Informação"],
     destaque: "Foco total em tecnologia, com desafios práticos ligados ao mercado.",
     bolsas: "Descontos e bolsas por desempenho no vestibular ou no Enem.",
@@ -67,10 +67,10 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   },
   {
     id: "faap", nome: "FAAP", sigla: "FAAP", tipo: "privada", cidade: "São Paulo", uf: "SP", regiao: "Sudeste",
-    ingresso: ["Vestibular próprio", "Enem"], custo: 4,
-    cursos: ["Eng. de Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
-    destaque: "Campus em Higienópolis com escola de engenharia e cursos de computação.",
-    bolsas: "Concurso de bolsas por mérito no vestibular (há bolsas de até 100% para os primeiros colocados). Não encontramos participação no ProUni.",
+    ingresso: ["Vestibular próprio", "Enem", "ProUni"], custo: 4,
+    cursos: ["Inteligência Artificial Aplicada (tecnólogo)", "Administração"],
+    destaque: "Em 2027 não abre engenharia nem computação: mostramos os cursos mais próximos.",
+    bolsas: "Bolsa pela nota do Enem: 5% (550 a 599), 15% (600 a 699), 30% (700 a 749), 75% (750 a 799) e 100% (acima de 800, para os 10 primeiros). No ProUni, só bolsas de 100%.",
     site: "https://www.faap.br", exames: ["faap"],
   },
   {
@@ -90,9 +90,10 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   },
   {
     id: "espm", nome: "ESPM", sigla: "ESPM", tipo: "privada", cidade: "São Paulo", uf: "SP", regiao: "Sudeste",
-    ingresso: ["Vestibular próprio", "Enem", "ProUni"], custo: 4,
+    ingresso: ["Vestibular próprio", "Enem"], custo: 4,
     cursos: ["Sistemas de Informação"],
     destaque: "Escola de negócios para quem quer tecnologia aplicada a negócios e marketing digital.",
+    bolsas: "Não está na lista do ProUni. Tem bolsa própria de 100% pela nota do Enem, para renda de até 1,5 salário mínimo por pessoa.",
     site: "https://www.espm.br", exames: ["espm"],
   },
   // ---------------------------------------------------------------- privadas RJ e outras
@@ -136,7 +137,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   },
   {
     id: "ibmec", nome: "Ibmec", sigla: "Ibmec", tipo: "privada", cidade: "Rio de Janeiro / SP / BH / Brasília", uf: "RJ", regiao: "Sudeste",
-    ingresso: ["Vestibular agendado", "Enem", "Histórico escolar"], custo: 3,
+    ingresso: ["Vestibular agendado", "Enem", "Histórico escolar", "ProUni"], custo: 3,
     cursos: ["Eng. de Produção", "Eng. de Computação", "Eng. de Software"],
     destaque: "Vários campi e vestibular agendado ao longo do ano.",
     bolsas: "Bolsas por desempenho no vestibular ou no Enem.",
@@ -422,34 +423,6 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     site: "https://impatech.edu.br", exames: ["impa-tech"],
   },
   {
-    id: "unifesspa", nome: "Universidade Federal do Sul e Sudeste do Pará", sigla: "Unifesspa", tipo: "federal", cidade: "Marabá", uf: "PA", regiao: "Norte",
-    ingresso: ["Processo seletivo próprio (nota do Enem)"], custo: 0,
-    cursos: ["Eng. Civil", "Eng. Elétrica", "Eng. Mecânica", "Eng. de Computação", "Sistemas de Informação"],
-    destaque: "Saiu do Sisu para o ingresso de 2027: seleção própria e gratuita pela nota do Enem.",
-    site: "https://www.unifesspa.edu.br", exames: ["unifesspa-enem"],
-  },
-  {
-    id: "ufopa", nome: "Universidade Federal do Oeste do Pará", sigla: "Ufopa", tipo: "federal", cidade: "Santarém", uf: "PA", regiao: "Norte",
-    ingresso: ["Processo seletivo próprio (nota do Enem)"], custo: 0,
-    cursos: ["Ciência da Computação", "Sistemas de Informação", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
-    destaque: "Seleção própria e gratuita pela nota do Enem. Civil e Produção ficam em Itaituba.",
-    site: "https://www.ufopa.edu.br", exames: ["ufopa-enem"],
-  },
-  {
-    id: "ufsb", nome: "Universidade Federal do Sul da Bahia", sigla: "UFSB", tipo: "federal", cidade: "Itabuna", uf: "BA", regiao: "Nordeste",
-    ingresso: ["Processo seletivo próprio (nota do Enem)"], custo: 0,
-    cursos: ["Eng. de Transportes e Logística", "Bacharelado Interdisciplinar em Ciências"],
-    destaque: "A seleção própria pelo Enem não tem nenhum dos cursos do site: mostramos os mais próximos.",
-    site: "https://www.ufsb.edu.br", exames: ["ufsb-enem"],
-  },
-  {
-    id: "uffs", nome: "Universidade Federal da Fronteira Sul", sigla: "UFFS", tipo: "federal", cidade: "Chapecó", uf: "SC", regiao: "Sul",
-    ingresso: ["Processo seletivo próprio (nota do Enem)"], custo: 0,
-    cursos: ["Ciência da Computação", "Eng. Civil"],
-    destaque: "Além do Sisu, tem seleção própria pela nota do Enem, com 1 vaga de ampla por curso.",
-    site: "https://www.uffs.edu.br", exames: ["seletivo-uffs"],
-  },
-  {
     id: "unir", nome: "Universidade Federal de Rondônia", sigla: "UNIR", tipo: "federal", cidade: "Porto Velho", uf: "RO", regiao: "Norte",
     ingresso: ["Processo seletivo próprio (nota do Enem)"], custo: 0,
     cursos: ["Ciência da Computação", "Eng. Civil", "Eng. Elétrica", "Eng. de Produção (Cacoal)"],
@@ -518,13 +491,6 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     cursos: ["Ciência da Computação", "Eng. Civil", "Eng. Elétrica", "Eng. Mecânica"],
     destaque: "Estadual do Paraná, com engenharias em Cascavel e Foz do Iguaçu.",
     site: "https://www.unioeste.br", exames: ["sisu"], sisu: ["UNIOESTE"],
-  },
-  {
-    id: "unifal", nome: "Universidade Federal de Alfenas", sigla: "Unifal", tipo: "federal", cidade: "Alfenas / Poços de Caldas", uf: "MG", regiao: "Sudeste",
-    ingresso: ["Sisu"], custo: 0,
-    cursos: ["Ciência da Computação", "Eng. Civil", "Eng. de Produção"],
-    destaque: "Computação em Alfenas; engenharias no campus de Poços de Caldas.",
-    site: "https://www.unifal-mg.edu.br", exames: ["sisu", "unifal-remanescentes"], sisu: ["UNIFAL-MG"],
   },
   {
     id: "furg", nome: "Universidade Federal do Rio Grande", sigla: "FURG", tipo: "federal", cidade: "Rio Grande", uf: "RS", regiao: "Sul",

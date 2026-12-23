@@ -26,8 +26,8 @@ export const SISU_RUF = new Set([
   "FURG", "UFRRJ", "UFMA", "UFRPE", "UFTM", "UNIFEI",
 ]);
 
-/** Saem mesmo estando na capital. */
-const FORA = new Set(["UFRA"]);
+/** Saem de qualquer jeito, mesmo na capital ou no top 50. */
+const FORA = new Set(["UFRA", "UNIFAL-MG", "UFSB", "UNIFESSPA", "UFFS", "UFOPA"]);
 
 export function campusNoSite(ies: string, cidade: string, uf: string): boolean {
   const sigla = ies.toUpperCase();

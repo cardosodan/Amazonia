@@ -72,12 +72,7 @@ export function ForaDoSisu({ notas, irPara }: { notas: NotasEnem; irPara: (aba: 
           acao={() => irPara("publicas")} site="https://www.cebraspe.org.br/vestibulares/"
         />
       </div>
-      {ids.filter((p) => !p.interior).map((p) => <Processo key={p.exame} p={p} notas={notas} />)}
-      <div className="pt-4">
-        <h2 className="font-display text-[22px] font-bold leading-tight text-ink">No interior</h2>
-        <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">Universidades menores, fora das capitais. Várias dão bônus na nota a quem estudou na região.</p>
-      </div>
-      {ids.filter((p) => p.interior).map((p) => <Processo key={p.exame} p={p} notas={notas} />)}
+      {ids.map((p) => <Processo key={p.exame} p={p} notas={notas} />)}
       <p className="text-[12.5px] leading-relaxed text-ink-3">
         O ProUni também não usa as opções do Sisu: veja a aba <b>ProUni nas particulares</b>. Datas e regras podem mudar por retificação. Confirme no site oficial antes de se inscrever. Todos os prazos também estão em <Link href="/inscricoes/" className="text-accent-text underline">Inscrições</Link>.
       </p>

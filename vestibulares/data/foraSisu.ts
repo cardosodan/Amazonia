@@ -44,8 +44,6 @@ export interface ProcessoFora {
   pesos: [number, number, number, number, number] | null;
   /** Quando os pesos são de outra seleção, diz de qual. */
   pesosRotulo?: string;
-  /** Campus do interior de universidade fora do top 50: fica num grupo à parte. */
-  interior?: boolean;
   regra: string;
   taxa: string;
   enem: string;
@@ -141,76 +139,6 @@ export const FORA_DO_SISU: ProcessoFora[] = [
     ],
     inscricao: "https://processoseletivodiscente.unir.br/discente/",
     fonte: { rotulo: "resumo dos Editais nº 08 e 09/2026", url: "https://www.pebsp.com/unir-lanca-dois-editais-de-ingresso-em-cursos-de-graduacao-gratuitos-em-2027-dcs/" },
-  },
-  {
-    exame: "unifal-remanescentes", ciclo: "Ingresso 2027", inst: "unifal", sigla: "Unifal", titulo: "Vagas remanescentes 2027, pelo histórico escolar",
-    pesos: null, regra: "Conta a média do 3º ano do ensino médio em Português, Literatura, Redação e Matemática.",
-    taxa: "R$ 50", enem: "Não usa: vale o histórico", aceita2026: true, resultado: "15/02/2027",
-    aviso: "Inscrição até 11/01 às 18h de Brasília. O histórico escolar é uma das últimas modalidades da fila: antes vêm rematrícula, transferência, lista do Sisu e segundo diploma. Por isso, muitas destas vagas podem ser ocupadas antes. Confira no Edital nº 121/2026 se o curso aceita o histórico antes de pagar.",
-    cursos: [
-      { curso: "Eng. Civil", chave: "civil", onde: "Poços de Caldas · Integral", vagas: 51 },
-      { curso: "Eng. de Produção", chave: "producao", onde: "Poços de Caldas · Integral", vagas: 29 },
-      { curso: "Ciência da Computação", chave: "cc", onde: "Alfenas · Integral", vagas: 2 },
-    ],
-    inscricao: "https://www.unifal-mg.edu.br/dips/vagas-remanescentes/",
-    fonte: { rotulo: "resumo do Edital nº 121/2026", url: "https://www.pebsp.com/ufvjm-e-unifal-mg-somam-4-762-vagas-remanescentes-de-graduacao-dcs/" },
-  },
-  {
-    exame: "unifesspa-enem", ciclo: "Ingresso 2027", inst: "unifesspa", sigla: "Unifesspa", titulo: "Processo Seletivo Regular 2027", interior: true,
-    pesos: [1.5, 1.5, 2.5, 2.5, 2], pesosRotulo: "Pesos 2026", regra: "Média com pesos. Os de 2027 estão na Resolução nº 966/2026, que não conseguimos abrir: aqui usamos os do Sisu 2026.",
-    taxa: "Grátis", enem: "2024 a 2026 (vale a melhor)", aceita2026: true, resultado: "29/01/2027",
-    notaCortes: "São do Sisu, na ampla concorrência. Em 2027 quem estudou na região de Marabá ou Redenção ganha 15% na nota. O número da direita é uma estimativa nossa: o corte de 2024, quando o bônus era de 20%, refeito com 15%. É a conta mais cautelosa. O corte de 2026, sem bônus, é o cenário mais otimista.",
-    aviso: "Dá para escolher até 2 cursos. A inscrição vai até 11/01, antes de sair a nota do Enem 2026. Pelo menos metade das vagas é de cotas.",
-    cursos: [
-      { curso: "Eng. Civil", chave: "civil", onde: "Santana do Araguaia · Vespertino e noturno", vagas: 30, ref: { valor: 738.3, nome: "Estimativa 2027" }, chamadas: [{ nome: "Sisu 2024, com bônus de 20%", valor: 770.38 }, { nome: "Sisu 2026, sem bônus", valor: 669.37 }] },
-      { curso: "Sistemas de Informação", chave: "si", onde: "Marabá · Noturno", vagas: 30, ref: { valor: 759.3, nome: "Estimativa 2027" }, chamadas: [{ nome: "Sisu 2024, com bônus de 20%", valor: 792.27 }, { nome: "Sisu 2026, sem bônus", valor: 688.91 }] },
-      { curso: "Eng. Elétrica", chave: "eletrica", onde: "Marabá · Integral", vagas: 30, ref: { valor: 764.9, nome: "Estimativa 2027" }, chamadas: [{ nome: "Sisu 2024, com bônus de 20%", valor: 798.13 }, { nome: "Sisu 2026, sem bônus", valor: 715.48 }] },
-      { curso: "Eng. Mecânica", chave: "mecanica", onde: "Marabá · Integral", vagas: 30, ref: { valor: 767.0, nome: "Estimativa 2027" }, chamadas: [{ nome: "Sisu 2024, com bônus de 20%", valor: 800.33 }, { nome: "Sisu 2026, sem bônus", valor: 716.13 }] },
-      { curso: "Eng. Civil", chave: "civil", onde: "Marabá · Integral", vagas: 30, ref: { valor: 802.1, nome: "Estimativa 2027" }, chamadas: [{ nome: "Sisu 2024, com bônus de 20%", valor: 836.93 }, { nome: "Sisu 2026, sem bônus", valor: 709.25 }] },
-      { curso: "Eng. de Computação", chave: "eng-computacao", onde: "Marabá · Integral", vagas: 30, ref: { valor: 822.0, nome: "Estimativa 2027" }, chamadas: [{ nome: "Sisu 2024, com bônus de 20%", valor: 857.75 }, { nome: "Sisu 2026, sem bônus", valor: 725.2 }] },
-    ],
-    inscricao: "https://uniplus.unifesspa.edu.br/",
-    fonte: { rotulo: "resumo do Edital nº 50/2026", url: "https://www.pebsp.com/sem-prova-e-sem-taxas-universidade-federal-abre-1330-vagas-de-graduacao-dcs/" },
-    fonteCortes: { rotulo: "relatórios do Sisu/MEC", url: "https://sisu.mec.gov.br/" },
-  },
-  {
-    exame: "ufsb-enem", ciclo: "Ingresso 2027", inst: "ufsb", sigla: "UFSB", titulo: "Processo Seletivo 2027.1", interior: true,
-    pesos: [1, 1, 1, 1, 1], regra: "Média simples, sem pesos.",
-    taxa: "Grátis", enem: "2017 a 2026 (vale a melhor)", aceita2026: true, resultado: "22/01/2027 (1ª convocação)",
-    notaCortes: "São do Sisu, na ampla concorrência, que tinha só 2 vagas. Servem de ideia, não de promessa.",
-    aviso: "Esta seleção não tem nenhum dos cursos do site. Listamos os mais próximos.",
-    cursos: [
-      { curso: "Eng. de Transportes e Logística", onde: "Itabuna · Integral", vagas: 21, chamadas: [{ nome: "Sisu 2025", valor: 501.92 }, { nome: "Sisu 2026", valor: 610.34 }] },
-      { curso: "Bacharelado Interdisciplinar em Ciências", onde: "Itabuna · Integral", vagas: 11 },
-    ],
-    inscricao: "https://www.pebsp.com/sem-taxas-universidade-federal-abre-472-vagas-em-cursos-de-graduacao-dcs/",
-    fonte: { rotulo: "resumo do Edital nº 34/2026", url: "https://www.pebsp.com/sem-taxas-universidade-federal-abre-472-vagas-em-cursos-de-graduacao-dcs/" },
-    fonteCortes: { rotulo: "relatórios do Sisu/MEC", url: "https://sisu.mec.gov.br/" },
-  },
-  {
-    exame: "ufopa-enem", ciclo: "Ingresso 2027", inst: "ufopa", sigla: "Ufopa", titulo: "Processo Seletivo Regular 2027", interior: true,
-    pesos: [1, 1, 1, 1, 1], regra: "Média simples, sem pesos. Redação abaixo de 400 ou média das quatro áreas abaixo de 400 elimina.",
-    taxa: "Grátis", enem: "2023 a 2026 (vale a melhor)", aceita2026: true, resultado: "25/01/2027 (1ª chamada)",
-    aviso: "Quem fez todo o ensino médio na região da Ufopa ganha 20% na nota, então a disputa é mais dura para quem é de fora. A inscrição fecha em 17/01, um dia antes da nota do Enem 2026. Não achamos nota de corte.",
-    cursos: [
-      { curso: "Ciência da Computação", chave: "cc", onde: "Santarém · Vespertino", vagas: 33, ac: 15 },
-      { curso: "Sistemas de Informação", chave: "si", onde: "Santarém · Noturno", vagas: 28, ac: 13 },
-      { curso: "Eng. Mecânica", chave: "mecanica", onde: "Santarém · Integral", vagas: 46, ac: 22 },
-      { curso: "Eng. Civil", chave: "civil", onde: "Itaituba · Integral", vagas: 36, ac: 17 },
-      { curso: "Eng. de Produção", chave: "producao", onde: "Itaituba · Integral", vagas: 36, ac: 17 },
-      { curso: "Sistemas de Informação", chave: "si", onde: "Oriximiná · Matutino", vagas: 32, ac: 15 },
-    ],
-    inscricao: "https://psr2027.ufopa.edu.br/",
-    fonte: { rotulo: "edital oficial", url: "https://proen.ufopa.edu.br/media/file/site/proen/documentos/2026/af6ce643-9e8f-4667-83a5-e7fe86b14c0c.pdf" },
-  },
-  {
-    exame: "seletivo-uffs", ciclo: "Ingresso 2027", inst: "uffs", sigla: "UFFS", titulo: "Seletivo UFFS 2027.1", interior: true,
-    pesos: [1, 1, 1, 1, 1], regra: "Média simples, sem pesos. Exige pelo menos 300 na redação e nenhuma prova zerada.",
-    taxa: "Grátis", enem: "2017 a 2026, feito no ano em que você terminou o ensino médio ou depois", aceita2026: true, resultado: "até 03/02/2027",
-    aviso: "É só 1 vaga de ampla concorrência por curso. Espere a nota do Enem sair em 18/01, porque o boletim vai junto na inscrição, que fecha em 22/01. Só dá para escolher um curso. Os outros cursos e campi estão no Anexo I do edital.",
-    cursos: [{ curso: "Ciência da Computação", chave: "cc", onde: "Cerro Largo (RS) · curso novo", vagas: 5, ac: 1 }],
-    inscricao: "https://www.uffs.edu.br/",
-    fonte: { rotulo: "resumo do edital", url: "https://www.quentuchas.com.br/noticia/seletivo-uffs-2027-abertas-inscricoes-para-285-vagas-em-cursos-de-graduacao" },
   },
   {
     // Notas: 10º da lista geral do Edital 03/2026 (2026/2), que contava só o histórico.
