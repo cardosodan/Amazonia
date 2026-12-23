@@ -20,7 +20,7 @@ export interface TipoBolsa {
   via: "enem" | "prova" | "ambos" | "processo";
   quem: string;
   /** Só quando a regra exclui quem não se encaixa. */
-  escola?: "publica" | "publica-ou-bolsista";
+  escola?: "publica" | "publica-ou-bolsista" | "publica-ou-qualquer-bolsa";
   como: string;
   manter?: string;
   /** Último dia para pedir, do ciclo mais recente. */
@@ -28,6 +28,41 @@ export interface TipoBolsa {
   prazo?: string;
   /** Financiamento: o valor é devolvido depois. */
   devolve?: boolean;
+  regra?: Regra;
+  /** A inscrição ainda não abriu. */
+  aindaNao?: boolean;
+  /** O que sai do bolso para concorrer. */
+  pagar: Pagar;
+}
+
+/** O que dá para conferir com o perfil da pessoa. */
+export interface Regra {
+  /** Teto de renda por pessoa, em salários mínimos, e o que cada faixa dá. Da menor para a maior. */
+  faixas?: [ate: number, valor: string][];
+  rendaMin?: number;
+  /** Quem passa do teto ainda pode pedir (o texto diz como). */
+  acima?: string;
+  /** Teto da renda da família toda, em reais. */
+  rendaFamiliarMax?: number;
+  /** Média simples mínima no Enem. */
+  enemMin?: number;
+  /** Quanto a nota do Enem dá. Da maior para a menor. */
+  degraus?: [de: number, valor: string][];
+  /** Só para quem mora nesta região. */
+  regiao?: string;
+  /** Não serve para ninguém nos cursos do site. */
+  nao?: string;
+  /** Serve, mas com uma condição que o site não consegue conferir. */
+  depende?: string;
+}
+
+export interface Pagar {
+  /** Curto, para o selo: "R$ 300", "Grátis", "Não achamos". */
+  taxa: string;
+  gratis?: boolean;
+  /** Quem pode pedir para não pagar. */
+  isencao?: { escola: "publica-ou-bolsista" | "publica-ou-qualquer-bolsa"; rendaMax?: number; como: string };
+  texto: string;
 }
 
 export interface BolsasDaFaculdade {
@@ -57,6 +92,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
         como: "Só dá para pedir na inscrição do vestibular. Tem documentos, carta de recomendação, análise das contas pelo Open Finance e duas entrevistas.",
         manter: "Média geral de 7,0 ou mais, 80% de presença e nenhuma reprovação. Na terceira recuperação do curso, perde.",
         fim: "2026-10-05", prazo: "A próxima deve abrir em agosto de 2027.",
+        regra: { faixas: [[1.5, "100%"], [3, "50%"]], acima: "Acima de 3 salários mínimos por pessoa, a Inteli analisa o caso." },
+        pagar: { taxa: "R$ 300", isencao: { escola: "publica-ou-qualquer-bolsa", rendaMax: 3, como: "Peça na própria inscrição, junto com a bolsa." }, texto: "Pedir a bolsa é grátis: a taxa é a do vestibular. Dá para pedir a taxa de volta em até 7 dias depois de pagar." },
       },
     ],
     duvidas: ["Quantas bolsas saem por turma."],
@@ -78,6 +115,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
         quem: "Renda de até 2 salários mínimos por pessoa, de 17 a 24 anos, com o médio em escola pública ou em particular com bolsa de 100%.",
         como: "Só dá para pedir na inscrição do vestibular. Depois, não. Quem tem esse perfil também pode pedir isenção da taxa.",
         fim: "2026-09-17", prazo: "A próxima deve abrir em junho de 2027.",
+        regra: { faixas: [[2, "100%"]] },
+        pagar: { taxa: "R$ 380", isencao: { escola: "publica-ou-bolsista", rendaMax: 2, como: "Peça na própria inscrição." }, texto: "Pedir a bolsa é grátis: a taxa é a do vestibular, e não é devolvida. A bolsa cobre também a matrícula." },
       },
       {
         nome: "Bolsa parcial", valor: "50% ou 75%. Não devolve.",
@@ -86,6 +125,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
         quem: "Renda acima de 2 e até 4,5 salários mínimos por pessoa. Não dá auxílio para moradia.",
         como: "Pedida na inscrição, junto com o vestibular.",
         fim: "2026-09-17",
+        regra: { rendaMin: 2, faixas: [[4.5, "50% ou 75%"]] },
+        pagar: { taxa: "R$ 380", texto: "A taxa é a do vestibular, e não é devolvida. Você paga a parte da matrícula que a bolsa não cobre." },
       },
     ],
     duvidas: ["Quantas bolsas saem por ano e em cada curso."],
@@ -103,6 +144,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
         nome: "Plano Estendido", valor: "Não é bolsa: estica o pagamento do curso por mais tempo",
         quantas: "Não informado.", via: "ambos", quem: "Alunos matriculados.",
         como: "Pedido à própria FIAP.", devolve: true,
+        regra: { depende: "Só para quem já é aluno." },
+        pagar: { taxa: "R$ 90", texto: "É a taxa do vestibular. Depois, você paga a mensalidade, só que em mais parcelas." },
       },
     ],
     prouni: "Bolsas de 100% e de 50%.",
@@ -123,6 +166,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
         manter: "Rendimento de pelo menos 75%.",
         fim: "2027-01-25",
         prazo: "São três chamadas: 10 a 17/12, 5 a 12/01 e 18 a 25/01. Quem entrar pela 2ª rodada só se matricula a partir de 02/02, depois da última. Nesse caso, resta tentar no semestre seguinte, já como aluno.",
+        regra: { faixas: [[1.5, "100%"], [3, "50%"]], depende: "Só para quem já tem pré-matrícula. Quem se inscrever agora entra depois do prazo e só consegue pedir no semestre seguinte." },
+        pagar: { taxa: "R$ 200", texto: "Pedir a bolsa é grátis: a taxa é a do vestibular, e o edital não fala em devolver. Com 100%, você não paga a matrícula. Com 50%, paga a metade que falta." },
       },
       {
         nome: "Mackenzie pra Você", valor: "50%, no curso todo",
@@ -131,6 +176,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
         quem: "Quem fez todo o médio em escola pública. Se sobrar vaga, pode ir para quem teve bolsa de 100% em particular durante todo o médio.",
         como: "Pela classificação na prova ou no Enem, só na 1ª rodada do vestibular.",
         fim: "2026-12-16", prazo: "A próxima deve abrir com o vestibular, em setembro de 2027.",
+        regra: { depende: "Escola pública vem antes. Quem fez particular com bolsa de 100% só entra se sobrar vaga." },
+        pagar: { taxa: "R$ 200", texto: "É a taxa do vestibular na rodada aberta agora. Você paga também a metade da matrícula e das mensalidades." },
       },
     ],
     prouni: "Participa. O número de bolsas por curso não é divulgado antes da inscrição.",
@@ -152,20 +199,26 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
         como: "Primeiro a matrícula, depois o pedido. A fila segue a colocação no vestibular ou a média do Enem.",
         manter: "Aprovação em 75% das matérias e documentos todo ano. Não dá para mudar de curso.",
         fim: "2026-02-11", prazo: "Em 2026, a inscrição foi de 29/01 a 11/02. O edital de 2027 ainda não saiu.",
+        regra: { faixas: [[1.5, "100%"], [3, "50%, só se sobrar"]] },
+        pagar: { taxa: "R$ 280", texto: "É a taxa do vestibular, e não é devolvida. Pelo Enem, não achamos o valor. Cuidado: você precisa se matricular antes de pedir a bolsa, e ela pode não sair." },
       },
       {
         nome: "Mérito do 1º lugar", valor: "100%", quantas: "1 por campus.", via: "prova",
         quem: "O 1º lugar geral do Vestibular de Verão.", como: "Automática, pela classificação.", fim: "2026-10-02",
+        pagar: { taxa: "R$ 280", texto: "É a taxa do vestibular, e não é devolvida." },
       },
       {
         nome: "Mérito por curso", valor: "50%", quantas: "1 por curso.", via: "prova", escola: "publica",
         quem: "O 1º lugar do curso, se fez o médio em escola pública.", como: "Pela classificação no vestibular.",
         manter: "Aprovação em 75% das matérias.", fim: "2026-10-02",
+        pagar: { taxa: "R$ 280", texto: "É a taxa do vestibular, e não é devolvida. Você paga a outra metade da mensalidade." },
       },
       {
         nome: "Ser PUC", valor: "100% ou 50%, por 1 ano", quantas: "Varia a cada edital.", via: "ambos",
         quem: "Alunos com renda de até 1,5 salário mínimo por pessoa (100%) ou até 3 (50%).",
         como: "Por edital próprio, quando abre.", prazo: "Nenhum edital aberto agora.",
+        regra: { faixas: [[1.5, "100%"], [3, "50%"]], depende: "Só para quem já é aluno, e quando abre edital." },
+        pagar: { taxa: "Não achamos", texto: "Você já precisa ser aluno, então já pagou a taxa e a matrícula." },
       },
     ],
     prouni: "Participa.",
@@ -186,10 +239,13 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
         como: "Automática, sem análise de renda.",
         manter: "Média de 7,0 ou mais em todas as matérias e nenhuma reprovação. Vale o curso todo.",
         fim: "2027-03-01",
+        regra: { enemMin: 550, degraus: [[800, "100%, se ficar entre os 10 primeiros"], [750, "75%"], [700, "30%"], [600, "15%"], [550, "5%"]] },
+        pagar: { taxa: "R$ 190", texto: "A taxa não é devolvida. Depois, você paga a parte da mensalidade que a bolsa não cobre." },
       },
       {
         nome: "Bolsa pela prova", valor: "1º lugar 100%, 2º 80%, 3º 75%, 4º 70%, e segue caindo até 40% no 10º",
         quantas: "10.", via: "prova", quem: "Os 10 primeiros do vestibular presencial.", como: "Pela classificação.", fim: "2026-11-27",
+        pagar: { taxa: "R$ 190", texto: "A taxa não é devolvida." },
       },
     ],
     prouni: "Só bolsas de 100%.",
@@ -206,16 +262,21 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
         como: "Automática, pela classificação. Conta só quem se inscreveu na rodada normal, até 30/11. Nas vagas que sobraram, não há bolsa.",
         manter: "Média de 7,0 ou mais e aprovação em tudo. Se perder, pode recuperar quando a nota voltar.",
         fim: "2026-11-30", prazo: "A próxima deve abrir em setembro de 2027.",
+        regra: { depende: "Depende da colocação e de 70 pontos no cálculo da FEI, que dá peso a cada prova." },
+        pagar: { taxa: "R$ 50", texto: "É a taxa de quem entra pelo Enem. O edital não fala em devolver." },
       },
       {
         nome: "Mérito pela prova", valor: "100%, no curso todo", quantas: "7, somando todos os cursos.", via: "prova",
         quem: "Os 7 primeiros do vestibular, com 75 pontos ou mais.", como: "Automática, pela classificação.",
         manter: "As mesmas regras da bolsa pelo Enem.", fim: "2026-11-26",
+        pagar: { taxa: "R$ 90", texto: "É a taxa da prova. O edital não fala em devolver." },
       },
       {
         nome: "Crédito Educativo (Fundacred)", valor: "50% da mensalidade, para pagar depois de formado", quantas: "Depende do orçamento do ano.", via: "ambos", devolve: true,
         quem: "Alunos matriculados, com renda familiar de até R$ 15.000 e fiador.",
         como: "Não tem juros, mas cobra 0,35% ao mês sobre as parcelas na hora de devolver.", fim: "2027-01-20",
+        regra: { rendaFamiliarMax: 15000, depende: "Só para quem já está matriculado e tem fiador." },
+        pagar: { taxa: "R$ 50 ou R$ 90", texto: "É a taxa para entrar, pelo Enem ou pela prova. Você paga metade da mensalidade durante o curso e a outra metade depois." },
       },
     ],
     prouni: "Em 2026/1, foram 96 bolsas de 100% e 96 de 50%. Em 2026/2, 29 de 100% e 28 de 50%.",
@@ -231,11 +292,13 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     prova: { chance: "boa", motivo: "32 por nota na prova, mais até 100 sociais, que aceitam qualquer forma de entrada." },
     tipos: [
       {
-        nome: "Bolsa social", valor: "100%", quantas: "Até 100.", via: "ambos", escola: "publica-ou-bolsista",
-        quem: "Renda de até 1,5 salário mínimo por pessoa e médio em escola pública ou em particular com bolsa. Pede nota 5,0 na prova ou média de 500 no Enem.",
+        nome: "Bolsa social", valor: "100%", quantas: "Até 100.", via: "ambos", escola: "publica-ou-qualquer-bolsa",
+        quem: "Renda de até 1,5 salário mínimo por pessoa e os 3 anos do médio em escola pública ou em particular com bolsa integral ou parcial. Pede nota 5,0 na prova ou média de 500 no Enem.",
         como: "Inscrição própria, depois do vestibular. Todos disputam a mesma lista.",
         manter: "Vale 1 ano e precisa ser renovada.",
         fim: "2026-12-13", prazo: "As que sobrarem podem ir para quem entrar pelas vagas remanescentes. Pergunte em bolsas@maua.br.",
+        regra: { faixas: [[1.5, "100%"]], enemMin: 500 },
+        pagar: { taxa: "R$ 130", isencao: { escola: "publica-ou-qualquer-bolsa", como: "Peça por e-mail a relacionamento@maua.br, com o comprovante da bolsa da escola. A regra é da 1ª rodada: confirme se vale nas vagas que sobraram." }, texto: "É a taxa das vagas que sobraram. Não achamos regra de devolução. Pergunte em bolsas@maua.br se há bolsa antes de pagar." },
       },
       {
         nome: "Excelência acadêmica", valor: "100% ou 50%",
@@ -243,11 +306,15 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
         quem: "Nota 7,0 na prova presencial, ou média simples de 700 no Enem 2023, 2024 ou 2025. O Enem 2026 não vale.",
         como: "Automática, pela classificação. Não vale para as vagas remanescentes.",
         manter: "Coeficiente de rendimento de 7,0 ou mais.", fim: "2026-11-25",
+        regra: { depende: "Pelo Enem, só com 700 de média em 2023, 2024 ou 2025." },
+        pagar: { taxa: "Não achamos", isencao: { escola: "publica-ou-qualquer-bolsa", como: "Peça por e-mail a relacionamento@maua.br, com o comprovante da bolsa da escola. A regra é da 1ª rodada: confirme se vale nas vagas que sobraram." }, texto: "Quem concorre é da 1ª rodada, e não achamos a taxa dela. Nas vagas que sobraram, é R$ 130, sem esta bolsa." },
       },
       {
         nome: "Crédito Educativo (FMBR)", valor: "Até 50% da mensalidade, ou mais se for aprovado", quantas: "Depende do dinheiro do fundo.", via: "ambos", devolve: true,
         quem: "Aprovados que já pagaram a pré-matrícula, com fiador.",
         como: "Você começa a pagar até um ano depois de se formar, com correção pelo IPCA. A renovação é a cada período e pode mudar de valor.", fim: "2027-01-10",
+        regra: { depende: "Só para quem já pagou a pré-matrícula e tem fiador." },
+        pagar: { taxa: "R$ 130", isencao: { escola: "publica-ou-qualquer-bolsa", como: "Peça por e-mail a relacionamento@maua.br, com o comprovante da bolsa da escola. A regra é da 1ª rodada: confirme se vale nas vagas que sobraram." }, texto: "Além da taxa, você paga a pré-matrícula antes de pedir." },
       },
     ],
     prouni: "Entrou no meio de 2026, com 49 bolsas de 100%. Falta confirmar 2027.",
@@ -267,6 +334,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
         quem: "Renda de até 1,5 salário mínimo por pessoa. Não importa o tipo de escola.",
         como: "Leva a maior média entre quem comprovar a renda. É uma inscrição separada, em espm.br/bolsas: pagar a taxa não inscreve na bolsa.",
         manter: "Pode perder por mau desempenho.", fim: "2027-01-19",
+        regra: { faixas: [[1.5, "100%"]] },
+        pagar: { taxa: "R$ 100", texto: "Pedir a bolsa é grátis, mas só entra quem pagou a taxa do Enem: R$ 150, ou R$ 100 com o código para renda de até 1,5 salário mínimo por pessoa. A taxa volta se você cancelar até 18/01. A bolsa cobre a matrícula." },
       },
       {
         nome: "Bolsa Social pelo vestibular", valor: "100% ou 50%, no curso todo",
@@ -274,11 +343,15 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
         quem: "Renda de até 1,5 salário mínimo por pessoa para 100%, e de 1,5 a 3 para 50%. Não importa o tipo de escola.",
         como: "Pelas melhores classificações na 1ª chamada do vestibular, que é presencial.",
         manter: "Pode perder por mau desempenho.", fim: "2026-11-30", prazo: "A próxima deve abrir em agosto de 2027.",
+        regra: { faixas: [[1.5, "100%"], [3, "50%"]] },
+        pagar: { taxa: "R$ 300", texto: "Pedir a bolsa é grátis, mas só entra quem pagou a taxa do vestibular. A bolsa vale também para a matrícula." },
       },
       {
         nome: "Bolsa restituível", valor: "30%, 50% ou 70%, para pagar depois de formado", quantas: "O edital não limita.", via: "ambos", devolve: true,
         quem: "Renda de 2 a 5 salários mínimos por pessoa e fiador.",
         como: "Você paga em 4 anos depois de se formar, sem juros, com correção pelo IPCA. Se o pedido for negado, dá para pedir a matrícula de volta até 12/02.", fim: "2027-01-19",
+        regra: { rendaMin: 2, faixas: [[5, "30%, 50% ou 70%"]], depende: "Precisa de fiador." },
+        pagar: { taxa: "R$ 150", texto: "É a taxa de quem entra pelo Enem. No vestibular, são R$ 300. Se a bolsa for negada, a matrícula é devolvida inteira se você pedir até 12/02." },
       },
     ],
     fontes: [
@@ -298,6 +371,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
         como: "Precisa marcar na inscrição. Quem marca disputa só as vagas com bolsa e, se for negado, não pode entrar pagando.",
         manter: "Passar em todas as matérias, com 85% de presença em cada uma.",
         fim: "2026-10-09", prazo: "Depois de formado, há 1 ano de folga e de 4 a 8 anos para pagar, com correção pelo IPCA.",
+        regra: { nao: "O edital é só de Administração." },
+        pagar: { taxa: "R$ 580", texto: "A taxa não é devolvida em nenhum caso." },
       },
     ],
     duvidas: ["Se Ciência da Computação tem alguma bolsa. Pergunte antes de pagar a taxa."],
@@ -312,6 +387,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
         quem: "Renda de até 1,5 salário mínimo por pessoa para 100%, e de 1,5 a 3 para 50%.",
         como: "Inscrição própria em pucminas.br/bolsa. A fila segue a média do Enem. Em 2026, valeram as provas de 2016 a 2025.",
         fim: "2026-07-19", prazo: "Abre duas vezes por ano. No começo de 2026, foi até 08/02. O edital de 2027 ainda não apareceu: olhe o site em janeiro.",
+        regra: { faixas: [[1.5, "100%"], [3, "50%"]] },
+        pagar: { taxa: "Não achamos", texto: "Não conseguimos abrir o edital para ver se há taxa." },
       },
     ],
     prouni: "Participa.",
@@ -329,7 +406,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
         nome: "Bolsa para todos", valor: "100%, mais moradia, alimentação e notebook pelos 4 anos", quantas: "60, uma para cada vaga da primeira turma.", via: "enem",
         quem: "Qualquer aprovado, de qualquer escola e renda. É obrigatório morar no campus.",
         como: "Vem junto com a aprovação. Quem precisar pode pedir também um auxílio mensal.",
-        prazo: "O edital só sai depois da autorização do MEC. O cadastro de interesse já está aberto.",
+        aindaNao: true, prazo: "O edital só sai depois da autorização do MEC. O cadastro de interesse já está aberto.",
+        pagar: { taxa: "Ainda não saiu", texto: "O edital ainda não saiu, então não dá para saber se vai ter taxa. O curso é de graça." },
       },
     ],
     duvidas: ["Quando o MEC autoriza o curso. Sem isso, a turma de 2027 pode atrasar."],
@@ -346,6 +424,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
         quem: "Renda de até 1,5 salário mínimo por pessoa para 100% e até 3 para 50%. Média de 450 ou mais no Enem.",
         como: "Inscrição grátis e separada da normal. Valeram os Enems de 2010 a 2025. Há lista de espera.",
         fim: "2026-12-15", prazo: "Resultado de 04/02 a 03/03. A próxima deve abrir em maio de 2027.",
+        regra: { faixas: [[1.5, "100%"], [3, "50%"]], enemMin: 450 },
+        pagar: { taxa: "Grátis", gratis: true, texto: "A inscrição é separada da normal, que custa R$ 58 e não dá esta bolsa." },
       },
     ],
     prouni: "Participa.",
@@ -358,16 +438,21 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     tipos: [
       {
         nome: "Mérito", valor: "100%", quantas: "Em Ciência de Dados e IA, 3: os 2 primeiros da prova e o 1º pelo Enem.", via: "ambos",
-        quem: "Qualquer pessoa, pela classificação.", como: "Automática.",
+        quem: "Qualquer pessoa, pela classificação.", como: "Automática.", fim: "2027-01-08", prazo: "É o prazo de quem entra pelo Enem.",
+        pagar: { taxa: "R$ 135", isencao: { escola: "publica-ou-bolsista", como: "Só vale se a bolsa da escola foi por condição socioeconômica. Peça na inscrição, até 05/01." }, texto: "É a taxa pelo Enem. No vestibular, são R$ 275. Ela só volta se você pedir em até 7 dias." },
       },
       {
         nome: "Demanda social", valor: "De 0% a 100%, conforme a análise", quantas: "Não divulgado.", via: "ambos",
         quem: "Quem comprovar necessidade. O edital não fixa um teto de renda.", como: "Só depois do resultado, com documentos da família.",
         manter: "É analisada de novo a cada semestre.", prazo: "As datas para quem entra pelo Enem ainda vão ser publicadas.",
+        regra: { depende: "Não há teto de renda no edital: a FGV analisa cada família." },
+        pagar: { taxa: "R$ 135", isencao: { escola: "publica-ou-bolsista", como: "Só vale se a bolsa da escola foi por condição socioeconômica. Peça na inscrição, até 05/01." }, texto: "É a taxa pelo Enem. No vestibular, são R$ 275. Ela só volta se você pedir em até 7 dias. O pedido da bolsa vem só depois do resultado." },
       },
       {
         nome: "Restituível", valor: "Até 100%, para pagar depois de formado", quantas: "Não divulgado.", via: "ambos", devolve: true,
         quem: "Quem comprovar necessidade.", como: "Correção pelo IPCA.",
+        regra: { depende: "Não há teto de renda no edital: a FGV analisa cada família." },
+        pagar: { taxa: "R$ 135", isencao: { escola: "publica-ou-bolsista", como: "Só vale se a bolsa da escola foi por condição socioeconômica. Peça na inscrição, até 05/01." }, texto: "É a taxa pelo Enem. No vestibular, são R$ 275. Depois de formado, você paga o que a bolsa cobriu." },
       },
     ],
     duvidas: ["Quantas bolsas por necessidade saem por ano."],
@@ -383,21 +468,26 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
         quantas: "61 pela prova e 15 pelo Enem, somando Engenharias, Computação e IA.", via: "ambos",
         quem: "Qualquer pessoa, só na 1ª opção de curso.", como: "Automática, pela classificação.",
         manter: "Aprovação em pelo menos 75% das matérias.", fim: "2026-09-07", prazo: "A próxima deve abrir em julho de 2027.",
+        pagar: { taxa: "R$ 200", texto: "A taxa do vestibular não é devolvida. Você paga a parte da mensalidade que a bolsa não cobre." },
       },
       {
         nome: "Socioeconômica", valor: "Filantrópica de 100% ou 50%, e Bolsa PUC de 10% a 50%",
         quantas: "Pela prova: Engenharias 24 filantrópicas e 6 PUC, Computação 6 e 4, IA 2 e 1. Pelo Enem: Engenharias 6 e 2, Computação 2 e 1, IA 1 e 1.", via: "ambos",
-        quem: "Na filantrópica, renda de até 1,5 salário mínimo por pessoa para 100% e até 3 para 50%.",
+        quem: "Na filantrópica, renda de até 1,5 salário mínimo por pessoa para 100% e até 3 para 50%. Quem já está matriculado em outra faculdade não pode pedir.",
         como: "Só na 1ª chamada e na 1ª opção. Há um limite de colocação: pelo Enem, 73º nas Engenharias, 16º em Computação e 11º em IA.",
         manter: "Aprovação em pelo menos 75% das matérias.", fim: "2026-09-07",
+        regra: { faixas: [[1.5, "100%"], [3, "50%"]], acima: "Acima de 3 salários mínimos por pessoa, ainda dá para pedir a Bolsa PUC, de 10% a 50%." },
+        pagar: { taxa: "R$ 200", texto: "A taxa não é devolvida, e você precisa se matricular antes de pedir. Quem tem renda de até 1,5 salário mínimo por pessoa pode pedir à PUC-Rio para se matricular sem pagar." },
       },
       {
-        nome: "Behring Scholars", valor: "100%, 70%, 50% ou 30%", quantas: "O equivalente a até 13 de 100%.", via: "ambos",
+        nome: "Behring Scholars", valor: "100%, 70%, 50% ou 30%", quantas: "Até 13 de 100%.", via: "ambos",
         quem: "Aprovados em Computação, Eng. de Computação ou IA.", como: "Formulário próprio, além do vestibular.", fim: "2026-10-21",
+        pagar: { taxa: "R$ 200", texto: "É a taxa do vestibular, e não é devolvida. O formulário da bolsa vem à parte." },
       },
       {
         nome: "Transformação Social em IA", valor: "80%", quantas: "10.", via: "prova",
         quem: "Os 10 primeiros da prova em Inteligência Artificial.", como: "Pela classificação.", fim: "2026-09-07",
+        pagar: { taxa: "R$ 200", texto: "É a taxa do vestibular, e não é devolvida. Você paga os 20% que faltam da mensalidade." },
       },
     ],
     prouni: "Participa.",
@@ -417,20 +507,27 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
         quantas: "Barra 30, BH 18, Botafogo 12, Paulista 10, Faria Lima 6 e Brasília 6. A de 100% é só para o 1º de cada unidade.", via: "enem",
         quem: "Precisa da média e da colocação ao mesmo tempo. Só vale o Enem 2026.",
         como: "Taxa paga e dinâmica em grupo feita antes do resultado.", fim: "2027-01-20",
+        regra: { enemMin: 651, degraus: [[800, "100%, se for o 1º da unidade"], [751, "até 80%, conforme a colocação"], [701, "até 60%, conforme a colocação"], [651, "até 40%, conforme a colocação"]] },
+        pagar: { taxa: "R$ 100", texto: "A taxa não é devolvida em nenhum caso. Se a bolsa sair, você paga a 1ª mensalidade até 28/01 para garantir." },
       },
       {
         nome: "Mérito pelo vestibular", valor: "100% para o 1º da unidade, e 80%, 60%, 40% ou 30% para os seguintes",
         quantas: "Até o 20º lugar na Barra e em BH, e até o 10º nas outras.", via: "prova",
-        quem: "Os primeiros de cada unidade.", como: "Pela classificação.",
+        quem: "Os primeiros de cada unidade.", como: "Pela classificação na prova, que é presencial e não acontece em Manaus.", fim: "2026-11-24", prazo: "Em São Paulo, fechou antes, em 27/10.",
+        pagar: { taxa: "R$ 150 ou R$ 200", texto: "São R$ 200 em São Paulo e R$ 150 nas outras. A taxa não é devolvida." },
       },
       {
         nome: "Socioeconômica", valor: "100%", quantas: "2 no Rio e 1 em cada uma das outras unidades.", via: "ambos",
         quem: "Aprovados que comprovarem necessidade. O edital não fixa um teto de renda.", como: "Inscrição própria.",
         manter: "Aprovação em 80% das matérias.", fim: "2026-12-11",
+        regra: { depende: "Não há teto de renda no edital: conta a renda, o histórico e a entrevista." },
+        pagar: { taxa: "R$ 100", texto: "É a taxa pelo Enem. Na prova, são R$ 150, ou R$ 200 em São Paulo. A taxa não é devolvida, e só pede a bolsa quem já foi aprovado." },
       },
       {
         nome: "Olimpíadas", valor: "50% para o 1º, 40% para o 2º e 30% para o 3º", quantas: "3 no Brasil todo.", via: "processo",
         quem: "Os 3 melhores entre quem entra por olimpíadas.", como: "Pela classificação, com a dinâmica em grupo feita.", fim: "2027-01-08",
+        regra: { depende: "Só com medalha numa olimpíada aceita pelo edital." },
+        pagar: { taxa: "Não conferimos", texto: "Confira a taxa desta forma de entrada no edital." },
       },
     ],
     prouni: "1 bolsa de 100% por unidade.",
@@ -444,6 +541,8 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
       {
         nome: "Raízes", valor: "100%", quantas: "39 na última edição divulgada, somando todos os cursos.", via: "enem",
         quem: "Só pretos, pardos e indígenas, com renda baixa, que moram e fizeram o médio na região de Porto Alegre.", como: "Inscrição própria, junto com a do vestibular pela nota do Enem.",
+        regra: { regiao: "Porto Alegre" },
+        pagar: { taxa: "Grátis", gratis: true, texto: "Quem passa na análise da Raízes não paga a taxa do vestibular, que é de R$ 60." },
       },
     ],
     prouni: "Só bolsas de 100%.",
@@ -457,18 +556,22 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
       {
         nome: "Bolsa social", valor: "50%",
         quantas: "246 no edital do 2º semestre de 2025: 6 em cada turno de Computação, Eng. de Computação, Software, Sistemas, Civil, Mecânica e Produção, em Curitiba.", via: "enem",
-        quem: "Renda de até 3 salários mínimos por pessoa e média de 450 no Enem, de 2013 em diante. Quem já se matriculou na PUCPR não pode pedir.",
+        quem: "Renda de até 3 salários mínimos por pessoa e média de 450 no Enem, de 2013 em diante. As vagas saem por ordem de inscrição. Quem já se matriculou na PUCPR não pode pedir.",
         como: "Inscrição grátis e própria, com documentos da família. Não entre pelo vestibular antes, porque isso tira você da disputa.",
         manter: "Aprovação em 75% das matérias. São duas tolerâncias.",
         fim: "2025-08-11", prazo: "Só existe quando abre edital. O de 2027 ainda não apareceu.",
+        regra: { faixas: [[3, "50%"]], enemMin: 450 },
+        pagar: { taxa: "Grátis", gratis: true, texto: "A inscrição é grátis. Depois, você paga o boleto da matrícula e metade das mensalidades." },
       },
       {
-        nome: "1º lugar geral", valor: "100%, no curso todo", quantas: "1.", via: "prova", quem: "O 1º lugar geral do vestibular.", como: "Automática.",
+        nome: "1º lugar geral", valor: "100%, no curso todo", quantas: "1.", via: "prova", quem: "O 1º lugar geral do vestibular.", como: "Automática.", fim: "2026-10-29",
         manter: "Aprovação em 75% das matérias.",
+        pagar: { taxa: "Grátis", gratis: true, texto: "A inscrição do vestibular é grátis." },
       },
       {
-        nome: "Mérito", valor: "30%", quantas: "Não divulgado.", via: "prova", quem: "Os melhores do vestibular.", como: "Pela classificação.",
+        nome: "Mérito", valor: "30%", quantas: "Não divulgado.", via: "prova", quem: "Os melhores do vestibular.", como: "Pela classificação.", fim: "2026-10-29",
         manter: "Aprovação em 75% das matérias.",
+        pagar: { taxa: "Grátis", gratis: true, texto: "A inscrição do vestibular é grátis. Depois, você paga 70% da mensalidade." },
       },
     ],
     prouni: "Mais de 3 mil bolsas em janeiro de 2026 e mais de 800 no meio do ano, somando todos os cursos.",
