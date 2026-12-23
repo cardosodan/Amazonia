@@ -503,7 +503,7 @@ const EXAMES_TODOS: Exame[] = [
       fonte: "https://notasdecorte.com.br/fies/escola-superior-de-propaganda-e-marketing-636",
     },
     taxa: 150,
-    taxaObs: "Pela nota do Enem. Cai para R$ 100 para renda de até 1,5 salário mínimo por pessoa. O vestibular custa R$ 300.",
+    taxaObs: "Pela nota do Enem, R$ 150, ou R$ 100 para renda de até 1,5 salário mínimo por pessoa. O vestibular custa R$ 300.",
     periodo: [{ etapa: "Prova", quando: "fim de novembro (em 2026: 29/11)" }],
     dicas: [
       "Bolsa de 100% pelo Enem: 1 vaga por curso, para a melhor média simples entre os inscritos na bolsa. Exige renda de até R$ 2.431,50 por pessoa.",
