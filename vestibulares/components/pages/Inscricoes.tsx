@@ -5,7 +5,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { EXAMES } from "@/data/exames";
 import { INSTITUICOES, seloInstituicao, type Instituicao } from "@/data/instituicoes";
-import { rufDe } from "@/data/ruf";
 import { criarAcompanhamento } from "@/data/inicial";
 import { exameDe, mostraTaxa, PROVA_ROTULO } from "@/lib/dominio";
 import { dataCurta, dinheiro, hojeISO, normalizar } from "@/lib/format";
@@ -16,6 +15,7 @@ import { inscricaoFeita } from "@/lib/feitas";
 import { BotaoInscrito } from "../BotaoInscrito";
 import { IconCheck, IconExternal, IconPlus, IconSearch } from "../icons";
 import { Aviso, Badge, Button, Carregando, Chip, cx, Input, LinkButton, PageHeader, Painel, Segmented, Stat, Vazio } from "../ui";
+import { TagRuf } from "../TagRuf";
 
 type Grupo = "nacional" | "publica" | "privada" | "exterior" | "custom";
 
@@ -181,7 +181,7 @@ export function Inscricoes() {
       {lista.length === 0 ? (
         <Vazio titulo="Nada com esse filtro" texto="Tente outro filtro ou limpe a busca." />
       ) : (
-        <ul key={`${filtro}-${lista.length}`} className="cascata grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+        <ul key={`${filtro}-${lista.length}`} className="cascata grid gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {lista.slice(0, limite).map((b) => <Quadro key={b.id} b={b} estado={estado} feito={feitas.has(b.id)} acompanhado={b.exames.some((e) => estado.acompanhamentos[e.id] && (b.grupo === "nacional" || !NACIONAIS.includes(e.id)))} onClick={() => abrir(b.id)} />)}
         </ul>
       )}
@@ -232,10 +232,10 @@ function Quadro({ b, estado, feito, acompanhado, onClick }: { b: Bloco; estado: 
             ? b.exames.map((e) => rotuloCurto(e, b)).join(" · ")
             : b.inst?.ingresso.join(" · ")}
         </p>
-        <span className="mt-auto flex items-center gap-1.5 pt-2.5">
+        <span className="mt-auto flex flex-wrap items-center gap-1.5 pt-2.5">
           {b.inst ? (() => { const s = seloInstituicao(b.inst); return <Badge tom={s.tom} className="uppercase tracking-wide text-[10.5px]">{s.rotulo}</Badge>; })()
             : <span className="text-[11.5px] font-medium text-ink-3">{GRUPO_ROTULO[b.grupo]}</span>}
-          {b.inst && rufDe(b.inst.id) && <span className="tnum whitespace-nowrap rounded-full bg-inv px-2 py-0.5 text-[10.5px] font-semibold text-inv-ink" title="Posição entre as universidades públicas no RUF 2025">RUF #{rufDe(b.inst.id)!.publica}</span>}
+          {b.inst && <TagRuf inst={b.inst} />}
         </span>
       </button>
       {alvo && <BotaoInscrito exameId={alvo.exame.id} ciclo={alvo.sit.janela!.ciclo} nome={minhas.length > 1 ? alvo.exame.nome : b.sigla} curto className="mx-3 mb-3" />}

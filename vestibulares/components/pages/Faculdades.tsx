@@ -14,6 +14,7 @@ import type { NotasEnem } from "@/lib/types";
 import { normalizar, numero } from "@/lib/format";
 import { IconExternal, IconSearch, IconStar } from "../icons";
 import { Badge, Button, Card, Carregando, Chip, Input, LinkButton, PageHeader, Segmented, Vazio, cx } from "../ui";
+import { TagRuf } from "../TagRuf";
 
 type Resumo = { n: number; min: number | null; max: number | null; top: { curso: string; corte: number; cidade: string }[] };
 
@@ -170,7 +171,7 @@ export function Faculdades() {
                     <p className="font-display text-[16px] font-semibold leading-snug">{i.nome}</p>
                     <p className="text-[13px] text-ink-3">
                       {i.cidade} – {i.uf}
-                      {rufDe(i.id) && <span className="tnum ml-2 inline-block whitespace-nowrap rounded-full bg-inv px-2 py-px text-[11px] font-semibold text-inv-ink" title={`RUF 2025: ${rufDe(i.id)!.publica}ª entre as públicas, ${rufDe(i.id)!.geral}ª no geral`}>RUF #{rufDe(i.id)!.publica}</span>}
+                      <TagRuf inst={i} className="ml-2" />
                     </p>
                   </div>
                   <button

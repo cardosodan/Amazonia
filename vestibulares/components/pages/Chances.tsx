@@ -24,6 +24,7 @@ import { UnB } from "../UnB";
 import { NotasCard } from "../NotasCard";
 import { Pesos } from "../Pesos";
 import { Aviso, Badge, Button, Card, CardHeader, Carregando, Chip, cx, LinkButton, NumberInput, PageHeader, Segmented, Select, Stat } from "../ui";
+import { TagRufPublica } from "../TagRuf";
 
 type Aba = "publicas" | "fora" | "sp" | "prouni";
 
@@ -232,11 +233,7 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
                   <div className="min-w-0">
                     <p className="flex flex-wrap items-baseline gap-x-2">
                       <span className="font-display text-[18px] font-semibold text-ink">{u.ies}</span>
-                      {RUF_POR_SISU.has(u.ies) && (
-                        <span className="tnum whitespace-nowrap rounded-full bg-inv px-2 py-px text-[11px] font-semibold text-inv-ink" title="Posição entre as universidades públicas no RUF 2025">
-                          RUF #{RUF_POR_SISU.get(u.ies)}
-                        </span>
-                      )}
+                      <TagRufPublica posicao={RUF_POR_SISU.get(u.ies)} />
                       <span className="truncate text-[13px] text-ink-3">{u.nome}</span>
                     </p>
                     <p className="text-[12.5px] text-ink-3">{u.cidades.slice(0, 3).join(", ")}{u.cidades.length > 3 ? ` +${u.cidades.length - 3}` : ""} · {u.linhas.length} curso{u.linhas.length > 1 ? "s" : ""} no Sisu{cortes.length ? ` · cortes de ${numero(Math.min(...cortes), 0)} a ${numero(Math.max(...cortes), 0)}` : ""}</p>
