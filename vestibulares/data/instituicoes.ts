@@ -91,7 +91,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
   {
     id: "espm", nome: "ESPM", sigla: "ESPM", tipo: "privada", cidade: "São Paulo", uf: "SP", regiao: "Sudeste",
     ingresso: ["Vestibular próprio", "Enem"], custo: 4,
-    cursos: ["Sistemas de Informação"],
+    cursos: ["Sistemas de Informação", "Ciência de Dados e IA (Rio)"],
     destaque: "Escola de negócios para quem quer tecnologia aplicada a negócios e marketing digital.",
     bolsas: "Não está na lista do ProUni. Tem bolsa própria de 100% pela nota do Enem, para renda de até 1,5 salário mínimo por pessoa.",
     site: "https://www.espm.br", exames: ["espm"],

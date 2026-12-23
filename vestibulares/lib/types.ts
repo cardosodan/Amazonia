@@ -52,6 +52,13 @@ export interface Exame {
   taxa?: number;
   moeda?: "BRL" | "USD" | "EUR";
   taxaObs?: string;
+  /** Cortes de quem não publica nota de corte, na média simples do Enem: reais de outro programa, mínimos do edital e chutes identificados. */
+  estimativa?: {
+    linhas: { curso: string; oque: string; de: number; ate?: number; chute?: boolean }[];
+    base: string;
+    /** Página de onde vieram os cortes reais. */
+    fonte?: string;
+  };
   periodo: { etapa: string; quando: string }[];
   dicas: string[];
   site: string;

@@ -6,8 +6,8 @@ import { useCallback, useMemo, useState } from "react";
 import { EXAMES } from "@/data/exames";
 import { INSTITUICOES, seloInstituicao, type Instituicao } from "@/data/instituicoes";
 import { criarAcompanhamento } from "@/data/inicial";
-import { exameDe, mostraTaxa, PROVA_ROTULO } from "@/lib/dominio";
-import { dataCurta, dinheiro, hojeISO, normalizar } from "@/lib/format";
+import { exameDe, mediaEnem, mostraTaxa, notasDoSisu, PROVA_ROTULO } from "@/lib/dominio";
+import { dataCurta, dinheiro, hojeISO, normalizar, numero } from "@/lib/format";
 import { janelasDe, melhorSituacao, situacao, DIAS_BREVE, type Situacao } from "@/lib/inscricoes";
 import { atualizar, useEstado } from "@/lib/store";
 import type { AppState, Exame } from "@/lib/types";
@@ -290,6 +290,32 @@ function Detalhe({ b, estado }: { b: Bloco; estado: AppState }) {
   );
 }
 
+/** Cortes de quem não publica nota (Exame.estimativa), comparados com a média simples. */
+function Estimativa({ e, media }: { e: NonNullable<Exame["estimativa"]>; media: number | null }) {
+  return (
+    <div className="mt-3 rounded-xl border border-line bg-surface p-3">
+      <h4 className="text-[13.5px] font-semibold text-ink">Notas de corte</h4>
+      <ul className="mt-1 divide-y divide-line">
+        {e.linhas.map((l) => (
+          <li key={l.curso + l.oque} className="flex items-start justify-between gap-3 py-2">
+            <div className="min-w-0">
+              <p className="text-[13.5px] font-medium text-ink">{l.curso}</p>
+              <p className="text-[12.5px] text-ink-3">{l.oque}{l.chute && <b className="font-semibold text-ink-2"> · chute</b>}</p>
+            </div>
+            <div className="shrink-0 text-right">
+              <p className="tnum text-[14px] font-semibold text-ink">{l.ate ? `${l.de} a ${l.ate}` : l.de}</p>
+              {media != null
+                ? <Badge tom={media >= (l.ate ?? l.de) ? "sucesso" : media >= l.de ? "alerta" : "perigo"}>{media >= (l.ate ?? l.de) ? l.chute ? "Boa chance" : `+${numero(media - l.de, 0)}` : media >= l.de ? "Na disputa" : "Abaixo"}</Badge>
+                : null}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-1 text-[12px] leading-relaxed text-ink-3">{media != null && <>Sua média simples: <b className="tnum text-ink-2">{numero(media, 1)}</b>. </>}{e.base}{e.fonte && <> <a href={e.fonte} target="_blank" rel="noopener noreferrer" className="underline">Fonte dos cortes do Fies</a>.</>}</p>
+    </div>
+  );
+}
+
 function Processo({ exame, sit, estado, via }: { exame: Exame; sit: Situacao; estado: AppState; via: boolean }) {
   const janelas = janelasDe(exame, estado.acompanhamentos[exame.id]);
   const acomp = estado.acompanhamentos[exame.id];
@@ -350,6 +376,8 @@ function Processo({ exame, sit, estado, via }: { exame: Exame; sit: Situacao; es
         </span>}
         {exame.taxaObs && <span className="text-ink-3">{exame.taxaObs}</span>}
       </div>
+
+      {exame.estimativa && <Estimativa e={exame.estimativa} media={mediaEnem(notasDoSisu(estado))} />}
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {!via && sit.tipo === "aberta" && sit.janela && <BotaoInscrito exameId={exame.id} ciclo={sit.janela.ciclo} nome={exame.nome} className="h-9 text-[13.5px]" />}
