@@ -52,7 +52,7 @@ export function PlanoProuni() {
       />
       <div className="mb-4">
         <Aviso tom="alerta">
-          <b>Estes cortes não são oficiais.</b> Eles vêm do site particular <a href={FONTE_PROUNI} target="_blank" rel="noopener noreferrer" className="underline">Notas de Corte</a>, que diz usar dados do MEC. Confira os do seu curso na <a href="https://acessounico.mec.gov.br/busca" target="_blank" rel="noopener noreferrer" className="underline">Busca Avançada do MEC</a>, que mostra as edições anteriores. Na inscrição, siga o corte parcial que aparece no site do MEC.
+          <b>Estes cortes não são oficiais.</b> Eles vêm do site particular <a href={FONTE_PROUNI} target="_blank" rel="noopener noreferrer" className="underline">Notas de Corte</a>, que diz usar dados do MEC. Confira os do seu curso na <a href="https://acessounico.mec.gov.br/busca" target="_blank" rel="noopener noreferrer" className="underline">Busca Avançada do MEC</a>, que mostra as edições anteriores. Na inscrição, siga o corte parcial que aparece no site do MEC. Ficar acima do corte de um ano passado não garante a bolsa.
         </Aviso>
       </div>
       {media != null ? <NotaDoPlano estado={estado} notas={notas} /> : <div className="mb-4"><NotasCard estado={estado} notas={notas} /></div>}
@@ -114,7 +114,7 @@ export function PlanoProuni() {
         </ul>
       </Card>
       <p className="mt-6 text-[12px] leading-relaxed text-ink-3">
-        Cortes do ProUni {EDICAO_PROUNI} no site <a href={FONTE_PROUNI} target="_blank" rel="noopener noreferrer" className="underline">Notas de Corte</a>, que não é oficial, mas diz usar dados do MEC. Quando em 2026 só saiu o corte de cota, usamos o da ampla de 2025/1 (Notas de Corte e <a href="https://querobolsa.com.br/prouni/notas-de-corte" target="_blank" rel="noopener noreferrer" className="underline">Quero Bolsa</a>) e, como os cortes subiram cerca de {SUBIDA_DESDE_2025} pontos desde então, a chance desses cursos já desconta essa subida. Só entram cursos presenciais das particulares do site. Corte passado não garante o próximo. O top 50 é a posição entre todas as universidades no <a href={FONTE_RUF} target="_blank" rel="noopener noreferrer" className="underline">RUF 2025</a>. FEI, FIAP, Ibmec e Mauá não são universidades e, por isso, não entram nesse ranking.
+        Cortes do ProUni {EDICAO_PROUNI} no site <a href={FONTE_PROUNI} target="_blank" rel="noopener noreferrer" className="underline">Notas de Corte</a>, que não é oficial, mas diz usar dados do MEC. Quando em 2026 só achamos o corte de cota, usamos o da ampla de 2025/1 (Notas de Corte e <a href="https://querobolsa.com.br/prouni/notas-de-corte" target="_blank" rel="noopener noreferrer" className="underline">Quero Bolsa</a>) e, como os cortes subiram cerca de {SUBIDA_DESDE_2025} pontos desde então, a chance desses cursos já desconta essa subida. Só entram cursos presenciais das particulares do site. Corte passado não garante o próximo. O top 50 é a posição entre todas as universidades no <a href={FONTE_RUF} target="_blank" rel="noopener noreferrer" className="underline">RUF 2025</a>. FEI, FIAP, Ibmec e Mauá não são universidades e, por isso, não entram nesse ranking.
       </p>
     </>
   );

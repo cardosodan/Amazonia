@@ -504,7 +504,7 @@ function ProuniTops({ estado, notas }: { estado: AppState; notas: NotasEnem }) {
       <Card>
         <CardHeader
           titulo="Particulares top com ProUni"
-          sub="O MEC não publica as notas de corte do ProUni em dados abertos. Durante a inscrição, o sistema mostra a nota de corte parcial de cada curso todo dia. Anote aqui para comparar com a sua média simples (é ela que o ProUni usa)."
+          sub={<>Veja os cortes das edições anteriores na <a href="https://acessounico.mec.gov.br/busca" target="_blank" rel="noopener noreferrer" className="underline">Busca Avançada do MEC</a>. Durante a inscrição, o sistema mostra o corte parcial de cada curso todo dia. Anote aqui para comparar com a sua média simples (é ela que o ProUni usa).</>}
         />
         <ul className="grid gap-3 md:grid-cols-2">
           {comProuni.map((i) => <ProuniItem key={i.id} i={i} estado={estado} corte={estado.prouniCortes[i.id] ?? null} media={media} />)}

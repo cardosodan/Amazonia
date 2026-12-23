@@ -62,15 +62,20 @@ const ESTREIAS_SISU: Record<string, string> = {
   "1750681": "mesmo curso, em Campina Grande: 746,2",
 };
 
-/** Bolsas do ProUni ainda sem corte da ampla publicado. */
+/** Bolsas do ProUni em que não achamos o corte da ampla. */
 const SEM_CORTE_PROUNI: Record<string, string> = {
-  "pu-fei-cc-sao-paulo-liberdade-noturno-100": "Campus novo no ProUni: em 2026 só saiu corte de cota. Para comparar, à tarde, no mesmo campus: 687",
+  "pu-fei-cc-sao-paulo-liberdade-noturno-100": "Campus novo no ProUni: em 2026 só achamos corte de cota. Para comparar, à tarde, no mesmo campus: 687",
 };
 
 /** Cortes de 2025 em que a cota de 2026 já passou da estimativa: a ampla de hoje deve estar pelo menos nesse valor. */
 const COTA_2026: Record<string, number> = { "pu-puc-sp-cc-sao-paulo-consolacao-matutino-100": 733 };
 
-const SEM_CORTE_MAUA = "A Mauá entrou no ProUni no meio de 2026, com 49 bolsas de 100% somando todos os cursos. O corte não foi publicado, e falta confirmar se ela continua em 2027";
+/** Dois sites com cortes diferentes para a mesma bolsa de 2026/1. */
+const DIVERGENTES: Record<string, string> = {
+  "pu-puc-campinas-software-campinas-sede-matutino-100": "Outro site mostra 684,64 para esta mesma bolsa. Confira na Busca Avançada do MEC",
+};
+
+const SEM_CORTE_MAUA = "A Mauá entrou no ProUni no meio de 2026, com 49 bolsas de 100% somando todos os cursos. Não achamos o corte, e falta confirmar se ela continua em 2027";
 
 /** FIAP Aclimação ("Sede"): na lista de vagas do 2º semestre de 2026, só cursos online. */
 const FIAP_SEDE = /^pu-fiap-.*-sao-paulo-sede-/;
@@ -114,10 +119,10 @@ export function itensProuni(media: number | null, atrasNaFila: boolean, bolsa: 1
       id: c.id, sigla: c.sigla, curso: CURSOS_SITE[c.curso], area: c.curso,
       local: `${c.campus ? `${c.campus}, ` : ""}${c.cidade} – ${c.uf}`, uf: c.uf, capital: CAPITAIS[c.uf] === c.cidade,
       // "Integral" confundiria com a bolsa integral
-      turno: c.turno === "Integral" ? "Dia todo" : c.turno, corte: c.corte, corteNome: `Corte ${c.ano ?? 2026}`,
+      turno: c.turno === "Integral" ? "Dia todo" : c.turno, corte: c.corte, corteNome: `Corte ${c.ano ?? 2026}, não oficial:`,
       sua: media, margem, ch: chance(margem == null ? null : margem - desconto), faltas: [],
       incerto: FIAP_SEDE.test(c.id) || undefined,
-      obs: SEM_CORTE_PROUNI[c.id] ?? (FIAP_SEDE.test(c.id) ? OBS_FIAP_SEDE : c.sigla === "Mauá" ? SEM_CORTE_MAUA : c.ano && c.corte ? (cota ? `Em 2026 só saiu corte de cota, e ele já foi ${cota}. O da ampla deve estar perto disso ou acima` : `Em 2026 só saiu corte de cota. Pela alta média, hoje seria perto de ${c.corte + subida}`) : undefined),
+      obs: SEM_CORTE_PROUNI[c.id] ?? DIVERGENTES[c.id] ?? (FIAP_SEDE.test(c.id) ? OBS_FIAP_SEDE : c.sigla === "Mauá" ? SEM_CORTE_MAUA : c.ano && c.corte ? (cota ? `Em 2026 só achamos corte de cota, e ele já foi ${cota}. O da ampla deve estar perto disso ou acima` : `Em 2026 só achamos corte de cota. Pela alta média, hoje seria perto de ${c.corte + subida}`) : undefined),
       selo: seloRuf(RUF_PARTICULARES[c.sigla], "Não entra no RUF"),
     };
   });
