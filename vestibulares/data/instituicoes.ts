@@ -443,13 +443,6 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     site: "https://www.ufsb.edu.br", exames: ["ufsb-enem"],
   },
   {
-    id: "uems", nome: "Universidade Estadual de Mato Grosso do Sul", sigla: "UEMS", tipo: "estadual", cidade: "Dourados", uf: "MS", regiao: "Centro-Oeste",
-    ingresso: ["Processo seletivo próprio (nota do Enem)"], custo: 0,
-    cursos: ["Ciência da Computação", "Sistemas de Informação", "Eng. Civil"],
-    destaque: "O ProUEMS seleciona pela nota do Enem, mas confira no edital se ele inclui estes cursos.",
-    site: "https://www.uems.br", exames: ["prouems"],
-  },
-  {
     id: "uffs", nome: "Universidade Federal da Fronteira Sul", sigla: "UFFS", tipo: "federal", cidade: "Chapecó", uf: "SC", regiao: "Sul",
     ingresso: ["Processo seletivo próprio (nota do Enem)"], custo: 0,
     cursos: ["Ciência da Computação", "Eng. Civil"],

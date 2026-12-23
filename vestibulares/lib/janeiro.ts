@@ -27,7 +27,7 @@ function janela(id: string, ciclo: string) {
 }
 
 /** Seleções menores: as datas de inscrição só vão para quem acompanha, para não encher a lista de todo mundo. O resultado vai para todos. */
-export const SO_ACOMPANHADOS = ["unifal-remanescentes", "unifesspa-enem", "ufsb-enem", "ufopa-enem", "prouems", "seletivo-uffs", "vo-unesp", "maisenem-utfpr"];
+export const SO_ACOMPANHADOS = ["unifal-remanescentes", "unifesspa-enem", "ufsb-enem", "ufopa-enem", "seletivo-uffs", "vo-unesp", "maisenem-utfpr"];
 
 /** `chave` dos eventos de janeiro → vestibular do catálogo e ciclo. */
 export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]> = {
@@ -47,7 +47,6 @@ export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]
   "j27-unifesspa": ["unifesspa-enem", "Ingresso 2027"],
   "j27-ufsb": ["ufsb-enem", "Ingresso 2027"],
   "j27-ufopa": ["ufopa-enem", "Ingresso 2027"],
-  "j27-uems": ["prouems", "Ingresso 2027"],
   "j27-uffs": ["seletivo-uffs", "Ingresso 2027"],
   "j27-udesc": ["udesc-historico", "Ingresso 2027"],
   "j27-ibmec": ["ibmec", "Ingresso 2027"],
@@ -135,7 +134,6 @@ export const RESULTADOS_2027: Record<string, { nome: string; lista: Resultado[] 
   ] },
   "j27-ufsb": { nome: "UFSB 2027 (Enem)", lista: [{ data: "2027-01-22", titulo: "1ª convocação" }] },
   "j27-ufopa": { nome: "Ufopa 2027 (Enem)", lista: [{ data: "2027-01-25", titulo: "1ª chamada" }] },
-  "j27-uems": { nome: "ProUEMS 2027 (Enem)", lista: [{ data: "2027-01-27", titulo: "Resultado final" }] },
   "j27-uffs": { nome: "Seletivo UFFS 2027 (Enem)", lista: [{ data: "2027-02-03", titulo: "Resultado final" }] },
   "j27-udesc": { nome: "UDESC 2027 (histórico escolar)", lista: [
     { data: "2027-02-01", titulo: "Inscrições aceitas", extra: true },
@@ -181,7 +179,6 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     ["unifesspa-enem", "j27-unifesspa", "Unifesspa 2027 (Enem)", "unifesspa", null],
     ["ufsb-enem", "j27-ufsb", "UFSB 2027 (Enem)", "ufsb", null],
     ["ufopa-enem", "j27-ufopa", "Ufopa 2027 (Enem)", "ufopa", null],
-    ["prouems", "j27-uems", "ProUEMS 2027 (Enem)", "uems", null],
     ["seletivo-uffs", "j27-uffs", "Seletivo UFFS 2027 (Enem)", "uffs", null],
     ["udesc-historico", "j27-udesc", "UDESC 2027 (histórico escolar)", "udesc", null],
     ["pss-enem-ufpr", "j27-ufpr", "PSS Enem UFPR 2027", "ufpr", null],

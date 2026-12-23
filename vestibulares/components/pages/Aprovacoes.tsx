@@ -79,7 +79,7 @@ export function Aprovacoes() {
   };
   const anotarResultado = (ev: EventoComExame) => {
     const id = catalogoDe(ev);
-    const onde = VARIAS.includes(id) ? "" : (ev.exameNome.match(/USP|Unicamp|Unesp|UFPR|UTFPR|Unifap|IMPA Tech|UNIR|UFPA|UFAM|UEA|UEMS|Unifal|Unifesspa|UFSB|Ufopa|UFFS|UnB/)?.[0] ?? ev.exameNome);
+    const onde = VARIAS.includes(id) ? "" : (ev.exameNome.match(/USP|Unicamp|Unesp|UFPR|UTFPR|Unifap|IMPA Tech|UNIR|UFPA|UFAM|UEA|Unifal|Unifesspa|UFSB|Ufopa|UFFS|UnB/)?.[0] ?? ev.exameNome);
     setForm(nova({ onde, processo: ev.exameNome, data: ev.data <= hojeISO() ? ev.data : hojeISO() }));
   };
 

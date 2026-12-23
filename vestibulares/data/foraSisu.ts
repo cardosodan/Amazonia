@@ -204,15 +204,6 @@ export const FORA_DO_SISU: ProcessoFora[] = [
     fonte: { rotulo: "edital oficial", url: "https://proen.ufopa.edu.br/media/file/site/proen/documentos/2026/af6ce643-9e8f-4667-83a5-e7fe86b14c0c.pdf" },
   },
   {
-    exame: "prouems", ciclo: "Ingresso 2027", inst: "uems", sigla: "UEMS", titulo: "ProUEMS 2027", interior: true,
-    pesos: null, regra: "Média com pesos, que mudam conforme o curso. Zerar uma prova elimina.",
-    taxa: "Grátis", enem: "2017 a 2026", aceita2026: true, resultado: "27/01/2027",
-    aviso: "Não conseguimos abrir o Edital nº 145/2026 para confirmar os cursos e os pesos. A UEMS tem Computação e Sistemas em Dourados e Eng. Civil em Nova Andradina, mas eles podem estar só no vestibular com prova. Confira a lista antes de se inscrever.",
-    cursos: [{ curso: "19 cursos: confira no edital", onde: "Mato Grosso do Sul", vagas: 340, ac: 179 }],
-    inscricao: "https://estude.uems.br/prouems-enem",
-    fonte: { rotulo: "resumo do ProUEMS 2027", url: "https://www.vestibulandoweb.com.br/vestibular/inscricao-vestibular-2027-uems/" },
-  },
-  {
     exame: "seletivo-uffs", ciclo: "Ingresso 2027", inst: "uffs", sigla: "UFFS", titulo: "Seletivo UFFS 2027.1", interior: true,
     pesos: [1, 1, 1, 1, 1], regra: "Média simples, sem pesos. Exige pelo menos 300 na redação e nenhuma prova zerada.",
     taxa: "Grátis", enem: "2017 a 2026, feito no ano em que você terminou o ensino médio ou depois", aceita2026: true, resultado: "até 03/02/2027",

@@ -39,7 +39,8 @@ export function Painel() {
   if (!estado) return <Carregando />;
 
   const hoje = hojeISO();
-  const acomp = Object.values(estado.acompanhamentos);
+  // os que saíram do site continuam salvos no aparelho, mas não aparecem
+  const acomp = Object.values(estado.acompanhamentos).filter((a) => exameDe(estado, a.exameId));
   const ativos = acomp.filter((a) => !["desistiu", "nao-aprovado"].includes(a.status));
   const inscritos = totalFeitas(estado);
   const eventos = todosEventos(estado);
