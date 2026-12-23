@@ -1,6 +1,6 @@
 /**
  * Notas de corte do ProUni 2026/1 na ampla concorrência, nas particulares do site
- * (sem EaD). `corte: null` = sem corte da ampla publicado.
+ * (só presenciais). `corte: null` = sem corte da ampla publicado.
  * Gerado por scripts/gerar_prouni.py. Não edite à mão.
  */
 export const EDICAO_PROUNI = "2026/1";
@@ -34,8 +34,6 @@ export const CORTES_PROUNI: CorteProuni[] = [
   {"id": "pu-fei-mecanica-sao-bernardo-do-campo-sede-noturno-50", "sigla": "FEI", "curso": "mecanica", "campus": "Sede", "cidade": "São Bernardo do Campo", "uf": "SP", "turno": "Noturno", "bolsa": 50, "corte": 646},
   {"id": "pu-fei-mecanica-sao-bernardo-do-campo-sede-matutino-100", "sigla": "FEI", "curso": "mecanica", "campus": "Sede", "cidade": "São Bernardo do Campo", "uf": "SP", "turno": "Matutino", "bolsa": 100, "corte": 622, "ano": 2025},
   {"id": "pu-fiap-cc-sao-paulo-paulista-noturno-100", "sigla": "FIAP", "curso": "cc", "campus": "Paulista", "cidade": "São Paulo", "uf": "SP", "turno": "Noturno", "bolsa": 100, "corte": 698},
-  {"id": "pu-fiap-cc-porto-alegre-instituto-caldeira-semipresencial-100", "sigla": "FIAP", "curso": "cc", "campus": "Instituto Caldeira", "cidade": "Porto Alegre", "uf": "RS", "turno": "Semipresencial", "bolsa": 100, "corte": 688},
-  {"id": "pu-fiap-cc-rio-de-janeiro-botafogo-semipresencial-100", "sigla": "FIAP", "curso": "cc", "campus": "Botafogo", "cidade": "Rio de Janeiro", "uf": "RJ", "turno": "Semipresencial", "bolsa": 100, "corte": 683},
   {"id": "pu-fiap-cc-sao-paulo-paulista-matutino-100", "sigla": "FIAP", "curso": "cc", "campus": "Paulista", "cidade": "São Paulo", "uf": "SP", "turno": "Matutino", "bolsa": 100, "corte": 680},
   {"id": "pu-fiap-cc-sao-paulo-sede-noturno-100", "sigla": "FIAP", "curso": "cc", "campus": "Sede", "cidade": "São Paulo", "uf": "SP", "turno": "Noturno", "bolsa": 100, "corte": 657},
   {"id": "pu-fiap-cc-sao-paulo-sede-matutino-100", "sigla": "FIAP", "curso": "cc", "campus": "Sede", "cidade": "São Paulo", "uf": "SP", "turno": "Matutino", "bolsa": 100, "corte": 642},
@@ -43,9 +41,7 @@ export const CORTES_PROUNI: CorteProuni[] = [
   {"id": "pu-fiap-eng-computacao-sao-paulo-sede-noturno-100", "sigla": "FIAP", "curso": "eng-computacao", "campus": "Sede", "cidade": "São Paulo", "uf": "SP", "turno": "Noturno", "bolsa": 100, "corte": 646},
   {"id": "pu-fiap-si-sao-paulo-sede-noturno-100", "sigla": "FIAP", "curso": "si", "campus": "Sede", "cidade": "São Paulo", "uf": "SP", "turno": "Noturno", "bolsa": 100, "corte": 685},
   {"id": "pu-fiap-si-sao-paulo-paulista-matutino-100", "sigla": "FIAP", "curso": "si", "campus": "Paulista", "cidade": "São Paulo", "uf": "SP", "turno": "Matutino", "bolsa": 100, "corte": 673},
-  {"id": "pu-fiap-software-porto-alegre-instituto-caldeira-semipresencial-100", "sigla": "FIAP", "curso": "software", "campus": "Instituto Caldeira", "cidade": "Porto Alegre", "uf": "RS", "turno": "Semipresencial", "bolsa": 100, "corte": 707},
   {"id": "pu-fiap-software-sao-paulo-paulista-noturno-100", "sigla": "FIAP", "curso": "software", "campus": "Paulista", "cidade": "São Paulo", "uf": "SP", "turno": "Noturno", "bolsa": 100, "corte": 698},
-  {"id": "pu-fiap-software-rio-de-janeiro-botafogo-semipresencial-100", "sigla": "FIAP", "curso": "software", "campus": "Botafogo", "cidade": "Rio de Janeiro", "uf": "RJ", "turno": "Semipresencial", "bolsa": 100, "corte": 695},
   {"id": "pu-fiap-software-sao-paulo-paulista-matutino-100", "sigla": "FIAP", "curso": "software", "campus": "Paulista", "cidade": "São Paulo", "uf": "SP", "turno": "Matutino", "bolsa": 100, "corte": 684},
   {"id": "pu-fiap-software-sao-paulo-sede-noturno-100", "sigla": "FIAP", "curso": "software", "campus": "Sede", "cidade": "São Paulo", "uf": "SP", "turno": "Noturno", "bolsa": 100, "corte": 672},
   {"id": "pu-fiap-software-sao-paulo-sede-matutino-100", "sigla": "FIAP", "curso": "software", "campus": "Sede", "cidade": "São Paulo", "uf": "SP", "turno": "Matutino", "bolsa": 100, "corte": 654},

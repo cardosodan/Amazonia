@@ -6,7 +6,7 @@ Uso: python3 -I scripts/gerar_prouni.py <pasta com as páginas HTML salvas>
 
 As páginas são as de cada curso em https://notasdecorte.com.br/prouni/<curso>
 (o site reproduz os números divulgados pelo MEC), salvas como <curso>.html.
-Só entra a ampla concorrência, sem EaD.
+Só entra a ampla concorrência em cursos presenciais (sem EaD nem semipresencial).
 """
 import html, json, pathlib, re, statistics, sys, unicodedata
 
@@ -77,7 +77,7 @@ for arq, chave in CURSOS.items():
         s, cid, uf = sigla(inst), *local.rsplit(" - ", 1)
         m = re.match(r"(\d+)[\s|]+(AC|PPI|V)\b", nota)
         # PUC Minas e PUCPR: só os campi da capital, como no resto do site
-        if not s or not m or "EaD" in turno or (uf not in ("SP", "RJ") and cid not in ("Belo Horizonte", "Curitiba", "Porto Alegre")): continue
+        if not s or not m or "EaD" in turno or "Semipresencial" in turno or (uf not in ("SP", "RJ") and cid not in ("Belo Horizonte", "Curitiba", "Porto Alegre")): continue
         turno = turno.split(" · ")[-1]
         pct = 100 if bolsa == "Integral" else 50
         k = f"pu-{slug(s)}-{chave}-{slug(cid)}-{slug(campus(camp))}-{slug(turno)}-{pct}"
@@ -98,7 +98,7 @@ ordem = sorted(itens.values(), key=lambda x: (x["sigla"], x["curso"], -(x["corte
 saida = pathlib.Path(__file__).resolve().parent.parent / "data" / "prouniCortes.ts"
 saida.write_text(f'''/**
  * Notas de corte do ProUni {edicao.replace(".", "/")} na ampla concorrência, nas particulares do site
- * (sem EaD). `corte: null` = sem corte da ampla publicado.
+ * (só presenciais). `corte: null` = sem corte da ampla publicado.
  * Gerado por scripts/gerar_prouni.py. Não edite à mão.
  */
 export const EDICAO_PROUNI = "{edicao.replace(".", "/")}";
