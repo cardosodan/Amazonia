@@ -603,7 +603,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
         pagar: { taxa: "Não conferimos", texto: "Confira a taxa desta forma de entrada no edital." },
       },
     ],
-    prouni: "1 bolsa de 100% por unidade.",
+    prouni: "Bolsas de 100%, poucas por curso e com cota separada. O número só aparece quando a inscrição abre. Falta confirmar 2027.",
     fontes: [{ nome: "Edital 2027.1", url: "https://cdn.portal.estacio.br/Edital_IBMEC_2027_1_retificado_2_4653c83587.pdf" }],
   },
   pucrs: {
