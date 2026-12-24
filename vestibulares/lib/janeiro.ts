@@ -250,7 +250,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
       const id = !r.extra && principal ? `${chave}-res` : `${chave}-res-${r.data}`;
       if (!r.extra) principal = false;
       if (r.extra && !dentro) continue;
-      out.push({ id, exameId: chave, exameNome: nome, tipo: "resultado", titulo: r.titulo, data: r.data, confirmada: !r.estimada, url: "/aprovacoes/" });
+      out.push({ id, exameId: chave, exameNome: nome, tipo: "resultado", titulo: r.titulo, data: r.data, confirmada: !r.estimada, url: "/resultados/" });
     }
   }
   return out;
