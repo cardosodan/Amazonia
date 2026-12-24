@@ -9,6 +9,7 @@ Filtra apenas cursos de engenharia e tecnologia e junta, por curso
 
 Uso:  python3 scripts/baixar_sisu.py && python3 scripts/gerar_sisu.py
 """
+import collections
 import datetime as dt
 import glob
 import json
@@ -20,7 +21,7 @@ import openpyxl
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(AQUI, "..", ".cache", "sisu")
-SAIDA = os.path.join(AQUI, "..", "public", "data", "sisu-tech.json")
+SAIDA = os.environ.get("SISU_SAIDA") or os.path.join(AQUI, "..", "public", "data", "sisu-tech.json")
 
 
 def sem_acento(s: str) -> str:
@@ -105,7 +106,8 @@ def titulo(s) -> str:
         else:
             palavras.append(p[:1].upper() + p[1:])
     out = " ".join(palavras)
-    return re.sub(r"(?<=[-(/])(\w)", lambda m: m.group(1).upper(), out)
+    out = re.sub(r"(?<=[-(/])(\w)", lambda m: m.group(1).upper(), out)
+    return re.sub(r"^Sistema de Informação", "Sistemas de Informação", out)
 
 
 def num(v):
@@ -167,14 +169,41 @@ def linhas(caminho):
             yield dict(zip(cab, row))
 
 
+# O MEC usa o mesmo código para o curso em dois turnos (ou em vários polos). Cada
+# oferta vira um item: uma fica com o código e as outras somam SEPARA * n a ele.
+SEPARA = 1_000_000_000
+
+
+def ofertas(por_ano: dict[int, dict[tuple, dict]]) -> list[dict]:
+    """Ofertas do ano mais recente, cada uma com o histórico do mesmo turno (e câmpus)."""
+    ult = max(por_ano)
+    atuais = por_ano[ult]
+    turnos = collections.Counter(t for t, _ in atuais)
+    saida = []
+    for chave, dados in atuais.items():
+        h = {}
+        for ano, grupos in por_ano.items():
+            if chave in grupos:
+                g = grupos[chave]
+            elif turnos[chave[0]] == 1 and sum(t == chave[0] for t, _ in grupos) == 1:
+                g = next(v for (t, _), v in grupos.items() if t == chave[0])  # só o nome do câmpus mudou
+            elif len(atuais) == 1 and len(grupos) == 1:
+                g = next(iter(grupos.values()))  # curso de uma oferta só que mudou de turno
+            else:
+                continue  # não dá para saber de qual oferta é
+            h[ano] = g["h"]
+        saida.append({"info": dados["info"], "h": h, "m": dados["m"]})
+    # a última linha do relatório fica com o código original (é a que o site já mostrava)
+    return [saida[-1]] + sorted(saida[:-1], key=lambda o: (o["info"]["turno"], o["info"]["campus"]))
+
+
 def ano_do_arquivo(caminho) -> int:
     return int(os.path.basename(caminho)[:4])
 
 
 def main() -> None:
     cursos: dict[int, dict] = {}
-    historico: dict[int, dict[int, list]] = {}
-    modalidades_por_ano: dict[int, dict[int, list]] = {}
+    por_oferta: dict[int, dict[int, dict[tuple, dict]]] = {}
     tabela_mods: list[str] = []
     idx_mods: dict[str, int] = {}
 
@@ -211,10 +240,8 @@ def main() -> None:
                 "grau": str(r.get("DS_GRAU") or "").strip(),
                 "turno": str(r.get("DS_TURNO") or "").strip(),
                 "area": area_de(norm(r.get("NO_CURSO"))),
-                "ultimoAno": ano,
             }
-            if cid not in cursos or cursos[cid]["ultimoAno"] <= ano:
-                cursos[cid] = info
+            cursos[cid] = info
 
             vagas = inteiro(r.get("QT_VAGAS_CONCORRENCIA") or r.get("QT_VAGAS_OFERTADAS"))
             insc = inteiro(r.get("QT_INSCRICAO"))
@@ -224,7 +251,12 @@ def main() -> None:
             desc = r.get("DS_MOD_CONCORRENCIA")
             bonus = num(r.get("NU_PERCENTUAL_BONUS")) or 0
 
-            h = historico.setdefault(cid, {}).setdefault(ano, [0, 0, 0, None, 0])
+            grupos = por_oferta.setdefault(cid, {}).setdefault(ano, {})
+            grupo = grupos.setdefault((info["turno"], info["campus"]), {"h": [0, 0, 0, None, 0], "m": []})
+            grupo["info"] = info
+            # reordena para que a oferta da última linha lida fique no fim
+            grupos[(info["turno"], info["campus"])] = grupos.pop((info["turno"], info["campus"]))
+            h = grupo["h"]
             h[0] += vagas
             h[1] += insc
             if eh_ampla(tipo, desc):
@@ -237,7 +269,7 @@ def main() -> None:
                 m = [rotulo_modalidade(tipo, desc), vagas, corte, insc]
                 if bonus > 0:
                     m.append(round(bonus, 2))
-                modalidades_por_ano.setdefault(cid, {}).setdefault(ano, []).append(m)
+                grupo["m"].append(m)
 
     # pesos: relatório de vagas mais recente em que o curso aparece
     arquivos_vagas = sorted(
@@ -277,23 +309,22 @@ def main() -> None:
             }
 
     saida = []
-    for cid, info in cursos.items():
-        h = historico.get(cid, {})
-        ult = max(h) if h else None
-        item = {k: v for k, v in info.items() if k != "ultimoAno"}
-        pw = pesos.get(cid)
-        if pw:
-            item["pesos"] = pw["p"]
-            item["min"] = pw["min"]
-            item["pesosAno"] = pw["ano"]
-            if pw["sem"]:
-                item["semestres"] = pw["sem"]
-        item["h"] = {str(a): v for a, v in sorted(h.items())}
-        item["ult"] = ult
-        if ult is not None:
-            mods = [[mod_id(m[0]), *m[1:]] for m in modalidades_por_ano.get(cid, {}).get(ult, [])]
+    for cid in cursos:
+        for n, oferta in enumerate(ofertas(por_oferta[cid])):
+            h = oferta["h"]
+            item = {**oferta["info"], "id": cid + SEPARA * n}
+            pw = pesos.get(cid)
+            if pw:
+                item["pesos"] = pw["p"]
+                item["min"] = pw["min"]
+                item["pesosAno"] = pw["ano"]
+                if pw["sem"]:
+                    item["semestres"] = pw["sem"]
+            item["h"] = {str(a): v for a, v in sorted(h.items())}
+            item["ult"] = max(h)
+            mods = [[mod_id(m[0]), *m[1:]] for m in oferta["m"]]
             item["m"] = sorted(mods, key=lambda m: (tabela_mods[m[0]] != "Ampla concorrência", -m[1]))
-        saida.append(item)
+            saida.append(item)
 
     saida.sort(key=lambda c: (c["uf"], c["ies"], c["curso"], c["turno"]))
     os.makedirs(os.path.dirname(SAIDA), exist_ok=True)

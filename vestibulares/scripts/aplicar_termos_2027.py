@@ -14,8 +14,11 @@ import os
 import re
 import subprocess
 import sys
+import unicodedata
 
 BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "data", "sisu-tech.json")
+# gerar_sisu.py soma este valor ao código quando o curso tem mais de um turno ou polo.
+SEPARA = 1_000_000_000
 PAR = re.compile(r"(\d{1,2},\d{2})\s+(\d{1,4},\d{2})\s*$")
 
 
@@ -64,12 +67,49 @@ def br(s: str) -> float:
     return float(s.replace(".", "").replace(",", "."))
 
 
-def ler(pdf: str) -> tuple[str, dict[int, dict]]:
+def simples(s: str) -> str:
+    s = "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
+    return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
+
+
+def soma(partes: list[dict]) -> dict:
+    """Junta as vagas de várias ofertas do mesmo código."""
+    if any(p["pesos"] != partes[0]["pesos"] for p in partes):
+        raise SystemExit(f"{partes[0]['curso']}: pesos diferentes no mesmo código")
+    v = [None if all(p["v"][i] is None for p in partes) else sum(p["v"][i] or 0 for p in partes) for i in range(4)]
+    return {**partes[0], "v": v}
+
+
+def casar(ofertas: list[dict], partes: list[dict]) -> list[tuple[dict, dict | None]]:
+    """Liga cada oferta da base (turno e câmpus) à do termo. None: não está no termo."""
+    if len(ofertas) == 1:
+        iguais = [p for p in partes if p["turno"] == ofertas[0]["turno"]]
+        if len(partes) > 1 and len(iguais) != 1:
+            print("  atenção: ofertas somadas", ofertas[0]["ies"], ofertas[0]["curso"], ofertas[0]["turno"], [p["turno"] for p in partes])
+        return [(ofertas[0], iguais[0] if len(iguais) == 1 else soma(partes))]
+    livres, pares, sobra = list(partes), [], []
+    por_campus = len({o["turno"] for o in ofertas}) == 1
+    for o in ofertas:
+        p = next((p for p in livres if (simples(p["local"])[:20] == simples(o["campus"])[:20] if por_campus else p["turno"] == o["turno"])), None)
+        if p:
+            livres.remove(p)
+            pares.append((o, p))
+        else:
+            sobra.append(o)
+    # sobrou um de cada lado: é o mesmo curso com o turno escrito de outro jeito
+    if len(sobra) == 1 and len(livres) == 1 and not por_campus:
+        pares.append((sobra.pop(), livres.pop()))
+    if livres:
+        print("  atenção: ofertas do termo sem par", ofertas[0]["ies"], ofertas[0]["curso"], [(p["turno"], p["local"]) for p in livres])
+    return pares + [(o, None) for o in sobra]
+
+
+def ler(pdf: str) -> tuple[str, dict[int, list[dict]]]:
     texto = subprocess.run(["pdftotext", "-layout", pdf, "-"], capture_output=True, text=True, check=True).stdout
     if not re.search(r"Edição de 2027", texto):
         raise SystemExit(f"{pdf}: não é um termo de 2027")
     sigla = re.search(r"Sigla:\s*(\S+)", texto).group(1)
-    out: dict[int, dict] = {}
+    out: dict[int, list[dict]] = {}
     linhas_lidas = 0
     # o nome pode ocupar várias linhas; o que confirma o começo é o código repetido
     inicios = list(re.finditer(r"(?m)^\s*(\d+) - (.*)\n(?:.*\n){0,16}?\s*Código: \1\b", texto))
@@ -91,21 +131,17 @@ def ler(pdf: str) -> tuple[str, dict[int, dict]]:
         s1 = re.search(r"(\d+)\s+vagas?\s+no\s+1º", esq)
         s2 = re.search(r"(\d+)\s+vagas?\s+no\s+2º", esq)
         ac = re.search(r"\n\s*AC\s+(?:LI_EP|-)[^\n]*\n+\s*(\d+)", b)
-        if cod in out:  # mesmo código em dois turnos: soma as vagas
-            antes = out[cod]
-            if antes["pesos"] != [round(p, 2) for p, _ in ordem]:
-                antes["conflito"] = True  # só importa se o curso for do site
-            linhas_lidas += 1
-            novo = [int(m.group(1)) if m else None for m in (v, s1, s2, ac)]
-            antes["v"] = [a if n is None else (a or 0) + n for a, n in zip(antes["v"], novo)]
-            continue
         linhas_lidas += 1
-        out[cod] = {
+        turno = re.search(r"Turno:\s*(\S+)", corpo)
+        locais = re.findall(r"(?<!Total do )Local de Oferta: \d+ - ([^(\n]+)", texto[: ini.start()])
+        out.setdefault(cod, []).append({
             "curso": nome,
+            "turno": turno.group(1) if turno else "",
+            "local": locais[-1].strip() if locais else "",
             "pesos": [round(p, 2) for p, _ in ordem],
             "min": [round(m) if m >= 1 else 0 for m in minimos],
             "v": [int(v.group(1)) if v else None, int(s1.group(1)) if s1 else None, int(s2.group(1)) if s2 else None, int(ac.group(1)) if ac else None],
-        }
+        })
     if linhas_lidas != anunciados:
         print(f"  atenção: {sigla} anuncia {anunciados} cursos e li {linhas_lidas}")
     out["texto"] = texto  # type: ignore[assignment]
@@ -115,34 +151,40 @@ def ler(pdf: str) -> tuple[str, dict[int, dict]]:
 def main() -> None:
     with open(BASE, encoding="utf-8") as f:
         base = json.load(f)
-    por_id = {c["id"]: c for c in base["cursos"]}
+    por_codigo = collections.defaultdict(list)
+    for c in base["cursos"]:
+        por_codigo[c["id"] % SEPARA].append(c)
     feitas = {}
     for pdf in sorted(glob.glob(os.path.join(sys.argv[1], "*.pdf"))):
         sigla, termo = ler(pdf)
         texto = termo.pop("texto")
         r = collections.Counter()
-        for cod, t in termo.items():
-            c = por_id.get(cod)
-            if not c and cod in NOVOS:
+        for cod, partes in termo.items():
+            if cod not in por_codigo and cod in NOVOS:
+                t = soma(partes)
                 c = {"id": cod, **NOVOS[cod], "pesos": t["pesos"], "min": t["min"], "pesosAno": 2027, "h": {}, "ult": None}
                 base["cursos"].append(c)
-                por_id[cod] = c
+                por_codigo[cod].append(c)
                 r["novo"] += 1
-            if not c:
+            if cod not in por_codigo:
                 continue
-            if t.get("conflito"):
-                raise SystemExit(f"{sigla} {cod} {t['curso']}: pesos diferentes no mesmo código")
-            r["na base"] += 1
-            if c.get("pesosAno", 0) < 2027 and c.get("pesos") != t["pesos"]:
-                r["peso mudou"] += 1
-                if c.get("ult") == base["anos"][-1]:
-                    c["p26"] = c.get("pesos")  # o corte de 2026 foi calculado com estes
-                print("  peso", sigla, c["curso"], c["cidade"], c.get("pesos"), "->", t["pesos"])
-            if c.get("pesosAno", 0) < 2027 and c.get("min") != t["min"]:
-                r["mínimo mudou"] += 1
-            c["pesos"], c["min"], c["pesosAno"], c["v27"] = t["pesos"], t["min"], 2027, t["v"]
+            for c, t in casar(por_codigo[cod], partes):
+                if t is None:
+                    c["fora27"] = True
+                    r["saiu do Sisu 2027"] += 1
+                    print("  saiu", sigla, c["curso"], c["cidade"], c["turno"], c["campus"])
+                    continue
+                r["na base"] += 1
+                if c.get("pesosAno", 0) < 2027 and c.get("pesos") != t["pesos"]:
+                    r["peso mudou"] += 1
+                    if c.get("ult") == base["anos"][-1]:
+                        c["p26"] = c.get("pesos")  # o corte de 2026 foi calculado com estes
+                    print("  peso", sigla, c["curso"], c["cidade"], c.get("pesos"), "->", t["pesos"])
+                if c.get("pesosAno", 0) < 2027 and c.get("min") != t["min"]:
+                    r["mínimo mudou"] += 1
+                c["pesos"], c["min"], c["pesosAno"], c["v27"] = t["pesos"], t["min"], 2027, t["v"]
         for c in base["cursos"]:
-            if c["ies"] == sigla and not re.search(rf"\b{c['id']}\b", texto) and c.get("ult") == base["anos"][-1]:
+            if c["ies"] == sigla and not re.search(rf"\b{c['id'] % SEPARA}\b", texto) and c.get("ult") == base["anos"][-1]:
                 c["fora27"] = True
                 r["saiu do Sisu 2027"] += 1
                 print("  saiu", sigla, c["curso"], c["cidade"])

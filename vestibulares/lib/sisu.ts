@@ -10,6 +10,7 @@ export type LinhaHist = [number, number, number, number | null, number];
 export type LinhaMod = [number, number, number | null, number, number?];
 
 export interface CursoOficial {
+  /** Código e-MEC. O 2º turno (ou polo) do mesmo código tem 1 bilhão somado (scripts/gerar_sisu.py). */
   id: number;
   ies: string;
   iesNome: string;

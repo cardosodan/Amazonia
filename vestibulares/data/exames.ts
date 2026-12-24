@@ -90,6 +90,7 @@ const EXAMES_TODOS: Exame[] = [
       "Use o simulador desta plataforma, que tem notas de corte oficiais de 2019 a 2026.",
       "As notas de corte parciais mudam todo dia durante a inscrição. Ajuste as opções com calma até o último dia.",
       "Sisu 2027 (edital do MEC de 15/12/2026): inscrições de 19 a 23/01/2027, resultado em 29/01 e lista de espera até 02/02.",
+      "Sisu+: em junho de 2026 o MEC abriu uma etapa extra para as vagas que sobraram no 2º semestre. Só entrou quem tinha se inscrito no Sisu de janeiro. Ainda não foi anunciado para 2027.",
     ],
     site: "https://sisu.mec.gov.br",
     janelas: [{ ciclo: "Sisu 2027", ini: "2027-01-19", fim: "2027-01-23", fechaEm: "2027-01-23T23:59:59-03:00", confirmada: true, obs: "Resultado em 29/01/2027. Aceita Enem 2024, 2025 e 2026." }],

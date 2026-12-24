@@ -66,6 +66,7 @@ export function PlanoSisu() {
           { quando: `Até ${dataCurta(SISU.fim)}, 22h59 de Manaus`, titulo: "Acompanhe a nota parcial todo dia", texto: "Anote a nota de corte parcial em cada opção, lá em cima. Se o corte passar da sua nota, troque. Vale a última escolha salva.", ate: SISU.fim },
           { quando: dataCurta("2027-01-29"), titulo: "Resultado", texto: "Passou? Siga as datas de matrícula da universidade, porque quem perde o prazo perde a vaga.", ate: "2027-01-29" },
           { quando: `Até ${dataCurta("2027-02-02")}`, titulo: "Lista de espera", texto: "Não passou na chamada regular? Entre na lista de espera pelo site do Sisu. Muita gente entra por ela.", ate: "2027-02-02" },
+          { quando: "Meio do ano, se o MEC repetir", titulo: "Sisu+ (ainda não anunciado para 2027)", texto: "Em 2026 foi uma etapa extra e sem taxa, com inscrição de 15 a 19/06, para as vagas que sobraram no 2º semestre. Só entrou quem tinha se inscrito no Sisu de janeiro, então não deixe de se inscrever agora." },
         ]}
       />
       <Matricula estado={estado} />

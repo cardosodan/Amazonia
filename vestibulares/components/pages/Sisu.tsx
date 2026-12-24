@@ -386,7 +386,7 @@ function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: B
         <div>
           <p className="text-[14px] text-ink-2">{c.iesNome}</p>
           <p className="text-[13px] text-ink-3">{c.campus} · {c.cidade} – {c.uf} ({c.reg}) · {c.cat}</p>
-          <p className="text-[13px] text-ink-3">{c.grau} · {c.turno}{c.semestres ? ` · ${c.semestres} semestres` : ""} · código e-MEC {c.id}</p>
+          <p className="text-[13px] text-ink-3">{c.grau} · {c.turno}{c.semestres ? ` · ${c.semestres} semestres` : ""} · código e-MEC {c.id % 1_000_000_000}</p>
         </div>
         <Button variante={fav ? "secundario" : "primario"} tamanho="sm" onClick={onFav}>
           <IconStar size={15} filled={fav} /> {fav ? "Na minha lista" : "Adicionar à lista"}
