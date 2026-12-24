@@ -17,12 +17,13 @@ import { definirTema, useTema, type Tema } from "@/lib/tema";
 // guarda o convite de instalação do navegador desde a primeira página aberta
 import "@/lib/instalar";
 import {
-  IconBell, IconBook, IconBuilding, IconCalendar, IconCap, IconChart, IconClipboard, IconCompass, IconFlag, IconGift, IconHome, IconList, IconMedal, IconMonitor, IconMoon, IconSearch,
+  IconBell, IconBook, IconBuilding, IconCalendar, IconCap, IconChart, IconCheck, IconClipboard, IconCompass, IconFlag, IconGift, IconHome, IconList, IconMedal, IconMonitor, IconMoon, IconSearch,
   IconSettings, IconShare, IconStar, IconSun, IconTarget, IconTrophy, IconWallet, IconX,
 } from "./icons";
 
 const NAV = [
   { href: "/", rotulo: "Painel", icone: IconHome, chaves: "inicio home resumo contagem tarefas" },
+  { href: "/minhas-inscricoes", rotulo: "Minhas inscrições", icone: IconCheck, chaves: "onde estou inscrito inscrita feitas ja fiz resultado" },
   { href: "/inscricoes", rotulo: "Inscrições", icone: IconClipboard, chaves: "abertas prazos datas" },
   { href: "/vestibulares", rotulo: "Vestibulares", icone: IconList, chaves: "acompanhar checklist status" },
   { href: "/calendario", rotulo: "Calendário", icone: IconCalendar, chaves: "datas provas agenda mes" },
