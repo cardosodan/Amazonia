@@ -41,6 +41,7 @@ function dados(estado: AppState, exameId: string, cicloPedido?: string) {
     : exameId === "prouni" ? { href: "/plano-prouni/", rotulo: "Abrir o Plano ProUni" }
     : exameId === "fies" ? { href: "/prouni/", rotulo: "Ver ProUni & Fies" }
     : exameId === "vo-unesp" ? { href: "/vagas-olimpicas/", rotulo: "Ver vagas olímpicas" }
+    : exameId.startsWith("fgv") ? { href: "/fgv/", rotulo: "Ver todos os cursos da FGV" }
     : fora ? { href: "/chances/?aba=fora", rotulo: "Ver notas de corte" }
     : exameId === "enem-usp" ? { href: "/chances/?inst=usp", rotulo: "Ver notas de corte" }
     : exameId === "enem-unicamp" ? { href: "/chances/?inst=unicamp", rotulo: "Ver notas de corte" }

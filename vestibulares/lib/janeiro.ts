@@ -1,5 +1,6 @@
 import { EXAMES } from "@/data/exames";
-import { DEPOIS_DA_INSCRICAO } from "./depoisDaInscricao";
+import { CICLO_FGV, CURSOS_FGV, resultadoFgv } from "@/data/fgv";
+import { DEPOIS_DA_INSCRICAO, DEPOIS_FGV } from "./depoisDaInscricao";
 import { inscricaoFeita } from "./feitas";
 import type { AppState, OndeResultado, TipoEvento } from "./types";
 
@@ -247,7 +248,6 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
       { ...base, id: `${chave}-fim`, tipo: "inscricao-fim", titulo: "Fim das inscrições", data: j.fim, fechaEm: j.fechaEm },
     );
     if (taxa) out.push({ ...base, id: `${chave}-taxa`, tipo: "pagamento", titulo: "Último dia para pagar a taxa", data: taxa });
-    if (exame === "fgv" || exame === "fgv-adm-sp" || exame === "fgv-adm-bsb") out.push({ ...base, id: `${chave}-isencao`, tipo: "outro", titulo: "Último dia para pedir isenção da taxa", data: "2027-01-05" });
     // na UERJ a isenção é pedida mais de um mês antes da inscrição
     if (exame === "uerj-enem") out.push(
       { ...base, id: `${chave}-isencao-ini`, tipo: "outro", titulo: "Abre o pedido de isenção da taxa", data: "2027-04-11" },
@@ -260,6 +260,20 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
       { ...base, id: `${chave}-entrevista`, tipo: "prova", titulo: "Começam as entrevistas online (até 27/01)", data: "2027-01-23" },
       { ...base, id: `${chave}-matricula`, tipo: "matricula", titulo: "Último dia da matrícula no Rio (até 16h de Manaus)", data: "2027-02-05" },
     );
+  }
+  // a FGV tem 14 cursos com o mesmo cronograma: um aviso só para todos
+  const naFgv = CURSOS_FGV.filter((c) => participa(estado, c.id, CICLO_FGV));
+  if (naFgv.length) {
+    const base = { exameId: "j27-fgv-todos", exameNome: "FGV 2027 (Enem)", url: "/fgv/" };
+    out.push({ ...base, id: "j27-fgv-isencao", tipo: "outro", titulo: "Último dia para pedir isenção da taxa", data: "2027-01-05", confirmada: true });
+    const feitas = naFgv.filter((c) => inscricaoFeita(estado, c.id, CICLO_FGV));
+    if (feitas.length) for (const { id, ...p } of DEPOIS_FGV) out.push({ ...base, ...p, id: `j27-fgv-depois-${id}`, confirmada: true, perto: p.tipo !== "pagamento" });
+    // os três com ficha própria já têm o resultado em RESULTADOS_2027
+    const semFicha = feitas.filter((c) => c.id.startsWith("fgv:"));
+    for (const data of new Set(semFicha.map(resultadoFgv))) {
+      const l = semFicha.filter((c) => resultadoFgv(c) === data);
+      out.push({ ...base, id: `j27-fgv-res-${data}`, tipo: "resultado", titulo: l.length > 1 ? `Resultado de ${l.length} cursos` : `Resultado de ${l[0].nome} (${l[0].cidade})`, data, confirmada: false });
+    }
   }
   const ibmec = janela("ibmec", "Ingresso 2027");
   if (ibmec && (estado.acompanhamentos.ibmec || inscricaoFeita(estado, "ibmec", "Ingresso 2027"))) {

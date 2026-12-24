@@ -16,13 +16,6 @@ export interface PrazoDepois {
 
 const CHAMADO = "Só para quem foi chamado.";
 
-/** Os três cursos da FGV seguem o mesmo cronograma (edital unificado 1º/2027). */
-const FGV: PrazoDepois[] = [
-  { id: "isencao-cedo", tipo: "outro", titulo: "Dia de mandar o pedido de isenção da taxa", dica: "A resposta leva uns 7 dias úteis: mandando agora, ela chega antes do prazo de pagar. Ignore se já mandou.", data: "2026-12-28" },
-  { id: "isencao-resposta", tipo: "outro", titulo: "Veja se a isenção da taxa foi aprovada", dica: "Está em “Acompanhe sua Inscrição”, no site da FGV.", data: "2027-01-07" },
-  { id: "pagar", tipo: "pagamento", titulo: "Último dia para pagar a taxa, até 17h", dica: "Até 17h de Manaus. Quem teve a isenção aprovada não paga.", data: "2027-01-08" },
-];
-
 export const DEPOIS_DA_INSCRICAO: Record<string, PrazoDepois[]> = {
   // calendário da Fuvest, igual em duas fontes: vestibulandoweb.com.br e querobolsa.com.br
   "j27-usp": [
@@ -68,7 +61,11 @@ export const DEPOIS_DA_INSCRICAO: Record<string, PrazoDepois[]> = {
     { id: "bolsa", tipo: "outro", titulo: "Último dia da inscrição na bolsa, que é separada", data: "2027-01-19" },
     { id: "renda", tipo: "outro", titulo: "Último dia para enviar os documentos de renda", dica: "Só para quem foi pré-selecionado para a bolsa.", data: "2027-01-25" },
   ],
-  "j27-fgv": FGV,
-  "j27-fgv-sp": FGV,
-  "j27-fgv-bsb": FGV,
 };
+
+/** Um aviso só para todos os cursos da FGV em que a pessoa se inscreveu: o cronograma é o mesmo. */
+export const DEPOIS_FGV: PrazoDepois[] = [
+  { id: "isencao-cedo", tipo: "outro", titulo: "Dia de mandar o pedido de isenção em cada curso", dica: "A resposta leva uns 7 dias úteis: mandando agora, ela chega antes do prazo de pagar. Ignore se já mandou.", data: "2026-12-28" },
+  { id: "isencao-resposta", tipo: "outro", titulo: "Veja se a isenção da taxa foi aprovada em cada curso", dica: "Está em “Acompanhe sua Inscrição”, no site da FGV.", data: "2027-01-07" },
+  { id: "pagar", tipo: "pagamento", titulo: "Último dia para pagar a taxa, até 17h", dica: "Até 17h de Manaus. Quem teve a isenção aprovada não paga.", data: "2027-01-08" },
+];

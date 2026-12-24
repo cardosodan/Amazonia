@@ -293,6 +293,7 @@ function Detalhe({ b, estado }: { b: Bloco; estado: AppState }) {
       )}
 
       <div className="flex flex-wrap gap-2 border-t border-line pt-4">
+        {b.inst?.id.startsWith("fgv-") && <Link href="/fgv" className="inline-flex h-10 items-center rounded-full border border-line-strong px-4 text-[14px] font-semibold text-ink hover:bg-surface-2">Todos os cursos da FGV</Link>}
         <LinkButton href={b.site} variante="primario"><IconExternal size={15} /> Site oficial</LinkButton>
         {(temSisu || b.id === "unicamp" || b.id === "usp" || b.inst?.ingresso.includes("ProUni")) && (
           <Link href={`/chances/?inst=${b.id}`} className="inline-flex h-10 items-center rounded-xl border border-line bg-surface px-3.5 text-[14px] font-medium text-ink hover:border-line-strong">
