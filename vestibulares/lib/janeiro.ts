@@ -1,4 +1,5 @@
 import { EXAMES } from "@/data/exames";
+import { DEPOIS_DA_INSCRICAO } from "./depoisDaInscricao";
 import { inscricaoFeita } from "./feitas";
 import type { AppState, OndeResultado, TipoEvento } from "./types";
 
@@ -21,6 +22,10 @@ export interface EventoJaneiro {
   /** Hora exata em que o prazo acaba, quando o edital diz. */
   fechaEm?: string;
   confirmada: boolean;
+  /** Prazo de uma etapa curta: avisa só na véspera e no dia. */
+  perto?: boolean;
+  /** O que fazer, no texto da notificação. */
+  dica?: string;
   url: string;
 }
 
@@ -298,6 +303,9 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
       if (!r.extra) principal = false;
       if (r.extra && !dentro) continue;
       out.push({ id, exameId: chave, exameNome: nome, tipo: "resultado", titulo: r.titulo, data: r.data, confirmada: !r.estimada, url: "/resultados/" });
+    }
+    if (inscricaoFeita(estado, exame, ciclo)) for (const { id, tipo, titulo, dica, data } of DEPOIS_DA_INSCRICAO[chave] ?? []) {
+      out.push({ id: `${chave}-depois-${id}`, exameId: chave, exameNome: nome, tipo, titulo, dica, data, confirmada: true, perto: tipo !== "pagamento", url: tipo === "matricula" ? "/resultados/" : `/inscricoes/?f=${exame}` });
     }
   }
   return out;

@@ -30,6 +30,10 @@ export interface Compromisso {
    */
   /** Hora exata em que o prazo acaba, quando o edital diz. */
   fechaEm?: string;
+  /** Etapa curta: avisa só na véspera e no dia. */
+  perto?: boolean;
+  /** O que fazer, no texto da notificação. */
+  dica?: string;
   marco?: {
     papel: "abre" | "fecha";
     /** "Fuvest", "Enem-USP 2027" */
@@ -135,6 +139,8 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
         tipo,
         data: ev.data,
         fechaEm: ev.fechaEm,
+        perto: ev.perto,
+        dica: ev.dica,
         titulo: `${ev.exameNome}: ${oQue}${ev.hora ? ` (${ev.hora})` : ""}`,
         resultado: ev.tipo === "resultado" ? { quem: ev.exameNome, oque: ev.titulo, onde: (RESULTADOS_2027[ev.exameId]?.onde ?? ONDE_RESULTADO[ev.exameId])?.como } : undefined,
         origem: ev.exameNome,
@@ -218,7 +224,7 @@ export function textoAviso(c: Compromisso, d: number): { titulo: string; corpo: 
   }
   if (!m) {
     const prefixo = d === 0 ? "Hoje" : d === 1 ? "Amanhã" : maiuscula(falta(d));
-    return { titulo: `${prefixo} – ${c.titulo}`, corpo: `${maiuscula(quando)}.${estimada}` };
+    return { titulo: `${prefixo} – ${c.titulo}`, corpo: `${maiuscula(quando)}.${c.dica ? ` ${c.dica}` : ""}${estimada}` };
   }
   const { quem, oque, inscricao, par } = m;
   if (m.papel === "abre") {
@@ -247,9 +253,11 @@ export function textoAviso(c: Compromisso, d: number): { titulo: string; corpo: 
 /**
  * Quantos dias antes avisar. Resultado não pede preparo: chega na véspera (se
  * você escolheu "1 dia antes") e sempre no dia, mesmo com "No dia" desligado.
+ * As etapas de quem já se inscreveu (matrícula, lista de espera) duram poucos
+ * dias: chegam sempre na véspera e no dia.
  */
 export function diasDoAviso(c: Compromisso, antecedencias: number[]): number[] {
-  const dias = c.tipo === "resultado" ? [...antecedencias.filter((d) => d <= 1), 0] : antecedencias;
+  const dias = c.perto ? [1, 0] : c.tipo === "resultado" ? [...antecedencias.filter((d) => d <= 1), 0] : antecedencias;
   return [...new Set(dias)].sort((a, b) => b - a);
 }
 
@@ -285,7 +293,9 @@ export function lembretes(estado: AppState, hoje = hojeISO()): Lembrete[] {
       }
     }
   }
-  return out.sort((a, b) => a.quando.localeCompare(b.quando) || a.titulo.localeCompare(b.titulo));
+  // no mesmo dia, o que tem prazo vem primeiro: é o que aparece se os avisos vierem juntos
+  const prazo = (l: Lembrete) => Number(!l.titulo.startsWith("Hoje – ") && !/último dia/i.test(l.titulo));
+  return out.sort((a, b) => a.quando.localeCompare(b.quando) || prazo(a) - prazo(b) || a.titulo.localeCompare(b.titulo));
 }
 
 /** Hash curto e estável (FNV-1a) para saber se algo mudou. */

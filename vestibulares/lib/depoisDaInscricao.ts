@@ -1,0 +1,74 @@
+import type { TipoEvento } from "./types";
+
+/**
+ * Prazos de quem já se inscreveu: documentos, matrícula, lista de espera,
+ * isenção. Só aparecem para quem marcou "Já fiz a inscrição". Os horários são de
+ * Manaus (1 hora a menos que Brasília).
+ */
+export interface PrazoDepois {
+  id: string;
+  tipo: Extract<TipoEvento, "matricula" | "pagamento" | "outro">;
+  titulo: string;
+  /** O que fazer, no texto da notificação. */
+  dica?: string;
+  data: string;
+}
+
+const CHAMADO = "Só para quem foi chamado.";
+
+/** Os três cursos da FGV seguem o mesmo cronograma (edital unificado 1º/2027). */
+const FGV: PrazoDepois[] = [
+  { id: "isencao-cedo", tipo: "outro", titulo: "Dia de mandar o pedido de isenção da taxa", dica: "A resposta leva uns 7 dias úteis: mandando agora, ela chega antes do prazo de pagar. Ignore se já mandou.", data: "2026-12-28" },
+  { id: "isencao-resposta", tipo: "outro", titulo: "Veja se a isenção da taxa foi aprovada", dica: "Está em “Acompanhe sua Inscrição”, no site da FGV.", data: "2027-01-07" },
+  { id: "pagar", tipo: "pagamento", titulo: "Último dia para pagar a taxa, até 17h", dica: "Até 17h de Manaus. Quem teve a isenção aprovada não paga.", data: "2027-01-08" },
+];
+
+export const DEPOIS_DA_INSCRICAO: Record<string, PrazoDepois[]> = {
+  // calendário da Fuvest, igual em duas fontes: vestibulandoweb.com.br e querobolsa.com.br
+  "j27-usp": [
+    { id: "mat1", tipo: "matricula", titulo: "1ª chamada: a pré-matrícula fecha às 11h", dica: `${CHAMADO} Abriu em 28/01.`, data: "2027-02-02" },
+    { id: "mat2", tipo: "matricula", titulo: "2ª chamada: a pré-matrícula fecha às 11h", dica: `${CHAMADO} Abriu em 12/02.`, data: "2027-02-16" },
+    { id: "mat3", tipo: "matricula", titulo: "3ª chamada: a pré-matrícula fecha às 11h", dica: `${CHAMADO} Abriu em 22/02.`, data: "2027-02-23" },
+    { id: "espera-ini", tipo: "outro", titulo: "Abre o pedido da lista de espera (só até amanhã, 11h)", dica: "Não foi chamado? Peça na Área do Candidato da Fuvest.", data: "2027-03-01" },
+    { id: "espera", tipo: "outro", titulo: "Último dia para pedir a lista de espera, até 11h", dica: "Peça na Área do Candidato da Fuvest. Sem o pedido, você não entra na lista.", data: "2027-03-02" },
+    { id: "efetiva", tipo: "matricula", titulo: "A efetivação da matrícula fecha às 11h", dica: "Quem fez a pré-matrícula e não efetiva perde a vaga. Abriu em 26/02.", data: "2027-03-03" },
+    { id: "efetiva-espera", tipo: "matricula", titulo: "Lista de espera: a efetivação da matrícula fecha às 11h", dica: `${CHAMADO} Abriu em 30/03.`, data: "2027-04-01" },
+  ],
+  // Manual do Candidato, páginas 3 e 18
+  "j27-unesp": [
+    { id: "mat1", tipo: "matricula", titulo: "1ª chamada: a matrícula virtual fecha às 22h59", dica: `${CHAMADO} Abriu em 28/01.`, data: "2027-02-01" },
+    { id: "mat2", tipo: "matricula", titulo: "2ª chamada: a matrícula virtual fecha às 22h59", dica: `${CHAMADO} Abriu em 03/02.`, data: "2027-02-04" },
+    { id: "mat3", tipo: "matricula", titulo: "3ª chamada: a matrícula virtual fecha às 22h59", dica: `${CHAMADO} Abriu em 11/02.`, data: "2027-02-12" },
+    { id: "mat4", tipo: "matricula", titulo: "4ª chamada: a matrícula virtual fecha às 22h59", dica: `${CHAMADO} Abriu em 16/02.`, data: "2027-02-17" },
+    { id: "mat5", tipo: "matricula", titulo: "5ª chamada: a matrícula virtual fecha às 22h59", dica: `${CHAMADO} Abriu em 19/02.`, data: "2027-02-22" },
+    { id: "interesse-ini", tipo: "outro", titulo: "Abre a confirmação de interesse nas vagas que sobraram", dica: "Não foi chamado? Confirme na Área do Candidato da Vunesp até 28/02 e guarde o protocolo.", data: "2027-02-24" },
+    { id: "interesse", tipo: "outro", titulo: "Último dia para confirmar interesse nas vagas que sobraram", dica: "Na Área do Candidato da Vunesp. Só vale com o número de protocolo.", data: "2027-02-28" },
+    { id: "adicional", tipo: "outro", titulo: "Começa a convocação das vagas que sobraram", dica: "Só para quem confirmou interesse.", data: "2027-03-04" },
+  ],
+  // cronograma do edital do PSS Enem 2027
+  "j27-ufpr": [
+    { id: "docs", tipo: "matricula", titulo: "O envio dos documentos fecha às 10h59", dica: "Vale para os aprovados e para a lista de espera. Abriu em 02/02.", data: "2027-02-04" },
+    { id: "docs-res", tipo: "outro", titulo: "Sai a conferência dos seus documentos", dica: "Se algo foi recusado, o recurso é em 18 e 19/02.", data: "2027-02-17" },
+    { id: "confirma", tipo: "matricula", titulo: "Último dia para confirmar a matrícula na coordenação do curso", dica: `${CHAMADO} Começou em 01/03.`, data: "2027-03-03" },
+    { id: "confirma2", tipo: "matricula", titulo: "2ª chamada complementar: último dia para confirmar a matrícula", dica: `${CHAMADO} Começou em 11/03.`, data: "2027-03-15" },
+  ],
+  "j27-unir": [
+    { id: "espera-ini", tipo: "outro", titulo: "Abre a manifestação de interesse da lista de espera", dica: "Não foi chamado? Quem não faz até 15/02 sai da lista.", data: "2027-02-05" },
+    { id: "espera", tipo: "outro", titulo: "Último dia para manifestar interesse na lista de espera", dica: "Quem não faz sai da lista.", data: "2027-02-15" },
+  ],
+  // Edital nº 06/2026, itens 2.14 e 12.2.1
+  "j27-udesc": [
+    { id: "redacao", tipo: "outro", titulo: "Compare suas redações do Enem", dica: "A de 2026 foi maior? Troque o ano na sua inscrição até 25/01.", data: "2027-01-18" },
+    { id: "docs", tipo: "outro", titulo: "Último dia para corrigir a inscrição, até 22h59", dica: "Confira se o histórico e o certificado de conclusão estão anexados.", data: "2027-01-25" },
+    { id: "recurso", tipo: "outro", titulo: "Último dia de recurso, até 17h59", dica: "Só se a sua inscrição não foi aceita.", data: "2027-02-02" },
+    { id: "email", tipo: "outro", titulo: "Fique de olho no e-mail: a UDESC chama por lá", dica: "Quem não responde à manifestação de interesse é eliminado.", data: "2027-02-08" },
+  ],
+  "j27-espm": [
+    { id: "cancelar", tipo: "outro", titulo: "Último dia para cancelar e pedir a taxa de volta", data: "2027-01-18" },
+    { id: "bolsa", tipo: "outro", titulo: "Último dia da inscrição na bolsa, que é separada", data: "2027-01-19" },
+    { id: "renda", tipo: "outro", titulo: "Último dia para enviar os documentos de renda", dica: "Só para quem foi pré-selecionado para a bolsa.", data: "2027-01-25" },
+  ],
+  "j27-fgv": FGV,
+  "j27-fgv-sp": FGV,
+  "j27-fgv-bsb": FGV,
+};

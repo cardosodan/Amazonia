@@ -29,10 +29,13 @@ export async function GET(req: Request) {
     const devidos = reg.lembretes.filter((l) => l.quando <= hoje && l.quando >= limite && !jaFoi.has(l.id));
     if (!devidos.length) continue;
 
-    const notificacoes =
-      devidos.length <= 4
-        ? devidos.map((l) => ({ titulo: l.titulo, corpo: l.corpo, url: l.url, tag: l.id }))
-        : [{ titulo: `Você tem ${devidos.length} avisos hoje`, corpo: devidos.slice(0, 4).map((l) => l.titulo).join(" · "), url: "/avisos/", tag: `resumo-${hoje}` }];
+    // até 8 chegam um por um; num dia cheio, os 7 primeiros (prazos na frente) e um resumo do resto
+    const separados = devidos.length <= 8 ? devidos : devidos.slice(0, 7);
+    const resto = devidos.slice(separados.length);
+    const notificacoes = [
+      ...separados.map((l) => ({ titulo: l.titulo, corpo: l.corpo, url: l.url, tag: l.id })),
+      ...(resto.length ? [{ titulo: `Mais ${resto.length} avisos hoje`, corpo: resto.map((l) => l.titulo).join(" · ").slice(0, 400), url: "/avisos/", tag: `resumo-${hoje}` }] : []),
+    ];
 
     let expirou = false;
     for (const n of notificacoes) {
