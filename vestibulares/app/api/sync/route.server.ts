@@ -103,7 +103,7 @@ export async function POST(req: Request) {
         return responder({ ok: true });
     }
   } catch (e) {
-    console.error("sync falhou", acao, (e as Error).name);
+    console.error("sync falhou", acao, (e as Error).constructor.name, (e as Error).message.slice(0, 200));
     return responder({ erro: "falha no servidor" }, 502);
   }
 }

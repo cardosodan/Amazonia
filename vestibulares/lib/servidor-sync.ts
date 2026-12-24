@@ -45,6 +45,7 @@ export async function gravarSync(token: string, rev: number, dados: string): Pro
     return { ok: true, rev: novo.rev };
   } catch (e) {
     memoria.delete(p);
+    console.error("sync: etag", atual ? atual.etag.replace(/[A-Za-z0-9]/g, "x") : "novo");
     if (e instanceof BlobPreconditionFailedError || !atual) {
       const agora = await buscar(p);
       if (agora) return { ok: false, atual: agora };
