@@ -60,6 +60,12 @@ export async function todosCaminhos(): Promise<string[]> {
   return out;
 }
 
+/** A sincronização entre aparelhos foi cancelada: apaga o que ela tiver deixado guardado. */
+export async function apagarSobrasDaSincronizacao() {
+  const r = await list({ prefix: "sync/", limit: 1000 });
+  if (r.blobs.length) await del(r.blobs.map((b) => b.pathname));
+}
+
 let configurado = false;
 function configurar() {
   if (configurado) return;

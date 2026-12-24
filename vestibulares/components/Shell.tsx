@@ -7,7 +7,6 @@ import { useEstado } from "@/lib/store";
 import { proximaProva } from "@/lib/dominio";
 import { dataCurta, diasAte } from "@/lib/format";
 import { cx } from "./ui";
-import { SincronizarAparelhos } from "./SincronizarAparelhos";
 import { SincronizarAvisos } from "./SincronizarAvisos";
 import { BuscaRapida, abrirBusca } from "./BuscaRapida";
 import { VoltarAoTopo } from "./VoltarAoTopo";
@@ -241,7 +240,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <IconShare size={15} />
             </button>
           </div>
-          <p className="px-2 text-[11.5px] leading-snug text-frame-ink-2 [@media(max-height:820px)]:hidden">Seus dados ficam neste navegador. Para ter os mesmos no celular e no computador, conecte os dois em <Link href="/ajustes/#sincronizar" className="underline">Ajustes</Link>.</p>
+          <p className="px-2 text-[11.5px] leading-snug text-frame-ink-2 [@media(max-height:820px)]:hidden">Seus dados ficam salvos só neste navegador. Faça backup em Ajustes.</p>
         </div>
       </aside>
       <BuscaRapida nav={NAV} />
@@ -256,7 +255,6 @@ export function Shell({ children }: { children: ReactNode }) {
         <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 md:px-8 md:pt-10">
           <div key={pathname} className="entra-pagina">{children}</div>
           <SincronizarAvisos />
-          <SincronizarAparelhos />
         </main>
       </div>
     </div>

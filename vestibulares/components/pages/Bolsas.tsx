@@ -52,7 +52,7 @@ export function BolsasPagina() {
       <Card className="mb-4">
         <details open={semRenda}>
           <summary className="cursor-pointer list-none focus-visible:outline-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
-            <CardHeader titulo="Seus dados" sub={<>As respostas desta página saem daqui. Ficam só nos seus aparelhos. <span className="font-semibold text-accent-text underline underline-offset-2">Abrir ou fechar</span></>} />
+            <CardHeader titulo="Seus dados" sub={<>As respostas desta página saem daqui. Ficam só no seu aparelho. <span className="font-semibold text-accent-text underline underline-offset-2">Abrir ou fechar</span></>} />
           </summary>
           <DadosProuni p={p} />
           {semRenda && <div className="mt-3"><Aviso tom="alerta">Sem a renda, não dá para saber quais bolsas de 100% servem para você.</Aviso></div>}

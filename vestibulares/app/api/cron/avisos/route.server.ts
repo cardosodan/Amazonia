@@ -1,4 +1,4 @@
-import { apagarRegistro, enviar, hojeManaus, lerRegistro, salvarRegistro, segredoConfere, todosCaminhos } from "@/lib/servidor-avisos";
+import { apagarRegistro, apagarSobrasDaSincronizacao, enviar, hojeManaus, lerRegistro, salvarRegistro, segredoConfere, todosCaminhos } from "@/lib/servidor-avisos";
 
 export const maxDuration = 60;
 
@@ -49,5 +49,6 @@ export async function GET(req: Request) {
     const ids = new Set(reg.lembretes.map((l) => l.id));
     await salvarRegistro({ ...reg, enviados: [...jaFoi].filter((id) => ids.has(id)) });
   }
+  await apagarSobrasDaSincronizacao().catch(() => {});
   return Response.json({ hoje, enviados, removidos });
 }
