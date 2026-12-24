@@ -11,7 +11,7 @@ import { atualizar, useEstado } from "@/lib/store";
 import { mediaEnem, notasDoSisu } from "@/lib/dominio";
 import { normalizar, numero } from "@/lib/format";
 import {
-  AREAS, AREAS_NOTAS, type BaseSisu, type CursoOficial, atendeMinimos, carregarBase, chance, concorrenciaAC, corteAC, notaPonderada,
+  AREAS, AREAS_NOTAS, type BaseSisu, type CursoOficial, atendeMinimos, carregarBase, chance, comparar, concorrenciaAC, corteAC, notaPonderada,
   notasCompletas, porFolga, tendencia,
 } from "@/lib/sisu";
 import { itemSisu } from "@/lib/plano";
@@ -67,9 +67,7 @@ export function Sisu() {
     if (!base || !notas) return [];
     return base.cursos.map((c) => {
       const corte = corteAC(c);
-      const sua = notaPonderada(notas, c.pesos);
-      const alvo = corte ?? c.ref?.valor ?? null;
-      const margem = sua != null && alvo != null ? sua - alvo : null;
+      const { sua, margem } = comparar(notas, c);
       return { c, corte, sua, margem, conc: concorrenciaAC(c), tend: tendencia(c), ch: chance(margem), min: atendeMinimos(notas, c) };
     });
   }, [base, notas]);
@@ -366,9 +364,9 @@ function QuantoFalta({ falta, pesos, notas, corte }: { falta: number; pesos: num
 
 function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: BaseSisu; notas: NotasEnem; fav: boolean; onFav: () => void }) {
   const anos = base.anos.filter((a) => c.h[String(a)]);
-  const sua = notaPonderada(notas, c.pesos);
-  const corte = corteAC(c) ?? c.ref?.valor ?? null;
-  const margem = sua != null && corte != null ? sua - corte : null;
+  const { sua, corte, margem } = comparar(notas, c);
+  const mudouPeso = !!c.p26 && c.ult === 2026;
+  const sua27 = mudouPeso ? notaPonderada(notas, c.pesos) : null;
   const ch = chance(margem);
   const ac26 = c.h["2026"]?.[2];
   const ac27 = c.v27?.[3];
@@ -395,7 +393,7 @@ function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: B
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat rotulo={c.ult ? `Corte AC ${c.ult}` : c.ref ? `Corte do ${c.ref.nome}` : "Corte AC"} valor={fmtNota(corte)} />
-        <Stat rotulo="Sua nota ponderada" valor={fmtNota(sua)} />
+        <Stat rotulo={mudouPeso ? "Sua nota (pesos de 2026)" : "Sua nota ponderada"} valor={fmtNota(sua)} detalhe={sua27 != null ? `${fmtNota(sua27)} com os de 2027` : undefined} />
         <Stat rotulo="Margem" valor={margem != null ? `${margem > 0 ? "+" : ""}${numero(margem, 1)}` : "—"} detalhe={margem != null ? <Badge tom={ch.tom}>Chance {ch.rotulo.toLowerCase()}</Badge> : "digite suas notas"} />
         <Stat rotulo="Candidatos por vaga (AC)" valor={concorrenciaAC(c) != null ? numero(concorrenciaAC(c), 1) : "—"} />
       </div>
@@ -406,7 +404,7 @@ function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: B
           {menosVagas && ` Em 2026 eram ${ac26} de ampla: com menos vagas, o corte pode subir.`}
           {!c.ult && c.ref && ` Este curso não estava no Sisu 2026. A referência é o corte do ${c.ref.nome}${c.ref.nome.startsWith("Sisu") ? ", quando as engenharias do câmpus tinham entrada única e a redação pesava menos" : ", a seleção própria da universidade com os mesmos pesos"}. Com poucas vagas de ampla, o corte do Sisu tende a ser mais alto.`}
           {!c.ult && !c.ref && " Este curso não estava no Sisu 2026, então ainda não tem nota de corte."}
-          {c.p26 && c.ult === 2026 && ` Os pesos mudaram: em 2026 eram ${c.p26.map((p, i) => `${AREAS_NOTAS[i].curto} ${numero(p, 0)}`).join(", ")}, e o corte de 2026 foi calculado com eles. Trate a margem como aproximada.`}
+          {c.p26 && c.ult === 2026 && ` Os pesos mudaram: em 2026 eram ${c.p26.map((p, i) => `${AREAS_NOTAS[i].curto} ${numero(p, 0)}`).join(", ")}, e o corte de 2026 foi calculado com eles. Por isso a margem usa a sua nota com os pesos de 2026. Trate como aproximada.`}
         </Aviso>
       )}
 

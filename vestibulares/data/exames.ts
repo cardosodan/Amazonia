@@ -267,7 +267,7 @@ const EXAMES_TODOS: Exame[] = [
       "Há três tipos de bolsa: por mérito, por necessidade (renovada a cada semestre) e restituível, que é um financiamento corrigido pelo IPCA.",
       "No vestibular 2027, Manaus estava entre as cidades de prova. São 3 cidades por ordem de preferência, e uma delas precisa ser a do curso.",
     ],
-    site: "https://vestibular.fgv.br/graduacao/formas-de-ingresso/enem",
+    site: "https://vestibular.fgv.br/formas-de-ingresso/enem",
     eventos: [
       { tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: dia(2027, 7, 26) },
       { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2027, 9, 16) },
@@ -787,7 +787,7 @@ const EXAMES_TODOS: Exame[] = [
       "As notas mínimas de cada chamada são publicadas pela Fuvest. As de 2025 e 2026 (1ª e 3ª chamadas) estão na página Onde eu passo, aba Unicamp e USP.",
     ],
     site: "https://www.fuvest.br/enem-usp/",
-    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-12-08", fim: "2027-01-08", confirmada: true }],
+    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-12-08", fim: "2027-01-08", fechaEm: "2027-01-08T12:00:00-03:00", confirmada: true, obs: "Conte com o fechamento às 11h de Manaus (12h de Brasília), hora que saiu na imprensa: a resolução da USP só traz o dia. Taxa até 11/01." }],
     eventos: [
       { tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: dia(2027, 12, 7) },
       { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2028, 1, 7) },
@@ -847,7 +847,7 @@ const EXAMES_TODOS: Exame[] = [
       "Em 2026, a ampla concorrência foi só até o 4º a 13º lugar de cada curso de tecnologia. A Unesp não divulga nota de corte: nossa estimativa para a última chamada vai de ~740 a ~815.",
     ],
     site: "https://www.vunesp.com.br/VNSP2604",
-    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-11-23", fim: "2027-01-14", confirmada: true, obs: "Vale o Enem 2025 ou 2026. Taxa de R$ 20 até 15/01." }],
+    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-11-23", fim: "2027-01-14", fechaEm: "2027-01-14T23:59:59-03:00", confirmada: true, obs: "Vale o Enem 2025 ou 2026. Fecha às 22h59 de Manaus. Taxa de R$ 20 até 15/01." }],
     eventos: [
       { tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: dia(2027, 11, 22) },
       { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2028, 1, 14) },
@@ -1055,10 +1055,11 @@ const EXAMES_TODOS: Exame[] = [
     periodo: [{ etapa: "Inscrições", quando: "dezembro – janeiro" }, { etapa: "1ª chamada", quando: "fevereiro" }],
     dicas: [
       "Edição 2027/1: inscrições de 18/12/2026 a 15/01/2027, mas só vale o Enem de 2012 a 2025, e feito no ano em que você terminou o ensino médio ou depois.",
+      "A taxa de R$ 10 vence em 18/01. Quem está no CadÚnico pode pedir isenção até 30/12.",
       "Com o Enem 2026, conte com a próxima edição, se a regra continuar a mesma.",
     ],
     site: "https://www.utfpr.edu.br/cursos/estudenautfpr/maisenem",
-    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-12-18", fim: "2027-01-15", confirmada: true, obs: "Não aceita o Enem 2026: só o de 2012 a 2025." }],
+    janelas: [{ ciclo: "Ingresso 2027", ini: "2026-12-18", fim: "2027-01-15", fechaEm: "2027-01-15T23:59:59-03:00", confirmada: true, obs: "Fecha às 22h59 de Manaus. Não aceita o Enem 2026: só o de 2012 a 2025." }],
     eventos: [
       { tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: dia(2027, 12, 17) },
       { tipo: "inscricao-fim", titulo: "Fim das inscrições", data: dia(2028, 1, 14) },

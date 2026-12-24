@@ -60,13 +60,15 @@ self.addEventListener("fetch", (e) => {
     })));
     return;
   }
-  // dados do Sisu: mostra o guardado na hora e atualiza por trás
+  // dados do Sisu: a versão nova primeiro (um corte corrigido tem que aparecer já). Internet lenta ou fora: a guardada
   if (u.pathname.endsWith(".json")) {
     e.respondWith(caches.open(VERSAO).then(async (c) => {
       const guardado = await c.match(req, { ignoreSearch: true });
       const rede = fetch(req).then((r) => { if (r.ok) c.put(u.origin + u.pathname, r.clone()); return r; });
-      if (guardado) { e.waitUntil(rede.catch(() => {})); return guardado; }
-      return rede;
+      if (!guardado) return rede;
+      e.waitUntil(rede.catch(() => {}));
+      const espera = new Promise((ok) => setTimeout(() => ok(guardado), 4000));
+      return Promise.race([rede.then((r) => (r.ok ? r : guardado), () => guardado), espera]);
     }));
     return;
   }

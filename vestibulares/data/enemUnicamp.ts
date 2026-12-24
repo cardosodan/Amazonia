@@ -8,7 +8,7 @@
  * Pesos (ordem LC, CH, CN, MT, RED) e notas mínimas: Manual do Ingresso Enem-Unicamp 2027, p. 12–14.
  * Inteligência Artificial e Ciência de Dados é curso novo em 2027 (sem histórico).
  */
-export const FONTE_ENEM_UNICAMP = "https://www.comvest.unicamp.br/ingresso-2026/enem-2026/nota-dos-ultimos-matriculados-enem-unicamp-2026/";
+export const FONTE_ENEM_UNICAMP = "https://www.comvest.unicamp.br/ingresso-2026/enem-2026/nota-das-ultimas-pessoas-matriculadas-enem-unicamp-2026/";
 export const MANUAL_ENEM_UNICAMP = "https://www.comvest.unicamp.br/wp-content/uploads/2026/10/Manual-Enem-Unicamp-2027.pdf";
 export const ANOS_ENEM_UNICAMP = [2024, 2025, 2026] as const;
 export const ENEM_UNICAMP: { curso: string; notas: Record<number, [number | null, number | null]>; pesos: number[]; minimos: string }[] = [

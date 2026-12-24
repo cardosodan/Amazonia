@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { atualizar, useEstado } from "@/lib/store";
 import { mediaEnem, totalSat } from "@/lib/dominio";
 import { dataCurta, dataMedia, hojeISO, numero, uid } from "@/lib/format";
-import { AREAS_NOTAS, type CursoOficial, atendeMinimos, carregarBase, corteAC, notaPonderada } from "@/lib/sisu";
+import { AREAS_NOTAS, type CursoOficial, atendeMinimos, carregarBase, comparar, corteAC, notaPonderada } from "@/lib/sisu";
 import type { Acertos, AppState, NotasEnem, Simulado } from "@/lib/types";
 import { notaPorAcertos, notasDeAcertos } from "@/lib/acertos";
 import { GraficoLinhas } from "../charts";
@@ -223,9 +223,11 @@ function CompararCurso({ estado, sims }: { estado: AppState; sims: Simulado[] })
   if (!cursos.length) return null;
 
   const c = cursos.find((x) => String(x.id) === escolhido) ?? cursos[0];
-  const corte = corteAC(c) ?? c.ref?.valor ?? null;
   const nomeCorte = c.ref ? c.ref.nome : `Corte ${c.ult ?? ""}`;
-  const notas = sims.map((s) => notaPonderada(s.enem!, c.pesos));
+  // com os pesos do ano do corte, para a comparação ser justa quando eles mudaram
+  const comparacoes = sims.map((s) => comparar(s.enem!, c));
+  const corte = corteAC(c) ?? c.ref?.valor ?? null;
+  const notas = comparacoes.map((x) => x.sua);
   const validas = notas.filter((x): x is number => x != null);
   const ultima = validas.length ? validas[validas.length - 1] : null;
   const falta = ultima != null && corte != null ? ultima - corte : null;
@@ -246,7 +248,7 @@ function CompararCurso({ estado, sims }: { estado: AppState; sims: Simulado[] })
         </Select>
       </Field>
       <div className="grid grid-cols-3 gap-3">
-        <Stat rotulo="Sua última nota" valor={ultima != null ? numero(ultima, 1) : "—"} detalhe="com os pesos" />
+        <Stat rotulo="Sua última nota" valor={ultima != null ? numero(ultima, 1) : "—"} detalhe={c.p26 && c.ult === 2026 ? "com os pesos de 2026" : "com os pesos"} />
         <Stat rotulo={nomeCorte} valor={corte != null ? numero(corte, 1) : "—"} />
         <Stat rotulo={falta != null && falta >= 0 ? "Folga" : "Faltam"} valor={falta != null ? numero(Math.abs(falta), 1) : "—"} detalhe="pontos" tom={falta != null && falta >= 0 ? "acento" : undefined} />
       </div>

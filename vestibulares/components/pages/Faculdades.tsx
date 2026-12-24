@@ -10,7 +10,7 @@ import { ACESSO_ENEM_UNB } from "@/data/unb";
 import { linhasUnB } from "../UnB";
 import { EXAMES_POR_ID } from "@/data/exames";
 import { notasDoSisu } from "@/lib/dominio";
-import { type BaseSisu, atendeMinimos, carregarBase, corteAC, notaPonderada, notasCompletas } from "@/lib/sisu";
+import { type BaseSisu, atendeMinimos, carregarBase, comparar, corteAC, notasCompletas } from "@/lib/sisu";
 import type { NotasEnem } from "@/lib/types";
 import { normalizar, numero } from "@/lib/format";
 import { IconExternal, IconSearch, IconStar } from "../icons";
@@ -46,7 +46,7 @@ function ondePassa(base: BaseSisu | null, notas: NotasEnem, siglas?: string[]): 
   const ult = base.anos[base.anos.length - 1];
   const cs = base.cursos.filter((c) => siglas.includes(c.ies) && c.ult === ult && corteAC(c) != null);
   if (!cs.length) return null;
-  return { total: cs.length, passa: cs.filter((c) => (notaPonderada(notas, c.pesos) ?? 0) >= corteAC(c)! && atendeMinimos(notas, c).ok).length };
+  return { total: cs.length, passa: cs.filter((c) => (comparar(notas, c).margem ?? -1) >= 0 && atendeMinimos(notas, c).ok).length };
 }
 
 /** Quantas faculdades aparecem de cada vez. */

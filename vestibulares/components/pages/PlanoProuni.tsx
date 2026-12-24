@@ -46,7 +46,7 @@ export function PlanoProuni() {
   return (
     <>
       <PageHeader
-        kicker={est ? `Deve abrir por volta de ${dataCurta(PROUNI.ini!)}` : `Inscrição de ${dataCurta(PROUNI.ini!)} a ${dataCurta(PROUNI.fim)}`}
+        kicker={est ? (hojeISO() > PROUNI.fim ? "Data ainda não confirmada: veja no site do MEC" : `Deve abrir por volta de ${dataCurta(PROUNI.ini!)}`) : `Inscrição de ${dataCurta(PROUNI.ini!)} a ${dataCurta(PROUNI.fim)}`}
         titulo="Plano ProUni"
         sub={`Escolha antes os 2 cursos que você vai pôr no ProUni. Os cortes são da ampla concorrência de ${EDICAO_PROUNI}; quando é de outra edição, está escrito.`}
       />

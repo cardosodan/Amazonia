@@ -18,6 +18,7 @@ interface Passo {
   titulo: string;
   ini: string;
   fim?: string;
+  fechaEm?: string;
   nota: string;
   confirmada: boolean;
   /** Para onde vai o cartão que não é de inscrição. */
@@ -35,7 +36,7 @@ function passos(estado: AppState): Passo[] {
   const sisu = janela("sisu", "Sisu 2027");
   const prouni = janela("prouni", "ProUni 2027/1");
   const out: Passo[] = [];
-  if (usp) out.push({ titulo: "Enem-USP: inscrição fecha", ini: usp.fim, nota: "Usa a nota do Enem 2026", confirmada: usp.confirmada, inscricao: { exameId: "enem-usp", ciclo: "Ingresso 2027" } });
+  if (usp && !fechou(usp)) out.push({ titulo: "Enem-USP: inscrição fecha", ini: usp.fim, nota: "Conte com 11h de Manaus", confirmada: usp.confirmada, inscricao: { exameId: "enem-usp", ciclo: "Ingresso 2027" } });
   for (const [exame, titulo, nota] of [
     ["unifap-enem", "Unifap: inscrição fecha", "Grátis, pela nota do Enem"],
     ["impa-tech", "IMPA Tech: inscrição fecha", "Grátis, até as 11h de Manaus"],
@@ -48,9 +49,9 @@ function passos(estado: AppState): Passo[] {
     if (j && !fechou(j)) out.push({ titulo, ini: j.fim, nota, confirmada: j.confirmada, inscricao: { exameId: exame, ciclo: "Ingresso 2027" } });
   }
   if (participa(estado, "impa-tech", "Ingresso 2027")) out.push({ titulo: "IMPA Tech: marcar a entrevista", ini: "2027-01-20", fim: "2027-01-22", nota: "Se você estiver na lista da 2ª fase", confirmada: true, href: "/vestibulares/?id=impa-tech" });
-  out.push({ titulo: "Resultado do Enem 2026", ini: RESULTADO_ENEM, nota: "Previsão do Inep", confirmada: true, href: "/chances/" });
-  if (sisu) out.push({ titulo: "Inscrições do Sisu 2027", ini: sisu.ini!, fim: sisu.fim, nota: "Até 2 opções de curso", confirmada: sisu.confirmada, inscricao: { exameId: "sisu", ciclo: "Sisu 2027" } });
-  if (prouni) out.push({ titulo: "Inscrições do ProUni 2027/1", ini: prouni.ini!, fim: prouni.fim, nota: "Bolsas nas particulares", confirmada: prouni.confirmada, inscricao: { exameId: "prouni", ciclo: "ProUni 2027/1" } });
+  out.push({ titulo: "Resultado do Enem 2026", ini: RESULTADO_ENEM, nota: diasAte(RESULTADO_ENEM) > 0 ? "Data prevista pelo Inep" : "Na Página do Participante", confirmada: true, href: "/chances/" });
+  if (sisu) out.push({ titulo: "Inscrições do Sisu 2027", ini: sisu.ini!, fim: sisu.fim, fechaEm: sisu.fechaEm, nota: "Até 2 opções de curso", confirmada: sisu.confirmada, inscricao: { exameId: "sisu", ciclo: "Sisu 2027" } });
+  if (prouni) out.push({ titulo: "Inscrições do ProUni 2027/1", ini: prouni.ini!, fim: prouni.fim, fechaEm: prouni.fechaEm, nota: "Bolsas nas particulares", confirmada: prouni.confirmada, inscricao: { exameId: "prouni", ciclo: "ProUni 2027/1" } });
   if (sisu) out.push({ titulo: "Resultado do Sisu 2027", ini: "2027-01-29", nota: "Chamada regular", confirmada: sisu.confirmada, href: "/sisu/" });
   return out.sort((a, b) => a.ini.localeCompare(b.ini));
 }
@@ -66,7 +67,10 @@ export function JaneiroDecisivo({ estado }: { estado: AppState }) {
   const lista = passos(estado);
   const diasResultado = diasAte(RESULTADO_ENEM);
   const feita = (p: Passo) => !!p.inscricao && inscricaoFeita(estado, p.inscricao.exameId, p.inscricao.ciclo);
-  const proximo = lista.find((p) => (p.fim ?? p.ini) >= hoje && !feita(p));
+  const acabou = (p: Passo) => (p.fim && p.inscricao ? fechou({ fim: p.fim, fechaEm: p.fechaEm }) : (p.fim ?? p.ini) < hoje);
+  const proximo = lista.find((p) => !acabou(p) && !feita(p));
+  const sisu = janela("sisu", "Sisu 2027");
+  const sisuFechou = !!sisu && fechou(sisu);
   const estimativa = estado.sisu.fonte !== "manual";
 
   return (
@@ -88,7 +92,9 @@ export function JaneiroDecisivo({ estado }: { estado: AppState }) {
               ? estimativa
                 ? "Hoje o site usa uma estimativa das suas notas. Quando sair o resultado, troque pela nota oficial em Onde eu passo."
                 : "Quando sair, confira se as notas em Onde eu passo batem com o boletim oficial."
-              : "Coloque a nota oficial em Onde eu passo e escolha as 2 opções do Sisu com calma."}
+              : sisuFechou
+                ? "O Sisu 2027 já fechou, e o resultado sai em 29 de janeiro. Quem não passar pode entrar na lista de espera até 2 de fevereiro."
+                : "Coloque a nota oficial em Onde eu passo e escolha as 2 opções do Sisu com calma."}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href="/chances/" className="inline-flex h-9 items-center rounded-full bg-accent px-3.5 text-[13px] font-semibold text-accent-ink transition active:scale-[0.97]">Onde eu passo</Link>
@@ -98,8 +104,8 @@ export function JaneiroDecisivo({ estado }: { estado: AppState }) {
 
         <ol className="cascata grid items-start gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {lista.map((p) => {
-            const passou = (p.fim ?? p.ini) < hoje;
-            const agora = p.ini <= hoje && (p.fim ?? p.ini) >= hoje;
+            const passou = acabou(p);
+            const agora = p.ini <= hoje && !passou;
             const eProximo = p === proximo;
             const d = diasAte(p.ini);
             const classe = cx(eProximo ? "border-accent/60 bg-white/[0.05]" : "border-white/10", passou && "opacity-50", aberto && VIZINHO);
@@ -111,7 +117,7 @@ export function JaneiroDecisivo({ estado }: { estado: AppState }) {
                 </span>
                 <span className="mt-1 text-[14.5px] font-semibold leading-snug">{p.titulo}</span>
                 <span className="mt-auto pt-2 text-[12px] text-inv-ink-2">
-                  {passou ? "Já passou" : agora ? "Acontecendo agora" : `Em ${d} dia${d > 1 ? "s" : ""}`}
+                  {passou ? "Já passou" : agora ? (p.fim ? "Acontecendo agora" : "É hoje") : `Em ${d} dia${d > 1 ? "s" : ""}`}
                   {" · "}{p.nota}{!p.confirmada && " (estimada)"}
                 </span>
               </>

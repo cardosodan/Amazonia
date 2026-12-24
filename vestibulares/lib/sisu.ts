@@ -76,6 +76,22 @@ export function corteAC(c: CursoOficial, ano?: number): number | null {
   return c.h[String(a)]?.[3] ?? null;
 }
 
+/** Pesos com que o último corte foi calculado: os de 2026, quando a universidade mudou os pesos para 2027. */
+export function pesosDoCorte(c: CursoOficial): number[] {
+  return c.p26 && c.ult === 2026 ? c.p26 : c.pesos;
+}
+
+/**
+ * Sua nota contra o último corte. Quando os pesos mudaram, a nota é calculada
+ * com os pesos do ano do corte: comparar pesos novos com um corte feito nos
+ * antigos cria uma folga que não existe (a nota de todo mundo muda junto).
+ */
+export function comparar(n: NotasEnem, c: CursoOficial): { sua: number | null; corte: number | null; margem: number | null } {
+  const corte = corteAC(c) ?? c.ref?.valor ?? null;
+  const sua = notaPonderada(n, pesosDoCorte(c));
+  return { sua, corte, margem: sua != null && corte != null ? sua - corte : null };
+}
+
 export function concorrenciaAC(c: CursoOficial, ano?: number): number | null {
   const a = ano ?? c.ult;
   const l = a != null ? c.h[String(a)] : undefined;

@@ -3,7 +3,7 @@ import { RUF_PARTICULARES, rufDe } from "@/data/ruf";
 import { CURSOS_SITE, type CursoSite } from "./cursos";
 import { CAPITAIS } from "./locais";
 import type { Tom } from "./dominio";
-import { type Chance, type CursoOficial, atendeMinimos, chance, corteAC, notaPonderada, porFolga } from "./sisu";
+import { type Chance, type CursoOficial, atendeMinimos, chance, comparar, porFolga } from "./sisu";
 import type { AppState, NotasEnem, Perfil } from "./types";
 
 /** Os dois planos: 1ª e 2ª opção do Sisu e do ProUni. */
@@ -77,9 +77,7 @@ function seloRuf(pos: number | undefined, semRanking: string): ItemPlano["selo"]
 
 export function itemSisu(c: CursoOficial, notas: NotasEnem): ItemPlano {
   const ruf = rufDe(c.ies.toLowerCase().replace(/-mg$/, ""))?.publica;
-  const corte = corteAC(c) ?? c.ref?.valor ?? null;
-  const sua = notaPonderada(notas, c.pesos);
-  const margem = sua != null && corte != null ? sua - corte : null;
+  const { sua, corte, margem } = comparar(notas, c);
   return {
     id: String(c.id), sigla: c.ies, curso: c.curso, area: c.area, local: `${c.cidade} – ${c.uf}`, uf: c.uf, capital: CAPITAIS[c.uf] === c.cidade, turno: c.turno,
     corte, corteNome: c.ref ? c.ref.nome : c.ult ? `Corte ${c.ult}` : "Corte", sua, margem, ch: chance(margem), faltas: atendeMinimos(notas, c).faltas,

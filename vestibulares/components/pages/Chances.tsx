@@ -13,7 +13,7 @@ import { mediaEnem, notasDoSisu } from "@/lib/dominio";
 import { cursoDoSite } from "@/lib/cursos";
 import { numero } from "@/lib/format";
 import {
-  AREAS, AREAS_NOTAS, atendeMinimos, carregarBase, chance, corteAC, notaPonderada, notasCompletas, porFolga,
+  AREAS, AREAS_NOTAS, atendeMinimos, carregarBase, chance, comparar, notaPonderada, notasCompletas, porFolga,
   type BaseSisu, type Chance, type CursoOficial,
 } from "@/lib/sisu";
 import { atualizar, useEstado } from "@/lib/store";
@@ -117,9 +117,7 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
       if (area !== "todas" && c.area !== area) continue;
       if (soFoco && focoSisu) { if (!focoSisu.includes(c.ies)) continue; }
       else if (escopo === "top" && !TOP_SISU.includes(c.ies)) continue;
-      const sua = notaPonderada(notas, c.pesos);
-      const corte = corteAC(c);
-      const margem = sua != null && corte != null ? sua - corte : null;
+      const { sua, corte, margem } = comparar(notas, c);
       const min = atendeMinimos(notas, c);
       const l: LinhaCurso = { c, sua, corte, margem, ok: min.ok, faltas: min.faltas, ch: chance(margem) };
       const u = mapa.get(c.ies) ?? { ies: c.ies, nome: c.iesNome, cidades: [], linhas: [], passa: [], melhor: null };

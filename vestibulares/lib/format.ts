@@ -24,9 +24,9 @@ export function hojeISO(): string {
   return toISO(new Date());
 }
 
-/** O prazo já acabou? Olha a hora exata quando ela é conhecida; sem ela, vale até o fim do dia. */
+/** O prazo já acabou? Olha a hora exata quando ela é conhecida; sem ela, vale até 23h59 de Brasília (22h59 em Manaus). */
 export function fechou(p: { fim: string; fechaEm?: string }, agora: Date = new Date()): boolean {
-  return p.fim < toISO(agora) || (!!p.fechaEm && agora.getTime() >= Date.parse(p.fechaEm));
+  return p.fim < toISO(agora) || agora.getTime() >= Date.parse(p.fechaEm ?? `${p.fim}T23:59:59-03:00`);
 }
 
 /** "11h", "22h59": a hora do fechamento em Manaus. */

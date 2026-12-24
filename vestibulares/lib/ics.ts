@@ -1,6 +1,7 @@
 import type { EventoComExame } from "./dominio";
 import { diasDoAviso, type Compromisso } from "./avisos";
 import { TIPOS_EVENTO } from "./dominio";
+import { horaDeManaus } from "./format";
 
 function esc(t: string) {
   return t.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
@@ -31,7 +32,7 @@ export function gerarICS(eventos: EventoComExame[]): string {
       `DTSTART;VALUE=DATE:${ev.data.replace(/-/g, "")}`,
       `DTEND;VALUE=DATE:${proximoDia(ev.data)}`,
       `SUMMARY:${esc(titulo)}`,
-      `DESCRIPTION:${esc(`${TIPOS_EVENTO[ev.tipo].rotulo}${ev.hora ? ` às ${ev.hora}` : ""}${ev.confirmada ? "" : "\nData estimada: confirme no edital."}`)}`,
+      `DESCRIPTION:${esc(`${TIPOS_EVENTO[ev.tipo].rotulo}${ev.hora ? ` às ${ev.hora}` : ""}${ev.fechaEm ? `\nFecha às ${horaDeManaus(ev.fechaEm)} de Manaus.` : ""}${ev.confirmada ? "" : "\nData estimada: confirme no edital."}`)}`,
       `CATEGORIES:${esc(TIPOS_EVENTO[ev.tipo].rotulo)}`,
     );
     if (ev.tipo === "prova" || ev.tipo === "inscricao-fim") {
@@ -85,7 +86,7 @@ export function gerarICSAvisos(itens: Compromisso[], antecedencias: number[], si
       `DTSTART;VALUE=DATE:${c.data.replace(/-/g, "")}`,
       `DTEND;VALUE=DATE:${proximoDia(c.data)}`,
       `SUMMARY:${esc(titulo)}`,
-      `DESCRIPTION:${esc(`${c.confirmada ? "Data confirmada." : "Data estimada: confira no site oficial."}\nAbrir no Rumo 2027: ${site}${c.url}`)}`,
+      `DESCRIPTION:${esc(`${c.confirmada ? "Data confirmada." : "Data estimada: confira no site oficial."}${c.fechaEm ? ` Fecha às ${horaDeManaus(c.fechaEm)} de Manaus.` : ""}\nAbrir no Rumo 2027: ${site}${c.url}`)}`,
       `URL:${site}${c.url}`,
       "TRANSP:TRANSPARENT",
     );
