@@ -111,7 +111,7 @@ function SeusDados({ p, escuro }: { p: AppState["perfil"]; escuro?: boolean }) {
       </summary>
       <div className="mt-2 rounded-xl border border-line bg-surface p-3 text-ink">
         <DadosProuni p={p} />
-        <p className="mt-2 text-[12px] text-ink-3">Ficam só no seu aparelho.</p>
+        <p className="mt-2 text-[12px] text-ink-3">Ficam só nos seus aparelhos.</p>
       </div>
     </details>
   );

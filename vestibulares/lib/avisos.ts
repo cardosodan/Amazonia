@@ -2,7 +2,8 @@ import { alvoDoEvento, type Alvo } from "./alvo";
 import type { AppState, TipoAviso, TipoEvento } from "./types";
 import { eventosComJaneiro, exameDe } from "./dominio";
 import { inscricaoFeita } from "./feitas";
-import { JANEIRO_PARA_EXAME } from "./janeiro";
+import { ONDE_RESULTADO } from "@/data/ondeResultado";
+import { JANEIRO_PARA_EXAME, RESULTADOS_2027 } from "./janeiro";
 import { fechou, hojeISO, horaDeManaus, parseISO, toISO } from "./format";
 
 /** Algo com data que pode gerar aviso: prazo, prova, resultado, tarefa… */
@@ -22,7 +23,7 @@ export interface Compromisso {
   /** Vestibular de origem, quando houver. */
   exameId?: string;
   /** Só nos resultados: de quem é e o que sai ("Enem-USP 2027", "1ª chamada"). */
-  resultado?: { quem: string; oque: string };
+  resultado?: { quem: string; oque: string; onde?: string };
   /**
    * Quando a data abre ou fecha um período de inscrição.
    * Serve para escrever avisos como "falta 1 semana para abrir a inscrição".
@@ -135,7 +136,7 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
         data: ev.data,
         fechaEm: ev.fechaEm,
         titulo: `${ev.exameNome}: ${oQue}${ev.hora ? ` (${ev.hora})` : ""}`,
-        resultado: ev.tipo === "resultado" ? { quem: ev.exameNome, oque: ev.titulo } : undefined,
+        resultado: ev.tipo === "resultado" ? { quem: ev.exameNome, oque: ev.titulo, onde: (RESULTADOS_2027[ev.exameId]?.onde ?? ONDE_RESULTADO[ev.exameId])?.como } : undefined,
         origem: ev.exameNome,
         confirmada: ev.confirmada,
         url: ev.url ?? `/vestibulares/?id=${encodeURIComponent(ev.exameId)}`,
@@ -210,8 +211,9 @@ export function textoAviso(c: Compromisso, d: number): { titulo: string; corpo: 
     const { quem } = c.resultado;
     const oque = c.resultado.oque.replace(` do ${quem}`, "");
     const sai = d === 0 ? (c.confirmada ? "sai hoje" : "deve sair hoje") : d === 1 ? (c.confirmada ? "sai amanhã" : "deve sair amanhã") : `sai em ${d} dias`;
+    const ver = `${c.resultado.onde ?? "Veja no site oficial"}. Toque para ver o link.`;
     // Enem e SAT dão nota, não vaga
-    const dica = d > 0 ? "" : /^Enem 20/.test(quem) ? " Coloque a nota em Onde eu passo para ver seus cursos." : /^SAT/.test(quem) ? " Veja no site oficial." : " Veja no site oficial. Passou? Anote na aba Aprovações.";
+    const dica = d > 0 ? "" : /^Enem 20/.test(quem) ? " Coloque a nota em Onde eu passo para ver seus cursos." : /^SAT/.test(quem) ? ` ${ver}` : ` ${ver} Passou? Anote na aba Aprovações.`;
     return { titulo: `${quem}: ${oque.charAt(0).toLowerCase() + oque.slice(1)} ${sai}`, corpo: `${maiuscula(quando)}.${estimada && d === 0 ? " Data estimada, pode atrasar." : estimada}${dica}` };
   }
   if (!m) {

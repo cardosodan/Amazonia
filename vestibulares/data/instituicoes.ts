@@ -122,11 +122,25 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     site: "https://www.puc-campinas.edu.br", exames: ["puccamp"],
   },
   {
-    id: "fgv-emap", nome: "FGV (Fundação Getulio Vargas)", sigla: "FGV", tipo: "privada", cidade: "São Paulo / Rio de Janeiro", uf: "SP", regiao: "Sudeste",
+    id: "fgv-emap", nome: "FGV Rio (EMAp)", sigla: "FGV Rio", tipo: "privada", cidade: "Rio de Janeiro", uf: "RJ", regiao: "Sudeste",
     ingresso: ["Vestibular próprio", "Enem"], custo: 4,
-    cursos: ["Ciência de Dados e Inteligência Artificial (Rio)", "Administração (EAESP, São Paulo)", "Direito (São Paulo e Rio)"],
-    destaque: "Ciência de Dados e Inteligência Artificial fica na FGV EMAp, a escola de matemática aplicada, em Botafogo. Administração e Direito estão entre os mais fortes do país.",
+    cursos: ["Ciência de Dados e Inteligência Artificial (Rio)", "Direito (São Paulo e Rio)"],
+    destaque: "Ciência de Dados e Inteligência Artificial fica na FGV EMAp, a escola de matemática aplicada, em Botafogo.",
     site: "https://vestibular.fgv.br", exames: ["fgv"],
+  },
+  {
+    id: "fgv-eaesp", nome: "FGV São Paulo (EAESP)", sigla: "FGV SP", tipo: "privada", cidade: "São Paulo", uf: "SP", regiao: "Sudeste",
+    ingresso: ["Vestibular próprio", "Enem"], custo: 4,
+    cursos: ["Administração de Empresas"],
+    destaque: "Uma das escolas de Administração mais disputadas do país, perto da Avenida Paulista.",
+    site: "https://vestibular.fgv.br/cursos/sao-paulo/administracao", exames: ["fgv-adm-sp"],
+  },
+  {
+    id: "fgv-eppg", nome: "FGV Brasília (EPPG)", sigla: "FGV Brasília", tipo: "privada", cidade: "Brasília", uf: "DF", regiao: "Centro-Oeste",
+    ingresso: ["Vestibular próprio", "Enem"], custo: 4,
+    cursos: ["Administração"],
+    destaque: "Administração com foco em políticas públicas e governo, na Asa Norte. Segundo a FGV, eram 1,17 candidatos por vaga em 2026.",
+    site: "https://vestibular.fgv.br/cursos/brasilia/administracao", exames: ["fgv-adm-bsb"],
   },
   {
     id: "pucrio", nome: "PUC-Rio", sigla: "PUC-Rio", tipo: "privada", cidade: "Rio de Janeiro", uf: "RJ", regiao: "Sudeste",

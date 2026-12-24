@@ -35,7 +35,7 @@ export function Aprovacoes() {
       <PageHeader
         kicker="Passei"
         titulo="Aprovações"
-        sub="Anote onde você passou, com o curso, a colocação e o prazo da matrícula. Suas anotações ficam só neste aparelho."
+        sub="Anote onde você passou, com o curso, a colocação e o prazo da matrícula. Suas anotações ficam só nos seus aparelhos."
         acao={<Button variante="primario" onClick={() => setForm(novaAprovacao({ data: hojeISO() }))}><IconPlus size={16} /> Anotar aprovação</Button>}
       />
 

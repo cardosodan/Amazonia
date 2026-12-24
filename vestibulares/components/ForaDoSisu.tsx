@@ -7,6 +7,7 @@ import { EXAMES } from "@/data/exames";
 import { FORA_DO_SISU, type ProcessoFora } from "@/data/foraSisu";
 import { CURSOS_SITE } from "@/lib/cursos";
 import { dataCurta, diasAte, fechou, hojeISO, numero } from "@/lib/format";
+import { resultadoDe } from "@/lib/resultados";
 import { chance, notaPonderada, notasCompletas, porFolga } from "@/lib/sisu";
 import type { NotasEnem } from "@/lib/types";
 import { inscricaoFeita } from "@/lib/feitas";
@@ -15,6 +16,7 @@ import { BotaoInscrito } from "./BotaoInscrito";
 import { Pesos } from "./Pesos";
 import { linhasUnB } from "./UnB";
 import { Aviso, Badge, Card, cx, LinkButton } from "./ui";
+import { LinhaResultado } from "./VerResultado";
 
 function prazo(exame: string, ciclo: string) {
   const j = EXAMES.find((e) => e.id === exame)?.janelas?.find((x) => x.ciclo === ciclo);
@@ -98,6 +100,7 @@ export function ForaDoSisu({ notas, irPara }: { notas: NotasEnem; irPara: (aba: 
 }
 
 function Resumo({ sigla, titulo, p, exameId, texto, selo, extra, bom, acao, site }: { sigla: string; titulo: string; p: ReturnType<typeof prazo>; exameId: string; texto: string; selo: string | null; extra?: string; bom: boolean; acao: () => void; site: string }) {
+  const res = resultadoDe(exameId, p?.j.ciclo);
   return (
     <Card className="flex flex-col">
       <Topo sigla={sigla} titulo={titulo} p={p} />
@@ -106,6 +109,7 @@ function Resumo({ sigla, titulo, p, exameId, texto, selo, extra, bom, acao, site
         {selo && <Badge tom={bom ? "sucesso" : "neutro"}>{selo} (corte 2026)</Badge>}
         {extra && <Badge tom="alerta">{extra}</Badge>}
       </div>
+      {res?.onde && <LinhaResultado quando={res.quando} onde={res.onde} nome={sigla} className="mt-3" />}
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
         <button type="button" onClick={acao} className="inline-flex h-10 items-center rounded-full bg-ink px-4 text-[14px] font-semibold text-surface transition active:scale-[0.97]">Ver cursos e cortes</button>
         <LinkButton href={site}>Site oficial</LinkButton>
@@ -129,6 +133,7 @@ function Topo({ sigla, titulo, p }: { sigla: string; titulo: string; p: ReturnTy
 
 function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
   const pr = prazo(p.exame, p.ciclo);
+  const ver = resultadoDe(p.exame, p.ciclo);
   const estado = useEstado();
   const feita = !!estado && !!pr?.aberta && inscricaoFeita(estado, p.exame, p.ciclo);
   const sua = p.aceita2026 && p.pesos ? notaPonderada(notas, p.pesos) : null;
@@ -150,8 +155,8 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
         <div><dt className="text-[12px] text-ink-3">{sua != null ? "Sua nota aqui" : "Enem aceito"}</dt><dd className={cx("tnum text-ink", sua != null ? "font-display text-[20px] font-bold leading-tight" : "font-medium")}>{sua != null ? numero(sua, 1) : p.enem}</dd></div>
         <div><dt className="text-[12px] text-ink-3">Taxa</dt><dd className="font-medium text-ink">{p.taxa}</dd></div>
         {sua != null && <div><dt className="text-[12px] text-ink-3">Enem aceito</dt><dd className="font-medium text-ink">{p.enem}</dd></div>}
-        <div><dt className="text-[12px] text-ink-3">Resultado</dt><dd className="font-medium text-ink">{p.resultado}</dd></div>
       </dl>
+      {ver?.onde && <LinhaResultado quando={p.resultado} onde={ver.onde} nome={p.sigla} className="mt-3" />}
       {p.notaCortes && <p className="mt-3 text-[13px] leading-relaxed text-ink-2"><b>Notas de corte.</b> {p.notaCortes}</p>}
       {p.cursos.some((c) => c.posicao) && <p className="mt-3 text-[13px] text-ink-2"><b>Notas estimadas</b> do último chamado em 2026 na ampla concorrência. A diferença é em relação à última chamada:</p>}
       {linhas.length > 0 && <ul className="mt-3 divide-y divide-line border-y border-line text-[13.5px]">

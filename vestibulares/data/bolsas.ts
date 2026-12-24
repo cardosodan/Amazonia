@@ -107,6 +107,11 @@ export interface BolsasDaFaculdade {
 
 export const CONFERIDO_EM = "2026-12-23";
 
+/** A mesma regra para todos os cursos: só muda o formulário. */
+const isencaoFgv = (url: string): Isencao => ({ tem: "sim", escola: "publica-ou-bolsista", seBolsista: "se a bolsa da escola foi dada pela condição socioeconômica", quem: "Quem fez todo o médio em escola pública, ou em particular com bolsa de 100% dada pela condição socioeconômica. Bolsa só por desempenho não vale.", passos: ["Peça à escola uma declaração em papel timbrado, com carimbo e assinatura da direção. Ela precisa dizer que a bolsa foi integral, durante todo o médio, e dada pela sua condição socioeconômica.", "Se fez escola pública e já concluiu, basta o histórico escolar assinado e carimbado.", "Anexe o documento na própria inscrição, em vestibular.fgv.br.", "Acompanhe a resposta em “Acompanhe sua Inscrição”. Ela pode levar 7 dias úteis. Se negarem, dá para pagar a taxa."], prazo: "Pela nota do Enem, até 05/01/2027. A inscrição fecha em 08/01, então envie o quanto antes.", link: { nome: "Pedir na inscrição da FGV", url } });
+const PRAZO_FGV = { fim: "2027-01-08", fechaEm: "2027-01-08T17:00:00-04:00", prazo: "É o prazo de quem entra pelo Enem." };
+const TAXA_FGV = { taxa: "R$ 135", texto: "É a taxa pelo Enem. Ela só volta se você pedir em até 7 dias. O pedido da bolsa vem só depois do resultado." };
+
 export const BOLSAS: Record<string, BolsasDaFaculdade> = {
   inteli: {
     isencao: { tem: "sim", escola: "publica-ou-qualquer-bolsa", rendaMax: 3, quem: "Renda de até 3 salários mínimos por pessoa, com o médio em escola pública ou em particular com bolsa integral ou parcial. Precisa pedir a bolsa também.", passos: ["Na inscrição, marque “sim” no pedido de bolsa, na aba Dados Pessoais.", "Na aba de pagamento, marque que quer a isenção da taxa.", "Anexe a declaração de isenção preenchida e assinada. O modelo está no Anexo I do edital.", "A resposta chega por e-mail em até 5 dias úteis."], prazo: "Fecha antes da inscrição. Na última edição, foi de 05/08 a 28/09.", link: { nome: "Página da inscrição do Inteli", url: "https://www.inteli.edu.br/processo-seletivo/" } },
@@ -498,7 +503,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     fontes: [{ nome: "Edital do Vestibular Social", url: "https://vestibularsocial.puc-campinas.edu.br/docs/25-11%20-%20Final%20_Edital%20007-2026%20_%20Normas%20do%20Vestibular%20Social%201%C2%BA%20semestre%20de%202027_revisado.pdf" }],
   },
   "fgv-emap": {
-    isencao: { tem: "sim", escola: "publica-ou-bolsista", seBolsista: "se a bolsa da escola foi dada pela condição socioeconômica", quem: "Quem fez todo o médio em escola pública, ou em particular com bolsa de 100% dada pela condição socioeconômica. Bolsa só por desempenho não vale.", passos: ["Peça à escola uma declaração em papel timbrado, com carimbo e assinatura da direção. Ela precisa dizer que a bolsa foi integral, durante todo o médio, e dada pela sua condição socioeconômica.", "Se fez escola pública e já concluiu, basta o histórico escolar assinado e carimbado.", "Anexe o documento na própria inscrição, em vestibular.fgv.br.", "Acompanhe a resposta em “Acompanhe sua Inscrição”. Ela pode levar 7 dias úteis. Se negarem, dá para pagar a taxa."], prazo: "Pela nota do Enem, até 05/01/2027. A inscrição fecha em 08/01, então envie o quanto antes.", link: { nome: "Pedir na inscrição da FGV", url: "https://processoseletivo.fgv.br/EGCDI/inscricao" } },
+    isencao: isencaoFgv("https://processoseletivo.fgv.br/EGCDI/inscricao"),
     vale: { agora: { nota: "depende", motivo: "Vale se você conseguir a isenção da taxa, que vai até 05/01. São só 3 bolsas por nota, e a FGV não diz quantas dá por necessidade." }, depois: { nota: "depende", motivo: "São só 3 bolsas por nota, e a FGV não diz quantas dá por necessidade. Peça isenção da taxa." } },
     abre: "julho de 2027",
     resumo: "Em Ciência de Dados e IA, 100% por mérito para os 2 primeiros da prova e o 1º pelo Enem. Há também bolsa por necessidade, de 0% a 100%, sem número divulgado.",
@@ -526,6 +531,66 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     ],
     duvidas: ["Quantas bolsas por necessidade saem por ano."],
     fontes: [{ nome: "Edital de bolsas da EMAp 2027.1", url: "https://vestibular.fgv.br/sites/default/files/2026-07/materiais/emap_edital-bolsas_2027-1.pdf" }],
+  },
+  "fgv-eaesp": {
+    isencao: isencaoFgv("https://processoseletivo.fgv.br/ECGA/inscricao"),
+    vale: { agora: { nota: "depende", motivo: "Vale se você conseguir a isenção da taxa, que vai até 05/01. São até 8 bolsas de até 100% para o vestibular e o Enem juntos." }, depois: { nota: "depende", motivo: "São até 8 bolsas de até 100% para o vestibular e o Enem juntos. Peça isenção da taxa." } },
+    abre: "julho de 2027",
+    resumo: "Até 8 bolsas por necessidade, de até 100%, para renda de até 2 salários mínimos por pessoa. A bolsa por mérito é só de quem faz o vestibular.",
+    enem: { chance: "media", motivo: "Até 8 bolsas por necessidade, divididas com quem faz o vestibular." },
+    prova: { chance: "media", motivo: "As mesmas 8 por necessidade e mais 4 por mérito: 100%, 50%, 30% e 20%." },
+    tipos: [
+      {
+        nome: "Socioeconômica", valor: "Até 100%, por 8 semestres", quantas: "Até 8, somando vestibular e Enem.", via: "ambos",
+        quem: "Quem tem renda de até 2 salários mínimos por pessoa e ainda não fez outra faculdade.", como: "Só depois do resultado, com documentos da família. Quem estudou em particular com bolsa anexa a declaração da escola.",
+        manter: "Média 6 por semestre.", ...PRAZO_FGV,
+        regra: { faixas: [[2, "até 100%"]], depende: "São até 8 bolsas, pela renda e pela classificação." },
+        pagar: TAXA_FGV,
+      },
+      {
+        nome: "Mérito", valor: "100%, 50%, 30% ou 20%", quantas: "4: do 1º ao 4º lugar do vestibular.", via: "prova",
+        quem: "Os 4 primeiros do vestibular. O Enem não conta.", como: "Automática.", fim: "2026-09-16",
+        pagar: { taxa: "R$ 275", texto: "É a taxa do vestibular." },
+      },
+      {
+        nome: "Restituível", valor: "De 20% a 70%, para pagar depois", quantas: "Não divulgado.", via: "ambos", devolve: true,
+        quem: "Quem tem renda de até 7 salários mínimos por pessoa.", como: "Sem juros, corrigida pelo IPC-DI. Também pode cobrir moradia, transporte, alimentação e material.",
+        regra: { faixas: [[7, "20% a 70%"]], depende: "Depende do dinheiro do fundo e de quantas pessoas pedem." },
+        pagar: TAXA_FGV,
+      },
+    ],
+    duvidas: ["O edital de bolsas que está no ar é o de 2026.2. O de 2027.1 pode mudar os números."],
+    fontes: [{ nome: "Edital de bolsas da EAESP 2026.2", url: "https://vestibular.fgv.br/sites/default/files/2026-07/materiais/bolsas_eaesp-2026.2.pdf" }],
+  },
+  "fgv-eppg": {
+    isencao: isencaoFgv("https://processoseletivo.fgv.br/EGAEB/inscricao"),
+    vale: { agora: { nota: "depende", motivo: "Vale se você conseguir a isenção da taxa, que vai até 05/01. Os 5 primeiros pelo Enem ganham bolsa, mas só o 1º ganha 100%." }, depois: { nota: "depende", motivo: "Os 5 primeiros pelo Enem ganham bolsa, mas só o 1º ganha 100%. Peça isenção da taxa." } },
+    abre: "julho de 2027",
+    resumo: "Pelo Enem, bolsa por mérito para os 5 primeiros: 100%, 50%, 30%, 20% e 10%. Há também bolsa por necessidade, de 5% a 100%, sem número divulgado.",
+    enem: { chance: "media", motivo: "São 5 bolsas por mérito para 15 vagas, mas só a do 1º lugar é de 100%." },
+    prova: { chance: "media", motivo: "Outras 5 por mérito, com os mesmos valores." },
+    tipos: [
+      {
+        nome: "Mérito", valor: "100%, 50%, 30%, 20% ou 10%", quantas: "5 pelo Enem e 5 pela prova.", via: "ambos",
+        quem: "Do 1º ao 5º lugar de cada seleção.", como: "Pela classificação. Se alguém desiste, a bolsa não passa para o próximo.", manter: "Média geral 7.", ...PRAZO_FGV,
+        pagar: { taxa: "R$ 135", texto: "É a taxa pelo Enem. Ela só volta se você pedir em até 7 dias." },
+      },
+      {
+        nome: "Por necessidade", valor: "De 5% a 100%, conforme a análise", quantas: "Não divulgado.", via: "ambos",
+        quem: "Quem comprovar necessidade. O edital não fixa um teto de renda.", como: "Só depois do resultado, com documentos da família. A classificação também conta.",
+        manter: "Média 6 no ano, sem reprovar por falta.", prazo: "As datas para quem entra pelo Enem saem junto com o resultado.",
+        regra: { depende: "Não há teto de renda no edital: a FGV analisa cada família." },
+        pagar: TAXA_FGV,
+      },
+      {
+        nome: "Restituível", valor: "De 5% a 100%, para pagar depois", quantas: "Não divulgado.", via: "ambos", devolve: true,
+        quem: "Quem comprovar necessidade.", como: "Depende do dinheiro disponível no ano.",
+        regra: { depende: "Não há teto de renda no edital: a FGV analisa cada família." },
+        pagar: TAXA_FGV,
+      },
+    ],
+    duvidas: ["Quantas bolsas por necessidade saem por ano."],
+    fontes: [{ nome: "Edital de bolsas da EPPG 2027.1", url: "https://vestibular.fgv.br/sites/default/files/2026-08/materiais/eppg_editaldebolsas_2027-1.pdf" }],
   },
   pucrio: {
     isencao: { tem: "nao", quem: "O edital não prevê isenção da taxa de R$ 200. Para não pagar nada, o caminho é o ProUni.", link: { nome: "Abrir o ProUni, que é grátis", url: "https://acessounico.mec.gov.br/prouni" } },

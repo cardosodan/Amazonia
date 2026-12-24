@@ -1,6 +1,6 @@
 import { EXAMES } from "@/data/exames";
 import { inscricaoFeita } from "./feitas";
-import type { AppState, TipoEvento } from "./types";
+import type { AppState, OndeResultado, TipoEvento } from "./types";
 
 /**
  * Datas do ingresso em 2027, para quem fez o Enem 2026: Enem-USP, Unesp-Enem,
@@ -29,7 +29,7 @@ function janela(id: string, ciclo: string) {
 }
 
 /** Seleções menores: as datas de inscrição só vão para quem acompanha, para não encher a lista de todo mundo. O resultado vai para todos. */
-export const SO_ACOMPANHADOS = ["vo-unesp", "maisenem-utfpr", "espm", "fgv", "mackenzie", "fei", "maua", "puccamp", "ufrn-enem", "ufu-enem", "ufsc-enem", "ufscar-enem"];
+export const SO_ACOMPANHADOS = ["vo-unesp", "maisenem-utfpr", "espm", "fgv", "fgv-adm-sp", "fgv-adm-bsb", "mackenzie", "fei", "maua", "puccamp", "ufrn-enem", "ufu-enem", "ufsc-enem", "ufscar-enem"];
 
 /** `chave` dos eventos de janeiro → vestibular do catálogo e ciclo. */
 export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]> = {
@@ -50,6 +50,9 @@ export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]
   "j27-ibmec": ["ibmec", "Ingresso 2027"],
   "j27-espm": ["espm", "Ingresso 2027"],
   "j27-fgv": ["fgv", "Ingresso 2027"],
+  "j27-fgv-sp": ["fgv-adm-sp", "Ingresso 2027"],
+  "j27-fgv-bsb": ["fgv-adm-bsb", "Ingresso 2027"],
+  "j27-faap": ["faap", "Ingresso 2027.1 (nota do Enem)"],
   "j27-mackenzie": ["mackenzie", "Ingresso 2027.1 (2ª rodada)"],
   "j27-fei": ["fei", "Ingresso 2027 (vagas que sobraram)"],
   "j27-maua": ["maua", "Ingresso 2027 (vagas que sobraram)"],
@@ -79,10 +82,11 @@ interface Resultado {
 /**
  * Quando sai o resultado de cada processo com entrada em 2027. O resultado
  * principal de todos vira aviso; as outras chamadas, só de quem está no processo.
- * `site` é para processo que não está mais no catálogo, mas cujo resultado ainda interessa.
+ * Regra do site: todo processo tem a data (ou `semDia`, se o edital não marca um dia)
+ * e o endereço de onde ver o resultado (`onde`).
  */
-export const RESULTADOS_2027: Record<string, { nome: string; lista: Resultado[]; site?: string }> = {
-  "j27-usp": { nome: "Enem-USP 2027", lista: [
+export const RESULTADOS_2027: Record<string, { nome: string; onde: OndeResultado; lista: Resultado[]; semDia?: string }> = {
+  "j27-usp": { nome: "Enem-USP 2027", onde: { url: "https://www.fuvest.br/enem-usp/", como: "Na página do Enem-USP, no site da Fuvest" }, lista: [
     { data: "2027-01-26", titulo: "1ª chamada" },
     { data: "2027-02-05", titulo: "2ª chamada", extra: true },
     { data: "2027-02-18", titulo: "3ª chamada", extra: true },
@@ -90,21 +94,21 @@ export const RESULTADOS_2027: Record<string, { nome: string; lista: Resultado[];
     { data: "2027-03-15", titulo: "2ª chamada da lista de espera", extra: true },
     { data: "2027-03-22", titulo: "3ª chamada da lista de espera", extra: true },
   ] },
-  "j27-unicamp": { nome: "Enem-Unicamp 2027", lista: [
+  "j27-unicamp": { nome: "Enem-Unicamp 2027", onde: { url: "https://www.comvest.unicamp.br/ingresso-2027/enem-2027/", como: "Na página do Enem-Unicamp, no site da Comvest" }, lista: [
     { data: "2027-01-25", titulo: "1ª chamada" },
     { data: "2027-02-01", titulo: "2ª chamada", extra: true },
     { data: "2027-02-11", titulo: "3ª chamada", extra: true },
     { data: "2027-02-22", titulo: "4ª chamada", extra: true },
     { data: "2027-03-01", titulo: "5ª chamada", extra: true },
   ] },
-  "j27-unesp": { nome: "Unesp-Enem 2027", lista: [
+  "j27-unesp": { nome: "Unesp-Enem 2027", onde: { url: "https://www.vunesp.com.br/VNSP2604", como: "Na página do Unesp-Enem, no site da Vunesp" }, lista: [
     { data: "2027-01-27", titulo: "1ª chamada" },
     { data: "2027-02-03", titulo: "2ª chamada", extra: true },
     { data: "2027-02-11", titulo: "3ª chamada", extra: true },
     { data: "2027-02-16", titulo: "4ª chamada", extra: true },
     { data: "2027-02-19", titulo: "5ª chamada", extra: true },
   ] },
-  "j27-vounesp": { nome: "Unesp Olimpíadas 2027", lista: [
+  "j27-vounesp": { nome: "Unesp Olimpíadas 2027", onde: { url: "https://www.vunesp.com.br/vnsp2606", como: "Na página do processo, no site da Vunesp" }, lista: [
     { data: "2027-01-18", titulo: "Classificação prévia", extra: true },
     { data: "2027-01-27", titulo: "1ª chamada" },
     { data: "2027-02-03", titulo: "2ª chamada", extra: true },
@@ -112,71 +116,77 @@ export const RESULTADOS_2027: Record<string, { nome: string; lista: Resultado[];
     { data: "2027-02-16", titulo: "4ª chamada", extra: true },
     { data: "2027-02-19", titulo: "5ª chamada", extra: true },
   ] },
-  "j27-ufpr": { nome: "PSS Enem UFPR 2027", lista: [
+  "j27-ufpr": { nome: "PSS Enem UFPR 2027", onde: { url: "https://servicos.nc.ufpr.br/PortalNC/Concurso?concurso=PSSENEM2027", como: "Na página do PSS Enem, no site do NC/UFPR" }, lista: [
     { data: "2027-01-26", titulo: "Resultado preliminar" },
     { data: "2027-02-02", titulo: "Resultado definitivo" },
     { data: "2027-02-26", titulo: "1ª chamada complementar", extra: true },
     { data: "2027-03-10", titulo: "2ª chamada complementar", extra: true },
     { data: "2027-03-22", titulo: "3ª chamada complementar", extra: true },
   ] },
-  "j27-utfpr": { nome: "MaisENEM UTFPR 2027", lista: [{ data: "2027-02-15", titulo: "1ª chamada" }] },
-  "j27-unifap": { nome: "Unifap 2027 (Enem)", lista: [
+  "j27-utfpr": { nome: "MaisENEM UTFPR 2027", onde: { url: "https://www.utfpr.edu.br/cursos/estudenautfpr/maisenem/edicoes/enem-2027-1/resultados", como: "Na página de resultados do MaisENEM 2027/1" }, lista: [{ data: "2027-02-15", titulo: "1ª chamada" }] },
+  "j27-unifap": { nome: "Unifap 2027 (Enem)", onde: { url: "https://depsec.unifap.br/concursos/processos/6b0eaf7830a89f87deb4cf72", como: "Na página do processo, no site do Depsec" }, lista: [
     { data: "2027-01-25", titulo: "Resultado provisório", estimada: true },
     { data: "2027-02-01", titulo: "Resultado final", estimada: true },
   ] },
-  "j27-impa": { nome: "IMPA Tech 2027 (Enem)", lista: [
+  "j27-impa": { nome: "IMPA Tech 2027 (Enem)", onde: { url: "https://impatech.edu.br/processo-seletivo/atual/classificados/", como: "Em Classificados, no site do IMPA Tech" }, lista: [
     { data: "2027-01-20", titulo: "Lista da 2ª fase (marque a entrevista até 22/01)", extra: true },
     { data: "2027-01-29", titulo: "Resultado final" },
   ] },
-  "j27-unir": { nome: "UNIR 2027 (Enem)", lista: [
+  "j27-unir": { nome: "UNIR 2027 (Enem)", onde: { url: "https://processoseletivodiscente.unir.br/discente/", como: "No site do processo seletivo da UNIR" }, lista: [
     { data: "2027-01-27", titulo: "Resultado preliminar", extra: true },
     { data: "2027-02-04", titulo: "Resultado final" },
     { data: "2027-02-05", titulo: "Convocação da 1ª chamada", extra: true },
   ] },
-  "j27-ufpa": { nome: "UFPA 2027 (Enem)", lista: [{ data: "2027-01-29", titulo: "Listão dos aprovados", estimada: true }] },
-  "j27-psc": { nome: "PSC UFAM 2027", lista: [{ data: "2027-01-25", titulo: "Resultado final" }] },
-  "j27-uea": { nome: "UEA 2027 (Vestibular e SIS)", lista: [
+  "j27-ufpa": { nome: "UFPA 2027 (Enem)", onde: { url: "https://ceps.ufpa.br", como: "No site do Ceps" }, lista: [{ data: "2027-01-29", titulo: "Listão dos aprovados", estimada: true }] },
+  "j27-psc": { nome: "PSC UFAM 2027", onde: { url: "https://compec.ufam.edu.br", como: "Lista com os nomes, no site da Compec" }, lista: [{ data: "2027-01-25", titulo: "Resultado final" }] },
+  "j27-uea": { nome: "UEA 2027 (Vestibular e SIS)", onde: { url: "https://www.uea.edu.br", como: "No site da UEA" }, lista: [
     { data: "2027-01-22", titulo: "2ª chamada", estimada: true },
     { data: "2027-02-19", titulo: "3ª chamada", estimada: true, extra: true },
   ] },
-  "j27-uems": { nome: "ProUEMS 2027 (Enem)", lista: [{ data: "2027-01-27", titulo: "Resultado final" }], site: "https://estude.uems.br/prouems-enem" },
-  "j27-udesc": { nome: "UDESC 2027 (histórico escolar)", lista: [
+  "j27-uems": { nome: "ProUEMS 2027 (Enem)", onde: { url: "https://estude.uems.br/prouems-enem", como: "Na página do ProUEMS" }, lista: [{ data: "2027-01-27", titulo: "Resultado final" }] },
+  "j27-udesc": { nome: "UDESC 2027 (histórico escolar)", onde: { url: "https://www.udesc.br/vestibular/historicoescolar2027-1", como: "Na página do processo, no site da UDESC" }, lista: [
     { data: "2027-02-01", titulo: "Inscrições aceitas", extra: true },
     { data: "2027-02-05", titulo: "Resultado final" },
   ] },
-  "j27-espm": { nome: "ESPM 2027 (bolsa pelo Enem)", lista: [
+  "j27-espm": { nome: "ESPM 2027 (bolsa pelo Enem)", onde: { url: "https://www.espm.br/bolsas", como: "Por e-mail e no formulário de inscrição da ESPM" }, lista: [
     { data: "2027-01-21", titulo: "Resultado da seleção e da 1ª fase da bolsa", extra: true },
     { data: "2027-01-28", titulo: "Resultado da bolsa", extra: true },
   ] },
-  "j27-fgv": { nome: "FGV 2027 (Enem)", lista: [{ data: "2027-01-28", titulo: "Resultado pelo Enem", estimada: true, extra: true }] },
-  "j27-mackenzie": { nome: "Mackenzie 2027 (2ª rodada)", lista: [{ data: "2027-02-02", titulo: "Resultado", extra: true }] },
-  "j27-maua": { nome: "Mauá 2027 (vagas que sobraram)", lista: [{ data: "2027-01-27", titulo: "Resultado", extra: true }] },
-  "j27-puccamp": { nome: "PUC-Campinas 2027 (Enem)", lista: [{ data: "2027-02-04", titulo: "Resultado pelo Enem", extra: true }] },
-  "j27-ibmec": { nome: "Ibmec 2027 (bolsa pelo Enem)", lista: [{ data: "2027-01-23", titulo: "Resultado da bolsa", estimada: true }] },
-  "j27-sisu": { nome: "Sisu 2027", lista: [{ data: "2027-01-29", titulo: "Resultado da chamada regular" }] },
-  "j27-prouni": { nome: "ProUni 2027/1", lista: [
+  "j27-fgv": { nome: "FGV Ciência de Dados (Rio) 2027", onde: { url: "https://vestibular.fgv.br/resultados?nid=474", como: "Na página de resultados do curso, no site da FGV" }, lista: [{ data: "2027-01-28", titulo: "Resultado pelo Enem", estimada: true, extra: true }] },
+  // 7 dias úteis depois que o Inep entrega as notas (conta feita com 18/01). Em São Paulo, 25/01 é feriado da cidade
+  "j27-fgv-sp": { nome: "FGV Administração (São Paulo) 2027", onde: { url: "https://vestibular.fgv.br/resultados?nid=48", como: "Na página de resultados do curso, no site da FGV" }, lista: [{ data: "2027-01-28", titulo: "Resultado pelo Enem", estimada: true, extra: true }] },
+  "j27-fgv-bsb": { nome: "FGV Administração (Brasília) 2027", onde: { url: "https://vestibular.fgv.br/resultados?nid=471", como: "Na página de resultados do curso, no site da FGV" }, lista: [{ data: "2027-01-27", titulo: "Resultado pelo Enem", estimada: true, extra: true }] },
+  "j27-mackenzie": { nome: "Mackenzie 2027 (2ª rodada)", onde: { url: "https://www.mackenzie.br/processos-seletivos/vestibular-graduacao/sao-paulo-higienopolis", como: "Na página do vestibular do Mackenzie" }, lista: [{ data: "2027-02-02", titulo: "Resultado", extra: true }] },
+  "j27-maua": { nome: "Mauá 2027 (vagas que sobraram)", onde: { url: "https://maua.br/vestibular", como: "Na página do vestibular da Mauá, a partir das 17h de Manaus" }, lista: [{ data: "2027-01-27", titulo: "Resultado", extra: true }] },
+  "j27-puccamp": { nome: "PUC-Campinas 2027 (Enem)", onde: { url: "https://vestibular.puc-campinas.edu.br/resultados/", como: "Em Resultado Individual, com o e-mail e a senha da inscrição" }, lista: [{ data: "2027-02-04", titulo: "Resultado pelo Enem", extra: true }] },
+  // o manual só diz "a partir de 10/12": a resposta depende do dia da inscrição
+  "j27-fei": { nome: "FEI 2027 (vagas que sobraram)", onde: { url: "https://portal.fei.edu.br", como: "No site da FEI" }, lista: [], semDia: "Sai aos poucos desde 10 de dezembro, sem dia marcado" },
+  "j27-faap": { nome: "FAAP 2027 (nota do Enem)", onde: { url: "https://www.faap.br", como: "A FAAP avisa por telefone, e-mail e WhatsApp" }, lista: [], semDia: "Até 7 dias úteis depois da sua inscrição" },
+  "j27-ibmec": { nome: "Ibmec 2027 (bolsa pelo Enem)", onde: { url: "https://www.ibmec.br/selecao", como: "No Portal do Candidato do Ibmec" }, lista: [{ data: "2027-01-23", titulo: "Resultado da bolsa", estimada: true }] },
+  "j27-sisu": { nome: "Sisu 2027", onde: { url: "https://sisu.mec.gov.br", como: "No site do Sisu, com a conta gov.br" }, lista: [{ data: "2027-01-29", titulo: "Resultado da chamada regular" }] },
+  "j27-prouni": { nome: "ProUni 2027/1", onde: { url: "https://acessounico.mec.gov.br/prouni", como: "No site do ProUni, com a conta gov.br" }, lista: [
     { data: "2027-02-03", titulo: "1ª chamada", estimada: true },
     { data: "2027-03-02", titulo: "2ª chamada", estimada: true },
   ] },
-  "j27-unb": { nome: "Acesso Enem UnB 2027", lista: [
+  "j27-unb": { nome: "Acesso Enem UnB 2027", onde: { url: "https://www.cebraspe.org.br/vestibulares/", como: "No site do Cebraspe" }, lista: [
     { data: "2027-06-02", titulo: "1ª chamada", estimada: true },
     { data: "2027-06-25", titulo: "2ª chamada", estimada: true, extra: true },
   ] },
-  "j27-uerj": { nome: "UERJ 2027/2 (Enem)", lista: [
+  "j27-uerj": { nome: "UERJ 2027/2 (Enem)", onde: { url: "https://www.vestibular.uerj.br/", como: "Em Resultados, no site do vestibular da UERJ" }, lista: [
     { data: "2027-07-14", titulo: "Notas", estimada: true, extra: true },
     { data: "2027-08-14", titulo: "Classificação", estimada: true },
   ] },
-  "j27-uff": { nome: "UFF 2027/2 (Enem)", lista: [
+  "j27-uff": { nome: "UFF 2027/2 (Enem)", onde: { url: "https://portal.coseac.uff.br/", como: "No site da Coseac" }, lista: [
     { data: "2027-06-19", titulo: "Resultado (a pré-matrícula começa no mesmo dia)", estimada: true },
     { data: "2027-07-20", titulo: "1ª reclassificação", estimada: true, extra: true },
     { data: "2027-08-05", titulo: "2ª reclassificação", estimada: true, extra: true },
     { data: "2027-08-14", titulo: "3ª reclassificação", estimada: true, extra: true },
   ] },
-  "j27-ufrn": { nome: "UFRN 2027/2 (Enem)", lista: [{ data: "2027-07-24", titulo: "Resultado final", estimada: true, extra: true }] },
-  "j27-ufu": { nome: "UFU 2027/1 (sobras do Sisu)", lista: [{ data: "2027-04-17", titulo: "Resultado", estimada: true, extra: true }] },
-  "j27-ufu2": { nome: "UFU 2027/2 (sobras do vestibular)", lista: [{ data: "2027-09-18", titulo: "1ª chamada", estimada: true, extra: true }] },
-  "j27-ufscar": { nome: "UFSCar 2027 (vagas restantes)", lista: [{ data: "2027-04-10", titulo: "Chamada única", estimada: true, extra: true }] },
-  "j27-ufsc": { nome: "UFSC 2027/2 (Enem)", lista: [{ data: "2027-06-26", titulo: "Resultado", estimada: true, extra: true }] },
+  "j27-ufrn": { nome: "UFRN 2027/2 (Enem)", onde: { url: "https://comperve.ufrn.br/", como: "No site da Comperve" }, lista: [{ data: "2027-07-24", titulo: "Resultado final", estimada: true, extra: true }] },
+  "j27-ufu": { nome: "UFU 2027/1 (sobras do Sisu)", onde: { url: "https://www.portalselecao.ufu.br", como: "No Portal de Seleção da UFU" }, lista: [{ data: "2027-04-17", titulo: "Resultado", estimada: true, extra: true }] },
+  "j27-ufu2": { nome: "UFU 2027/2 (sobras do vestibular)", onde: { url: "https://www.portalselecao.ufu.br", como: "No Portal de Seleção da UFU" }, lista: [{ data: "2027-09-18", titulo: "1ª chamada", estimada: true, extra: true }] },
+  "j27-ufscar": { nome: "UFSCar 2027 (vagas restantes)", onde: { url: "https://www.ingresso.ufscar.br/", como: "No site de ingresso da UFSCar" }, lista: [{ data: "2027-04-10", titulo: "Chamada única", estimada: true, extra: true }] },
+  "j27-ufsc": { nome: "UFSC 2027/2 (Enem)", onde: { url: "https://processoseletivo20262.ufsc.br/", como: "No site da Coperve. Este é o endereço da edição de 2026" }, lista: [{ data: "2027-06-26", titulo: "Resultado", estimada: true, extra: true }] },
 };
 
 /** Você acompanha o processo (e não encerrou) ou marcou a inscrição como feita. */
@@ -207,7 +217,9 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     ["pss-enem-ufpr", "j27-ufpr", "PSS Enem UFPR 2027", "ufpr", null],
     ["maisenem-utfpr", "j27-utfpr", "MaisENEM UTFPR 2027", "utfpr", "2027-01-18"],
     ["espm", "j27-espm", "ESPM 2027 (bolsa pelo Enem)", "espm", null],
-    ["fgv", "j27-fgv", "FGV 2027 (Enem)", "fgv-emap", null],
+    ["fgv", "j27-fgv", "FGV Ciência de Dados (Rio) 2027", "fgv-emap", null],
+    ["fgv-adm-sp", "j27-fgv-sp", "FGV Administração (São Paulo) 2027", "fgv-eaesp", null],
+    ["fgv-adm-bsb", "j27-fgv-bsb", "FGV Administração (Brasília) 2027", "fgv-eppg", null],
     ["mackenzie", "j27-mackenzie", "Mackenzie 2027 (2ª rodada)", "mackenzie", null],
     ["fei", "j27-fei", "FEI 2027 (vagas que sobraram)", "fei", null],
     ["maua", "j27-maua", "Mauá 2027 (vagas que sobraram)", "maua", null],
@@ -230,7 +242,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
       { ...base, id: `${chave}-fim`, tipo: "inscricao-fim", titulo: "Fim das inscrições", data: j.fim, fechaEm: j.fechaEm },
     );
     if (taxa) out.push({ ...base, id: `${chave}-taxa`, tipo: "pagamento", titulo: "Último dia para pagar a taxa", data: taxa });
-    if (exame === "fgv") out.push({ ...base, id: `${chave}-isencao`, tipo: "outro", titulo: "Último dia para pedir isenção da taxa", data: "2027-01-05" });
+    if (exame === "fgv" || exame === "fgv-adm-sp" || exame === "fgv-adm-bsb") out.push({ ...base, id: `${chave}-isencao`, tipo: "outro", titulo: "Último dia para pedir isenção da taxa", data: "2027-01-05" });
     // na UERJ a isenção é pedida mais de um mês antes da inscrição
     if (exame === "uerj-enem") out.push(
       { ...base, id: `${chave}-isencao-ini`, tipo: "outro", titulo: "Abre o pedido de isenção da taxa", data: "2027-04-11" },

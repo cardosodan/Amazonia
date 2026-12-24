@@ -9,7 +9,7 @@ import { exameDe, mostraTaxa } from "@/lib/dominio";
 import { inscricaoFeita } from "@/lib/feitas";
 import { dataCurta, diasAte, dinheiro, fechou, hojeISO } from "@/lib/format";
 import { janelasDe, situacao } from "@/lib/inscricoes";
-import { JANEIRO_PARA_EXAME, RESULTADOS_2027 } from "@/lib/janeiro";
+import { resultadoDe } from "@/lib/resultados";
 import { atualizar } from "@/lib/store";
 import type { AppState } from "@/lib/types";
 import { AntesDePagar } from "./AntesDePagar";
@@ -17,6 +17,7 @@ import { Bolsas } from "./Bolsas";
 import { BotaoInscrito } from "./BotaoInscrito";
 import { IconX } from "./icons";
 import { avisar } from "./Toasts";
+import { LinhaResultado } from "./VerResultado";
 import { cx, linkSeguro } from "./ui";
 
 const NACIONAIS = ["sisu", "enem", "prouni", "fies"];
@@ -32,8 +33,7 @@ function dados(estado: AppState, exameId: string, cicloPedido?: string) {
   const hoje = hojeISO();
   const fora = FORA_DO_SISU.find((p) => p.exame === exameId && (p.ciclo === ciclo || p.depois?.ciclo === ciclo));
   const inst = NACIONAIS.includes(exameId) ? undefined : INSTITUICOES.find((i) => i.exames?.includes(exameId));
-  const chave = Object.keys(JANEIRO_PARA_EXAME).find((k) => JANEIRO_PARA_EXAME[k][0] === exameId && JANEIRO_PARA_EXAME[k][1] === ciclo);
-  const res = chave ? RESULTADOS_2027[chave]?.lista.find((r) => !r.extra) ?? RESULTADOS_2027[chave]?.lista[0] : undefined;
+  const res = resultadoDe(exameId, ciclo);
   // sem o endereço direto do formulário (só um resumo), vai para o site da universidade
   const direto = !fora || fora.inscricao !== fora.fonte.url;
   const aberta = !!j && (j.ini ? j.ini <= hoje : j.confirmada) && !fechou(j);
@@ -53,7 +53,7 @@ function dados(estado: AppState, exameId: string, cicloPedido?: string) {
     : [];
   return {
     // fechou e o resultado ainda não saiu: dá para marcar que se inscreveu, e os avisos das próximas etapas chegam
-    marcavel: aberta || (!!j && fechou(j) && !!res && res.data >= hoje),
+    marcavel: aberta || (!!j && fechou(j) && !!res && (res.data ? res.data >= hoje : !!res.quando)),
     exame, j, ciclo, aberta, mais, datas, instId: inst?.id,
     // Sisu e ProUni: o nome do catálogo traz outro ano, o do ciclo é o certo
     nome: inst?.sigla ?? fora?.sigla ?? (NACIONAIS.includes(exameId) && ciclo && !ciclo.startsWith("Ingresso") ? ciclo : exame.nome),
@@ -61,7 +61,7 @@ function dados(estado: AppState, exameId: string, cicloPedido?: string) {
       ? [inst.nome !== inst.sigla && inst.nome, !exame.nome.startsWith("PS ") && !inst.nome.includes(exame.nome) && exame.nome].filter(Boolean).join(" · ")
       : NACIONAIS.includes(exameId) ? exame.instituicao : ciclo ?? exame.instituicao,
     taxa: fora?.taxa ?? (mostraTaxa(exame) && exame.taxa != null ? (exame.taxa === 0 ? "Grátis" : dinheiro(exame.taxa, exame.moeda)) : null),
-    resultado: res ? `${dataCurta(res.data)}${res.estimada ? " (estimada)" : ""}` : null,
+    resultado: res?.onde ? { quando: doPlano && datas.some((e) => e.tipo === "resultado") ? "" : res.quando, onde: res.onde } : null,
     link: fora && direto ? fora.inscricao : exame.site,
     rotulo: aberta && direto && j?.confirmada ? "Fazer a inscrição" : "Site oficial",
   };
@@ -96,7 +96,6 @@ export function DetalheExame({ estado, exameId, ciclo, nome, destaque, escuro, f
     ...(d.j && !d.aberta && d.j.ini ? [["Abre", dataCurta(d.j.ini) + est] as [string, string]] : []),
     ...(d.j ? [["Fecha", dataCurta(d.j.fim) + est] as [string, string]] : []),
     ...(d.taxa ? [["Taxa", d.taxa] as [string, string]] : []),
-    ...(d.resultado ? [["Resultado", d.resultado] as [string, string]] : []),
     ...d.datas.map((e) => [e.titulo, `${dataCurta(e.data)}${e.confirmada ? "" : " (estimada)"}`] as [string, string]),
   ];
   const primario = d.aberta && !feita;
@@ -128,6 +127,7 @@ export function DetalheExame({ estado, exameId, ciclo, nome, destaque, escuro, f
         )}
         {d.aberta && <p className={cx("mt-3 text-[13px] font-semibold", !escuro && (resta <= 5 ? "text-danger" : "text-success"), escuro && "text-accent")}>{resta === 0 ? "Fecha hoje" : resta === 1 ? "Fecha amanhã" : `Faltam ${resta} dias`}</p>}
         {d.j?.obs && <p className={cx("mt-1.5 text-[12.5px] leading-relaxed", fraco)}>{d.j.obs}</p>}
+        {d.resultado && <LinhaResultado {...d.resultado} nome={d.nome} escuro={escuro} className="mt-3" />}
         {primario && <AntesDePagar exame={d.exame} escuro={escuro} className="mt-3" />}
         <Bolsas id={d.instId} estado={estado} escuro={escuro} className="mt-3" />
         <div className="mt-4 flex flex-wrap gap-2">

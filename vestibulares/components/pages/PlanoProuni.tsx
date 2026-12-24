@@ -58,7 +58,7 @@ export function PlanoProuni() {
       {media != null ? <NotaDoPlano estado={estado} notas={notas} /> : <div className="mb-4"><NotasCard estado={estado} notas={notas} /></div>}
 
       <Card className="mb-4">
-        <CardHeader titulo="Você pode concorrer?" sub="A renda decide o tamanho da bolsa. Esses dados ficam só no seu aparelho." />
+        <CardHeader titulo="Você pode concorrer?" sub="A renda decide o tamanho da bolsa. Esses dados ficam só nos seus aparelhos." />
         <DadosProuni p={p} />
         <div className="mt-4 space-y-2">
           {sm == null ? (

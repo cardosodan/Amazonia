@@ -18,6 +18,12 @@ export interface Janela {
   obs?: string;
 }
 
+/** Onde ver o resultado: o endereço e, em poucas palavras, como ele sai. */
+export interface OndeResultado {
+  url: string;
+  como: string;
+}
+
 export type TipoEvento =
   | "inscricao-inicio"
   | "inscricao-fim"

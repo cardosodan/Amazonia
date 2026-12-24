@@ -8,11 +8,12 @@ import { BOLSAS } from "@/data/bolsas";
 import { INSTITUICOES, seloInstituicao, type Instituicao } from "@/data/instituicoes";
 import { criarAcompanhamento } from "@/data/inicial";
 import { exameDe, mediaEnem, mostraTaxa, notasDoSisu, PROVA_ROTULO } from "@/lib/dominio";
-import { dataCurta, dinheiro, hojeISO, normalizar, numero } from "@/lib/format";
+import { dataCurta, dinheiro, fechou, hojeISO, normalizar, numero } from "@/lib/format";
 import { janelasDe, melhorSituacao, situacao, DIAS_BREVE, type Situacao } from "@/lib/inscricoes";
 import { atualizar, useEstado } from "@/lib/store";
 import type { AppState, Exame } from "@/lib/types";
 import { inscricaoFeita } from "@/lib/feitas";
+import { resultadoDe } from "@/lib/resultados";
 import { notaPonderada } from "@/lib/sisu";
 import { AntesDePagar } from "../AntesDePagar";
 import { Bolsas, SelosBolsa } from "../Bolsas";
@@ -20,6 +21,7 @@ import { BotaoInscrito } from "../BotaoInscrito";
 import { IconCheck, IconExternal, IconPlus, IconSearch } from "../icons";
 import { Aviso, Badge, Button, Carregando, Chip, cx, Input, LinkButton, PageHeader, Painel, Segmented, Stat, Vazio } from "../ui";
 import { TagRuf } from "../TagRuf";
+import { LinhaResultado } from "../VerResultado";
 
 type Grupo = "nacional" | "publica" | "privada" | "exterior" | "custom";
 
@@ -331,6 +333,10 @@ function Estimativa({ e, media }: { e: NonNullable<Exame["estimativa"]>; media: 
 function Processo({ exame, sit, estado, via }: { exame: Exame; sit: Situacao; estado: AppState; via: boolean }) {
   const janelas = janelasDe(exame, estado.acompanhamentos[exame.id]);
   const acomp = estado.acompanhamentos[exame.id];
+  // a inscrição que vale agora ou, se acabou de fechar, a que ainda espera resultado
+  const hoje = hojeISO();
+  const esperando = janelas.filter((j) => fechou(j)).map((j) => resultadoDe(exame.id, j.ciclo)).find((r) => r?.data && r.data >= hoje);
+  const res = exame.custom ? null : sit.tipo === "aberta" ? resultadoDe(exame.id, sit.janela?.ciclo) : esperando ?? resultadoDe(exame.id, sit.janela?.ciclo);
   const bloqueado = exame.id === "enem-unicamp" && estado.perfil.escola !== "publica";
   return (
     <section className="rounded-2xl border border-line bg-surface-2 p-4">
@@ -391,6 +397,8 @@ function Processo({ exame, sit, estado, via }: { exame: Exame; sit: Situacao; es
       </div>
 
       {exame.estimativa && <Estimativa e={exame.estimativa} media={exame.estimativa.pesos ? notaPonderada(notasDoSisu(estado), exame.estimativa.pesos) : mediaEnem(notasDoSisu(estado))} />}
+
+      {res?.onde && <LinhaResultado quando={res.quando} onde={res.onde} nome={exame.nome} className="mt-3" />}
 
       {!via && sit.tipo === "aberta" && !(sit.janela && inscricaoFeita(estado, exame.id, sit.janela.ciclo)) && <AntesDePagar exame={exame} className="mt-3" />}
 

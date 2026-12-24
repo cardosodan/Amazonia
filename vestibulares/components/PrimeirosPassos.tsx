@@ -33,7 +33,7 @@ export function PrimeirosPassos({ estado }: { estado: AppState }) {
     { id: "notas", titulo: "Coloque suas notas do Enem", texto: "Oficial, de simulado ou pelos acertos. Com elas o site calcula onde você passa.", feito: notasCompletas(notasDoSisu(estado)), href: "/sisu", botao: "Colocar notas" },
     { id: "lista", titulo: "Salve cursos na sua lista", texto: "Toque na estrela dos cursos do Sisu que te interessam.", feito: estado.sisu.favoritos.length > 0, href: "/sisu", botao: "Ver cursos" },
     { id: "avisos", titulo: "Ligue os avisos", texto: "Lembretes de inscrição e prova no celular ou no Google Agenda.", feito: estado.avisos.push.ativo || !!estado.avisos.hashCalendario, href: "/avisos", botao: "Ligar avisos" },
-    { id: "backup", titulo: "Faça um backup", texto: "Seus dados ficam só neste navegador. O backup evita perder tudo.", feito: !!estado.ultimoBackup, href: "/ajustes", botao: "Fazer backup" },
+    { id: "backup", titulo: "Faça um backup", texto: "Seus dados ficam neste navegador. O backup evita perder tudo.", feito: !!estado.ultimoBackup, href: "/ajustes", botao: "Fazer backup" },
   ];
   const feitos = passos.filter((p) => p.feito).length;
   if (feitos === passos.length) return null;

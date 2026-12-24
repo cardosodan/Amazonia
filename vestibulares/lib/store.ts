@@ -54,6 +54,12 @@ export function useEstado(): AppState | null {
   return useSyncExternalStore(inscrever, ler, () => null);
 }
 
+/** Leitura fora do React (sincronização entre aparelhos). */
+export const lerEstado = (): AppState => ler();
+
+/** Avisa quando os dados mudam, aqui ou em outra aba. */
+export const aoMudar = inscrever;
+
 /** Aplica uma alteração em uma cópia do estado e persiste. */
 export function atualizar(fn: (rascunho: AppState) => void) {
   const copia = structuredClone(ler());

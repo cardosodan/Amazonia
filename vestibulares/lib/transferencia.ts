@@ -5,18 +5,18 @@
  * dentro do próprio link, depois do "#" (essa parte nunca é enviada ao site).
  */
 
-function paraBase64Url(bytes: Uint8Array) {
+export function paraBase64Url(bytes: Uint8Array) {
   let s = "";
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function deBase64Url(t: string) {
+export function deBase64Url(t: string) {
   const b = atob(t.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (t.length % 4)) % 4));
   return Uint8Array.from(b, (c) => c.charCodeAt(0));
 }
 
-async function passar(bytes: Uint8Array, fluxo: CompressionStream | DecompressionStream) {
+export async function passar(bytes: Uint8Array, fluxo: CompressionStream | DecompressionStream) {
   const saida = new Blob([bytes as BlobPart]).stream().pipeThrough(fluxo);
   return new Uint8Array(await new Response(saida).arrayBuffer());
 }
