@@ -54,7 +54,8 @@ export function situacao(janelas: Janela[], hoje = new Date(), semData?: string)
     const resta = diasAte(aberta.fim, hoje);
     return {
       tipo: "aberta",
-      rotulo: resta === 0 ? "Aberta · fecha hoje" : `Aberta · até ${dataCurta(aberta.fim)}`,
+      // sem edital, a data é só a do ano anterior: não dá para dizer que já abriu
+      rotulo: !aberta.confirmada ? `Confira se abriu · até ${dataCurta(aberta.fim)} (estimado)` : resta === 0 ? "Aberta · fecha hoje" : `Aberta · até ${dataCurta(aberta.fim)}`,
       detalhe: resta === 0 ? "Último dia" : `Faltam ${resta} dia${resta > 1 ? "s" : ""}`,
       tom: resta <= 5 ? "perigo" : "sucesso",
       ordem: ORDEM.aberta,

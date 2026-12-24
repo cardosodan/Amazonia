@@ -30,7 +30,7 @@ function dados(estado: AppState, exameId: string, cicloPedido?: string) {
   const j = cicloPedido ? janelas.find((x) => x.ciclo === cicloPedido) : situacao(janelas).janela;
   const ciclo = cicloPedido ?? j?.ciclo;
   const hoje = hojeISO();
-  const fora = FORA_DO_SISU.find((p) => p.exame === exameId && p.ciclo === ciclo);
+  const fora = FORA_DO_SISU.find((p) => p.exame === exameId && (p.ciclo === ciclo || p.depois?.ciclo === ciclo));
   const inst = NACIONAIS.includes(exameId) ? undefined : INSTITUICOES.find((i) => i.exames?.includes(exameId));
   const chave = Object.keys(JANEIRO_PARA_EXAME).find((k) => JANEIRO_PARA_EXAME[k][0] === exameId && JANEIRO_PARA_EXAME[k][1] === ciclo);
   const res = chave ? RESULTADOS_2027[chave]?.lista.find((r) => !r.extra) ?? RESULTADOS_2027[chave]?.lista[0] : undefined;
@@ -63,7 +63,7 @@ function dados(estado: AppState, exameId: string, cicloPedido?: string) {
     taxa: fora?.taxa ?? (mostraTaxa(exame) && exame.taxa != null ? (exame.taxa === 0 ? "Grátis" : dinheiro(exame.taxa, exame.moeda)) : null),
     resultado: res ? `${dataCurta(res.data)}${res.estimada ? " (estimada)" : ""}` : null,
     link: fora && direto ? fora.inscricao : exame.site,
-    rotulo: aberta && direto ? "Fazer a inscrição" : "Site oficial",
+    rotulo: aberta && direto && j?.confirmada ? "Fazer a inscrição" : "Site oficial",
   };
 }
 

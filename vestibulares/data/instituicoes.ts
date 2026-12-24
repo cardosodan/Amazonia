@@ -205,7 +205,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Sisu", "Vestibular próprio"], custo: 0,
     cursos: ["Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção", "Eng. de Computação (Araranguá)"],
     destaque: "Florianópolis é um polo de startups de tecnologia. 70% das vagas são do vestibular próprio, com prova em Santa Catarina.",
-    site: "https://ufsc.br", exames: ["sisu"], sisu: ["UFSC"],
+    site: "https://ufsc.br", exames: ["sisu", "ufsc-enem"], sisu: ["UFSC"],
   },
   {
     id: "ufabc", nome: "UFABC", sigla: "UFABC", tipo: "federal", cidade: "Santo André / São Bernardo", uf: "SP", regiao: "Sudeste",
@@ -226,7 +226,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Sisu"], custo: 0,
     cursos: ["Eng. de Computação", "Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "São Carlos é a 'capital da tecnologia': USP e UFSCar na mesma cidade.",
-    site: "https://www.ufscar.br", exames: ["sisu"], sisu: ["UFSCAR"],
+    site: "https://www.ufscar.br", exames: ["sisu", "ufscar-enem"], sisu: ["UFSCAR"],
   },
   {
     id: "ufrgs", nome: "UFRGS", sigla: "UFRGS", tipo: "federal", cidade: "Porto Alegre", uf: "RS", regiao: "Sul",
@@ -292,7 +292,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Sisu"], custo: 0,
     cursos: ["Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Escola de Engenharia em Niterói, ao lado do Rio de Janeiro.",
-    site: "https://www.uff.br", exames: ["sisu"], sisu: ["UFF"],
+    site: "https://www.uff.br", exames: ["sisu", "uff-enem"], sisu: ["UFF"],
   },
   {
     id: "ufv", nome: "Universidade Federal de Viçosa", sigla: "UFV", tipo: "federal", cidade: "Viçosa", uf: "MG", regiao: "Sudeste",
@@ -306,7 +306,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Sisu"], custo: 0,
     cursos: ["Eng. de Computação", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção (Ituiutaba)"],
     destaque: "Faculdades de Engenharia Elétrica, Mecânica e Computação bem avaliadas.",
-    site: "https://www.ufu.br", exames: ["sisu"], sisu: ["UFU"],
+    site: "https://www.ufu.br", exames: ["sisu", "ufu-enem"], sisu: ["UFU"],
   },
   {
     id: "ufg", nome: "Universidade Federal de Goiás", sigla: "UFG", tipo: "federal", cidade: "Goiânia", uf: "GO", regiao: "Centro-Oeste",
@@ -320,7 +320,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Sisu"], custo: 0,
     cursos: ["Eng. de Computação", "Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção", "Sistemas de Informação (Caicó)"],
     destaque: "Instituto Metrópole Digital (IMD), referência em TI no Nordeste.",
-    site: "https://www.ufrn.br", exames: ["sisu"], sisu: ["UFRN"],
+    site: "https://www.ufrn.br", exames: ["sisu", "ufrn-enem"], sisu: ["UFRN"],
   },
   {
     id: "ufms", nome: "Universidade Federal de Mato Grosso do Sul", sigla: "UFMS", tipo: "federal", cidade: "Campo Grande", uf: "MS", regiao: "Centro-Oeste",
@@ -362,7 +362,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Vestibular próprio", "Sisu"], custo: 0,
     cursos: ["Ciência da Computação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Estadual do Rio. No Sisu 2026 só entraram Produção e Mecânica (Resende e Nova Friburgo). Computação, Elétrica e Civil foram pelo vestibular estadual. Para 2027, a Uerj aprovou mais vagas no Sisu (417).",
-    site: "https://www.uerj.br", exames: ["sisu"], sisu: ["UERJ"],
+    site: "https://www.uerj.br", exames: ["sisu", "uerj-enem"], sisu: ["UERJ"],
   },
   {
     id: "ufes", nome: "Universidade Federal do Espírito Santo", sigla: "UFES", tipo: "federal", cidade: "Vitória", uf: "ES", regiao: "Sudeste",

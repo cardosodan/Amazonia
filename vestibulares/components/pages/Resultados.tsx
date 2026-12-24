@@ -26,7 +26,7 @@ export function Resultados() {
   const comData = lista.filter((p) => p.destaque || p.semDia);
   const semData = lista.filter((p) => !p.destaque && !p.semDia);
   const anotar = (p: ProcessoResultado) => {
-    const onde = VARIAS.includes(p.exameId) ? "" : (p.nome.match(/USP|Unicamp|Unesp|UFPR|UTFPR|Unifap|IMPA Tech|UNIR|UFPA|UFAM|UEA|UEMS|UnB|UDESC/)?.[0] ?? p.nome);
+    const onde = VARIAS.includes(p.exameId) ? "" : (p.nome.match(/USP|Unicamp|Unesp|UFPR|UTFPR|UERJ|UFF|UFRN|UFU|UFSCar|UFSC|Unifap|IMPA Tech|UNIR|UFPA|UFAM|UEA|UEMS|UnB|UDESC/)?.[0] ?? p.nome);
     const saiu = p.datas.filter((d) => d.data <= hojeISO()).at(-1);
     setForm(novaAprovacao({ onde, processo: p.nome, data: saiu?.data ?? hojeISO() }));
   };

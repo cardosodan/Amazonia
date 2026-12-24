@@ -10,6 +10,8 @@ export interface CursoFora {
   /** Um dos cursos do site. Sem chave, aparece o nome em `curso`. */
   chave?: CursoSite;
   onde: string;
+  /** Quando cada curso tem os próprios pesos (o processo fica com `pesos: null`). */
+  pesos?: [number, number, number, number, number];
   /** Vagas de ampla concorrência (só quando o edital separa). */
   ac?: number;
   vagas?: number;
@@ -37,6 +39,8 @@ export interface ProcessoFora {
   /** id em data/exames.ts (de onde vêm as datas) e o ciclo da janela. */
   exame: string;
   ciclo: string;
+  /** A segunda seleção do mesmo ano: entra no lugar quando a primeira fecha. */
+  depois?: { ciclo: string; titulo: string; resultado: string };
   inst: string;
   sigla: string;
   titulo: string;
@@ -197,5 +201,76 @@ export const FORA_DO_SISU: ProcessoFora[] = [
     inscricao: "https://www.utfpr.edu.br/cursos/estudenautfpr/maisenem",
     fonte: { rotulo: "Edital nº 65/2026", url: "https://sei.utfpr.edu.br/sei/publicacoes/controlador_publicacoes.php?acao=publicacao_visualizar&id_documento=6775706&id_orgao_publicacao=0" },
     fonteCortes: { rotulo: "maiores e menores notas de 2026/2", url: "https://www.utfpr.edu.br/cursos/estudenautfpr/maisenem/edicoes/2026-2/estatisticas" },
+  },
+  {
+    // Cortes calculados: nota de cada convocado sem reserva (listas oficiais de 2026.2) com os pesos do edital.
+    exame: "uerj-enem", ciclo: "Ingresso 2027/2", inst: "uerj", sigla: "UERJ", titulo: "Vagas que sobraram, pela nota do Enem",
+    pesos: null, regra: "Cada curso tem os próprios pesos. Mínimos de 2026: 200 em cada prova objetiva e 300 na redação.",
+    taxa: "R$ 55 (isenção em abril)", enem: "Em 2026: 2022 a 2025", aceita2026: true, resultado: "agosto (estimado)",
+    notaCortes: "São de 2026/2, sem reserva de vagas. A UERJ não publica o corte: calculamos com as notas dos convocados e os pesos oficiais. Em Resende sobraram vagas, e o número é a menor nota chamada.",
+    aviso: "Os cursos e as vagas mudam a cada ano, porque são as que sobraram. O pedido de isenção vem antes da inscrição: em 2026 foi de 11 a 14/04, para renda de até 1 salário mínimo por pessoa e ensino médio concluído. A entrada é no 2º semestre.",
+    cursos: [
+      { curso: "Análise e Desenvolvimento de Sistemas", chave: "ads", onde: "Rio de Janeiro (Zona Oeste) · Noite", pesos: [3, 1, 1, 3, 2], ref: { valor: 664, nome: "1ª chamada" }, chamadas: [{ nome: "Reclassificação", valor: 648 }, { nome: "Reclassificação especial", valor: 634.5 }] },
+      { curso: "Engenharia de Produção", chave: "producao", onde: "Rio de Janeiro (Zona Oeste) · Tarde e noite", ac: 13, pesos: [1, 1, 3, 3, 2], ref: { valor: 640.5, nome: "1ª chamada" }, chamadas: [{ nome: "Reclassificação", valor: 602 }, { nome: "Reclassificação especial", valor: 586.2 }] },
+      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Nova Friburgo · Integral", pesos: [1, 1, 3, 3, 2], ref: { valor: 672.2, nome: "1ª chamada" }, chamadas: [{ nome: "Reclassificação", valor: 612.2 }, { nome: "Reclassificação especial", valor: 585.4 }] },
+      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Resende · Manhã e tarde", ac: 23, pesos: [1, 1, 3, 3, 2], ref: { valor: 428.6, nome: "Sobrou vaga" } },
+      { curso: "Engenharia de Produção", chave: "producao", onde: "Resende · Tarde e noite", ac: 26, pesos: [1, 1, 3, 3, 2], ref: { valor: 469.2, nome: "Sobrou vaga" } },
+    ],
+    inscricao: "https://www.vestibular.uerj.br/",
+    fonte: { rotulo: "edital de 2026.2", url: "https://www.vestibular.uerj.br/anexos/266/Vagas_Remanescentes_2026.2_Edital_21-05-26.pdf" },
+    fonteCortes: { rotulo: "listas oficiais de 2026.2", url: "https://www.vestibular.uerj.br/?page_id=16967" },
+  },
+  {
+    exame: "uff-enem", ciclo: "Ingresso 2027/2", inst: "uff", sigla: "UFF", titulo: "Vagas que sobraram do Sisu (PSS)",
+    pesos: [1, 1, 1, 1, 1], regra: "Média simples, sem pesos. Precisa de nota acima da mínima em todas as áreas e de 300 na redação.",
+    taxa: "Não vimos cobrança no edital de 2026", enem: "Em 2026: 2021 a 2025 (vale a melhor)", aceita2026: true, resultado: "19/06/2027 (estimado)",
+    notaCortes: "São de 2026, na ampla concorrência.",
+    aviso: "São pouquíssimas vagas, e em 2025 não teve nenhum destes dois cursos. A pré-matrícula começa no dia do resultado e dura menos de uma semana. Quem está em outra pública ou no ProUni pode concorrer, mas precisa cancelar a outra matrícula em até 5 dias úteis depois de entrar.",
+    cursos: [
+      { curso: "Engenharia Mecânica", chave: "mecanica", onde: "Volta Redonda", ac: 4, ref: { valor: 689.18, nome: "1ª chamada" }, chamadas: [{ nome: "Última reclassificação", valor: 644.4 }] },
+      { curso: "Engenharia de Produção", chave: "producao", onde: "Volta Redonda", ac: 3, ref: { valor: 698.82, nome: "1ª chamada" }, chamadas: [{ nome: "Última reclassificação", valor: 650.52 }] },
+    ],
+    inscricao: "https://portal.coseac.uff.br/",
+    fonte: { rotulo: "edital e resultados de 2026", url: "https://portal.coseac.uff.br/project/pss2026/" },
+  },
+  {
+    exame: "ufrn-enem", ciclo: "Ingresso 2027/2", inst: "ufrn", sigla: "UFRN", titulo: "Vagas que sobraram do Sisu",
+    pesos: [1, 1, 1, 1, 1], regra: "Média simples, com mínimo de 500.",
+    taxa: "R$ 30 (isenção: CadÚnico)", enem: "Em 2026: 2021 a 2025", aceita2026: true, resultado: "24/07/2027 (estimado)",
+    aviso: "Os cursos e as vagas mudam a cada ano, porque são as que sobraram. Não achamos as notas de quem passou em 2026.",
+    cursos: [
+      { curso: "Engenharia Mecatrônica", onde: "Natal", vagas: 4, ac: 1 },
+      { curso: "Engenharia de Computação", chave: "eng-computacao", onde: "Caicó", vagas: 10, ac: 4 },
+    ],
+    inscricao: "https://comperve.ufrn.br/",
+    fonte: { rotulo: "Edital nº 010/2026", url: "https://comperve.ufrn.br/conteudo/extravestibular/vagasremanescentes202610/documentos/EDITAL-V-B-Edital_N%23%23_010%232026_$%23_Ocupa%C3%A7%C3%A3o_de_Vagas_Remanescentes_do_SISU_2026_(Divulgado_em_12_de_junho_de_2026).pdf" },
+  },
+  {
+    exame: "ufu-enem", ciclo: "Ingresso 2027/1 (sobras do Sisu)", inst: "ufu", sigla: "UFU", titulo: "Vagas que sobraram do Sisu",
+    depois: { ciclo: "Ingresso 2027/2 (sobras do vestibular)", titulo: "Vagas que sobraram do vestibular", resultado: "18/09/2027 (estimado)" },
+    pesos: [1, 1, 1, 1, 1], regra: "Média simples, sem pesos.",
+    taxa: "Grátis", enem: "Em 2026: 2021 a 2025", aceita2026: true, resultado: "17/04/2027 (estimado)",
+    aviso: "São duas seleções por ano: uma em março, com as sobras do Sisu, e outra em agosto, com as sobras do vestibular. Não achamos a lista de cursos de 2026. Quando o edital sair, veja se tem algum da sua lista.",
+    cursos: [],
+    inscricao: "https://www.portalselecao.ufu.br",
+    fonte: { rotulo: "Edital Dirps nº 23/2026", url: "https://www.portalselecao.ufu.br/servicos/ArquivoAdministrativo/download/cae582c97681e4f465420fadb30e84a4" },
+  },
+  {
+    exame: "ufsc-enem", ciclo: "Ingresso 2027/2", inst: "ufsc", sigla: "UFSC", titulo: "Processo seletivo do 2º semestre",
+    pesos: [1, 1, 1, 1, 1], regra: "Média das notas do Enem.",
+    taxa: "Grátis", enem: "Em 2026: 2023 a 2025", aceita2026: true, resultado: "até 26/06/2027 (estimado)",
+    aviso: "Em 2026 não teve curso de tecnologia nem Mecânica. O mais próximo da sua lista foi Contábeis, e não achamos a nota de corte.",
+    cursos: [{ curso: "Ciências Contábeis", onde: "Florianópolis" }],
+    inscricao: "https://processoseletivo20262.ufsc.br/",
+    fonte: { rotulo: "Edital nº 07/2026", url: "https://processoseletivo20262.ufsc.br/files/2026/05/Edital-Processo-Seletivo-UFSC-2026-2.pdf" },
+  },
+  {
+    exame: "ufscar-enem", ciclo: "Ingresso 2027", inst: "ufscar", sigla: "UFSCar", titulo: "Vagas restantes do Sisu",
+    pesos: null, regra: "Uma chamada só, sem zero em nenhuma das cinco notas.",
+    taxa: "Não vimos cobrança no edital de 2026", enem: "Últimos 5 anos", aceita2026: true, resultado: "10/04/2027 (estimado)",
+    aviso: "Em 2026 não sobrou nada em tecnologia nem Mecânica, e a inscrição durou só 3 dias. Quem está na lista de espera da 4ª chamada do Sisu não pode participar.",
+    cursos: [],
+    inscricao: "https://www.ingresso.ufscar.br/",
+    fonte: { rotulo: "Edital nº 4/2026", url: "https://www.ingresso.ufscar.br/pt-br/assets/arquivos/2026/vagas-restantes/vr26_edital-publi.pdf" },
   },
 ];

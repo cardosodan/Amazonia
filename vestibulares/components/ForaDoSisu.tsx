@@ -25,10 +25,14 @@ function prazo(exame: string, ciclo: string) {
   const aberta = (j.ini ?? j.fim) <= hoje && !encerrada;
   return {
     j, aberta, encerrada,
-    texto: encerrada ? "Encerrada" : !aberta ? `Abre em ${dataCurta(j.ini!)}${j.confirmada ? "" : " (estimado)"}` : d === 0 ? "Fecha hoje" : d === 1 ? "Fecha amanhã" : `Até ${dataCurta(j.fim)} · ${d} dias`,
+    // sem edital, a data é só a do ano anterior: não dá para dizer que já abriu
+    texto: encerrada ? "Encerrada" : aberta && !j.confirmada ? "Confira se já abriu" : !aberta ? `Abre em ${dataCurta(j.ini!)}${j.confirmada ? "" : " (estimado)"}` : d === 0 ? "Fecha hoje" : d === 1 ? "Fecha amanhã" : `Até ${dataCurta(j.fim)} · ${d} dias`,
     urgente: aberta && d <= 3,
   };
 }
+
+/** Quando a primeira seleção do ano fecha, vale a segunda (só a UFU, por enquanto). */
+const atual = (p: ProcessoFora): ProcessoFora => (p.depois && prazo(p.exame, p.ciclo)?.encerrada ? { ...p, ...p.depois } : p);
 
 /** Topo de "Onde eu passo": inscrições pelo Enem, fora do Sisu, que fecham nos próximos dias. */
 export function FechandoLogo({ notas }: { notas: NotasEnem }) {
@@ -50,10 +54,13 @@ export function ForaDoSisu({ notas, irPara }: { notas: NotasEnem; irPara: (aba: 
   const unbPassa = unb.filter((l) => (l.margem ?? -1) >= 0).length;
   const unb2 = unb.filter((l) => l.na2).length;
   const [ids] = useState(() =>
-    [...FORA_DO_SISU].sort((a, b) => {
+    FORA_DO_SISU.map(atual).sort((a, b) => {
       const [x, y] = [prazo(a.exame, a.ciclo), prazo(b.exame, b.ciclo)];
       return Number(!a.aceita2026) - Number(!b.aceita2026) || Number(x?.encerrada) - Number(y?.encerrada) || (x?.j.fim ?? "9").localeCompare(y?.j.fim ?? "9");
     }));
+  /** Sem edital ainda: as datas são as de 2026. */
+  const semEdital = (p: ProcessoFora) => { const x = prazo(p.exame, p.ciclo); return !!x && !x.j.confirmada && !x.encerrada; };
+  const depois = ids.filter(semEdital);
   return (
     <div className="space-y-4">
       <Aviso tom="info">
@@ -73,7 +80,16 @@ export function ForaDoSisu({ notas, irPara }: { notas: NotasEnem; irPara: (aba: 
           acao={() => irPara("publicas")} site="https://www.cebraspe.org.br/vestibulares/"
         />
       </div>
-      {ids.map((p) => <Processo key={p.exame} p={p} notas={notas} />)}
+      {ids.filter((p) => !semEdital(p)).map((p) => <Processo key={p.exame} p={p} notas={notas} />)}
+      {depois.length > 0 && (
+        <>
+          <div className="pt-4">
+            <h2 className="font-display text-[22px] font-bold leading-tight tracking-[-0.02em] text-ink">Ainda em 2027, sem edital</h2>
+            <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">São vagas que sobram do Sisu ou do vestibular, quase todas para o 2º semestre. Os editais de 2027 não saíram: datas, cursos e regras são os de 2026 e podem mudar.</p>
+          </div>
+          {depois.map((p) => <Processo key={p.exame} p={p} notas={notas} />)}
+        </>
+      )}
       <p className="text-[12.5px] leading-relaxed text-ink-3">
         O ProUni também não usa as opções do Sisu: veja a aba <b>ProUni nas particulares</b>. Datas e regras podem mudar por retificação. Confirme no site oficial antes de se inscrever. Todos os prazos também estão em <Link href="/inscricoes/" className="text-accent-text underline">Inscrições</Link>.
       </p>
@@ -118,9 +134,12 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
   const sua = p.aceita2026 && p.pesos ? notaPonderada(notas, p.pesos) : null;
   const linhas = p.cursos.map((c) => {
     const corte = c.ref?.valor ?? c.estimativa?.ultima ?? null;
-    return { c, corte, margem: sua != null && corte != null ? sua - corte : null };
+    const nota = c.pesos && p.aceita2026 ? notaPonderada(notas, c.pesos) : sua;
+    return { c, corte, nota, margem: nota != null && corte != null ? nota - corte : null };
   });
-  if (sua != null && linhas.every((l) => l.margem != null)) linhas.sort(porFolga);
+  if (linhas.every((l) => l.margem != null)) linhas.sort(porFolga);
+  /** Com edital publicado e a inscrição aberta. */
+  const podeJa = p.aceita2026 && !!pr?.aberta && pr.j.confirmada;
   /** O de maior margem, só quando há mais de um para comparar. */
   const facil = linhas.length > 1 && linhas.every((l) => l.margem != null) ? linhas.reduce((a, b) => (b.margem! > a.margem! ? b : a)).c : null;
   return (
@@ -135,15 +154,16 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
       </dl>
       {p.notaCortes && <p className="mt-3 text-[13px] leading-relaxed text-ink-2"><b>Notas de corte.</b> {p.notaCortes}</p>}
       {p.cursos.some((c) => c.posicao) && <p className="mt-3 text-[13px] text-ink-2"><b>Notas estimadas</b> do último chamado em 2026 na ampla concorrência. A diferença é em relação à última chamada:</p>}
-      <ul className="mt-3 divide-y divide-line border-y border-line text-[13.5px]">
-        {linhas.map(({ c, margem: m }) => {
+      {linhas.length > 0 && <ul className="mt-3 divide-y divide-line border-y border-line text-[13.5px]">
+        {linhas.map(({ c, nota, margem: m }) => {
           const ch = chance(m);
           return (
             <li key={c.curso + c.onde} className="py-2">
               <div className="flex items-start justify-between gap-3">
               <span className="min-w-0">
                 <span className="font-medium text-ink">{c.chave ? CURSOS_SITE[c.chave] : c.curso}</span>
-                <span className="block text-[12.5px] text-ink-3">{c.onde}{c.vagas ? ` · ${c.vagas} vagas${c.ac ? `, ${c.ac} de ampla` : ""}` : ""}</span>
+                <span className="block text-[12.5px] text-ink-3">{c.onde}{c.vagas ? ` · ${c.vagas} vagas${c.ac ? `, ${c.ac} de ampla` : ""}` : c.ac ? ` · ${c.ac} vagas de ampla` : ""}</span>
+                {c.pesos && nota != null && <span className="tnum block text-[12.5px] text-ink-2">Sua nota aqui: <b className="text-ink">{numero(nota, 1)}</b></span>}
                 {m != null && (
                   <span className="mt-1 flex flex-wrap gap-1.5">
                     <Badge tom={ch.tom}>{ch.rotulo}</Badge>
@@ -165,7 +185,7 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
                 </span>
               )}
               </div>
-              {p.pesos && <Pesos p={p.pesos} rotulo={p.pesosRotulo ?? "Pesos"} className="mt-1.5" />}
+              {(c.pesos ?? p.pesos) && <Pesos p={(c.pesos ?? p.pesos)!} rotulo={p.pesosRotulo ?? "Pesos"} className="mt-1.5" />}
               {c.posicao && (
                 <p className="tnum mt-1 text-[12.5px] leading-relaxed text-ink-3">
                   Chamou do {c.posicao.geral[0]}º ao {c.posicao.geral[1]}º de {c.posicao.de}. Escola pública: até o {c.posicao.publica[1]}º{c.estimativa && <> (<b className="text-ink-2">~{c.estimativa.publica}</b>)</>}. Com PPI: até o {c.posicao.ppi[1]}º.
@@ -174,7 +194,7 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
               {c.chamadas && (
                 <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {c.chamadas.map((x) => {
-                    const d = sua != null ? sua - x.valor : null;
+                    const d = nota != null ? nota - x.valor : null;
                     return (
                       <div key={x.nome} className="rounded-xl bg-surface-2 px-3 py-2">
                         <dt className="text-[12px] leading-tight text-ink-3">{x.nome}</dt>
@@ -187,10 +207,10 @@ function Processo({ p, notas }: { p: ProcessoFora; notas: NotasEnem }) {
             </li>
           );
         })}
-      </ul>
+      </ul>}
       <p className="mt-3 text-[12.5px] leading-relaxed text-ink-3">{p.regra} {p.aceita2026 && p.aviso}</p>
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-        {!pr?.encerrada && p.inscricao !== p.fonte.url && <LinkButton href={p.inscricao} variante={p.aceita2026 && !feita ? "primario" : undefined}>{p.aceita2026 && !feita ? "Fazer a inscrição" : "Site oficial"}</LinkButton>}
+        {!pr?.encerrada && p.inscricao !== p.fonte.url && <LinkButton href={p.inscricao} variante={podeJa && !feita ? "primario" : undefined}>{podeJa && !feita ? "Fazer a inscrição" : "Site oficial"}</LinkButton>}
         {(pr?.aberta || pr?.encerrada) && p.aceita2026 && <BotaoInscrito exameId={p.exame} ciclo={p.ciclo} nome={p.sigla} />}
         <a href={p.fonte.url} target="_blank" rel="noopener noreferrer" className="text-[12.5px] text-accent-text underline">Fonte: {p.fonte.rotulo}</a>
         {p.fonteCortes && <a href={p.fonteCortes.url} target="_blank" rel="noopener noreferrer" className="text-[12.5px] text-accent-text underline">Cortes: {p.fonteCortes.rotulo}</a>}

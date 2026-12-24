@@ -29,7 +29,7 @@ function janela(id: string, ciclo: string) {
 }
 
 /** Seleções menores: as datas de inscrição só vão para quem acompanha, para não encher a lista de todo mundo. O resultado vai para todos. */
-export const SO_ACOMPANHADOS = ["vo-unesp", "maisenem-utfpr", "espm", "fgv", "mackenzie", "fei", "maua", "puccamp"];
+export const SO_ACOMPANHADOS = ["vo-unesp", "maisenem-utfpr", "espm", "fgv", "mackenzie", "fei", "maua", "puccamp", "ufrn-enem", "ufu-enem", "ufsc-enem", "ufscar-enem"];
 
 /** `chave` dos eventos de janeiro → vestibular do catálogo e ciclo. */
 export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]> = {
@@ -56,6 +56,13 @@ export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]
   "j27-puccamp": ["puccamp", "Ingresso 2027"],
   "j27-psc": ["ufam", "Ingresso 2027"],
   "j27-uea": ["uea", "Ingresso 2027"],
+  "j27-uerj": ["uerj-enem", "Ingresso 2027/2"],
+  "j27-uff": ["uff-enem", "Ingresso 2027/2"],
+  "j27-ufrn": ["ufrn-enem", "Ingresso 2027/2"],
+  "j27-ufu": ["ufu-enem", "Ingresso 2027/1 (sobras do Sisu)"],
+  "j27-ufu2": ["ufu-enem", "Ingresso 2027/2 (sobras do vestibular)"],
+  "j27-ufsc": ["ufsc-enem", "Ingresso 2027/2"],
+  "j27-ufscar": ["ufscar-enem", "Ingresso 2027"],
   "j27-sisu": ["sisu", "Sisu 2027"],
   "j27-prouni": ["prouni", "ProUni 2027/1"],
 };
@@ -155,6 +162,21 @@ export const RESULTADOS_2027: Record<string, { nome: string; lista: Resultado[];
     { data: "2027-06-02", titulo: "1ª chamada", estimada: true },
     { data: "2027-06-25", titulo: "2ª chamada", estimada: true, extra: true },
   ] },
+  "j27-uerj": { nome: "UERJ 2027/2 (Enem)", lista: [
+    { data: "2027-07-14", titulo: "Notas", estimada: true, extra: true },
+    { data: "2027-08-14", titulo: "Classificação", estimada: true },
+  ] },
+  "j27-uff": { nome: "UFF 2027/2 (Enem)", lista: [
+    { data: "2027-06-19", titulo: "Resultado (a pré-matrícula começa no mesmo dia)", estimada: true },
+    { data: "2027-07-20", titulo: "1ª reclassificação", estimada: true, extra: true },
+    { data: "2027-08-05", titulo: "2ª reclassificação", estimada: true, extra: true },
+    { data: "2027-08-14", titulo: "3ª reclassificação", estimada: true, extra: true },
+  ] },
+  "j27-ufrn": { nome: "UFRN 2027/2 (Enem)", lista: [{ data: "2027-07-24", titulo: "Resultado final", estimada: true, extra: true }] },
+  "j27-ufu": { nome: "UFU 2027/1 (sobras do Sisu)", lista: [{ data: "2027-04-17", titulo: "Resultado", estimada: true, extra: true }] },
+  "j27-ufu2": { nome: "UFU 2027/2 (sobras do vestibular)", lista: [{ data: "2027-09-18", titulo: "1ª chamada", estimada: true, extra: true }] },
+  "j27-ufscar": { nome: "UFSCar 2027 (vagas restantes)", lista: [{ data: "2027-04-10", titulo: "Chamada única", estimada: true, extra: true }] },
+  "j27-ufsc": { nome: "UFSC 2027/2 (Enem)", lista: [{ data: "2027-06-26", titulo: "Resultado", estimada: true, extra: true }] },
 };
 
 /** Você acompanha o processo (e não encerrou) ou marcou a inscrição como feita. */
@@ -190,6 +212,13 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     ["fei", "j27-fei", "FEI 2027 (vagas que sobraram)", "fei", null],
     ["maua", "j27-maua", "Mauá 2027 (vagas que sobraram)", "maua", null],
     ["puccamp", "j27-puccamp", "PUC-Campinas 2027 (Enem)", "puccamp", null],
+    ["uerj-enem", "j27-uerj", "UERJ 2027/2 (Enem)", "uerj", "2027-06-15"],
+    ["uff-enem", "j27-uff", "UFF 2027/2 (Enem)", "uff", null],
+    ["ufrn-enem", "j27-ufrn", "UFRN 2027/2 (Enem)", "ufrn", "2027-06-29"],
+    ["ufu-enem", "j27-ufu", "UFU 2027/1 (sobras do Sisu)", "ufu", null],
+    ["ufu-enem", "j27-ufu2", "UFU 2027/2 (sobras do vestibular)", "ufu", null],
+    ["ufsc-enem", "j27-ufsc", "UFSC 2027/2 (Enem)", "ufsc", null],
+    ["ufscar-enem", "j27-ufscar", "UFSCar 2027 (vagas restantes)", "ufscar", null],
   ] as const) {
     const ciclo = JANEIRO_PARA_EXAME[chave][1];
     const j = janela(exame, ciclo);
@@ -202,6 +231,12 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     );
     if (taxa) out.push({ ...base, id: `${chave}-taxa`, tipo: "pagamento", titulo: "Último dia para pagar a taxa", data: taxa });
     if (exame === "fgv") out.push({ ...base, id: `${chave}-isencao`, tipo: "outro", titulo: "Último dia para pedir isenção da taxa", data: "2027-01-05" });
+    // na UERJ a isenção é pedida mais de um mês antes da inscrição
+    if (exame === "uerj-enem") out.push(
+      { ...base, id: `${chave}-isencao-ini`, tipo: "outro", titulo: "Abre o pedido de isenção da taxa", data: "2027-04-11" },
+      { ...base, id: `${chave}-isencao`, tipo: "outro", titulo: "Último dia para pedir isenção da taxa", data: "2027-04-14" },
+    );
+    if (exame === "ufrn-enem") out.push({ ...base, id: `${chave}-isencao`, tipo: "outro", titulo: "Último dia para pedir isenção da taxa", data: "2027-06-21" });
     // prazos de quem já se inscreveu: perder a marcação da entrevista tira a pessoa da seleção
     if (exame === "impa-tech" && participa(estado, exame, ciclo)) out.push(
       { ...base, id: `${chave}-marcar`, tipo: "outro", titulo: "Último dia para marcar a entrevista, se você estiver na lista da 2ª fase", data: "2027-01-22" },
