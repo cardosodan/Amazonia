@@ -24,6 +24,8 @@ export interface DadosFicha {
   devolve?: string;
   /** Como sai a nota, quando o texto do catálogo fala de outras formas de entrar. */
   como?: string;
+  /** O que saber antes de se inscrever, quando o processo não está no catálogo. */
+  aviso?: string;
   isencao?: IsencaoFicha;
   /** Só quando a janela não está em data/exames.ts. */
   ini?: string;
@@ -70,7 +72,9 @@ export const FICHAS: Record<string, DadosFicha> = {
     enem: "sim", vale: "Só o de 2026",
     isencao: { tem: "sim", quem: "Pelo que saiu na imprensa, só paga quem fez escola particular sem bolsa integral. Não conseguimos abrir o edital." },
   },
-  "j27-uems": { enem: "sim", vale: "2017 a 2026", taxa: "Grátis", ini: "2026-09-02", fim: "2027-01-18", isencao: GRATIS },
+  "j27-uems": { enem: "sim", vale: "2017 a 2026", taxa: "Grátis", ini: "2026-09-02", fim: "2027-01-18", isencao: GRATIS,
+    como: "Média com pesos, que mudam conforme o curso. Zerar uma prova elimina.",
+    aviso: "O edital de 2027 não tem Computação, Software, Sistemas, Mecânica, Elétrica nem Civil. As engenharias são só Ambiental e Física, e o resto é principalmente licenciatura." },
   "j27-udesc": { enem: "sim", vale: "Qualquer um desde 2009, e só a redação", isencao: GRATIS },
   "j27-psc": {
     como: "Soma do desempenho nas provas feitas ao fim de cada série do ensino médio.",

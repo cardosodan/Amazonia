@@ -16,13 +16,11 @@ export interface NaoFeita {
 }
 
 const dia = (d: string) => `${dataCurta(d)}${d.startsWith("2027") ? "" : ` ${d.slice(0, 4)}`}`;
-/** Saiu do site: fica só a data do resultado, para quem já se inscreveu. */
-const SEM_CONVITE = ["prouems"];
 const GRUPO = { aberta: 0, abre: 1, encerrada: 2 };
 
 /** O que ainda não está marcado como feito: abertas (menor folga primeiro), as que vão abrir e as que já fecharam. */
 export function naoFeitas(estado: AppState, lista: MinhaInscricao[]): NaoFeita[] {
-  return lista.filter((x) => !SEM_CONVITE.includes(x.exameId)).map((x): NaoFeita => {
+  return lista.map((x): NaoFeita => {
     const f = fichaDe(estado, x);
     const j = f.janela;
     if (!j) return { x, grupo: "abre", texto: "sem data", urgente: false, ordem: "9" };

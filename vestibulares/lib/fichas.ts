@@ -125,7 +125,7 @@ export function fichaDe(estado: AppState, x: MinhaInscricao): Ficha {
   const aberta = !!j && !fechou(j) && (!j.ini || j.ini <= hojeISO()) && j.confirmada;
   return {
     enem, campos, isencao: isen, datas, bolsa,
-    saber: fgv ? (fgv.obs ? [fgv.obs] : []) : fora?.aviso ? [fora.aviso] : (exame?.dicas ?? []).filter((t) => !t.startsWith("Edição 2027")),
+    saber: d?.aviso ? [d.aviso] : fgv ? (fgv.obs ? [fgv.obs] : []) : fora?.aviso ? [fora.aviso] : (exame?.dicas ?? []).filter((t) => !t.startsWith("Edição 2027")),
     inscricao: url ? { rotulo: aberta && !x.feita && direto ? "Fazer a inscrição" : "Site oficial", url: fgv && (x.feita || !aberta) ? "https://vestibular.fgv.br" : url } : undefined,
     acompanhar: fgv && x.feita ? `https://processoseletivo.fgv.br/${fgv.codigo}/ACOMPANHAMENTO` : undefined,
     situacao: situacao(j),
