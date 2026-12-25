@@ -87,7 +87,7 @@ export function paraVoce(b: BolsasDaFaculdade, estado: AppState) {
     falta: nomes((v) => v.resposta === "falta"),
     depende: nomes((v) => v.resposta === "depende"),
     nao: nomes((v) => v.resposta === "nao"),
-    taxas: comValor.length ? comValor : taxas,
+    taxas: comValor,
   };
 }
 

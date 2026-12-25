@@ -34,7 +34,7 @@ export const DEPOIS_DA_INSCRICAO: Record<string, PrazoDepois[]> = {
     { id: "mat1", tipo: "matricula", titulo: "1ª chamada: a pré-matrícula fecha às 11h", dica: `${CHAMADO} Abriu em 28/01.`, data: "2027-02-02" },
     { id: "mat2", tipo: "matricula", titulo: "2ª chamada: a pré-matrícula fecha às 11h", dica: `${CHAMADO} Abriu em 12/02.`, data: "2027-02-16" },
     { id: "mat3", tipo: "matricula", titulo: "3ª chamada: a pré-matrícula fecha às 11h", dica: `${CHAMADO} Abriu em 22/02.`, data: "2027-02-23" },
-    { id: "espera-ini", tipo: "outro", titulo: "Abre o pedido da lista de espera (só até amanhã, 11h)", dica: "Não foi chamado? Peça na Área do Candidato da Fuvest.", data: "2027-03-01" },
+    { id: "espera-ini", tipo: "outro", titulo: "Abre o pedido da lista de espera (só até 02/03, 11h)", dica: "Não foi chamado? Peça na Área do Candidato da Fuvest.", data: "2027-03-01" },
     { id: "espera", tipo: "outro", titulo: "Último dia para pedir a lista de espera, até 11h", dica: "Peça na Área do Candidato da Fuvest. Sem o pedido, você não entra na lista.", data: "2027-03-02" },
     { id: "efetiva", tipo: "matricula", titulo: "A efetivação da matrícula fecha às 11h", dica: "Quem fez a pré-matrícula e não efetiva perde a vaga. Abriu em 26/02.", data: "2027-03-03" },
     { id: "efetiva-espera", tipo: "matricula", titulo: "Lista de espera: a efetivação da matrícula fecha às 11h", dica: `${CHAMADO} Abriu em 30/03.`, data: "2027-04-01" },
