@@ -123,6 +123,11 @@ export function MinhasInscricoes() {
                   <span>{titulo} <span className="tnum font-medium text-ink-3">({l.length})</span></span>
                   {fechadas && <Button tamanho="sm" aria-expanded={verEncerradas} aria-controls="encerradas" onClick={() => setVerEncerradas((v) => !v)}>{verEncerradas ? "Esconder" : "Mostrar"}</Button>}
                 </h3>
+                {fechadas && (
+                  <p className="mt-2 text-[13px] text-ink-3">
+                    {verEncerradas ? "Já se inscreveu em alguma? Abra o nome e toque em “Já fiz a inscrição”." : `${l.map((y) => y.x.nome).join(", ")}. Já se inscreveu em alguma? Toque em “Mostrar” para marcar.`}
+                  </p>
+                )}
                 {(!fechadas || verEncerradas) && (
                   <ul id={fechadas ? "encerradas" : undefined} className="divide-y divide-line">
                     {l.map((y) => {
