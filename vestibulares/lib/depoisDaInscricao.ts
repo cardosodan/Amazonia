@@ -16,6 +16,18 @@ export interface PrazoDepois {
 
 const CHAMADO = "Só para quem foi chamado.";
 
+/** Unesp-Enem e Unesp Olimpíadas têm as mesmas chamadas. */
+const MATRICULAS_UNESP: PrazoDepois[] = [
+  { id: "mat1", tipo: "matricula", titulo: "1ª chamada: a matrícula virtual fecha às 22h59", dica: `${CHAMADO} Abriu em 28/01.`, data: "2027-02-01" },
+  { id: "mat2", tipo: "matricula", titulo: "2ª chamada: a matrícula virtual fecha às 22h59", dica: `${CHAMADO} Abriu em 03/02.`, data: "2027-02-04" },
+  { id: "mat3", tipo: "matricula", titulo: "3ª chamada: a matrícula virtual fecha às 22h59", dica: `${CHAMADO} Abriu em 11/02.`, data: "2027-02-12" },
+  { id: "mat4", tipo: "matricula", titulo: "4ª chamada: a matrícula virtual fecha às 22h59", dica: `${CHAMADO} Abriu em 16/02.`, data: "2027-02-17" },
+  { id: "mat5", tipo: "matricula", titulo: "5ª chamada: a matrícula virtual fecha às 22h59", dica: `${CHAMADO} Abriu em 19/02.`, data: "2027-02-22" },
+  { id: "interesse-ini", tipo: "outro", titulo: "Abre a confirmação de interesse nas vagas que sobraram", dica: "Não foi chamado? Confirme na Área do Candidato da Vunesp até 28/02 e guarde o protocolo.", data: "2027-02-24" },
+  { id: "interesse", tipo: "outro", titulo: "Último dia para confirmar interesse nas vagas que sobraram", dica: "Na Área do Candidato da Vunesp. Só vale com o número de protocolo.", data: "2027-02-28" },
+  { id: "adicional", tipo: "outro", titulo: "Começa a convocação das vagas que sobraram", dica: "Só para quem confirmou interesse.", data: "2027-03-04" },
+];
+
 export const DEPOIS_DA_INSCRICAO: Record<string, PrazoDepois[]> = {
   // calendário da Fuvest, igual em duas fontes: vestibulandoweb.com.br e querobolsa.com.br
   "j27-usp": [
@@ -28,15 +40,11 @@ export const DEPOIS_DA_INSCRICAO: Record<string, PrazoDepois[]> = {
     { id: "efetiva-espera", tipo: "matricula", titulo: "Lista de espera: a efetivação da matrícula fecha às 11h", dica: `${CHAMADO} Abriu em 30/03.`, data: "2027-04-01" },
   ],
   // Manual do Candidato, páginas 3 e 18
-  "j27-unesp": [
-    { id: "mat1", tipo: "matricula", titulo: "1ª chamada: a matrícula virtual fecha às 22h59", dica: `${CHAMADO} Abriu em 28/01.`, data: "2027-02-01" },
-    { id: "mat2", tipo: "matricula", titulo: "2ª chamada: a matrícula virtual fecha às 22h59", dica: `${CHAMADO} Abriu em 03/02.`, data: "2027-02-04" },
-    { id: "mat3", tipo: "matricula", titulo: "3ª chamada: a matrícula virtual fecha às 22h59", dica: `${CHAMADO} Abriu em 11/02.`, data: "2027-02-12" },
-    { id: "mat4", tipo: "matricula", titulo: "4ª chamada: a matrícula virtual fecha às 22h59", dica: `${CHAMADO} Abriu em 16/02.`, data: "2027-02-17" },
-    { id: "mat5", tipo: "matricula", titulo: "5ª chamada: a matrícula virtual fecha às 22h59", dica: `${CHAMADO} Abriu em 19/02.`, data: "2027-02-22" },
-    { id: "interesse-ini", tipo: "outro", titulo: "Abre a confirmação de interesse nas vagas que sobraram", dica: "Não foi chamado? Confirme na Área do Candidato da Vunesp até 28/02 e guarde o protocolo.", data: "2027-02-24" },
-    { id: "interesse", tipo: "outro", titulo: "Último dia para confirmar interesse nas vagas que sobraram", dica: "Na Área do Candidato da Vunesp. Só vale com o número de protocolo.", data: "2027-02-28" },
-    { id: "adicional", tipo: "outro", titulo: "Começa a convocação das vagas que sobraram", dica: "Só para quem confirmou interesse.", data: "2027-03-04" },
+  "j27-unesp": MATRICULAS_UNESP,
+  // Manual das Olimpíadas Científicas, páginas 3 e 4: o mesmo calendário
+  "j27-vounesp": [
+    { id: "recurso", tipo: "outro", titulo: "Último dia de recurso da pontuação", dica: "Só se os pontos da sua medalha vieram errados. Não dá para trocar documento.", data: "2027-01-19" },
+    ...MATRICULAS_UNESP,
   ],
   // cronograma do edital do PSS Enem 2027
   "j27-ufpr": [
@@ -68,4 +76,12 @@ export const DEPOIS_FGV: PrazoDepois[] = [
   { id: "isencao-cedo", tipo: "outro", titulo: "Dia de mandar o pedido de isenção em cada curso", dica: "A resposta leva uns 7 dias úteis: mandando agora, ela chega antes do prazo de pagar. Ignore se já mandou.", data: "2026-12-28" },
   { id: "isencao-resposta", tipo: "outro", titulo: "Veja se a isenção da taxa foi aprovada em cada curso", dica: "Está em “Acompanhe sua Inscrição”, no site da FGV.", data: "2027-01-07" },
   { id: "pagar", tipo: "pagamento", titulo: "Último dia para pagar a taxa, até 17h", dica: "Até 17h de Manaus. Quem teve a isenção aprovada não paga.", data: "2027-01-08" },
+];
+
+/** UFABC: o edital das vagas olímpicas de 2027 ainda não saiu. Datas pelo de 2026 (06/01, 12/01 e 10/02). */
+export const LEMBRETES_UFABC: (PrazoDepois & { estimada?: boolean })[] = [
+  { id: "edital", tipo: "outro", titulo: "Veja se saiu o edital das vagas olímpicas", dica: "O de 2026 saiu em 6 de janeiro e aceitou a OBS. O link está em Vagas olímpicas.", data: "2027-01-06" },
+  { id: "abre", tipo: "outro", titulo: "As inscrições das vagas olímpicas devem abrir", dica: "Em 2026 abriram neste dia. Confira na página da UFABC.", data: "2027-01-12", estimada: true },
+  { id: "abriu", tipo: "outro", titulo: "Já se inscreveu nas vagas olímpicas?", dica: "Em 2026 as inscrições foram de 12/01 a 10/02. Confira na página da UFABC.", data: "2027-01-25" },
+  { id: "fecha", tipo: "outro", titulo: "As inscrições das vagas olímpicas devem fechar", dica: "Em 2026 fecharam neste dia. Confira a data na página da UFABC.", data: "2027-02-10", estimada: true },
 ];

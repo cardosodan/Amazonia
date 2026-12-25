@@ -1,6 +1,6 @@
 import { EXAMES } from "@/data/exames";
 import { CICLO_FGV, CURSOS_FGV, resultadoFgv } from "@/data/fgv";
-import { DEPOIS_DA_INSCRICAO, DEPOIS_FGV } from "./depoisDaInscricao";
+import { DEPOIS_DA_INSCRICAO, DEPOIS_FGV, LEMBRETES_UFABC } from "./depoisDaInscricao";
 import { inscricaoFeita } from "./feitas";
 import type { AppState, OndeResultado, TipoEvento } from "./types";
 
@@ -260,6 +260,10 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
       { ...base, id: `${chave}-entrevista`, tipo: "prova", titulo: "Começam as entrevistas online (até 27/01)", data: "2027-01-23" },
       { ...base, id: `${chave}-matricula`, tipo: "matricula", titulo: "Último dia da matrícula no Rio (até 16h de Manaus)", data: "2027-02-05" },
     );
+  }
+  // quem tem medalha para a Unesp Olimpíadas também pode tentar a UFABC
+  if (participa(estado, ...JANEIRO_PARA_EXAME["j27-vounesp"])) for (const { id, estimada, ...p } of LEMBRETES_UFABC) {
+    out.push({ ...p, id: `j27-voufabc-${id}`, exameId: "j27-voufabc", exameNome: "UFABC", confirmada: !estimada, perto: id !== "fecha", url: "/vagas-olimpicas/" });
   }
   // a FGV tem 14 cursos com o mesmo cronograma: um aviso só para todos
   const naFgv = CURSOS_FGV.filter((c) => participa(estado, c.id, CICLO_FGV));
