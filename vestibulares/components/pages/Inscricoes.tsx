@@ -233,7 +233,7 @@ function Quadro({ b, estado, feito, jaFiz, acompanhado, onClick }: { b: Bloco; e
   // com mais de uma aberta, o botão marca a primeira que falta
   const minhas = abertasDe(b);
   const alvo = minhas.find((p) => !inscricaoFeita(estado, p.exame.id, p.sit.janela!.ciclo)) ?? minhas[0];
-  const rotuloFeita = jaFiz.length > 1 ? `${jaFiz.length} inscrições feitas` : jaFiz[0]?.ano && !feito ? `Inscrição ${jaFiz[0].ano} feita` : "Inscrição feita"; // o ano evita confundir com a próxima, que ainda vai abrir
+  const rotuloFeita = jaFiz.length > 1 ? `${jaFiz.length} inscrições feitas` : "Inscrição feita";
   return (
     <li className={cx("levanta flex flex-col rounded-[22px] border bg-surface", BORDA[b.sit.tipo] ?? "border-line")}>
       <button
@@ -256,7 +256,8 @@ function Quadro({ b, estado, feito, jaFiz, acompanhado, onClick }: { b: Bloco; e
           </Badge>
           {!feito && jaFiz.length > 0 && <Badge tom="sucesso"><IconCheck size={12} /> {rotuloFeita}</Badge>}
         </div>
-        {!feito && jaFiz.length > 0 && jaFiz.length < 3 && b.exames.length > 1 && <p className="mt-1.5 text-[12px] font-medium leading-snug text-ink-2">{jaFiz.map((x) => x.nome).join(" · ")}</p>}
+        {/* o ano evita confundir com a próxima, que ainda vai abrir */}
+        {!feito && jaFiz.length > 0 && jaFiz.length < 3 && <p className="mt-1.5 text-[12px] font-medium leading-snug text-ink-2">{jaFiz.map(({ nome, ano }) => (!ano || nome.includes(ano) ? nome : b.exames.length > 1 ? `${nome} ${ano}` : `Ingresso ${ano}`)).join(" · ")}</p>}
         <p className="mt-2 line-clamp-2 text-[12px] leading-snug text-ink-3">
           {b.exames.length
             ? b.exames.map((e) => rotuloCurto(e, b)).join(" · ")
