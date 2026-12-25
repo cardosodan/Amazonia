@@ -25,6 +25,7 @@ export interface Ficha {
   /** id da faculdade em data/bolsas.ts. */
   bolsa?: string;
   situacao?: string;
+  janela?: Janela;
 }
 
 const PESOS = ["Linguagens", "Humanas", "Natureza", "Matemática", "Redação"];
@@ -128,5 +129,6 @@ export function fichaDe(estado: AppState, x: MinhaInscricao): Ficha {
     inscricao: url ? { rotulo: aberta && !x.feita && direto ? "Fazer a inscrição" : "Site oficial", url: fgv && (x.feita || !aberta) ? "https://vestibular.fgv.br" : url } : undefined,
     acompanhar: fgv && x.feita ? `https://processoseletivo.fgv.br/${fgv.codigo}/ACOMPANHAMENTO` : undefined,
     situacao: situacao(j),
+    janela: j,
   };
 }
