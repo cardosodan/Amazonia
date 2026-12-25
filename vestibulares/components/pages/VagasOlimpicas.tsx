@@ -109,7 +109,8 @@ export function VagasOlimpicas() {
             </p>
             <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[13.5px] leading-relaxed text-ink-2">
               <li>As inscrições de 2026 foram de 12/01 a 10/02. As de 2027 devem abrir na mesma época, se o edital sair.</li>
-              <li>Só medalha valia: ouro 200, prata 170 e bronze 140. Dava para somar até 6 premiações, de 2023 a 2025.</li>
+              <li>Só medalha valia, e contava a melhor: ouro 200, prata 170 e bronze 140. Dava para mandar até 6 premiações, de 2023 a 2025, mas a soma só servia para desempatar.</li>
+              <li>No BC&T da noite, todo mundo com 200 pontos foi chamado em 2026, nos dois campi. De manhã, a lista parou no meio de quem tinha 200.</li>
             </ul>
             <div className="mt-4 flex flex-wrap gap-2">
               <LinkButton href="https://prograd.ufabc.edu.br/vagas-olimpicas-principal"><IconExternal size={15} /> Página da UFABC</LinkButton>
