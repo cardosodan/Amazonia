@@ -52,11 +52,9 @@ function Isencao({ i }: { i: NonNullable<Ficha["isencao"]> }) {
 }
 
 /** Tudo sobre uma inscrição, aberto no lugar da linha: Enem 2026, taxa, isenção, datas, regra e links. */
-export function FichaInscricao({ x, estado, marcar, fechar, onFechar }: {
+export function FichaInscricao({ x, estado, fechar, onFechar }: {
   x: MinhaInscricao;
   estado: AppState;
-  /** Mostra o botão de marcar (na lista de marcação ele some junto com a linha). */
-  marcar?: boolean;
   fechar?: RefObject<HTMLButtonElement | null>;
   onFechar: () => void;
 }) {
@@ -76,6 +74,7 @@ export function FichaInscricao({ x, estado, marcar, fechar, onFechar }: {
           {f.enem && x.exameId !== "enem" && <Badge tom={ENEM_2026[f.enem.aceita].tom}>{ENEM_2026[f.enem.aceita].rotulo}</Badge>}
           {f.situacao && <Badge>{f.situacao}</Badge>}
         </div>
+        <BotaoInscrito exameId={x.exameId} ciclo={x.ciclo} nome={x.nome} className="mt-3" />
 
         {f.campos.length > 0 && (
           <dl className="mt-3.5 space-y-2.5 text-[13.5px] leading-relaxed">
@@ -119,7 +118,6 @@ export function FichaInscricao({ x, estado, marcar, fechar, onFechar }: {
         <div className="mt-4 flex flex-wrap gap-2">
           {f.acompanhar && <LinkButton href={f.acompanhar} variante="primario">Acompanhar inscrição</LinkButton>}
           {f.inscricao && <LinkButton href={f.inscricao.url} variante={f.inscricao.rotulo === "Fazer a inscrição" ? "primario" : undefined}>{f.inscricao.rotulo}</LinkButton>}
-          {marcar && <BotaoInscrito exameId={x.exameId} ciclo={x.ciclo} nome={x.nome} curto className="h-10 px-4 text-[14px]" />}
         </div>
       </div>
     </div>

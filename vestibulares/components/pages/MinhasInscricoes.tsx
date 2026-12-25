@@ -10,9 +10,10 @@ import { ENEM_2026, FichaInscricao } from "../FichaInscricao";
 import { IconChevronRight, IconExternal } from "../icons";
 import { Button, Card, Carregando, PageHeader, Vazio, cx, linkSeguro } from "../ui";
 
+const chave = (x: MinhaInscricao) => `${x.exameId}|${x.ciclo}`;
+
 /** Uma inscrição: fechada, só o essencial; tocando no nome, abre a ficha inteira ali mesmo. */
-function Linha({ x, estado, marcando }: { x: MinhaInscricao; estado: AppState; marcando: boolean }) {
-  const [aberta, setAberta] = useState(false);
+function Linha({ x, estado, marcando, aberta, setAberta }: { x: MinhaInscricao; estado: AppState; marcando: boolean; aberta: boolean; setAberta: (v: boolean) => void }) {
   const botao = useRef<HTMLButtonElement>(null);
   const antes = useRef(false);
   // o foco acompanha: vai para o X ao abrir e volta para o nome ao fechar
@@ -24,7 +25,7 @@ function Linha({ x, estado, marcando }: { x: MinhaInscricao; estado: AppState; m
   if (aberta) {
     return (
       <li className="my-2 rounded-2xl border border-accent/60 bg-surface p-4">
-        <FichaInscricao x={x} estado={estado} marcar={marcando} fechar={botao} onFechar={() => setAberta(false)} />
+        <FichaInscricao x={x} estado={estado} fechar={botao} onFechar={() => setAberta(false)} />
       </li>
     );
   }
@@ -67,10 +68,11 @@ function Linha({ x, estado, marcando }: { x: MinhaInscricao; estado: AppState; m
 export function MinhasInscricoes() {
   const estado = useEstado();
   const [marcando, setMarcando] = useState(false);
+  const [abertas, setAbertas] = useState<string[]>([]);
   if (!estado) return <Carregando />;
   const todas = inscricoesPossiveis(estado);
   const minhas = todas.filter((x) => x.feita);
-  const lista = marcando ? [...todas].sort((a, b) => a.nome.localeCompare(b.nome)) : minhas;
+  const lista = marcando ? [...todas].sort((a, b) => a.nome.localeCompare(b.nome)) : todas.filter((x) => x.feita || abertas.includes(chave(x))); // desmarcou com a ficha aberta: ela só sai da lista ao fechar
   return (
     <>
       <PageHeader
@@ -87,7 +89,10 @@ export function MinhasInscricoes() {
       ) : (
         <Card>
           <ul id="marcar" className="-my-2 divide-y divide-line">
-            {lista.map((x) => <Linha key={`${x.exameId}|${x.ciclo}`} x={x} estado={estado} marcando={marcando} />)}
+            {lista.map((x) => {
+              const k = chave(x);
+              return <Linha key={k} x={x} estado={estado} marcando={marcando} aberta={abertas.includes(k)} setAberta={(v) => setAbertas((l) => (v ? [...l, k] : l.filter((y) => y !== k)))} />;
+            })}
           </ul>
         </Card>
       )}
