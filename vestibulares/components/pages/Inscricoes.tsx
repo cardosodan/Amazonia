@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { EXAMES } from "@/data/exames";
 import { BOLSAS } from "@/data/bolsas";
+import { CURSOS_FGV } from "@/data/fgv";
 import { INSTITUICOES, seloInstituicao, type Instituicao } from "@/data/instituicoes";
 import { criarAcompanhamento } from "@/data/inicial";
 import { exameDe, mediaEnem, mostraTaxa, notasDoSisu, PROVA_ROTULO } from "@/lib/dominio";
@@ -13,6 +14,7 @@ import { janelasDe, melhorSituacao, situacao, DIAS_BREVE, type Situacao } from "
 import { atualizar, useEstado } from "@/lib/store";
 import type { AppState, Exame } from "@/lib/types";
 import { inscricaoFeita } from "@/lib/feitas";
+import { inscricoesPossiveis } from "@/lib/minhasInscricoes";
 import { resultadoDe } from "@/lib/resultados";
 import { notaPonderada } from "@/lib/sisu";
 import { AntesDePagar } from "../AntesDePagar";
@@ -94,6 +96,16 @@ function tudoFeito(b: Bloco, estado: AppState) {
   return l.length > 0 && l.every((p) => inscricaoFeita(estado, p.exame.id, p.sit.janela!.ciclo));
 }
 
+/** Nomes das inscrições que você já fez em cada quadro, inclusive as de prazo já encerrado. */
+function feitasPorBloco(blocos: Bloco[], estado: AppState): Map<string, { nome: string; ano?: string }[]> {
+  const minhas = inscricoesPossiveis(estado).filter((x) => x.feita);
+  const cidadeFgv = new Map(CURSOS_FGV.map((c) => [c.id, c.cidade as string]));
+  return new Map(blocos.map((b) => [b.id, minhas.filter((x) =>
+    cidadeFgv.has(x.exameId) ? b.id.startsWith("fgv-") && b.inst?.cidade === cidadeFgv.get(x.exameId)
+      : x.exameId === "vo-unesp" ? b.id === "unesp"
+        : b.exames.some((e) => e.id === x.exameId) && (b.grupo === "nacional" || !NACIONAIS.includes(x.exameId))).map((x) => ({ nome: x.nome, ano: x.ciclo.match(/20\d\d/)?.[0] }))]));
+}
+
 /** Abertas: a que fecha antes vem primeiro. As outras: a que abre antes. */
 function dataDaOrdem(b: Bloco) {
   const j = b.sit.janela;
@@ -123,12 +135,14 @@ export function Inscricoes() {
   if (!estado) return <Carregando />;
 
   const feitas = new Set(blocos.filter((b) => tudoFeito(b, estado)).map((b) => b.id));
+  const jaFiz = feitasPorBloco(blocos, estado);
+  const comFeita = blocos.filter((b) => jaFiz.get(b.id)?.length || feitas.has(b.id)).length;
   const abertas = blocos.filter((b) => b.sit.tipo === "aberta" && !feitas.has(b.id)).sort((a, b) => dataDaOrdem(a).localeCompare(dataDaOrdem(b)));
   const breve = blocos.filter((b) => b.sit.tipo === "breve");
   const q = normalizar(busca);
   const lista = blocos
     .filter((b) =>
-      (filtro === "todas" || (filtro === "feitas" ? feitas.has(b.id) : filtro === "abertas" ? b.sit.tipo === "aberta" && !feitas.has(b.id) : b.sit.tipo === "aberta" || b.sit.tipo === "breve")) &&
+      (filtro === "todas" || (filtro === "feitas" ? feitas.has(b.id) || !!jaFiz.get(b.id)?.length : filtro === "abertas" ? b.sit.tipo === "aberta" && !feitas.has(b.id) : b.sit.tipo === "aberta" || b.sit.tipo === "breve")) &&
       (grupo === "todos" || (grupo === "aqui" ? b.exames.some((e) => e.prova === "manaus" || e.prova === "online" || e.ingresso.some((i) => /enem/i.test(i))) : grupo === "bolsa" ? !!b.inst && seloInstituicao(b.inst).rotulo === "Bolsa" : b.grupo === grupo)) &&
       (!q || normalizar(`${b.sigla} ${b.nome} ${b.local} ${b.exames.map((e) => e.nome).join(" ")} ${b.inst?.cursos.join(" ") ?? ""}`).includes(q)))
     .sort((a, b) => Number(feitas.has(a.id)) - Number(feitas.has(b.id)) || a.sit.ordem - b.sit.ordem || dataDaOrdem(a).localeCompare(dataDaOrdem(b)) || a.sigla.localeCompare(b.sigla));
@@ -167,7 +181,7 @@ export function Inscricoes() {
             { valor: "todas", rotulo: "Todas" },
             { valor: "abertas", rotulo: `Abertas (${abertas.length})` },
             { valor: "breve", rotulo: "+ Em breve" },
-            ...(feitas.size || filtro === "feitas" ? [{ valor: "feitas" as const, rotulo: `Já fiz (${feitas.size})` }] : []),
+            ...(comFeita || filtro === "feitas" ? [{ valor: "feitas" as const, rotulo: `Já fiz (${comFeita})` }] : []),
           ]}
         />
         <label className="relative block lg:w-72">
@@ -194,7 +208,7 @@ export function Inscricoes() {
         <Vazio titulo="Nada com esse filtro" texto="Tente outro filtro ou limpe a busca." />
       ) : (
         <ul key={`${filtro}-${lista.length}`} className="cascata grid gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-          {lista.slice(0, limite).map((b) => <Quadro key={b.id} b={b} estado={estado} feito={feitas.has(b.id)} acompanhado={b.exames.some((e) => estado.acompanhamentos[e.id] && (b.grupo === "nacional" || !NACIONAIS.includes(e.id)))} onClick={() => abrir(b.id)} />)}
+          {lista.slice(0, limite).map((b) => <Quadro key={b.id} b={b} estado={estado} feito={feitas.has(b.id)} jaFiz={jaFiz.get(b.id) ?? []} acompanhado={b.exames.some((e) => estado.acompanhamentos[e.id] && (b.grupo === "nacional" || !NACIONAIS.includes(e.id)))} onClick={() => abrir(b.id)} />)}
         </ul>
       )}
       {lista.length > limite && (
@@ -215,10 +229,11 @@ const BORDA: Partial<Record<Situacao["tipo"], string>> = {
   breve: "border-warn/50",
 };
 
-function Quadro({ b, estado, feito, acompanhado, onClick }: { b: Bloco; estado: AppState; feito: boolean; acompanhado: boolean; onClick: () => void }) {
+function Quadro({ b, estado, feito, jaFiz, acompanhado, onClick }: { b: Bloco; estado: AppState; feito: boolean; /** Inscrições feitas aqui, mesmo as de prazo encerrado. */ jaFiz: { nome: string; ano?: string }[]; acompanhado: boolean; onClick: () => void }) {
   // com mais de uma aberta, o botão marca a primeira que falta
   const minhas = abertasDe(b);
   const alvo = minhas.find((p) => !inscricaoFeita(estado, p.exame.id, p.sit.janela!.ciclo)) ?? minhas[0];
+  const rotuloFeita = jaFiz.length > 1 ? `${jaFiz.length} inscrições feitas` : jaFiz[0]?.ano && !feito ? `Inscrição ${jaFiz[0].ano} feita` : "Inscrição feita"; // o ano evita confundir com a próxima, que ainda vai abrir
   return (
     <li className={cx("levanta flex flex-col rounded-[22px] border bg-surface", BORDA[b.sit.tipo] ?? "border-line")}>
       <button
@@ -233,12 +248,15 @@ function Quadro({ b, estado, feito, acompanhado, onClick }: { b: Bloco; estado: 
           </span>
         </div>
         <p className="mt-0.5 line-clamp-1 text-[12.5px] text-ink-3">{b.local}</p>
-        <div className="mt-3">
+        <div className="mt-3 flex flex-wrap gap-1">
           <Badge tom={feito ? "sucesso" : b.sit.tom}>
             {!feito && b.sit.tipo === "aberta" && <span className="pulso size-1.5 rounded-full bg-current" aria-hidden />}
-            {feito ? "Inscrição feita" : b.sit.rotulo}
+            {feito && <IconCheck size={12} />}
+            {feito ? rotuloFeita : b.sit.rotulo}
           </Badge>
+          {!feito && jaFiz.length > 0 && <Badge tom="sucesso"><IconCheck size={12} /> {rotuloFeita}</Badge>}
         </div>
+        {!feito && jaFiz.length > 0 && jaFiz.length < 3 && b.exames.length > 1 && <p className="mt-1.5 text-[12px] font-medium leading-snug text-ink-2">{jaFiz.map((x) => x.nome).join(" · ")}</p>}
         <p className="mt-2 line-clamp-2 text-[12px] leading-snug text-ink-3">
           {b.exames.length
             ? b.exames.map((e) => rotuloCurto(e, b)).join(" · ")

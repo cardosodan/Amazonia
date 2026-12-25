@@ -7,8 +7,8 @@ import { useEstado } from "@/lib/store";
 import type { AppState } from "@/lib/types";
 import { BotaoInscrito } from "../BotaoInscrito";
 import { ENEM_2026, FichaInscricao } from "../FichaInscricao";
-import { IconChevronRight, IconExternal } from "../icons";
-import { Button, Card, Carregando, PageHeader, Vazio, cx, linkSeguro } from "../ui";
+import { IconCheck, IconChevronRight, IconExternal } from "../icons";
+import { Badge, Button, Card, Carregando, PageHeader, Vazio, cx, linkSeguro } from "../ui";
 
 const chave = (x: MinhaInscricao) => `${x.exameId}|${x.ciclo}`;
 
@@ -43,6 +43,7 @@ function Linha({ x, estado, marcando, aberta, setAberta }: { x: MinhaInscricao; 
         <span className="min-w-0">
           <span className="block text-[15px] font-semibold leading-snug text-ink">{x.nome}</span>
           {enem && <span className={cx("block text-[12px] leading-snug", enem.aceita === "nao" ? "text-danger" : "text-ink-3")}>{ENEM_2026[enem.aceita].rotulo}</span>}
+          {x.feita && !marcando && <Badge tom="sucesso" className="mt-1"><IconCheck size={12} /> Inscrição feita</Badge>}
         </span>
       </button>
       {marcando ? (
