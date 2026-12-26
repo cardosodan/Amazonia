@@ -219,7 +219,7 @@ export function textoAviso(c: Compromisso, d: number): { titulo: string; corpo: 
     const sai = d === 0 ? (c.confirmada ? "sai hoje" : "deve sair hoje") : d === 1 ? (c.confirmada ? "sai amanhã" : "deve sair amanhã") : `sai em ${d} dias`;
     const ver = `${c.resultado.onde ?? "Veja no site oficial"}. Toque para ver o link.`;
     // Enem e SAT dão nota, não vaga
-    const dica = d > 0 ? "" : /^Enem 20/.test(quem) ? " Coloque a nota em Onde eu passo para ver seus cursos." : /^SAT/.test(quem) ? ` ${ver}` : ` ${ver} Passou? Anote na aba Aprovações.`;
+    const dica = d > 0 ? "" : /^Enem 20/.test(quem) ? " Coloque a nota em Onde eu passo para ver seus cursos." : /^SAT/.test(quem) ? ` ${ver}` : ` ${ver} ${c.dica ?? "Passou? Anote na aba Aprovações."}`;
     return { titulo: `${quem}: ${oque.charAt(0).toLowerCase() + oque.slice(1)} ${sai}`, corpo: `${maiuscula(quando)}.${estimada && d === 0 ? " Data estimada, pode atrasar." : estimada}${dica}` };
   }
   if (!m) {

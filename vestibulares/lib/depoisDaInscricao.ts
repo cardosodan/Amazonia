@@ -64,6 +64,10 @@ export const DEPOIS_DA_INSCRICAO: Record<string, PrazoDepois[]> = {
     { id: "recurso", tipo: "outro", titulo: "Último dia de recurso, até 17h59", dica: "Só se a sua inscrição não foi aceita.", data: "2027-02-02" },
     { id: "email", tipo: "outro", titulo: "Fique de olho no e-mail: a UDESC chama por lá", dica: "Quem não responde à manifestação de interesse é eliminado.", data: "2027-02-08" },
   ],
+  // Edital nº 108/2026-GR/UEA, itens 5.7 e 5.8
+  "j27-uea": [
+    { id: "recurso", tipo: "outro", titulo: "Último dia de recurso, se a matrícula foi indeferida", dica: "Leve o formulário da UEA à unidade do seu curso ou envie pelo Protocolo Virtual do Amazonas.", data: "2027-01-15" },
+  ],
   "j27-espm": [
     { id: "cancelar", tipo: "outro", titulo: "Último dia para cancelar e pedir a taxa de volta", data: "2027-01-18" },
     { id: "bolsa", tipo: "outro", titulo: "Último dia da inscrição na bolsa, que é separada", data: "2027-01-19" },

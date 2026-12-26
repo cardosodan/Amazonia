@@ -83,6 +83,10 @@ interface Resultado {
   estimada?: boolean;
   /** Prévia ou chamada seguinte: só avisa quem acompanha o processo ou marcou a inscrição como feita. */
   extra?: boolean;
+  /** Data que entrou depois: tem id próprio, para não herdar o silenciado do resultado principal. */
+  id?: string;
+  /** O que fazer quando sair, no lugar de "Passou? Anote na aba Aprovações". */
+  dica?: string;
 }
 
 /**
@@ -145,7 +149,9 @@ export const RESULTADOS_2027: Record<string, { nome: string; onde: OndeResultado
   ] },
   "j27-ufpa": { nome: "UFPA 2027 (Enem)", onde: { url: "https://ceps.ufpa.br", como: "No site do Ceps" }, lista: [{ data: "2027-01-29", titulo: "Listão dos aprovados", estimada: true }] },
   "j27-psc": { nome: "PSC UFAM 2027", onde: { url: "https://compec.ufam.edu.br", como: "Lista com os nomes, no site da Compec" }, lista: [{ data: "2027-01-25", titulo: "Resultado final" }] },
-  "j27-uea": { nome: "UEA 2027 (Vestibular e SIS)", onde: { url: "https://www.uea.edu.br", como: "No site da UEA" }, lista: [
+  // Edital nº 108/2026-GR/UEA, itens 2.1, 5.4 a 5.8 e 6
+  "j27-uea": { nome: "UEA 2027 (Vestibular e SIS)", onde: { url: "https://selecao1.uea.edu.br/?dest=lista&area=21", como: "Em Matrícula Institucional, no site de seleções da UEA: abra o seu processo (Vestibular ou SIS)" }, lista: [
+    { id: "matricula", data: "2027-01-13", titulo: "Resultado da matrícula (1ª chamada)", dica: "Foi indeferida? O recurso é só em 14 e 15/01." },
     { data: "2027-01-22", titulo: "2ª chamada", estimada: true },
     { data: "2027-02-19", titulo: "3ª chamada", estimada: true, extra: true },
   ] },
@@ -317,10 +323,10 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     let principal = true;
     for (const r of lista) {
       // o 1º resultado que vale para todos guarda o id antigo, para respeitar o que já foi silenciado
-      const id = !r.extra && principal ? `${chave}-res` : `${chave}-res-${r.data}`;
-      if (!r.extra) principal = false;
+      const id = r.id ? `${chave}-res-${r.id}` : !r.extra && principal ? `${chave}-res` : `${chave}-res-${r.data}`;
+      if (!r.extra && !r.id) principal = false;
       if (r.extra && !dentro) continue;
-      out.push({ id, exameId: chave, exameNome: nome, tipo: "resultado", titulo: r.titulo, data: r.data, confirmada: !r.estimada, url: "/resultados/" });
+      out.push({ id, exameId: chave, exameNome: nome, tipo: "resultado", titulo: r.titulo, dica: r.dica, data: r.data, confirmada: !r.estimada, url: "/resultados/" });
     }
     if (inscricaoFeita(estado, exame, ciclo)) for (const { id, tipo, titulo, dica, data } of DEPOIS_DA_INSCRICAO[chave] ?? []) {
       out.push({ id: `${chave}-depois-${id}`, exameId: chave, exameNome: nome, tipo, titulo, dica, data, confirmada: true, perto: tipo !== "pagamento", url: tipo === "matricula" ? "/resultados/" : `/inscricoes/?f=${exame}` });
