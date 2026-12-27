@@ -37,7 +37,7 @@ export function ItemExpansivel({ alvo, href, nome, destaque, escuro, className, 
   }, [aberto]);
 
   if (!alvo || !estado || !exameDe(estado, alvo.exameId)) {
-    return <li className={className}>{children(<Link href={href} className={cx("hover:underline", classeBotao)}>{titulo}</Link>)}</li>;
+    return <li className={cx("linha-toque", className)}>{children(<Link href={href} className={cx("alvo-toque hover:underline", classeBotao)}>{titulo}</Link>)}</li>;
   }
   if (aberto) {
     return (
@@ -47,9 +47,9 @@ export function ItemExpansivel({ alvo, href, nome, destaque, escuro, className, 
     );
   }
   return (
-    <li className={className}>
+    <li className={cx("linha-toque", className)}>
       {children(
-        <button ref={botao} type="button" aria-expanded={false} onClick={() => setAberto(true)} className={cx("text-left hover:underline focus-visible:outline-2 focus-visible:outline-accent", classeBotao)}>{titulo}</button>,
+        <button ref={botao} type="button" aria-expanded={false} onClick={() => setAberto(true)} className={cx("alvo-toque text-left hover:underline focus-visible:outline-2 focus-visible:outline-accent", classeBotao)}>{titulo}</button>,
       )}
     </li>
   );

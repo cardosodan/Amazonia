@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ComponentType, type SVGProps } from "react";
 import { EXAMES } from "@/data/exames";
 import { INSTITUICOES, seloInstituicao } from "@/data/instituicoes";
+import { prenderFoco } from "@/lib/foco";
 import { normalizar } from "@/lib/format";
 import { useEstado } from "@/lib/store";
 import { definirTema, useTemaEfetivo } from "@/lib/tema";
@@ -179,16 +180,17 @@ function Janela({ nav, onFechar }: { nav: readonly ItemNav[]; onFechar: () => vo
     else router.push(r.alvo);
   }
 
-  function onKey(e: React.KeyboardEvent) {
+  function onKey(e: React.KeyboardEvent<HTMLElement>) {
     if (e.key === "ArrowDown") { e.preventDefault(); setSel((atual + 1) % resultados.length); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setSel((atual - 1 + resultados.length) % resultados.length); }
     else if (e.key === "Enter") { e.preventDefault(); escolher(resultados[atual]); }
     else if (e.key === "Escape") { e.preventDefault(); onFechar(); }
+    else prenderFoco(e, e.currentTarget);
   }
 
   let grupoAnterior = "";
   return (
-    <div className="fixed inset-0 z-[60] flex items-start justify-center px-3 pt-[9vh] sm:pt-[12vh]" role="dialog" aria-modal="true" aria-label="Busca rápida">
+    <div className="fixed inset-0 z-[60] flex items-start justify-center px-3 pt-[max(9vh,calc(env(safe-area-inset-top)+0.75rem))] sm:pt-[12vh]" role="dialog" aria-modal="true" aria-label="Busca rápida">
       <div className="gaveta-fundo absolute inset-0 bg-black/55 backdrop-blur-[3px]" onClick={onFechar} aria-hidden />
       <div className="busca-entrada relative flex max-h-[min(560px,78vh)] w-full max-w-xl flex-col overflow-hidden rounded-[22px] border border-line bg-surface shadow-pop" onKeyDown={onKey}>
         <div className="flex items-center gap-3 border-b border-line px-4">

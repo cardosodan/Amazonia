@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
+import { useFiltro, useFiltroSim } from "@/lib/filtroUrl";
 import { dataCurta, dataMedia, diasAte, hojeISO, relativo } from "@/lib/format";
 import { resultados2027, resultados2028, type DataResultado, type ProcessoResultado } from "@/lib/resultados";
 import { useEstado } from "@/lib/store";
@@ -15,8 +16,8 @@ const SEM_VAGA = ["enem", "sat", "ingles"];
 
 export function Resultados() {
   const estado = useEstado();
-  const [ano, setAno] = useState<"2027" | "2028">("2027");
-  const [soMeus, setSoMeus] = useState(false);
+  const [ano, setAno] = useFiltro<"2027" | "2028">("ano", "2027", ["2027", "2028"]);
+  const [soMeus, setSoMeus] = useFiltroSim("meus");
   const [form, setForm] = useState<Aprovacao | null>(null);
   const fechar = useCallback(() => setForm(null), []);
   if (!estado) return <Carregando />;
@@ -37,7 +38,7 @@ export function Resultados() {
       />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Segmented<"2027" | "2028"> valor={ano} onChange={setAno} opcoes={[{ valor: "2027", rotulo: "Entrada em 2027" }, { valor: "2028", rotulo: "Entrada em 2028" }]} />
-        <Chip ativo={soMeus} onClick={() => setSoMeus((v) => !v)}>Só os que acompanho</Chip>
+        <Chip ativo={soMeus} onClick={() => setSoMeus(!soMeus)}>Só os que acompanho</Chip>
       </div>
       {ano === "2028" && <p className="mb-4 text-[13px] leading-relaxed text-ink-3">São as provas que você vai fazer em 2027. Quase todos os editais ainda não saíram: as datas estimadas seguem o calendário da última edição.</p>}
 
@@ -78,7 +79,7 @@ function Linha({ p, onPassei }: { p: ProcessoResultado; onPassei: () => void }) 
         </p>
         {p.onde && <p className="mt-0.5 text-[12.5px] leading-snug text-ink-3 [overflow-wrap:anywhere]">{p.onde.como}.</p>}
         {p.datas.length > 1 && (
-          <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="mt-1 py-1 text-[13px] font-medium text-accent-text hover:underline">
+          <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="toque mt-1 py-1 text-[13px] font-medium text-accent-text hover:underline">
             {aberto ? "Esconder as datas" : `Ver as ${p.datas.length} datas`}
           </button>
         )}

@@ -27,7 +27,7 @@ export function VoltarAoTopo() {
       tabIndex={visivel ? 0 : -1}
       aria-hidden={!visivel}
       className={cx(
-        "fixed bottom-5 right-4 z-50 grid size-11 place-items-center rounded-full bg-ink text-surface shadow-pop transition-all duration-300 lg:bottom-7 lg:right-7",
+        "fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-4 z-50 grid size-11 place-items-center rounded-full bg-ink text-surface shadow-pop transition-[opacity,transform,translate,scale] duration-300 lg:bottom-7 lg:right-7",
         "hover:-translate-y-0.5 active:scale-95",
         visivel ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0",
       )}

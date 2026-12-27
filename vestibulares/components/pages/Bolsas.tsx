@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { BOLSAS, type BolsasDaFaculdade } from "@/data/bolsas";
 import { INSTITUICOES } from "@/data/instituicoes";
+import { useFiltro } from "@/lib/filtroUrl";
 import { isencao, momento, valeAPena, type Momento } from "@/lib/bolsas";
 import { rendaEmSM } from "@/lib/plano";
 import { useEstado } from "@/lib/store";
@@ -29,7 +29,7 @@ function semTaxa(b: BolsasDaFaculdade, estado: AppState) {
 
 export function BolsasPagina() {
   const estado = useEstado();
-  const [filtro, setFiltro] = useState<Momento | "todas" | "vale" | "isencao">("todas");
+  const [filtro, setFiltro] = useFiltro<Momento | "todas" | "vale" | "isencao">("ver", "todas", ["todas", "vale", "isencao", ...GRUPOS.map((g) => g.id)]);
   if (!estado) return <Carregando />;
   const p = estado.perfil;
   const semRenda = rendaEmSM(p) == null;

@@ -77,7 +77,7 @@ self.addEventListener("fetch", (e) => {
     const c = await caches.open(VERSAO);
     try {
       const r = await fetch(req);
-      if (r.ok && (req.mode === "navigate" || u.searchParams.has("_rsc") || u.pathname.endsWith(".txt"))) c.put(req, r.clone());
+      if (r.ok && (req.mode === "navigate" || u.searchParams.has("_rsc") || u.pathname.endsWith(".txt"))) c.put(req.mode === "navigate" ? u.origin + u.pathname : req, r.clone()); // a página é a mesma com qualquer filtro
       return r;
     } catch (erro) {
       const guardado = (await c.match(req)) || (req.mode === "navigate" ? (await c.match(u.origin + u.pathname, { ignoreSearch: true })) || (await c.match(url(""))) : undefined);

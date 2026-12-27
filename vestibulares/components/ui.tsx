@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import type { Tom } from "@/lib/dominio";
+import { prenderFoco } from "@/lib/foco";
+import { lerNumero } from "@/lib/lerNumero";
 import { IconX } from "./icons";
 
 export function cx(...c: (string | false | null | undefined)[]) {
@@ -156,25 +158,39 @@ export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLText
   return <textarea className={cx(CAMPO, "h-auto min-h-[96px] py-2.5 leading-relaxed", className)} {...rest} />;
 }
 
-/** Campo numérico que aceita vazio (null) e vírgula decimal. */
+/**
+ * Campo numérico que aceita vazio (null) e decimal com vírgula ou ponto. Não usa
+ * type="number": num navegador em inglês ele engole a vírgula e 601,7 vira 6017.
+ */
 export function NumberInput({
   value,
   onChange,
   className,
+  min,
+  max,
+  step,
+  onBlur,
   ...rest
-}: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange"> & { value: number | null; onChange: (v: number | null) => void }) {
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "type" | "min" | "max"> & { value: number | null; onChange: (v: number | null) => void; min?: number; max?: number }) {
+  /** O texto como foi digitado ("601," no meio do caminho), enquanto o valor salvo for o dele. */
+  const [digitado, setDigitado] = useState<{ texto: string; valor: number | null } | null>(null);
+  const texto = digitado && digitado.valor === value ? digitado.texto : value == null ? "" : String(value).replace(".", ",");
+  const passou = value != null && ((max != null && value > max) || (min != null && !digitado && value < min));
   return (
     <input
-      type="number"
-      inputMode="decimal"
-      className={cx(CAMPO, "tnum", className)}
-      value={value ?? ""}
+      type="text"
+      inputMode={Number(step) >= 1 ? "numeric" : "decimal"}
+      autoComplete="off"
+      aria-invalid={passou || undefined}
+      className={cx(CAMPO, "tnum aria-invalid:border-danger", className)}
+      value={texto}
       onChange={(e) => {
-        const t = e.target.value;
-        if (t === "") return onChange(null);
-        const n = Number(t);
-        onChange(Number.isFinite(n) ? n : null);
+        const t = e.target.value.replace(/[^\d.,]/g, "");
+        const valor = lerNumero(t, max);
+        setDigitado({ texto: t, valor });
+        onChange(valor);
       }}
+      onBlur={(e) => { setDigitado(null); onBlur?.(e); }}
       {...rest}
     />
   );
@@ -239,7 +255,7 @@ export function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: ()
       aria-pressed={ativo}
       onClick={onClick}
       className={cx(
-        "h-9 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-medium transition duration-200 active:scale-[0.96]",
+        "min-h-9 max-w-full rounded-full border px-3.5 py-1 leading-tight text-[13px] font-medium transition duration-200 active:scale-[0.96]",
         ativo ? "border-ink bg-ink text-surface" : "border-line-strong bg-surface text-ink-2 hover:border-ink-3 hover:text-ink",
       )}
     >
@@ -248,10 +264,10 @@ export function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: ()
   );
 }
 
-export function Progresso({ pct, tom = "acento", className }: { pct: number; tom?: "acento" | "alerta" | "perigo"; className?: string }) {
+export function Progresso({ pct, rotulo, tom = "acento", className }: { pct: number; /** O que está sendo medido, para o leitor de tela. */ rotulo: string; tom?: "acento" | "alerta" | "perigo"; className?: string }) {
   const cor = tom === "perigo" ? "bg-danger" : tom === "alerta" ? "bg-warn" : "bg-accent";
   return (
-    <div className={cx("h-2 w-full overflow-hidden rounded-full bg-surface-3", className)} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+    <div className={cx("h-2 w-full overflow-hidden rounded-full bg-surface-3", className)} role="progressbar" aria-label={rotulo} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
       <div className={cx("cresce h-full rounded-full transition-[width] duration-700", cor)} style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} />
     </div>
   );
@@ -265,7 +281,7 @@ export function Painel({ aberto, onFechar, titulo, children, largura = "max-w-2x
     if (!aberto) return;
     const anterior = document.activeElement as HTMLElement | null;
     ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onFechar();
+    const onKey = (e: KeyboardEvent) => (e.key === "Escape" ? onFechar() : prenderFoco(e, ref.current));
     document.addEventListener("keydown", onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -277,8 +293,8 @@ export function Painel({ aberto, onFechar, titulo, children, largura = "max-w-2x
   }, [aberto, onFechar]);
   if (!aberto) return null;
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="gaveta-fundo absolute inset-0 bg-black/45 backdrop-blur-[3px]" onClick={onFechar} />
+    <div className="fixed inset-0 z-50 flex justify-end pr-[env(safe-area-inset-right)]">
+      <div className="gaveta-fundo absolute inset-0 bg-black/45 backdrop-blur-[3px]" onClick={onFechar} aria-hidden />
       <div
         ref={ref}
         tabIndex={-1}
@@ -287,13 +303,13 @@ export function Painel({ aberto, onFechar, titulo, children, largura = "max-w-2x
         aria-labelledby={id}
         className={cx("gaveta relative flex h-full w-full flex-col overflow-hidden bg-bg shadow-pop outline-none sm:my-2 sm:mr-2 sm:h-[calc(100%-1rem)] sm:rounded-[28px]", largura)}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-line bg-surface px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-line bg-surface py-3 pl-5 pr-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
           <h2 id={id} className="font-display min-w-0 truncate text-[19px] font-bold">{titulo}</h2>
-          <Button variante="fantasma" tamanho="sm" onClick={onFechar} aria-label="Fechar">
+          <Button variante="fantasma" className="shrink-0 !px-3" onClick={onFechar} aria-label="Fechar">
             <IconX />
           </Button>
         </div>
-        <div className="flex-1 overflow-y-auto px-5 py-5">{children}</div>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-5">{children}</div>
       </div>
     </div>
   );

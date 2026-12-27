@@ -51,7 +51,7 @@ function Linha({ x, estado, marcando, prazo, aberta, setAberta }: { x: MinhaInsc
         <BotaoInscrito exameId={x.exameId} ciclo={x.ciclo} nome={x.nome} curto />
       ) : prazo ? (
         prazo.url ? (
-          <a href={linkSeguro(prazo.url)} target="_blank" rel="noopener noreferrer" aria-label={`${x.nome}: ${prazo.texto}. Abrir a página da inscrição`} className={cx("tnum inline-flex max-w-[45%] shrink-0 items-center gap-1 py-1 text-right text-[12.5px] hover:underline", prazo.urgente ? "font-semibold text-danger" : "text-ink-2 hover:text-ink")}>
+          <a href={linkSeguro(prazo.url)} target="_blank" rel="noopener noreferrer" aria-label={`${x.nome}: ${prazo.texto}. Abrir a página da inscrição`} className={cx("tnum inline-flex max-w-[45%] shrink-0 toque items-center gap-1 py-1 text-right text-[12.5px] hover:underline", prazo.urgente ? "font-semibold text-danger" : "text-ink-2 hover:text-ink")}>
             {prazo.texto} <IconExternal size={12} className="shrink-0" />
           </a>
         ) : <span className="tnum max-w-[45%] shrink-0 text-right text-[12.5px] text-ink-3">{prazo.texto}</span>
@@ -62,7 +62,7 @@ function Linha({ x, estado, marcando, prazo, aberta, setAberta }: { x: MinhaInsc
           rel="noopener noreferrer"
           title={[x.titulo, x.onde.como].filter(Boolean).join(" · ")}
           aria-label={`${x.nome}: ${x.titulo || "resultado"}, ${x.quando}. Abrir a página do resultado`}
-          className="tnum inline-flex max-w-[45%] shrink-0 items-center gap-1 py-1 text-right text-[12.5px] text-ink-3 hover:text-ink hover:underline"
+          className="tnum inline-flex max-w-[45%] shrink-0 toque items-center gap-1 py-1 text-right text-[12.5px] text-ink-3 hover:text-ink hover:underline"
         >
           {x.quando} <IconExternal size={12} className="shrink-0" />
         </a>

@@ -7,6 +7,7 @@ import { DuasOpcoes, definirOpcao } from "../DuasOpcoes";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useFiltro, useFiltroLista, useFiltroSim } from "@/lib/filtroUrl";
 import { atualizar, useEstado } from "@/lib/store";
 import { mediaEnem, notasDoSisu } from "@/lib/dominio";
 import { normalizar, numero } from "@/lib/format";
@@ -38,19 +39,19 @@ export function Sisu() {
   const estado = useEstado();
   const [base, setBase] = useState<BaseSisu | null>(null);
   const [erro, setErro] = useState<string | null>(null);
-  const [aba, setAba] = useState<Aba>("explorar");
-  const params = useSearchParams();
+  const [aba, setAba] = useFiltro<Aba>("aba", "explorar", ["explorar", "favoritos", "panorama"]);
+  useSearchParams(); // acompanha o endereço quando a busca rápida abre esta mesma página
   // a busca rápida (Ctrl+K) abre esta página já filtrada: /sisu/?q=ufrgs civil
-  const [busca, setBusca] = useState(() => params.get("q") ?? "");
-  const [areas, setAreas] = useState<string[]>([]);
-  const [regioes, setRegioes] = useState<string[]>([]);
-  const [uf, setUf] = useState("");
-  const [turno, setTurno] = useState("");
-  const [grau, setGrau] = useState("");
-  const [cat, setCat] = useState("");
-  const [atuais, setAtuais] = useState(true);
-  const [soAlcance, setSoAlcanco] = useState(false);
-  const [ordem, setOrdem] = useState<Ordem>("margem");
+  const [busca, setBusca] = useFiltro<string>("q", "");
+  const [areas, setAreas] = useFiltroLista("area");
+  const [regioes, setRegioes] = useFiltroLista("regiao");
+  const [uf, setUf] = useFiltro<string>("uf", "");
+  const [turno, setTurno] = useFiltro<string>("turno", "");
+  const [grau, setGrau] = useFiltro<string>("grau", "");
+  const [cat, setCat] = useFiltro<string>("tipo", "");
+  const [atuais, setAtuais] = useFiltroSim("atuais", true);
+  const [soAlcance, setSoAlcanco] = useFiltroSim("alcance");
+  const [ordem, setOrdem] = useFiltro<Ordem>("ordem", "margem", ["margem", "corte-desc", "corte-asc", "concorrencia", "tendencia", "pesos", "nome"]);
   const [limite, setLimite] = useState(PAGINA);
   /** No celular os filtros ficam recolhidos para a lista aparecer logo. */
   const [verFiltros, setVerFiltros] = useState(false);

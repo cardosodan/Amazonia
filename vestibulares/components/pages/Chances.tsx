@@ -9,6 +9,7 @@ import { BOLSAS } from "@/data/bolsas";
 import { INSTITUICOES, temBolsa, type Instituicao } from "@/data/instituicoes";
 import { FONTE_PROUNI } from "@/data/prouniCortes";
 import { FONTE_RUF, RUF_2025 } from "@/data/ruf";
+import { useFiltro } from "@/lib/filtroUrl";
 import { mediaEnem, notasDoSisu } from "@/lib/dominio";
 import { cursoDoSite } from "@/lib/cursos";
 import { numero } from "@/lib/format";
@@ -40,8 +41,7 @@ const RUF_POR_SISU = new Map<string, number>();
 for (const r of RUF_2025) for (const s of (r.id === "usp" ? [] : INSTITUICOES.find((i) => i.id === r.id)?.sisu ?? [])) RUF_POR_SISU.set(s, r.publica);
 const TOP_SISU = [...RUF_POR_SISU.keys()];
 
-function abaInicial(inst: string | null, aba: string | null): Aba {
-  if (aba === "fora" || aba === "sp" || aba === "prouni") return aba;
+function abaInicial(inst: string | null): Aba {
   if (!inst) return "publicas";
   if (inst === "unicamp" || inst === "usp") return "sp";
   if (inst && ["unifap", "unir", "impatech"].includes(inst)) return "fora";
@@ -53,7 +53,7 @@ export function Chances() {
   const estado = useEstado();
   const params = useSearchParams();
   const inst = params.get("inst");
-  const [aba, setAba] = useState<Aba>(() => abaInicial(inst, params.get("aba")));
+  const [aba, setAba] = useFiltro<Aba>("aba", abaInicial(inst), ["publicas", "fora", "sp", "prouni"]);
   const [base, setBase] = useState<BaseSisu | null>(null);
   const [erro, setErro] = useState(false);
 
@@ -99,8 +99,8 @@ interface Uni { ies: string; nome: string; cidades: string[]; linhas: LinhaCurso
 
 function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foco: string | null }) {
   const focoSisu = foco ? INSTITUICOES.find((i) => i.id === foco)?.sisu ?? null : null;
-  const [escopo, setEscopo] = useState<"top" | "todas">("top");
-  const [area, setArea] = useState<string>("todas");
+  const [escopo, setEscopo] = useFiltro<"top" | "todas">("lista", "top", ["top", "todas"]);
+  const [area, setArea] = useFiltro<string>("area", "todas");
   const [abertas, setAbertas] = useState<Set<string>>(() => new Set(focoSisu ?? []));
   const [soFoco, setSoFoco] = useState(!!focoSisu);
   /** Quantas universidades aparecem de cada vez. */

@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { EXAMES } from "@/data/exames";
 import { BOLSAS } from "@/data/bolsas";
 import { CURSOS_FGV } from "@/data/fgv";
 import { INSTITUICOES, seloInstituicao, type Instituicao } from "@/data/instituicoes";
 import { criarAcompanhamento } from "@/data/inicial";
+import { enderecoCom, useFiltro } from "@/lib/filtroUrl";
 import { exameDe, mediaEnem, mostraTaxa, notasDoSisu, PROVA_ROTULO } from "@/lib/dominio";
 import { dataCurta, dinheiro, fechou, hojeISO, normalizar, numero } from "@/lib/format";
 import { janelasDe, melhorSituacao, situacao, DIAS_BREVE, type Situacao } from "@/lib/inscricoes";
@@ -118,17 +119,16 @@ const PAGINA = 24;
 export function Inscricoes() {
   const estado = useEstado();
   const router = useRouter();
-  const pathname = usePathname();
   const params = useSearchParams();
   const selecionado = params.get("f");
-  const [filtro, setFiltro] = useState<Filtro>("todas");
-  const [grupo, setGrupo] = useState<Grupo | "bolsa" | "aqui" | "todos">("todos");
-  const [busca, setBusca] = useState("");
+  const [filtro, setFiltro] = useFiltro<Filtro>("ver", "todas", ["todas", "abertas", "breve", "feitas"]);
+  const [grupo, setGrupo] = useFiltro<Grupo | "bolsa" | "aqui" | "todos">("grupo", "todos", ["todos", "aqui", "publica", "privada", "bolsa", "nacional", "exterior", "custom"]);
+  const [busca, setBusca] = useFiltro<string>("q", "");
   const [pagina, setPagina] = useState({ filtro: "", n: PAGINA });
 
   const abrir = useCallback((id: string | null) => {
-    router.replace(id ? `${pathname}?f=${encodeURIComponent(id)}` : pathname, { scroll: false });
-  }, [pathname, router]);
+    router.replace(enderecoCom("f", id), { scroll: false });
+  }, [router]);
 
   const blocos = useMemo(() => (estado ? montarBlocos(estado) : []), [estado]);
 
@@ -186,7 +186,7 @@ export function Inscricoes() {
         />
         <label className="relative block lg:w-72">
           <IconSearch size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
-          <Input aria-label="Buscar faculdade" placeholder="Buscar faculdade, cidade ou curso" value={busca} onChange={(e) => setBusca(e.target.value)} className="pl-9" />
+          <Input aria-label="Buscar faculdade" placeholder="Buscar faculdade, cidade ou curso…" value={busca} onChange={(e) => setBusca(e.target.value)} className="pl-9" />
         </label>
       </div>
       <div className="mb-5 flex flex-wrap gap-2">

@@ -64,7 +64,7 @@ export function ProximosEventos({ estado }: { estado: AppState }) {
         acao={
           <div className="flex flex-wrap items-center gap-2">
             <Segmented<Visao> valor={visao} onChange={setVisao} opcoes={[{ valor: "categorias", rotulo: "Por categoria" }, { valor: "ordem", rotulo: "Em ordem" }]} />
-            <Link href="/avisos" className="text-[13px] font-medium text-accent-text hover:underline">Receber avisos</Link>
+            <Link href="/avisos" className="toque text-[13px] font-medium text-accent-text hover:underline">Receber avisos</Link>
           </div>
         }
       />

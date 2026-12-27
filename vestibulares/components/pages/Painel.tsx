@@ -103,7 +103,7 @@ export function Painel() {
                   {!enemProva!.confirmada && <span className="ml-2 rounded-full bg-black/10 px-2 py-0.5 text-[12px]">data estimada</span>}
                 </p>
                 <div className="mt-auto pt-6">
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-black/15" role="progressbar" aria-valuenow={pctAno} aria-valuemin={0} aria-valuemax={100}>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-black/15" role="progressbar" aria-label="Quanto já passou do ano" aria-valuenow={pctAno} aria-valuemin={0} aria-valuemax={100}>
                     <div className="cresce h-full rounded-full bg-accent-ink" style={{ width: `${pctAno}%` }} />
                   </div>
                   <p className="mt-1.5 text-[12px] font-medium opacity-70">{pctAno}% do caminho desde 1º de janeiro</p>
@@ -204,9 +204,12 @@ export function Painel() {
                   />
                   <button
                     type="button"
-                    aria-label="Remover tarefa"
-                    onClick={() => atualizar((s) => { s.tarefas = s.tarefas.filter((y) => y.id !== t.id); })}
-                    className="mt-1 rounded p-1 text-ink-3 opacity-0 transition hover:text-danger group-hover:opacity-100 focus:opacity-100"
+                    aria-label={`Apagar a tarefa: ${t.texto}`}
+                    onClick={() => {
+                      atualizar((s) => { s.tarefas = s.tarefas.filter((y) => y.id !== t.id); });
+                      avisar("Tarefa apagada", "info", () => atualizar((s) => { if (!s.tarefas.some((y) => y.id === t.id)) s.tarefas.unshift(t); }));
+                    }}
+                    className="-mr-1.5 grid size-9 shrink-0 place-items-center rounded-full text-ink-3 opacity-0 transition hover:bg-surface-2 hover:text-danger focus:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"
                   >
                     <IconTrash size={15} />
                   </button>
@@ -216,7 +219,7 @@ export function Painel() {
           </Card>
 
           <Card>
-            <CardHeader titulo="Funil" sub="Onde cada vestibular está" acao={<Link href="/vestibulares" className="text-[13px] font-medium text-accent-text hover:underline">Gerenciar</Link>} />
+            <CardHeader titulo="Funil" sub="Onde cada vestibular está" acao={<Link href="/vestibulares" className="toque text-[13px] font-medium text-accent-text hover:underline">Gerenciar</Link>} />
             <div className="space-y-2">
               {pipeline.map((st) => {
                 const lista = acomp.filter((a) => a.status === st);
@@ -306,7 +309,7 @@ function InscricoesAbertas({ estado }: { estado: AppState }) {
       <CardHeader
         titulo="Inscrições para fazer"
         sub={`${abertas.length ? `${abertas.length} aberta${abertas.length > 1 ? "s" : ""} agora. ` : ""}Já se inscreveu? Marque, e os avisos dela param.`}
-        acao={<Link href="/inscricoes" className="text-[13px] font-medium text-accent-text hover:underline">Ver todas</Link>}
+        acao={<Link href="/inscricoes" className="toque text-[13px] font-medium text-accent-text hover:underline">Ver todas</Link>}
       />
       {fila.length === 0 && <p className="text-[14px] text-ink-2">Você já fez todas as que estão abertas.</p>}
       <ul className="grid items-start gap-2 md:grid-cols-2 xl:grid-cols-3">

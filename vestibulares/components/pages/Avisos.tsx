@@ -84,7 +84,7 @@ export function Avisos() {
       <div className="cascata grid gap-4 lg:grid-cols-2">
         <Card tom="escuro">
           <div className="mb-3 flex items-center gap-2.5">
-            <span className="grid size-9 place-items-center rounded-full bg-accent text-accent-ink"><IconPhone size={18} /></span>
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-accent-ink"><IconPhone size={18} /></span>
             <div>
               <h2 className="font-display text-[19px] font-bold">Notificação no celular</h2>
               <p className="text-[13px] text-inv-ink/70">Chega às 8h (horário de Manaus), mesmo com o site fechado.</p>
@@ -146,7 +146,7 @@ export function Avisos() {
 
         <Card>
           <div className="mb-3 flex items-center gap-2.5">
-            <span className="grid size-9 place-items-center rounded-full bg-accent-soft text-accent-text"><IconMail size={18} /></span>
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-text"><IconMail size={18} /></span>
             <div>
               <h2 className="font-display text-[19px] font-bold">No calendário e por e-mail</h2>
               <p className="text-[13px] text-ink-3">Google Agenda, calendário do iPhone ou Outlook, com os alertas já configurados.</p>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { useFiltro, useFiltroLista, useFiltroSim } from "@/lib/filtroUrl";
 import { atualizar, useEstado } from "@/lib/store";
 import { BOLSAS } from "@/data/bolsas";
 import { CUSTO_ROTULO, INSTITUICOES, TIPO_ROTULO, seloInstituicao, type Instituicao } from "@/data/instituicoes";
@@ -57,11 +58,11 @@ const INGRESSOS = ["Sisu", "Enem", "Vestibular próprio", "ProUni", "SAT"];
 export function Faculdades() {
   const estado = useEstado();
   const [base, setBase] = useState<BaseSisu | null>(null);
-  const [busca, setBusca] = useState("");
-  const [tipo, setTipo] = useState<"todas" | Instituicao["tipo"]>("todas");
-  const [ingresso, setIngresso] = useState<string[]>([]);
-  const [gratuitas, setGratuitas] = useState(false);
-  const [soRuf, setSoRuf] = useState(false);
+  const [busca, setBusca] = useFiltro<string>("q", "");
+  const [tipo, setTipo] = useFiltro<"todas" | Instituicao["tipo"]>("tipo", "todas", ["todas", "federal", "estadual", "privada", "internacional"]);
+  const [ingresso, setIngresso] = useFiltroLista("ingresso");
+  const [gratuitas, setGratuitas] = useFiltroSim("gratis");
+  const [soRuf, setSoRuf] = useFiltroSim("ruf");
   const [comparar, setComparar] = useState<string[]>([]);
   /** No celular os cartões vêm resumidos; estes estão abertos. */
   const [abertas, setAbertas] = useState<string[]>([]);
@@ -121,7 +122,7 @@ export function Faculdades() {
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {INGRESSOS.map((g) => (
-            <Chip key={g} ativo={ingresso.includes(g)} onClick={() => setIngresso((x) => (x.includes(g) ? x.filter((y) => y !== g) : [...x, g]))}>{g}</Chip>
+            <Chip key={g} ativo={ingresso.includes(g)} onClick={() => setIngresso(ingresso.includes(g) ? ingresso.filter((y) => y !== g) : [...ingresso, g])}>{g}</Chip>
           ))}
           <Chip ativo={gratuitas} onClick={() => setGratuitas(!gratuitas)}>Só gratuitas</Chip>
           <Chip ativo={soRuf} onClick={() => setSoRuf(!soRuf)}>Top 50 públicas do RUF</Chip>
@@ -193,7 +194,7 @@ export function Faculdades() {
                   <Badge tom={seloInstituicao(i).tom}>{seloInstituicao(i).rotulo}</Badge>
                   {i.tipo !== "privada" && i.tipo !== "internacional" && <Badge>{TIPO_ROTULO[i.tipo]}</Badge>}
                   <Badge>{CUSTO_ROTULO[i.custo]}</Badge>
-                  {i.ingresso.map((g) => <Badge key={g}>{g}</Badge>)}
+                  {i.ingresso.map((g) => <Badge key={g} className="max-w-full !whitespace-normal">{g}</Badge>)}
                 </div>
                 {p && (
                   <Link href={`/chances/?inst=${i.id}`} className={cx("mt-3 inline-flex self-start rounded-full px-3 py-1 text-[12.5px] font-semibold transition active:scale-[0.97]", p.passa ? "bg-accent-soft text-accent-text" : "bg-surface-2 text-ink-2")}>

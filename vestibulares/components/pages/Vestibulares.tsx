@@ -1,7 +1,8 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
+import { enderecoCom, useFiltro } from "@/lib/filtroUrl";
 import { limparNegativas } from "@/lib/feitas";
 import { atualizar, useEstado } from "@/lib/store";
 import { CATEGORIAS, EXAMES } from "@/data/exames";
@@ -24,17 +25,16 @@ type Aba = "meus" | "catalogo";
 export function Vestibulares() {
   const estado = useEstado();
   const router = useRouter();
-  const pathname = usePathname();
   const params = useSearchParams();
   const selecionado = params.get("id");
-  const [aba, setAba] = useState<Aba>("meus");
-  const [busca, setBusca] = useState("");
-  const [cat, setCat] = useState<Categoria | "todas">("todas");
+  const [aba, setAba] = useFiltro<Aba>("aba", "meus", ["meus", "catalogo"]);
+  const [busca, setBusca] = useFiltro<string>("q", "");
+  const [cat, setCat] = useFiltro<Categoria | "todas">("cat", "todas", ["todas", ...(Object.keys(CATEGORIAS) as Categoria[])]);
   const [novo, setNovo] = useState(false);
 
   const abrir = useCallback((id: string | null) => {
-    router.replace(id ? `${pathname}?id=${encodeURIComponent(id)}` : pathname, { scroll: false });
-  }, [pathname, router]);
+    router.replace(enderecoCom("id", id), { scroll: false });
+  }, [router]);
 
   const todos = useMemo(() => (estado ? [...EXAMES, ...estado.examesCustom] : EXAMES), [estado]);
 
@@ -105,7 +105,7 @@ export function Vestibulares() {
                 </div>
                 <p className="mt-2 line-clamp-3 flex-1 text-[13.5px] text-ink-2">{e.resumo}</p>
                 <div className="mt-3 flex flex-wrap gap-1">
-                  {e.ingresso.slice(0, 3).map((i) => <Badge key={i}>{i}</Badge>)}
+                  {e.ingresso.slice(0, 3).map((i) => <Badge key={i} className="max-w-full !whitespace-normal">{i}</Badge>)}
                 </div>
                 <div className="mt-4 flex gap-2">
                   <Button tamanho="sm" onClick={() => abrir(e.id)}>Detalhes</Button>
@@ -167,7 +167,7 @@ function CartaoAcompanhado({ a, e, onAbrir }: { a: Acompanhamento; e: Exame; onA
           <span>Checklist {prog.feitos}/{prog.total}</span>
           <span className="tnum">{!mostraTaxa(e) ? "prova fora de Manaus" : a.taxa ? dinheiro(a.taxa) : a.taxa === 0 ? "gratuita" : "taxa —"}</span>
         </div>
-        <Progresso pct={prog.pct} className="mt-1.5" />
+        <Progresso pct={prog.pct} rotulo={`Checklist de ${e.nome}`} className="mt-1.5" />
         <div className="mt-3 flex gap-0.5 text-warn" aria-label={`Prioridade ${a.prioridade} de 3`}>
           {[1, 2, 3].map((n) => <IconStar key={n} size={14} filled={n <= a.prioridade} className={n <= a.prioridade ? "" : "text-line-strong"} />)}
         </div>
@@ -200,7 +200,7 @@ function Detalhe({ estado, exame, onFechar }: { estado: AppState; exame: Exame; 
       <dl className="mt-3 grid gap-3 text-[13.5px] sm:grid-cols-2">
         <div><dt className="font-medium text-ink-3">Formato</dt><dd className="mt-0.5 text-ink">{exame.formato}</dd></div>
         <div><dt className="font-medium text-ink-3">Onde</dt><dd className="mt-0.5 text-ink">{exame.cidades.join(" · ")}</dd>{exame.prova && <dd className="mt-1"><Badge tom={exame.prova === "manaus" ? "sucesso" : exame.prova === "online" ? "info" : "neutro"}>{PROVA_ROTULO[exame.prova]}</Badge></dd>}</div>
-        <div><dt className="font-medium text-ink-3">Formas de ingresso</dt><dd className="mt-1 flex flex-wrap gap-1">{exame.ingresso.map((i) => <Badge key={i}>{i}</Badge>)}</dd></div>
+        <div><dt className="font-medium text-ink-3">Formas de ingresso</dt><dd className="mt-1 flex flex-wrap gap-1">{exame.ingresso.map((i) => <Badge key={i} className="max-w-full !whitespace-normal">{i}</Badge>)}</dd></div>
         {mostraTaxa(exame) && <div>
           <dt className="font-medium text-ink-3">Taxa (referência)</dt>
           <dd className="mt-0.5 tnum text-ink">{exame.taxa != null ? (exame.taxa === 0 ? "Gratuita" : `≈ ${dinheiro(exame.taxa, exame.moeda)}`) : "—"}</dd>
@@ -209,7 +209,7 @@ function Detalhe({ estado, exame, onFechar }: { estado: AppState; exame: Exame; 
       </dl>
       <div className="mt-3">
         <p className="text-[13.5px] font-medium text-ink-3">Cursos de tecnologia/engenharia</p>
-        <div className="mt-1 flex flex-wrap gap-1">{exame.cursos.map((c) => <Badge key={c} tom="acento">{c}</Badge>)}</div>
+        <div className="mt-1 flex flex-wrap gap-1">{exame.cursos.map((c) => <Badge key={c} tom="acento" className="max-w-full !whitespace-normal">{c}</Badge>)}</div>
       </div>
       <AntesDePagar exame={exame} className="mt-3" />
       <Bolsas id={INSTITUICOES.find((i) => i.exames?.includes(exame.id))?.id} estado={estado} className="mt-3" />
@@ -408,7 +408,7 @@ function NovoExame({ onCriado }: { onCriado: (id: string) => void }) {
         onCriado(exame.id);
       }}
     >
-      <Field label="Nome do vestibular"><Input required value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Vestibular UTFPR" autoFocus /></Field>
+      <Field label="Nome do vestibular"><Input required value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Vestibular UTFPR" /></Field>
       <Field label="Instituição"><Input value={instituicao} onChange={(e) => setInstituicao(e.target.value)} /></Field>
       <Field label="Cidade"><Input value={cidade} onChange={(e) => setCidade(e.target.value)} placeholder="Ex.: Curitiba – PR" /></Field>
       <Field label="Categoria">

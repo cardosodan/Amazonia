@@ -105,7 +105,7 @@ export function PrimeirosPassos({ estado }: { estado: AppState }) {
                 </form>
               )}
               {!p.feito && p.href && (
-                <Link href={p.href} className="mt-1.5 inline-block text-[13px] font-semibold text-accent-text hover:underline">{p.botao} →</Link>
+                <Link href={p.href} className="toque mt-1.5 inline-block text-[13px] font-semibold text-accent-text hover:underline">{p.botao} →</Link>
               )}
             </div>
           </li>

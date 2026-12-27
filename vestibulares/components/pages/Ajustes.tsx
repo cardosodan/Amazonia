@@ -12,6 +12,9 @@ import { Aviso, Button, Card, CardHeader, Carregando, Field, Input, NumberInput,
 
 export function Ajustes() {
   const estado = useEstado();
+  /** O que está sendo digitado: sem isto o espaço e a vírgula sumiam na hora. */
+  const [cursosTexto, setCursosTexto] = useState<string | null>(null);
+  const [semAno, setSemAno] = useState(false);
   const arquivo = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState<{ tom: "sucesso" | "perigo"; texto: string } | null>(null);
   const [link, setLink] = useState<string | null>(null);
@@ -56,9 +59,17 @@ export function Ajustes() {
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Seu nome"><Input value={p.nome} onChange={(e) => atualizar((s) => { s.perfil.nome = e.target.value; })} placeholder="Como quer ser chamado" /></Field>
             <Field label="Cidade de origem"><Input value={p.cidadeOrigem} onChange={(e) => atualizar((s) => { s.perfil.cidadeOrigem = e.target.value; })} /></Field>
-            <Field label="Ano de ingresso na faculdade"><NumberInput value={p.anoIngresso} step={1} onChange={(v) => atualizar((s) => { s.perfil.anoIngresso = v ?? 2028; })} /></Field>
+            <Field label="Ano de ingresso na faculdade"><NumberInput value={semAno ? null : p.anoIngresso} step={1} onChange={(v) => { setSemAno(v == null); if (v != null) atualizar((s) => { s.perfil.anoIngresso = v; }); }} onBlur={() => setSemAno(false)} /></Field>
             <Field label="Cursos de interesse" hint="Separe por vírgula">
-              <Input value={p.cursosInteresse.join(", ")} onChange={(e) => atualizar((s) => { s.perfil.cursosInteresse = e.target.value.split(",").map((x) => x.trim()).filter(Boolean); })} />
+              <Input
+                value={cursosTexto ?? p.cursosInteresse.join(", ")}
+                onChange={(e) => {
+                  const t = e.target.value;
+                  setCursosTexto(t);
+                  atualizar((s) => { s.perfil.cursosInteresse = t.split(",").map((x) => x.trim()).filter(Boolean); });
+                }}
+                onBlur={() => setCursosTexto(null)}
+              />
             </Field>
           </div>
           <div className="mt-5 border-t border-line pt-4">

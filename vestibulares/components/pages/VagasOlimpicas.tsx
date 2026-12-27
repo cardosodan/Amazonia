@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { BotaoInscrito } from "@/components/BotaoInscrito";
 import { IconExternal } from "@/components/icons";
 import { Aviso, Badge, Card, Carregando, LinkButton, PageHeader, Segmented } from "@/components/ui";
 import { EXAMES } from "@/data/exames";
 import { INSCRICAO_UNESP, MANUAL_UNESP, NAO_ACEITAM, UNESP_OUTROS, UNESP_PRINCIPAIS, type Olimpiada, type VagaUnesp } from "@/data/vagasOlimpicas";
+import { useFiltro } from "@/lib/filtroUrl";
 import { dataCurta, diasAte, fechou, hojeISO } from "@/lib/format";
 import { useEstado } from "@/lib/store";
 
@@ -16,7 +16,7 @@ const PONTOS = [["Ouro", 200], ["Prata", 170], ["Bronze", 140]] as const;
 /** Vagas olímpicas que aceitam a OBS ou a OBGP. */
 export function VagasOlimpicas() {
   const estado = useEstado();
-  const [filtro, setFiltro] = useState<Filtro>("todas");
+  const [filtro, setFiltro] = useFiltro<Filtro>("ver", "todas", ["todas", "OBS", "OBGP"]);
   if (!estado) return <Carregando />;
 
   const j = EXAMES.find((e) => e.id === "vo-unesp")?.janelas?.[0];

@@ -65,7 +65,7 @@ export function SeletorTema({ escuro = true }: { escuro?: boolean }) {
             title={rotulo}
             onClick={() => definirTema(valor)}
             className={cx(
-              "flex h-7 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-[12px] font-medium transition-all duration-200",
+              "flex h-7 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-[12px] font-medium transition-colors duration-200",
               at
                 ? escuro ? "bg-frame-ink text-frame" : "bg-ink text-surface"
                 : escuro ? "text-frame-ink-2 hover:text-frame-ink" : "text-ink-3 hover:text-ink",
@@ -131,7 +131,7 @@ function TopoMobile({ pathname }: { pathname: string }) {
     return () => document.removeEventListener("keydown", onKey);
   }, [aberto]);
   return (
-    <div className="sticky top-0 z-40 bg-frame lg:hidden">
+    <header className="sticky top-0 z-40 bg-frame pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] lg:hidden">
       <div className="flex h-14 items-center gap-2.5 bg-frame/90 px-3.5 text-frame-ink backdrop-blur-md">
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <Marca />
@@ -158,8 +158,8 @@ function TopoMobile({ pathname }: { pathname: string }) {
       </div>
       {aberto && (
         <>
-          <div className="gaveta-fundo fixed inset-0 top-14 bg-black/50 backdrop-blur-[2px]" onClick={() => setAberto(false)} aria-hidden />
-          <nav id="menu-mobile" aria-label="Principal" className="menu-entrada cascata absolute inset-x-1.5 top-14 grid max-h-[calc(100dvh-4rem)] grid-cols-2 gap-1.5 overflow-y-auto rounded-[22px] bg-surface p-2.5 shadow-pop">
+          <div className="gaveta-fundo fixed inset-0 top-[calc(3.5rem+env(safe-area-inset-top))] bg-black/50 backdrop-blur-[2px]" onClick={() => setAberto(false)} aria-hidden />
+          <nav id="menu-mobile" aria-label="Principal" className="menu-entrada cascata absolute inset-x-1.5 top-full grid max-h-[calc(100dvh-4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] grid-cols-2 gap-1.5 overflow-y-auto overscroll-contain rounded-[22px] bg-surface p-2.5 shadow-pop">
             {NAV.map(({ href, rotulo, icone: Icone }) => (
               <Link
                 key={href}
@@ -190,7 +190,7 @@ function TopoMobile({ pathname }: { pathname: string }) {
           </nav>
         </>
       )}
-    </div>
+    </header>
   );
 }
 
@@ -198,6 +198,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   return (
     <div className="min-h-dvh bg-frame lg:grid lg:grid-cols-[252px_minmax(0,1fr)] lg:gap-3 lg:p-3">
+      <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[90] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2.5 focus:text-[14px] focus:font-semibold focus:text-accent-ink">Pular para o conteúdo</a>
       {/* Barra lateral (desktop), sobre a moldura escura */}
       <aside className="sticky top-3 hidden h-[calc(100dvh-1.5rem)] flex-col text-frame-ink lg:flex">
         <Link href="/" className="flex items-center gap-2.5 px-3 pb-6 pt-3 [@media(max-height:860px)]:pb-4">
@@ -208,7 +209,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </span>
         </Link>
         <BotaoBusca />
-        <nav className="flex-1 space-y-1 overflow-y-auto px-1 [@media(max-height:860px)]:space-y-0.5" aria-label="Principal">
+        <nav className="flex-1 space-y-1 overflow-y-auto overscroll-contain px-1 [@media(max-height:860px)]:space-y-0.5" aria-label="Principal">
           {NAV.map(({ href, rotulo, icone: Icone }) => {
             const at = ativo(pathname, href);
             return (
@@ -252,8 +253,8 @@ export function Shell({ children }: { children: ReactNode }) {
       {/* Topo (mobile) */}
       <TopoMobile pathname={pathname} />
 
-      <div className="mx-1.5 min-h-[calc(100dvh-4rem)] rounded-[26px] bg-bg lg:mx-0 lg:min-h-[calc(100dvh-1.5rem)] lg:rounded-[30px]">
-        <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 md:px-8 md:pt-10">
+      <div className="ml-[max(0.375rem,env(safe-area-inset-left))] mr-[max(0.375rem,env(safe-area-inset-right))] min-h-[calc(100dvh-4rem)] rounded-[26px] bg-bg lg:mx-0 lg:min-h-[calc(100dvh-1.5rem)] lg:rounded-[30px]">
+        <main id="conteudo" tabIndex={-1} className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-6 md:px-8 md:pt-10">
           <div key={pathname} className="entra-pagina">{children}</div>
           <SincronizarAvisos />
         </main>

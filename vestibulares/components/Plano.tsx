@@ -127,7 +127,7 @@ function LinhaPlano({ tipo, i, opcoes, fav, onFav, detalhe }: { tipo: TipoPlano;
       </button>
       <div className="flex min-w-0 flex-1 flex-col gap-2 md:flex-row md:items-center md:gap-4">
         <div className="min-w-0 flex-1">
-          {detalhe ? <button type="button" aria-expanded={aberto} onClick={() => setAberto(!aberto)} className="block text-left text-[14.5px] font-semibold leading-snug text-ink hover:underline">{nome} <span aria-hidden className={cx("inline-block text-[11px] text-ink-3 transition", aberto && "rotate-180")}>▾</span></button> : <p className="text-[14.5px] font-semibold leading-snug text-ink">{nome}</p>}
+          {detalhe ? <button type="button" aria-expanded={aberto} onClick={() => setAberto(!aberto)} className="toque block text-left text-[14.5px] font-semibold leading-snug text-ink hover:underline">{nome} <span aria-hidden className={cx("inline-block text-[11px] text-ink-3 transition", aberto && "rotate-180")}>▾</span></button> : <p className="text-[14.5px] font-semibold leading-snug text-ink">{nome}</p>}
           <p className="text-[12.5px] text-ink-3">{i.local} · {i.turno}</p>
           <SeloRuf i={i} />
           {i.obs && <p className="mt-1 text-[12px] leading-snug text-ink-3">{i.obs}</p>}

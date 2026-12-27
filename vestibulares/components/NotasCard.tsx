@@ -69,7 +69,7 @@ export function NotasCard({ estado, notas }: { estado: AppState; notas: NotasEne
             );
           }
           return (
-            <Field key={a.chave} label={<RotuloArea nome={a.rotulo} />} hint={porAcertos ? "nota de 0 a 1000" : undefined}>
+            <Field key={a.chave} label={<RotuloArea nome={a.rotulo} />} hint={((porAcertos ? estado.sisu.notas.red : notas[a.chave]) ?? 0) > 1000 ? <span className="text-danger">Passa de 1000. Confira a vírgula.</span> : porAcertos ? "nota de 0 a 1000" : undefined}>
               <NumberInput
                 value={porAcertos ? estado.sisu.notas.red : notas[a.chave]}
                 min={0}

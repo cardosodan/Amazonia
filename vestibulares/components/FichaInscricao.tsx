@@ -30,7 +30,7 @@ const ISENCAO = {
 function Secao({ titulo, children }: { titulo: ReactNode; children: ReactNode }) {
   return (
     <section className="mt-4 border-t border-line pt-3.5">
-      <h4 className="flex flex-wrap items-center gap-1.5 text-[14px] font-semibold text-ink">{titulo}</h4>
+      <h3 className="flex flex-wrap items-center gap-1.5 text-[14px] font-semibold text-ink">{titulo}</h3>
       <div className="mt-1.5 text-[13.5px] leading-relaxed text-ink-2">{children}</div>
     </section>
   );
@@ -65,7 +65,7 @@ export function FichaInscricao({ x, estado, fechar, onFechar }: {
     <div className="expande" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onFechar(); } }}>
       <div>
         <div className="flex items-start justify-between gap-2">
-          <h3 className="font-display min-w-0 text-[21px] font-bold leading-tight tracking-[-0.02em] text-ink [overflow-wrap:anywhere]">{x.nome}</h3>
+          <h2 className="font-display min-w-0 text-[21px] font-bold leading-tight tracking-[-0.02em] text-ink [overflow-wrap:anywhere]">{x.nome}</h2>
           <button ref={fechar} type="button" aria-expanded aria-label={`Fechar ${x.nome}`} onClick={onFechar} className="-mr-1.5 -mt-1.5 grid size-10 shrink-0 place-items-center rounded-full text-ink-2 transition hover:bg-surface-2 active:scale-95 focus-visible:outline-2 focus-visible:outline-accent">
             <IconX size={18} />
           </button>

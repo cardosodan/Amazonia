@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useFiltro, useFiltroLista } from "@/lib/filtroUrl";
 import { useEstado } from "@/lib/store";
 import { TIPOS_EVENTO, eventosComJaneiro, exameDe, type EventoComExame } from "@/lib/dominio";
 import { MESES_LONGOS, fechou, hojeISO, parseISO, toISO } from "@/lib/format";
@@ -16,14 +17,16 @@ const TAREFAS = "tarefas";
 
 export function Calendario() {
   const estado = useEstado();
-  const [visao, setVisao] = useState<Visao>("mes");
-  const [cursor, setCursor] = useState(() => {
-    const d = new Date();
-    return { ano: d.getFullYear(), mes: d.getMonth() };
-  });
+  const [visao, setVisao] = useFiltro<Visao>("visao", "mes", ["mes", "agenda"]);
+  const [mesUrl, setMesUrl] = useFiltro<string>("mes", "");
+  const deHoje = new Date();
+  const cursor = /^20\d\d-(0[1-9]|1[0-2])$/.test(mesUrl)
+    ? { ano: Number(mesUrl.slice(0, 4)), mes: Number(mesUrl.slice(5)) - 1 }
+    : { ano: deHoje.getFullYear(), mes: deHoje.getMonth() };
   const [ocultos, setOcultos] = useState<string[]>([]);
-  const [tipos, setTipos] = useState<TipoEvento[]>([]);
+  const [tipos, setTipos] = useFiltroLista<TipoEvento>("tipo");
   const [diaSel, setDiaSel] = useState<string | null>(null);
+  const detalhe = useRef<HTMLDivElement>(null);
 
   const eventos = useMemo(() => {
     if (!estado) return [];
@@ -50,17 +53,28 @@ export function Calendario() {
   const porDia = new Map<string, EventoComExame[]>();
   for (const e of filtrados) porDia.set(e.data, [...(porDia.get(e.data) ?? []), e]);
 
-  const mover = (delta: number) =>
-    setCursor((c) => {
-      const d = new Date(c.ano, c.mes + delta, 1);
-      return { ano: d.getFullYear(), mes: d.getMonth() };
-    });
+  const irParaMes = (d: Date) => {
+    const chave = toISO(d).slice(0, 7);
+    setMesUrl(chave === hoje.slice(0, 7) ? "" : chave);
+  };
+  const mover = (delta: number) => irParaMes(new Date(cursor.ano, cursor.mes + delta, 1));
 
   const agendaPorMes = new Map<string, EventoComExame[]>();
   for (const e of filtrados.filter((x) => !jaFoi(x))) {
     const k = e.data.slice(0, 7);
     agendaPorMes.set(k, [...(agendaPorMes.get(k) ?? []), e]);
   }
+
+  /** Abre o dia. Se a lista dele ficou fora da tela (celular), rola até ela. */
+  const tocarDia = (iso: string) => {
+    setDiaSel(diaSel === iso ? null : iso);
+    if (diaSel === iso) return;
+    requestAnimationFrame(() => {
+      const el = detalhe.current;
+      if (!el || el.getBoundingClientRect().top < window.innerHeight - 200) return;
+      el.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+  };
 
   const eventosDia = diaSel ? porDia.get(diaSel) ?? [] : [];
   const chaveMes = `${cursor.ano}-${String(cursor.mes + 1).padStart(2, "0")}`;
@@ -72,7 +86,7 @@ export function Calendario() {
   const exames = [...new Map(naTela.map((e) => [e.exameId, e])).values()];
   const linha = (e: EventoComExame) => <EventoLinha key={e.id} ev={e} compacto href={e.exameId === TAREFAS ? "/" : undefined} />;
   const proximoDepois = filtrados.find((e) => e.data.slice(0, 7) > chaveMes && !jaFoi(e));
-  const irPara = (iso: string) => { const d = parseISO(iso); setCursor({ ano: d.getFullYear(), mes: d.getMonth() }); setDiaSel(iso); };
+  const irPara = (iso: string) => { irParaMes(parseISO(iso)); setDiaSel(iso); };
 
   return (
     <>
@@ -91,7 +105,7 @@ export function Calendario() {
         <Segmented<Visao> valor={visao} onChange={setVisao} opcoes={[{ valor: "mes", rotulo: "Mês" }, { valor: "agenda", rotulo: "Agenda" }]} />
         <div className="flex flex-wrap gap-1.5">
           {(Object.keys(TIPOS_EVENTO) as TipoEvento[]).map((t) => (
-            <Chip key={t} ativo={tipos.includes(t)} onClick={() => setTipos((x) => (x.includes(t) ? x.filter((y) => y !== t) : [...x, t]))}>
+            <Chip key={t} ativo={tipos.includes(t)} onClick={() => setTipos(tipos.includes(t) ? tipos.filter((y) => y !== t) : [...tipos, t])}>
               {TIPOS_EVENTO[t].rotulo}
             </Chip>
           ))}
@@ -105,7 +119,7 @@ export function Calendario() {
               <h2 className="font-display text-[18px] font-semibold capitalize">{MESES_LONGOS[cursor.mes]} {cursor.ano}</h2>
               <div className="flex gap-1">
                 <Button tamanho="sm" variante="fantasma" aria-label="Mês anterior" onClick={() => mover(-1)}><IconChevronLeft /></Button>
-                <Button tamanho="sm" variante="fantasma" onClick={() => { const d = new Date(); setCursor({ ano: d.getFullYear(), mes: d.getMonth() }); }}>Hoje</Button>
+                <Button tamanho="sm" variante="fantasma" onClick={() => irParaMes(new Date())}>Hoje</Button>
                 <Button tamanho="sm" variante="fantasma" aria-label="Próximo mês" onClick={() => mover(1)}><IconChevronRight /></Button>
               </div>
             </div>
@@ -122,28 +136,36 @@ export function Calendario() {
                   <button
                     key={iso}
                     type="button"
-                    onClick={() => setDiaSel(sel ? null : iso)}
+                    onClick={() => tocarDia(iso)}
                     className={cx(
-                      "min-h-[92px] border-b border-r border-line p-1.5 text-left align-top transition hover:bg-surface-2 [&:nth-child(7n)]:border-r-0",
+                      "flex min-h-14 min-w-0 flex-col items-center border-b border-r border-line p-1 transition sm:min-h-[92px] sm:items-stretch sm:p-1.5 sm:text-left hover:bg-surface-2 [&:nth-child(7n)]:border-r-0",
                       !doMes && "bg-surface-2/50",
-                      sel && "bg-accent-soft/60",
+                      sel && "bg-accent-soft",
                     )}
-                    aria-label={`${d.getDate()} de ${MESES_LONGOS[d.getMonth()]}: ${evs.length} eventos`}
+                    aria-pressed={sel}
+                    aria-label={`${d.getDate()} de ${MESES_LONGOS[d.getMonth()]}: ${evs.length === 0 ? "nenhuma data" : evs.length === 1 ? "1 data" : `${evs.length} datas`}`}
                   >
                     <span
                       className={cx(
-                        "tnum inline-grid size-6 place-items-center rounded-full text-[12.5px]",
+                        "tnum grid size-6 shrink-0 place-items-center rounded-full text-[12.5px]",
                         iso === hoje ? "bg-accent font-semibold text-accent-ink" : doMes ? "text-ink" : "text-ink-3",
                       )}
                     >
                       {d.getDate()}
                     </span>
-                    <div className="mt-0.5 space-y-0.5">
+                    {/* no celular não cabe o nome: um ponto por data, e a lista aparece embaixo ao tocar */}
+                    {evs.length > 0 && (
+                      <span className="mt-1 flex items-center justify-center gap-[3px] sm:hidden">
+                        {evs.slice(0, 3).map((e) => <span key={e.id} className="size-1.5 rounded-full" style={{ background: `color-mix(in srgb, ${e.cor} 72%, var(--ink))` }} />)}
+                        {evs.length > 3 && <span className="text-[10.5px] font-semibold leading-none text-ink-2">+{evs.length - 3}</span>}
+                      </span>
+                    )}
+                    <div className="mt-0.5 space-y-0.5 max-sm:hidden">
                       {evs.slice(0, 3).map((e) => (
                         <div
                           key={e.id}
                           className={cx("truncate rounded px-1 py-px text-[11px] font-medium leading-tight", !e.confirmada && "border border-dashed")}
-                          style={{ background: `color-mix(in srgb, ${e.cor} 16%, transparent)`, color: e.cor, borderColor: e.cor }}
+                          style={{ background: `color-mix(in srgb, ${e.cor} 16%, transparent)`, color: `color-mix(in srgb, ${e.cor} 45%, var(--ink))`, borderColor: e.cor }}
                           title={`${e.exameNome}: ${e.titulo}`}
                         >
                           {e.tipo === "prova" ? "● " : ""}{e.exameNome}
@@ -157,13 +179,14 @@ export function Calendario() {
             </div>
           </Card>
           <Card className="xl:self-start">
+            <div ref={detalhe} />
             {diaSel ? (
               <>
                 <div className="mb-2 flex items-baseline justify-between gap-2">
                   <h3 className="font-display text-[15px] font-semibold first-letter:uppercase">
                     {parseISO(diaSel).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}
                   </h3>
-                  <button type="button" onClick={() => setDiaSel(null)} className="text-[12.5px] font-medium text-accent-text hover:underline">Ver o mês</button>
+                  <button type="button" onClick={() => setDiaSel(null)} className="toque shrink-0 text-[12.5px] font-medium text-accent-text hover:underline">Ver o mês</button>
                 </div>
                 {eventosDia.length ? <div className="-mx-2">{eventosDia.map(linha)}</div> : <p className="text-[13.5px] text-ink-3">Nenhum evento neste dia.</p>}
               </>

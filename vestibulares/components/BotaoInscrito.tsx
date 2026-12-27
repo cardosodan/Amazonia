@@ -19,7 +19,7 @@ export function BotaoInscrito({ exameId, ciclo, nome, curto, escuro, className }
       title={feita ? "Toque para desmarcar" : undefined}
       onClick={() => {
         atualizar((s) => marcarInscricao(s, exameId, ciclo, !feita));
-        avisar(feita ? `${nome}: voltou para as que faltam fazer` : `${nome}: inscrição marcada como feita`, feita ? "info" : "sucesso");
+        avisar(feita ? `${nome}: voltou para as que faltam fazer` : `${nome}: inscrição marcada como feita`, feita ? "info" : "sucesso", feita ? () => atualizar((s) => marcarInscricao(s, exameId, ciclo, true)) : undefined);
       }}
       className={cx(
         "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-semibold transition duration-200 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-accent",
