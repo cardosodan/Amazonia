@@ -1,6 +1,6 @@
 import { EXAMES } from "@/data/exames";
 import { CICLO_FGV, CURSOS_FGV, resultadoFgv } from "@/data/fgv";
-import { DEPOIS_DA_INSCRICAO, DEPOIS_FGV, LEMBRETES_UFABC } from "./depoisDaInscricao";
+import { DEPOIS_DA_INSCRICAO, DEPOIS_FGV, LEMBRETES_EMAIL, LEMBRETES_UFABC } from "./depoisDaInscricao";
 import { inscricaoFeita } from "./feitas";
 import type { AppState, OndeResultado, TipoEvento } from "./types";
 
@@ -270,6 +270,10 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
   // quem tem medalha para a Unesp Olimpíadas também pode tentar a UFABC
   if (participa(estado, ...JANEIRO_PARA_EXAME["j27-vounesp"])) for (const { id, estimada, ...p } of LEMBRETES_UFABC) {
     out.push({ ...p, id: `j27-voufabc-${id}`, exameId: "j27-voufabc", exameNome: "UFABC", confirmada: !estimada, perto: id !== "fecha", url: "/vagas-olimpicas/" });
+  }
+  for (const { id, ...p } of LEMBRETES_EMAIL) {
+    if (estado.acompanhamentos[p.exameId]?.status === "desistiu") continue;
+    out.push({ ...p, id: `j27-${p.exameId}-${id}`, confirmada: true, perto: true, url: `/inscricoes/?f=${p.exameId}` });
   }
   // a FGV tem 14 cursos com o mesmo cronograma: um aviso só para todos
   const naFgv = CURSOS_FGV.filter((c) => participa(estado, c.id, CICLO_FGV));

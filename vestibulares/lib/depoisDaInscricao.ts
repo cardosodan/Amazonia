@@ -89,3 +89,9 @@ export const LEMBRETES_UFABC: (PrazoDepois & { estimada?: boolean })[] = [
   { id: "abriu", tipo: "outro", titulo: "Já se inscreveu nas vagas olímpicas?", dica: "Em 2026 as inscrições foram de 12/01 a 10/02. Confira na página da UFABC.", data: "2027-01-25" },
   { id: "fecha", tipo: "outro", titulo: "As inscrições das vagas olímpicas devem fechar", dica: "Em 2026 fecharam neste dia. Confira a data na página da UFABC.", data: "2027-02-10", estimada: true },
 ];
+
+/** E-mails para reenviar no primeiro dia útil depois do Natal. Aparecem só até a data e somem sozinhos. */
+export const LEMBRETES_EMAIL: (PrazoDepois & { exameId: string; exameNome: string })[] = [
+  { exameId: "maua", exameNome: "Mauá", id: "email-2812", tipo: "outro", titulo: "Mande de novo o e-mail sobre a bolsa social e a isenção", dica: "Para bolsas@maua.br e relacionamento@maua.br. Veja antes se já responderam. O plantão vai até 30/12.", data: "2026-12-28" },
+  { exameId: "inteli", exameNome: "Inteli", id: "email-2812", tipo: "outro", titulo: "Mande de novo o e-mail sobre a lista de espera", dica: "Veja antes se já responderam. Olhe também o spam.", data: "2026-12-28" },
+];
