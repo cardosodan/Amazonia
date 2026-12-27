@@ -77,8 +77,9 @@ export const DEPOIS_DA_INSCRICAO: Record<string, PrazoDepois[]> = {
 
 /** Um aviso só para todos os cursos da FGV em que a pessoa se inscreveu: o cronograma é o mesmo. */
 export const DEPOIS_FGV: PrazoDepois[] = [
-  { id: "isencao-cedo", tipo: "outro", titulo: "Dia de mandar o pedido de isenção em cada curso", dica: "A resposta leva uns 7 dias úteis: mandando agora, ela chega antes do prazo de pagar. Ignore se já mandou.", data: "2026-12-28" },
-  { id: "isencao-resposta", tipo: "outro", titulo: "Veja se a isenção da taxa foi aprovada em cada curso", dica: "Está em “Acompanhe sua Inscrição”, no site da FGV.", data: "2027-01-07" },
+  { id: "isencao-olhada", tipo: "outro", titulo: "Veja se a isenção já foi respondida em cada curso", dica: "Recusaram um documento? Dá para tentar corrigir até 05/01. Está em “Acompanhe sua Inscrição”, no site da FGV.", data: "2027-01-04" },
+  { id: "isencao-comeca", tipo: "outro", titulo: "Veja se a isenção foi aprovada: a resposta deve começar a sair", dica: "São uns 7 dias úteis depois do envio. Está em “Acompanhe sua Inscrição”, no site da FGV.", data: "2027-01-06" },
+  { id: "isencao-resposta", tipo: "outro", titulo: "Veja de novo se a isenção foi aprovada em cada curso", dica: "Negaram? O último dia para pagar é 08/01, até 17h de Manaus. Está em “Acompanhe sua Inscrição”, no site da FGV.", data: "2027-01-07" },
   { id: "pagar", tipo: "pagamento", titulo: "Último dia para pagar a taxa, até 17h", dica: "Até 17h de Manaus. Quem teve a isenção aprovada não paga.", data: "2027-01-08" },
 ];
 

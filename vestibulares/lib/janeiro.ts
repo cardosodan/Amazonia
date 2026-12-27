@@ -279,8 +279,9 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
   const naFgv = CURSOS_FGV.filter((c) => participa(estado, c.id, CICLO_FGV));
   if (naFgv.length) {
     const base = { exameId: "j27-fgv-todos", exameNome: "FGV 2027 (Enem)", url: "/fgv/" };
-    out.push({ ...base, id: "j27-fgv-isencao", tipo: "outro", titulo: "Último dia para pedir isenção da taxa", data: "2027-01-05", confirmada: true });
     const feitas = naFgv.filter((c) => inscricaoFeita(estado, c.id, CICLO_FGV));
+    // quem já se inscreveu mandou o pedido junto com a inscrição
+    if (!feitas.length) out.push({ ...base, id: "j27-fgv-isencao", tipo: "outro", titulo: "Último dia para pedir isenção da taxa", data: "2027-01-05", confirmada: true });
     if (feitas.length) for (const { id, ...p } of DEPOIS_FGV) out.push({ ...base, ...p, id: `j27-fgv-depois-${id}`, confirmada: true, perto: p.tipo !== "pagamento" });
     // os três com ficha própria já têm o resultado em RESULTADOS_2027
     const semFicha = feitas.filter((c) => c.id.startsWith("fgv:"));
