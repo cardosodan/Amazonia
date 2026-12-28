@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { ReactNode, RefObject } from "react";
 import type { AceitaEnem } from "@/data/fichas";
 import { fichaDe, type Ficha } from "@/lib/fichas";
@@ -77,6 +78,17 @@ export function FichaInscricao({ x, estado, fechar, onFechar }: {
         </div>
         <BotaoInscrito exameId={x.exameId} ciclo={x.ciclo} nome={x.nome} className="mt-3" />
         {f.pedeIsencao && <BotaoIsencao exameId={x.exameId} ciclo={x.ciclo} nome={x.nome} className="mr-2 mt-2" />}
+
+        {f.media && (
+          <div className="mt-4 rounded-2xl bg-surface-2 px-4 py-3.5">
+            <p className="text-[13px] text-ink-2">Sua média neste curso</p>
+            {f.media.valor != null && <p className="font-display tnum mt-0.5 text-[30px] font-bold leading-tight text-ink">{f.media.valor.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</p>}
+            <p className={cx("mt-0.5 text-[13px] font-medium", f.media.abaixo ? "text-danger" : f.media.valor == null ? "text-ink-2" : "text-accent-text")}>{f.media.texto}</p>
+            {f.media.valor == null
+              ? <Link href="/sisu" className="mt-1 inline-flex min-h-9 items-center text-[13px] font-semibold text-accent-text underline underline-offset-2">Colocar notas</Link>
+              : <p className="mt-1 text-[12.5px] text-ink-3">Com os pesos do curso e as notas que você colocou no site.</p>}
+          </div>
+        )}
 
         {f.campos.length > 0 && (
           <dl className="mt-3.5 space-y-2.5 text-[13.5px] leading-relaxed">

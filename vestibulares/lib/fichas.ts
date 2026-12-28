@@ -1,15 +1,16 @@
 import { BOLSAS, type Isencao } from "@/data/bolsas";
-import { CICLO_FGV, CURSOS_FGV } from "@/data/fgv";
+import { CICLO_FGV, CURSOS_FGV, type CursoFgv } from "@/data/fgv";
 import { FICHAS, type AceitaEnem, type IsencaoFicha } from "@/data/fichas";
 import { FORA_DO_SISU } from "@/data/foraSisu";
 import { INSTITUICOES } from "@/data/instituicoes";
 import { isencao } from "./bolsas";
 import { DEPOIS_DA_INSCRICAO, DEPOIS_FGV } from "./depoisDaInscricao";
-import { exameDe, mostraTaxa } from "./dominio";
+import { exameDe, mostraTaxa, notasDoSisu } from "./dominio";
 import { isencaoAprovada } from "./feitas";
 import { dataCurta, dinheiro, fechou, hojeISO, horaDeManaus } from "./format";
 import { JANEIRO_PARA_EXAME, RESULTADOS_2027 } from "./janeiro";
 import type { MinhaInscricao } from "./minhasInscricoes";
+import { notaPonderada } from "./sisu";
 import type { AppState, Janela } from "./types";
 
 export interface DataFicha { data: string; titulo: string; estimada?: boolean }
@@ -18,6 +19,8 @@ export interface Ficha {
   enem?: { aceita: AceitaEnem; vale: string };
   campos: [rotulo: string, valor: string][];
   isencao?: Omit<Isencao, "tem"> & { tem: IsencaoFicha["tem"]; encerrada: boolean; /** Você marcou que foi aprovada. */ aprovada?: boolean; paraVoce?: string };
+  /** Cursos da FGV: sua média com os pesos do curso (null = faltam notas) e como fica perto do mínimo. */
+  media?: { valor: number | null; texto: string; abaixo: boolean };
   datas: DataFicha[];
   /** O que vale a pena saber: avisos e dicas do processo. */
   saber: string[];
@@ -56,6 +59,16 @@ function situacao(j?: Pick<Janela, "ini" | "fim" | "fechaEm" | "confirmada">): s
   if (fechou(j)) return "Inscrição encerrada";
   if (j.ini && j.ini > hojeISO()) return `Abre em ${j.confirmada ? "" : "~"}${dia(j.ini)}`;
   return `Aberta até ${dia(j.fim)}${j.fechaEm ? `, às ${horaDeManaus(j.fechaEm)}` : ""}`;
+}
+
+/** Sua média num curso da FGV, comparada com a nota mínima. */
+function mediaFgv(c: CursoFgv, estado: AppState): NonNullable<Ficha["media"]> {
+  const notas = notasDoSisu(estado);
+  const valor = notaPonderada(notas, c.pesos);
+  if (valor == null) return { valor, texto: "Coloque suas notas do Enem para ver.", abaixo: false };
+  if (c.minimo != null && valor < c.minimo) return { valor, texto: `Abaixo do mínimo de ${c.minimo}`, abaixo: true };
+  if (c.minimoLC != null && notas.ling! < c.minimoLC) return { valor, texto: `Passa do mínimo de ${c.minimo}, mas Linguagens precisa de ${c.minimoLC}`, abaixo: true };
+  return { valor, texto: c.minimo != null ? `Passa do mínimo de ${c.minimo}` : "Este curso não tem nota mínima", abaixo: false };
 }
 
 /** Tudo o que o site sabe sobre uma inscrição, para abrir na aba Minhas inscrições. */
@@ -133,6 +146,7 @@ export function fichaDe(estado: AppState, x: MinhaInscricao): Ficha {
     saber: d?.aviso ? [d.aviso] : fgv ? (fgv.obs ? [fgv.obs] : []) : fora?.aviso ? [fora.aviso] : (exame?.dicas ?? []).filter((t) => !t.startsWith("Edição 2027")),
     inscricao: url ? { rotulo: aberta && !x.feita && direto ? "Fazer a inscrição" : "Site oficial", url: fgv && (x.feita || !aberta) ? "https://vestibular.fgv.br" : url } : undefined,
     acompanhar: fgv && x.feita ? `https://processoseletivo.fgv.br/${fgv.codigo}/ACOMPANHAMENTO` : undefined,
+    media: fgv && mediaFgv(fgv, estado),
     pedeIsencao: !!fgv && x.feita,
     situacao: situacao(j),
     janela: j,
