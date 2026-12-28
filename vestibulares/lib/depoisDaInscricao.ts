@@ -91,8 +91,13 @@ export const LEMBRETES_UFABC: (PrazoDepois & { estimada?: boolean })[] = [
   { id: "fecha", tipo: "outro", titulo: "As inscrições das vagas olímpicas devem fechar", dica: "Em 2026 fecharam neste dia. Confira a data na página da UFABC.", data: "2027-02-10", estimada: true },
 ];
 
-/** E-mails para reenviar no primeiro dia útil depois do Natal. Aparecem só até a data e somem sozinhos. */
+/** Conferir a resposta dos e-mails mandados às faculdades. Avisam só no dia e somem sozinhos. */
+const maua = { exameId: "maua", exameNome: "Mauá", tipo: "outro" as const, titulo: "Veja se responderam o e-mail da bolsa social" };
+const inteli = { exameId: "inteli", exameNome: "Inteli", tipo: "outro" as const, titulo: "Veja se responderam o e-mail da lista de espera" };
 export const LEMBRETES_EMAIL: (PrazoDepois & { exameId: string; exameNome: string })[] = [
-  { exameId: "maua", exameNome: "Mauá", id: "email-2812", tipo: "outro", titulo: "Mande de novo o e-mail sobre a bolsa social e a isenção", dica: "Para bolsas@maua.br e relacionamento@maua.br. Veja antes se já responderam. O plantão vai até 30/12.", data: "2026-12-28" },
-  { exameId: "inteli", exameNome: "Inteli", id: "email-2812", tipo: "outro", titulo: "Mande de novo o e-mail sobre a lista de espera", dica: "Veja antes se já responderam. Olhe também o spam.", data: "2026-12-28" },
+  { ...maua, id: "resposta-2912", dica: "Olhe também o spam. O plantão da Mauá vai até 30/12.", data: "2026-12-29" },
+  { ...inteli, id: "resposta-2912", dica: "Olhe também o spam. Sem resposta, tente o WhatsApp do Inteli: (11) 97687-3515.", data: "2026-12-29" },
+  { ...maua, id: "resposta-3012", dica: "Olhe também o spam. É o último dia de plantão: depois, a Mauá só volta em 04/01.", data: "2026-12-30" },
+  { ...maua, id: "resposta-0401", dica: "A Mauá voltou do recesso hoje. Sem resposta, mande de novo ou ligue: 0800 019 3100.", data: "2027-01-04" },
+  { ...inteli, id: "resposta-0401", dica: "Olhe também o spam. Sem resposta, tente o WhatsApp do Inteli: (11) 97687-3515.", data: "2027-01-04" },
 ];

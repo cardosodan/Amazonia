@@ -52,7 +52,7 @@ export interface EventoComExame extends Evento {
   /** Hora exata em que o prazo acaba, quando o edital diz. */
   fechaEm?: string;
   /** Etapa curta: avisa só na véspera e no dia. */
-  perto?: boolean;
+  perto?: boolean | "dia";
   /** O que fazer, no texto da notificação. */
   dica?: string;
 }

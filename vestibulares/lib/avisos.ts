@@ -31,7 +31,7 @@ export interface Compromisso {
   /** Hora exata em que o prazo acaba, quando o edital diz. */
   fechaEm?: string;
   /** Etapa curta: avisa só na véspera e no dia. */
-  perto?: boolean;
+  perto?: boolean | "dia";
   /** O que fazer, no texto da notificação. */
   dica?: string;
   marco?: {
@@ -257,7 +257,7 @@ export function textoAviso(c: Compromisso, d: number): { titulo: string; corpo: 
  * dias: chegam sempre na véspera e no dia.
  */
 export function diasDoAviso(c: Compromisso, antecedencias: number[]): number[] {
-  const dias = c.perto ? [1, 0] : c.tipo === "resultado" ? [...antecedencias.filter((d) => d <= 1), 0] : antecedencias;
+  const dias = c.perto === "dia" ? [0] : c.perto ? [1, 0] : c.tipo === "resultado" ? [...antecedencias.filter((d) => d <= 1), 0] : antecedencias;
   return [...new Set(dias)].sort((a, b) => b - a);
 }
 
