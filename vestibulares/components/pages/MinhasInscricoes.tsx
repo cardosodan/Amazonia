@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { isencaoAprovada } from "@/lib/feitas";
 import { aceitaEnem } from "@/lib/fichas";
 import { naoFeitas, type NaoFeita } from "@/lib/naoFeitas";
 import { inscricoesPossiveis, type MinhaInscricao } from "@/lib/minhasInscricoes";
@@ -44,7 +45,12 @@ function Linha({ x, estado, marcando, prazo, aberta, setAberta }: { x: MinhaInsc
         <span className="min-w-0">
           <span className="block text-[15px] font-semibold leading-snug text-ink">{x.nome}</span>
           {enem && <span className={cx("block text-[12px] leading-snug", enem.aceita === "nao" ? "text-danger" : "text-ink-3")}>{ENEM_2026[enem.aceita].rotulo}</span>}
-          {x.feita && !marcando && <Badge tom="sucesso" className="mt-1"><IconCheck size={12} /> Inscrição feita</Badge>}
+          {x.feita && !marcando && (
+            <span className="mt-1 flex flex-wrap gap-1.5">
+              <Badge tom="sucesso"><IconCheck size={12} /> Inscrição feita</Badge>
+              {isencaoAprovada(estado, x.exameId, x.ciclo) && <Badge tom="sucesso"><IconCheck size={12} /> Isenção aprovada</Badge>}
+            </span>
+          )}
         </span>
       </button>
       {marcando ? (

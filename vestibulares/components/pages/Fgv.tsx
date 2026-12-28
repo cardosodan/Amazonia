@@ -4,11 +4,11 @@ import Link from "next/link";
 import { CICLO_FGV, CURSOS_FGV, resultadoFgv, type CursoFgv } from "@/data/fgv";
 import { notaPonderada } from "@/lib/sisu";
 import { notasDoSisu } from "@/lib/dominio";
-import { inscricaoFeita } from "@/lib/feitas";
+import { inscricaoFeita, isencaoAprovada } from "@/lib/feitas";
 import { dataCurta, dinheiro, fechou } from "@/lib/format";
 import { useEstado } from "@/lib/store";
 import type { NotasEnem } from "@/lib/types";
-import { BotaoInscrito } from "../BotaoInscrito";
+import { BotaoInscrito, BotaoIsencao } from "../BotaoInscrito";
 import { VerResultado } from "../VerResultado";
 import { Badge, Card, CardHeader, Carregando, LinkButton, PageHeader } from "../ui";
 
@@ -27,6 +27,7 @@ export function Fgv() {
   if (!estado) return <Carregando />;
   const notas = notasDoSisu(estado);
   const feitas = CURSOS_FGV.filter((c) => inscricaoFeita(estado, c.id, CICLO_FGV)).length;
+  const isentas = CURSOS_FGV.filter((c) => inscricaoFeita(estado, c.id, CICLO_FGV) && isencaoAprovada(estado, c.id, CICLO_FGV)).length;
   const fechada = fechou(FECHA);
   return (
     <>
@@ -44,12 +45,12 @@ export function Fgv() {
             <li>Abra o link do curso e escolha a entrada pela nota do Enem. Use o mesmo número de inscrição do Enem em todos.</li>
             <li>Peça a isenção e anexe a declaração da escola, até <b className="font-semibold text-ink">5 de janeiro</b>. Ela precisa ter papel timbrado, carimbo e assinatura da direção, e dizer que a bolsa foi integral, durante todo o médio, pela sua condição socioeconômica. Quem fez escola pública manda o histórico.</li>
             <li>Não pague o boleto. A resposta sai em uns 7 dias úteis, em “Acompanhar”. Se negarem, dá para pagar até 8 de janeiro, às 17h de Manaus.</li>
-            <li>Volte aqui e marque “Já fiz”.</li>
+            <li>Volte aqui e marque “Já fiz”. Quando a FGV aprovar, marque “Isenção aprovada”.</li>
           </ol>
         )}
         <p className="mt-3 text-[13px] leading-relaxed text-ink-3">A isenção é só da taxa. A mensalidade é outra conta: a bolsa se pede depois do resultado, com as regras de cada escola. Só dá para se matricular em um curso.</p>
       </Card>
-      <p className="tnum mb-3 text-[13px] font-semibold text-ink-2">{feitas} de {CURSOS_FGV.length} marcados</p>
+      <p className="tnum mb-3 text-[13px] font-semibold text-ink-2">{feitas} de {CURSOS_FGV.length} marcados{isentas > 0 && ` · ${isentas} com isenção aprovada`}</p>
       <div className="space-y-5">
         {CIDADES.map((cidade) => (
           <Card key={cidade}>
@@ -89,6 +90,7 @@ function Curso({ c, notas, fechada, feita }: { c: CursoFgv; notas: NotasEnem; fe
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
         {!fechada && !feita && <LinkButton href={`${base}/inscricao`} variante="primario" className="h-9 text-[13.5px]">Fazer a inscrição</LinkButton>}
         <BotaoInscrito exameId={c.id} ciclo={CICLO_FGV} nome={nome} curto />
+        {feita && <BotaoIsencao exameId={c.id} ciclo={CICLO_FGV} nome={nome} curto />}
         {feita && <LinkButton href={`${base}/ACOMPANHAMENTO`} className="h-9 text-[13.5px]">Acompanhar</LinkButton>}
         <VerResultado onde={{ url: `https://vestibular.fgv.br/resultados?nid=${c.nid}`, como: "Na página de resultados do curso" }} nome={nome} className="h-9" />
       </div>

@@ -6,6 +6,7 @@ import { INSTITUICOES } from "@/data/instituicoes";
 import { isencao } from "./bolsas";
 import { DEPOIS_DA_INSCRICAO, DEPOIS_FGV } from "./depoisDaInscricao";
 import { exameDe, mostraTaxa } from "./dominio";
+import { isencaoAprovada } from "./feitas";
 import { dataCurta, dinheiro, fechou, hojeISO, horaDeManaus } from "./format";
 import { JANEIRO_PARA_EXAME, RESULTADOS_2027 } from "./janeiro";
 import type { MinhaInscricao } from "./minhasInscricoes";
@@ -16,12 +17,14 @@ export interface DataFicha { data: string; titulo: string; estimada?: boolean }
 export interface Ficha {
   enem?: { aceita: AceitaEnem; vale: string };
   campos: [rotulo: string, valor: string][];
-  isencao?: Omit<Isencao, "tem"> & { tem: IsencaoFicha["tem"]; encerrada: boolean; paraVoce?: string };
+  isencao?: Omit<Isencao, "tem"> & { tem: IsencaoFicha["tem"]; encerrada: boolean; /** Você marcou que foi aprovada. */ aprovada?: boolean; paraVoce?: string };
   datas: DataFicha[];
   /** O que vale a pena saber: avisos e dicas do processo. */
   saber: string[];
   inscricao?: { rotulo: string; url: string };
   acompanhar?: string;
+  /** Mostra o botão “Isenção aprovada”: inscrição feita, com pedido de isenção. */
+  pedeIsencao?: boolean;
   /** id da faculdade em data/bolsas.ts. */
   bolsa?: string;
   situacao?: string;
@@ -73,8 +76,10 @@ export function fichaDe(estado: AppState, x: MinhaInscricao): Ficha {
   // isenção: a do edital público ou, nas particulares, a regra das bolsas com a resposta para o perfil
   const daBolsa = fgv ? BOLSAS["fgv-emap"].isencao : bolsa ? BOLSAS[bolsa].isencao : undefined;
   const crua: (Omit<Isencao, "tem"> & { tem: IsencaoFicha["tem"]; fim?: string }) | undefined = d?.isencao ?? (daBolsa && { ...daBolsa, fim: fgv ? "2027-01-05" : undefined });
+  const aprovada = x.feita && isencaoAprovada(estado, x.exameId, x.ciclo);
   const isen = crua && {
     ...crua,
+    aprovada,
     encerrada: crua.tem !== "gratis" && crua.tem !== "nao" && ((!!crua.fim && crua.fim < hojeISO()) || (!!j && fechou(j))),
     paraVoce: !d?.isencao && daBolsa ? respostaPositiva(isencao(daBolsa, estado.perfil)) : undefined,
   };
@@ -90,8 +95,8 @@ export function fichaDe(estado: AppState, x: MinhaInscricao): Ficha {
 
   const campos: Ficha["campos"] = [];
   const por = (r: string, v?: string | null | false) => { if (v) campos.push([r, v]); };
-  por("Taxa", taxa);
-  por("Devolvem a taxa?", taxa !== "Grátis" && (fgv ? "Só se você pedir em até 7 dias depois de pagar" : d?.devolve));
+  por("Taxa", aprovada ? "Isenção aprovada: você não paga" : taxa);
+  por("Devolvem a taxa?", !aprovada && taxa !== "Grátis" && (fgv ? "Só se você pedir em até 7 dias depois de pagar" : d?.devolve));
   const enem = aceitaEnem(x.exameId, x.ciclo);
   por(enem?.aceita === "sem-enem" ? "O que vale" : "Enem que vale", enem?.vale);
   por("Como é a nota", d?.como ?? fora?.regra ?? (fgv ? null : exame?.formato));
@@ -105,12 +110,12 @@ export function fichaDe(estado: AppState, x: MinhaInscricao): Ficha {
   const data = (d2: string | undefined, titulo: string, estimada?: boolean) => { if (d2) datas.push({ data: d2, titulo, estimada }); };
   const est = !!j && !j.confirmada;
   data(j?.ini, "Abre a inscrição", est);
-  if (crua?.fim) data(crua.fim, "Último dia para pedir isenção", crua.prazo?.includes("estimada"));
+  if (crua?.fim && !aprovada) data(crua.fim, "Último dia para pedir isenção", crua.prazo?.includes("estimada"));
   data(j?.fim, `Fecha a inscrição${j?.fechaEm ? `, às ${horaDeManaus(j.fechaEm)}` : ""}`, est);
-  if (taxa && taxa !== "Grátis") data(pagar, "Último dia para pagar a taxa", est);
+  if (taxa && taxa !== "Grátis" && !aprovada) data(pagar, "Último dia para pagar a taxa", est);
   d?.datas?.forEach((e) => data(e.data, e.titulo, e.estimada));
   if (fgv) {
-    DEPOIS_FGV.filter((e) => e.id === "isencao-resposta").forEach((e) => data(e.data, "Resposta da isenção", true));
+    if (!aprovada) DEPOIS_FGV.filter((e) => e.id === "isencao-resposta").forEach((e) => data(e.data, "Resposta da isenção", true));
     data(x.data, "Resultado pelo Enem", true);
   } else if (chave && RESULTADOS_2027[chave]) {
     RESULTADOS_2027[chave].lista.forEach((e) => data(e.data, e.titulo, e.estimada));
@@ -128,6 +133,7 @@ export function fichaDe(estado: AppState, x: MinhaInscricao): Ficha {
     saber: d?.aviso ? [d.aviso] : fgv ? (fgv.obs ? [fgv.obs] : []) : fora?.aviso ? [fora.aviso] : (exame?.dicas ?? []).filter((t) => !t.startsWith("Edição 2027")),
     inscricao: url ? { rotulo: aberta && !x.feita && direto ? "Fazer a inscrição" : "Site oficial", url: fgv && (x.feita || !aberta) ? "https://vestibular.fgv.br" : url } : undefined,
     acompanhar: fgv && x.feita ? `https://processoseletivo.fgv.br/${fgv.codigo}/ACOMPANHAMENTO` : undefined,
+    pedeIsencao: !!fgv && x.feita,
     situacao: situacao(j),
     janela: j,
   };

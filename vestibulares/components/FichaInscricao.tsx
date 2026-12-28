@@ -7,7 +7,7 @@ import { dataCurta, hojeISO } from "@/lib/format";
 import type { MinhaInscricao } from "@/lib/minhasInscricoes";
 import type { AppState } from "@/lib/types";
 import { Bolsas } from "./Bolsas";
-import { BotaoInscrito } from "./BotaoInscrito";
+import { BotaoInscrito, BotaoIsencao } from "./BotaoInscrito";
 import { IconExternal, IconX } from "./icons";
 import { Badge, LinkButton, cx } from "./ui";
 import { LinhaResultado } from "./VerResultado";
@@ -38,6 +38,7 @@ function Secao({ titulo, children }: { titulo: ReactNode; children: ReactNode })
 
 function Isencao({ i }: { i: NonNullable<Ficha["isencao"]> }) {
   const s = ISENCAO[i.tem];
+  if (i.aprovada) return <Secao titulo={<>Isenção da taxa <Badge tom="sucesso">Aprovada</Badge></>}><p>Você não paga a taxa desta inscrição.</p></Secao>;
   return (
     <Secao titulo={<>Isenção da taxa <Badge tom={i.encerrada ? "neutro" : s.tom}>{i.encerrada && i.tem !== "sem-dado" ? "Prazo encerrado" : s.rotulo}</Badge></>}>
       {i.paraVoce && !i.encerrada && <p className="font-medium text-ink">{i.paraVoce}</p>}
@@ -75,6 +76,7 @@ export function FichaInscricao({ x, estado, fechar, onFechar }: {
           {f.situacao && <Badge>{f.situacao}</Badge>}
         </div>
         <BotaoInscrito exameId={x.exameId} ciclo={x.ciclo} nome={x.nome} className="mt-3" />
+        {f.pedeIsencao && <BotaoIsencao exameId={x.exameId} ciclo={x.ciclo} nome={x.nome} className="mr-2 mt-2" />}
 
         {f.campos.length > 0 && (
           <dl className="mt-3.5 space-y-2.5 text-[13.5px] leading-relaxed">

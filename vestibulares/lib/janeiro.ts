@@ -1,7 +1,7 @@
 import { EXAMES } from "@/data/exames";
 import { CICLO_FGV, CURSOS_FGV, resultadoFgv } from "@/data/fgv";
 import { DEPOIS_DA_INSCRICAO, DEPOIS_FGV, LEMBRETES_EMAIL, LEMBRETES_UFABC } from "./depoisDaInscricao";
-import { inscricaoFeita } from "./feitas";
+import { inscricaoFeita, isencaoAprovada } from "./feitas";
 import type { AppState, OndeResultado, TipoEvento } from "./types";
 
 /**
@@ -282,7 +282,10 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     const feitas = naFgv.filter((c) => inscricaoFeita(estado, c.id, CICLO_FGV));
     // quem já se inscreveu mandou o pedido junto com a inscrição
     if (!feitas.length) out.push({ ...base, id: "j27-fgv-isencao", tipo: "outro", titulo: "Último dia para pedir isenção da taxa", data: "2027-01-05", confirmada: true });
-    if (feitas.length) for (const { id, ...p } of DEPOIS_FGV) out.push({ ...base, ...p, id: `j27-fgv-depois-${id}`, confirmada: true, perto: p.tipo !== "pagamento" });
+    // com a isenção aprovada em todos, não há mais o que conferir nem pagar
+    const semResposta = feitas.filter((c) => !isencaoAprovada(estado, c.id, CICLO_FGV)).length;
+    const faltam = semResposta < feitas.length ? ` (${semResposta === 1 ? "falta 1 curso" : `faltam ${semResposta} cursos`})` : "";
+    if (semResposta) for (const { id, ...p } of DEPOIS_FGV) out.push({ ...base, ...p, titulo: p.titulo + faltam, id: `j27-fgv-depois-${id}`, confirmada: true, perto: p.tipo !== "pagamento" });
     // os três com ficha própria já têm o resultado em RESULTADOS_2027
     const semFicha = feitas.filter((c) => c.id.startsWith("fgv:"));
     for (const data of new Set(semFicha.map(resultadoFgv))) {

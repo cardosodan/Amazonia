@@ -25,6 +25,14 @@ export function marcarInscricao(s: AppState, exameId: string, ciclo: string, fei
   else if (!feita && a.status === "inscrito") a.status = "planejado";
 }
 
+/** Você marcou que a isenção da taxa desta inscrição foi aprovada? */
+export const isencaoAprovada = (estado: AppState, exameId: string, ciclo: string): boolean => !!estado.isencoesAprovadas?.[chave(exameId, ciclo)];
+
+/** Altera o rascunho do estado (use dentro de `atualizar`). */
+export function marcarIsencao(s: AppState, exameId: string, ciclo: string, aprovada: boolean) {
+  s.isencoesAprovadas = { ...s.isencoesAprovadas, [chave(exameId, ciclo)]: aprovada };
+}
+
 /** Mudou o status para "inscrito" ou depois: some a marca antiga de "não fiz". */
 export function limparNegativas(s: AppState, exameId: string) {
   if (!JA_INSCRITO.includes(s.acompanhamentos[exameId]?.status ?? "")) return;
