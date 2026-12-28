@@ -20,8 +20,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  // no iPhone instalado, o site ocupa a tela toda e respeita o relógio e a barra de baixo
-  viewportFit: "cover",
+  // sem viewportFit "cover": no iPhone instalado, o iOS borra o cabeçalho quando a página passa por baixo do relógio
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#0a0a0b" },
     { media: "(prefers-color-scheme: dark)", color: "#000000" },

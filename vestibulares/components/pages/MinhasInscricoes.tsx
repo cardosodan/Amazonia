@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { EXAMES_POR_ID } from "@/data/exames";
+import { CURSOS_FGV } from "@/data/fgv";
 import { isencaoAprovada } from "@/lib/feitas";
 import { aceitaEnem } from "@/lib/fichas";
 import { naoFeitas, type NaoFeita } from "@/lib/naoFeitas";
+import { dataCurta, hojeISO } from "@/lib/format";
 import { inscricoesPossiveis, type MinhaInscricao } from "@/lib/minhasInscricoes";
 import { useEstado } from "@/lib/store";
 import type { AppState } from "@/lib/types";
@@ -13,6 +16,15 @@ import { IconCheck, IconChevronRight, IconExternal } from "../icons";
 import { Badge, Button, Card, CardHeader, Carregando, PageHeader, Vazio, cx, linkSeguro } from "../ui";
 
 const chave = (x: MinhaInscricao) => `${x.exameId}|${x.ciclo}`;
+
+const FGV = new Map(CURSOS_FGV.map((c) => [c.id, c]));
+
+type GrupoId = "mec" | "publicas" | "fgv" | "particulares" | "fora";
+function grupoDe(x: MinhaInscricao): GrupoId {
+  if (FGV.has(x.exameId)) return "fgv";
+  const c = EXAMES_POR_ID[x.exameId]?.categoria;
+  return c === "nacional" ? "mec" : c === "privada" || c === "tecnologia" ? "particulares" : c === "internacional" ? "fora" : "publicas";
+}
 
 /** Uma inscrição: fechada, só o essencial; tocando no nome, abre a ficha inteira ali mesmo. */
 function Linha({ x, estado, marcando, prazo, aberta, setAberta }: { x: MinhaInscricao; estado: AppState; marcando?: boolean; /** Nas não feitas: o prazo, no lugar do dia do resultado. */ prazo?: NaoFeita; aberta: boolean; setAberta: (v: boolean) => void }) {
@@ -32,6 +44,8 @@ function Linha({ x, estado, marcando, prazo, aberta, setAberta }: { x: MinhaInsc
     );
   }
   const enem = x.exameId === "enem" ? undefined : aceitaEnem(x.exameId, x.ciclo);
+  const feita = x.feita && !marcando;
+  const fgv = feita ? FGV.get(x.exameId) : undefined;
   return (
     <li className="flex items-center justify-between gap-3 py-2">
       <button
@@ -41,16 +55,14 @@ function Linha({ x, estado, marcando, prazo, aberta, setAberta }: { x: MinhaInsc
         onClick={() => setAberta(true)}
         className="flex min-h-10 min-w-0 flex-1 items-center gap-1.5 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-accent"
       >
-        <IconChevronRight size={15} className="shrink-0 text-ink-3" />
+        {feita ? (
+          <span className="mr-1.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-text"><IconCheck size={14} /><span className="sr-only">Inscrição feita: </span></span>
+        ) : <IconChevronRight size={15} className="shrink-0 text-ink-3" />}
         <span className="min-w-0">
-          <span className="block text-[15px] font-semibold leading-snug text-ink">{x.nome}</span>
-          {enem && <span className={cx("block text-[12px] leading-snug", enem.aceita === "nao" ? "text-danger" : "text-ink-3")}>{ENEM_2026[enem.aceita].rotulo}</span>}
-          {x.feita && !marcando && (
-            <span className="mt-1 flex flex-wrap gap-1.5">
-              <Badge tom="sucesso"><IconCheck size={12} /> Inscrição feita</Badge>
-              {isencaoAprovada(estado, x.exameId, x.ciclo) && <Badge tom="sucesso"><IconCheck size={12} /> Isenção aprovada</Badge>}
-            </span>
-          )}
+          <span className="block text-[15px] font-semibold leading-snug text-ink">{fgv ? fgv.nome : x.nome}</span>
+          {feita && (fgv || x.titulo) && <span className="block text-[12.5px] leading-snug text-ink-3">{fgv ? fgv.cidade : x.titulo}</span>}
+          {!feita && enem && <span className={cx("block text-[12px] leading-snug", enem.aceita === "nao" ? "text-danger" : "text-ink-3")}>{ENEM_2026[enem.aceita].rotulo}</span>}
+          {feita && isencaoAprovada(estado, x.exameId, x.ciclo) && <Badge tom="sucesso" className="mt-1">Isenção aprovada</Badge>}
         </span>
       </button>
       {marcando ? (
@@ -68,7 +80,7 @@ function Linha({ x, estado, marcando, prazo, aberta, setAberta }: { x: MinhaInsc
           rel="noopener noreferrer"
           title={[x.titulo, x.onde.como].filter(Boolean).join(" · ")}
           aria-label={`${x.nome}: ${x.titulo || "resultado"}, ${x.quando}. Abrir a página do resultado`}
-          className="tnum inline-flex max-w-[45%] shrink-0 toque items-center gap-1 py-1 text-right text-[12.5px] text-ink-3 hover:text-ink hover:underline"
+          className="tnum inline-flex max-w-[45%] shrink-0 toque items-center gap-1.5 py-1 text-right text-[13.5px] font-medium text-ink-2 hover:text-ink hover:underline"
         >
           {x.quando} <IconExternal size={12} className="shrink-0" />
         </a>
@@ -76,6 +88,48 @@ function Linha({ x, estado, marcando, prazo, aberta, setAberta }: { x: MinhaInsc
         <span className="tnum max-w-[45%] shrink-0 text-right text-[12.5px] text-ink-3">{x.quando}</span>
       )}
     </li>
+  );
+}
+
+const GRUPOS_FEITAS: [GrupoId, string][] = [["mec", "Enem, Sisu e ProUni"], ["publicas", "Públicas e gratuitas"], ["fgv", "FGV"], ["particulares", "Particulares"], ["fora", "Fora do Brasil"]];
+
+/** As inscrições feitas, separadas por tipo. A FGV, com um curso por inscrição, começa recolhida. */
+function Feitas({ lista, estado, abertas, abrir }: { lista: MinhaInscricao[]; estado: AppState; abertas: Record<string, unknown>; abrir: (k: string) => (v: boolean) => void }) {
+  const [verFgv, setVerFgv] = useState(false);
+  return (
+    <div className="space-y-4">
+      {GRUPOS_FEITAS.map(([g, titulo]) => {
+        const l = lista.filter((x) => grupoDe(x) === g);
+        if (!l.length) return null;
+        const recolhe = g === "fgv" && l.length > 3;
+        const aberto = !recolhe || verFgv;
+        const isentas = l.filter((x) => isencaoAprovada(estado, x.exameId, x.ciclo)).length;
+        const nome = g === "particulares" && lista.some((x) => grupoDe(x) === "fgv") ? "Outras particulares" : titulo;
+        const contagem = <span className="tnum font-medium text-ink-3">({l.length})</span>;
+        return (
+          <Card key={g}>
+            {recolhe ? (
+              <h2>
+                <button type="button" aria-expanded={aberto} aria-controls="lista-fgv" onClick={() => setVerFgv(!aberto)} className="-my-1 flex w-full items-center justify-between gap-3 rounded-lg py-1 text-left focus-visible:outline-2 focus-visible:outline-accent">
+                  <span className="min-w-0">
+                    <span className="block text-[15px] font-semibold text-ink">{nome} {contagem}</span>
+                    <span className="tnum mt-0.5 block text-[13px] font-normal leading-snug text-ink-3">
+                      {isentas > 0 && `${isentas} com isenção aprovada · `}resultado {l[0].quando === l[l.length - 1].quando ? l[0].quando : `de ${l[0].quando} a ${l[l.length - 1].quando}`}
+                    </span>
+                  </span>
+                  <IconChevronRight size={18} className={cx("shrink-0 text-ink-3 transition-transform", aberto ? "-rotate-90" : "rotate-90")} />
+                </button>
+              </h2>
+            ) : <h2 className="text-[15px] font-semibold text-ink">{nome} {contagem}</h2>}
+            {aberto && (
+              <ul id={recolhe ? "lista-fgv" : undefined} className="-mb-2 mt-2 divide-y divide-line">
+                {l.map((x) => <Linha key={chave(x)} x={x} estado={estado} aberta={chave(x) in abertas} setAberta={abrir(chave(x))} />)}
+              </ul>
+            )}
+          </Card>
+        );
+      })}
+    </div>
   );
 }
 
@@ -93,11 +147,12 @@ export function MinhasInscricoes() {
   const lista = marcando ? [...todas].sort((a, b) => a.nome.localeCompare(b.nome)) : todas.filter((x) => (abertas[chave(x)] ?? (x.feita ? "feita" : "falta")) === "feita");
   const faltam = marcando ? [] : naoFeitas(estado, todas.filter((x) => !lista.includes(x)));
   const abrir = (k: string, onde: "feita" | "falta") => (v: boolean) => setAbertas((l) => (v ? { ...l, [k]: onde } : Object.fromEntries(Object.entries(l).filter(([c]) => c !== k))));
+  const proximo = minhas.filter((x) => x.data >= hojeISO()).sort((x, y) => x.data.localeCompare(y.data))[0];
   return (
     <>
       <PageHeader
         titulo="Minhas inscrições"
-        sub={minhas.length ? `${minhas.length} ${minhas.length === 1 ? "inscrição feita" : "inscrições feitas"}, com o dia do resultado ao lado (“~” é estimado). Toque no nome para ver taxa, isenção e datas.` : undefined}
+        sub={minhas.length ? `${minhas.length} ${minhas.length === 1 ? "inscrição feita" : "inscrições feitas"}. ${proximo ? `Próximo resultado: ${proximo.nome.replace(/ \(.*\)$/, "")}, ${proximo.quando.startsWith("~") ? "por volta de" : "em"} ${dataCurta(proximo.data)}. ` : ""}Toque no nome para ver tudo, ou na data para abrir o resultado.` : undefined}
         acao={<Button aria-expanded={marcando} aria-controls="marcar" onClick={() => setMarcando((v) => !v)}>{marcando ? "Pronto" : "Marcar inscrições"}</Button>}
       />
       {lista.length === 0 ? (
@@ -106,12 +161,14 @@ export function MinhasInscricoes() {
           texto="Marque onde você já se inscreveu para ver a lista e o dia de cada resultado."
           acao={<Button variante="primario" onClick={() => setMarcando(true)}>Marcar inscrições</Button>}
         />
+      ) : !marcando ? (
+        <Feitas lista={lista} estado={estado} abertas={abertas} abrir={(k) => abrir(k, "feita")} />
       ) : (
         <Card>
           <ul id="marcar" className="-my-2 divide-y divide-line">
             {lista.map((x) => {
               const k = chave(x);
-              return <Linha key={k} x={x} estado={estado} marcando={marcando} aberta={k in abertas} setAberta={abrir(k, "feita")} />;
+              return <Linha key={k} x={x} estado={estado} marcando aberta={k in abertas} setAberta={abrir(k, "feita")} />;
             })}
           </ul>
         </Card>
