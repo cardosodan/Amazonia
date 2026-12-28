@@ -1,5 +1,5 @@
 import { BOLSAS, type Isencao } from "@/data/bolsas";
-import { CICLO_FGV, CURSOS_FGV, type CursoFgv } from "@/data/fgv";
+import { chamadosEm2026, CICLO_FGV, CURSOS_FGV, type CursoFgv } from "@/data/fgv";
 import { FICHAS, type AceitaEnem, type IsencaoFicha } from "@/data/fichas";
 import { FORA_DO_SISU } from "@/data/foraSisu";
 import { INSTITUICOES } from "@/data/instituicoes";
@@ -116,6 +116,7 @@ export function fichaDe(estado: AppState, x: MinhaInscricao): Ficha {
   por("Pesos", pesos && !fora && (iguais ? "Todas as provas valem igual" : pesos.map((p, i) => (p ? `${PESOS[i]} ${p}` : "")).filter(Boolean).join(", ") + pesos.map((p, i) => (p ? "" : `. ${PESOS[i]} não conta`)).join("")));
   por("Nota mínima", fgv && (fgv.minimo ? `${fgv.minimo} de média${fgv.minimoLC ? ` e ${fgv.minimoLC} em Linguagens` : ""}` : "Não tem"));
   por("Vagas pelo Enem", fgv && `${fgv.vagas}`);
+  por("Chamados pelo Enem em 2026", fgv && chamadosEm2026(fgv));
   por("Mensalidade", fgv?.mensalidade);
   por("Quem pode", exame && !fgv && exame.quemPode);
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CICLO_FGV, CURSOS_FGV, resultadoFgv, type CursoFgv } from "@/data/fgv";
+import { chamadosEm2026, CICLO_FGV, CURSOS_FGV, resultadoFgv, type CursoFgv } from "@/data/fgv";
 import { notaPonderada } from "@/lib/sisu";
 import { notasDoSisu } from "@/lib/dominio";
 import { inscricaoFeita, isencaoAprovada } from "@/lib/feitas";
@@ -61,7 +61,7 @@ export function Fgv() {
           </Card>
         ))}
       </div>
-      <p className="mt-4 text-[12.5px] leading-relaxed text-ink-3">A FGV não publica a nota do último aprovado, então passar do mínimo não garante a vaga. Dados do edital unificado de 2027 e das páginas dos cursos, vistos em 24/12/2026. Veja também <Link href="/bolsas" className="underline">Bolsas</Link>.</p>
+      <p className="mt-4 text-[12.5px] leading-relaxed text-ink-3">A FGV não publica a nota do último aprovado, então passar do mínimo não garante a vaga. Os chamados de 2026 foram contados nas listas que ela publicou, e o número pode mudar em 2027. Dados do edital unificado de 2027 e das páginas dos cursos, vistos em 24/12/2026. Veja também <Link href="/bolsas" className="underline">Bolsas</Link>.</p>
     </>
   );
 }
@@ -83,6 +83,9 @@ function Curso({ c, notas, fechada, feita }: { c: CursoFgv; notas: NotasEnem; fe
       <p className="tnum text-[13px] leading-relaxed text-ink-2 first-letter:uppercase">
         {media != null && <>Sua média: <b className="font-semibold text-ink">{media.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b> · </>}
         {c.minimo ? `mínimo ${c.minimo}` : "sem nota mínima"}{c.minimoLC ? `, e ${c.minimoLC} em Linguagens` : ""}
+      </p>
+      <p className="tnum text-[13px] leading-relaxed text-ink-2">
+        Em 2026: <b className="font-semibold text-ink">{chamadosEm2026(c)}</b>
       </p>
       <p className="text-[12.5px] leading-relaxed text-ink-3">
         {pesosEmTexto(c.pesos)}. Vale o Enem de {c.desde} a 2026{c.ingles ? ", só com a prova de inglês" : ""}.{c.obs ? ` ${c.obs}` : ""} Resultado: {dataCurta(resultadoFgv(c))} (estimada).
