@@ -264,15 +264,22 @@ export function diasDoAviso(c: Compromisso, antecedencias: number[]): number[] {
 /** Avisos que ainda vão disparar, já com o texto da notificação. */
 export function lembretes(estado: AppState, hoje = hojeISO()): Lembrete[] {
   const out: Lembrete[] = [];
+  /** Ordem no mesmo dia: num dia cheio, os últimos chegam juntos num resumo. */
+  const ordem = new Map<string, number>();
   const dias = [...new Set(estado.avisos.antecedencias)].sort((a, b) => b - a);
   const durante = estado.avisos.durante !== false;
   for (const c of compromissosAtivos(estado, hoje)) {
+    // a FGV junta vários cursos num evento só, que já nasce das inscrições feitas
+    const inscrito = c.id.includes("j27-fgv-res") || (!!c.alvo?.ciclo && inscricaoFeita(estado, c.alvo.exameId, c.alvo.ciclo));
     for (const d of diasDoAviso(c, dias)) {
       const quando = menosDias(c.data, d);
       if (quando < hoje) continue;
       // período curto: "falta 1 semana para acabar" antes mesmo de abrir só confunde
       if (c.marco?.papel === "fecha" && c.marco.par && quando <= c.marco.par && d > 0) continue;
-      out.push({ id: `${c.id}:${d}`, quando, ...textoAviso(c, d), url: c.url });
+      const aviso = { id: `${c.id}:${d}`, quando, ...textoAviso(c, d), url: c.url };
+      const prazo = !c.resultado && (aviso.titulo.startsWith("Hoje – ") || /último dia|fecha/i.test(aviso.titulo));
+      ordem.set(aviso.id, d === 0 && c.resultado && inscrito ? 0 : d === 0 && prazo ? 1 : prazo ? 2 : c.resultado && inscrito ? 3 : d === 0 ? 4 : 5);
+      out.push(aviso);
     }
     // enquanto o período está aberto: um lembrete por semana, longe dos outros avisos
     const m = c.marco;
@@ -293,9 +300,9 @@ export function lembretes(estado: AppState, hoje = hojeISO()): Lembrete[] {
       }
     }
   }
-  // no mesmo dia, o que tem prazo vem primeiro: é o que aparece se os avisos vierem juntos
-  const prazo = (l: Lembrete) => Number(!l.titulo.startsWith("Hoje – ") && !/último dia/i.test(l.titulo));
-  return out.sort((a, b) => a.quando.localeCompare(b.quando) || prazo(a) - prazo(b) || a.titulo.localeCompare(b.titulo));
+  // no mesmo dia: resultado de onde você se inscreveu, depois os prazos, depois o resto
+  const lugar = (l: Lembrete) => ordem.get(l.id) ?? 6;
+  return out.sort((a, b) => a.quando.localeCompare(b.quando) || lugar(a) - lugar(b) || a.titulo.localeCompare(b.titulo));
 }
 
 /** Hash curto e estável (FNV-1a) para saber se algo mudou. */

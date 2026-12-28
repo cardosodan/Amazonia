@@ -29,8 +29,8 @@ export async function GET(req: Request) {
     const devidos = reg.lembretes.filter((l) => l.quando <= hoje && l.quando >= limite && !jaFoi.has(l.id));
     if (!devidos.length) continue;
 
-    // até 8 chegam um por um; num dia cheio, os 7 primeiros (prazos na frente) e um resumo do resto
-    const separados = devidos.length <= 8 ? devidos : devidos.slice(0, 7);
+    // até 12 chegam um por um; num dia mais cheio, os 11 primeiros (resultados e prazos na frente) e um resumo do resto
+    const separados = devidos.length <= 12 ? devidos : devidos.slice(0, 11);
     const resto = devidos.slice(separados.length);
     const notificacoes = [
       ...separados.map((l) => ({ titulo: l.titulo, corpo: l.corpo, url: l.url, tag: l.id })),
