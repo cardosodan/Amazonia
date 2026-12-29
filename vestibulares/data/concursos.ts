@@ -64,7 +64,7 @@ export const CONCURSOS: Concurso[] = [
     bom: "135 vagas em Manaus. Quem está sem emprego pode pedir isenção até 08/01", destaque: true,
     nota: "Também há vaga de Merendeiro: 122 em Manaus, R$ 2.153,45 e taxa de R$ 38,89. As provas são no mesmo horário, então só dá para fazer uma.",
     falta: "A hora em que a inscrição fecha no dia 25/01 e se a isenção por desemprego vale para quem nunca trabalhou. Pergunte à Cesgranrio: 0800 701 2028.",
-    inscricao: "https://concursos.cesgranrio.org.br/portal/avaliacoes/37", edital: "https://dhg1h5j42swfq.cloudfront.net/2026/12/29011043/concurso-seduc-am-edital-1.pdf",
+    inscricao: "https://www.cesgranrio.org.br", edital: "https://dhg1h5j42swfq.cloudfront.net/2026/12/29011043/concurso-seduc-am-edital-1.pdf",
   },
   {
     id: "conc-bcb", nome: "Banco Central", cargo: "Técnico", pede: "medio", manaus: false, onde: "10 capitais, entre elas São Paulo",
