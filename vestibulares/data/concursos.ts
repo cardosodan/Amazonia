@@ -1,7 +1,7 @@
 /**
  * Concursos públicos que pedem só ensino médio ou aceitam técnico em
- * mecatrônica. Nada de nível superior, e só entra quem aplica a prova em
- * Manaus. Datas e valores tirados dos editais, lidos em 28 e 29/12/2026; quando
+ * mecatrônica. A prova é em Manaus, menos nos marcados com `provaFora`. Os de
+ * nível superior só aparecem nos previstos, separados. Datas e valores tirados dos editais, lidos em 28 e 29/12/2026; quando
  * alguma coisa não foi confirmada, `falta` diz o quê. Horários de Manaus.
  */
 export interface Concurso {
@@ -30,6 +30,8 @@ export interface Concurso {
   /** Dia em que sai a resposta do pedido de isenção, para quem se inscreveu. */
   isencaoSai?: string;
   prova?: { data: string; onde: string };
+  /** A prova não é aplicada em Manaus: ganha um selo. */
+  provaFora?: boolean;
   questoes?: string;
   resultado: { data?: string; texto: string; url: string };
   /** O que pode fazer a pessoa desistir: aparece antes de tudo. */
@@ -127,14 +129,119 @@ export const CONCURSOS: Concurso[] = [
     nota: "O valor é a ajuda paga durante o curso. O salário sobe depois da formatura.",
     inscricao: "https://www.marinha.mil.br/sspm/", edital: `${ACHE}/65724/edital-cpaeam-2027.pdf`,
   },
+  {
+    id: "conc-dpeam", nome: "Defensoria Pública do Amazonas", cargo: "Assistente Técnico Administrativo", pede: "medio", manaus: false, onde: "Interior do Amazonas, na cidade que você escolher. A mais perto de Manaus é Iranduba",
+    salario: 4713.02, vagas: "1 em Manacapuru. Nas outras 11 cidades, com Iranduba, é só cadastro de reserva",
+    fecha: "2027-01-04", fechaEm: "2027-01-04T22:59:59-04:00", taxa: 100, pagaAte: "2027-01-05",
+    isencao: ISENCAO_FECHADA, provaFora: true,
+    prova: { data: "2027-03-07", onde: "De manhã, na mesma cidade da vaga: Iranduba, Manacapuru, Itacoatiara, Parintins, Tefé e outras 7" }, questoes: "60 questões em 3 horas, sem redação: 20 de conhecimentos gerais e 40 específicas, que têm peso 2. A nota mínima é 6",
+    resultado: { data: "2027-04-13", texto: "Notas da prova. O resultado final sai em 23/07.", url: "https://www.concursosfcc.com.br/concursos/dpeam124/index.html" },
+    bom: "R$ 4.713 só com ensino médio completo", destaque: true,
+    alerta: "Para este cargo não há prova nem vaga em Manaus. Só Manacapuru tem vaga imediata. No cadastro de reserva, você só é chamado se abrir vaga.",
+    nota: "Em Manaus há 2 vagas de Suporte e cadastro de reserva de Programador e de Agrimensura, com o mesmo salário. Elas pedem curso técnico em TI, em programação ou em agrimensura.",
+    inscricao: "https://www.concursosfcc.com.br/concursos/dpeam124/index.html", edital: "https://www.concursosfcc.com.br/concursos/dpeam124/edital_de_abertura_dpeam_servidores_revisado_30_10_2026__2_.pdf",
+  },
+  {
+    id: "conc-parintins", nome: "Prefeitura de Parintins", cargo: "Assistente Técnico Administrativo e outros", pede: "medio", manaus: false, onde: "Parintins (AM), 40 horas por semana",
+    salario: 2000, vagas: "29 de Assistente Administrativo (14 na ampla concorrência). O concurso todo tem 301, de todos os níveis",
+    fecha: "2027-01-21", fechaEm: "2027-01-21T16:00:00-04:00", taxa: 100, pagaAte: "2027-01-22",
+    isencao: "O pedido vai só até 29/12 às 16h. Para pessoa com deficiência, até 30/12 às 16h.", provaFora: true,
+    prova: { data: "2027-05-16", onde: "Parintins, das 13h às 16h30" }, questoes: "60 questões, sem redação: 30 de conhecimentos gerais e 30 específicas. É preciso acertar metade de cada parte e não zerar nenhuma matéria",
+    resultado: { texto: "O edital não traz a data. Sai na página da FGV.", url: "https://conhecimento.fgv.br/concursos/prefparintins" },
+    alerta: "A prova e o trabalho são em Parintins. O Assistente Administrativo também pede curso básico de informática.",
+    nota: "Só com ensino médio há também Fiscal de Obras (4 vagas) e Técnico de Tributos (1 vaga), os dois de R$ 2.000. Agente de Trânsito (6 vagas, R$ 1.800) pede carteira de moto junto com a de carro ou de outro veículo.",
+    inscricao: "https://conhecimento.fgv.br/concursos/prefparintins", edital: "https://conhecimento.fgv.br/sites/default/files/concursos/edital_pref-parintins_retificado-em-22.12.pdf",
+  },
 ];
 
-/** Ainda sem edital. Nada de lembrete: não há data. */
-export const PREVISTOS: { nome: string; cargo: string; manaus: boolean; situacao: string; url: string }[] = [
-  { nome: "Prefeitura de Manaus (Implurb)", cargo: "nível médio e superior", manaus: true, situacao: "64 vagas, autorizado em 04/12/2026. Ainda sem banca e sem data.", url: "https://blog.grancursosonline.com.br/concurso-implurb-manaus-am/" },
-  { nome: "Tribunal de Justiça do Amazonas", cargo: "Assistente Judiciário", manaus: true, situacao: "A banca deve ser contratada em setembro de 2027. O último edital, de 2019, pagava a partir de R$ 4.558,34.", url: "https://concursos.estrategia.com/portal/concurso-tj-am/" },
-  { nome: "Ministério Público de São Paulo", cargo: "Oficial de Promotoria I", manaus: false, situacao: "Autorizado em novembro de 2026, para cadastro de reserva. Salário de R$ 5.429,56. Ainda sem banca.", url: "https://www.acheconcursos.com.br/noticias/concurso-mp-sp-2027-autorizado-para-oficial-de-promotoria-94510" },
-  { nome: "Banco do Brasil", cargo: "Escriturário", manaus: false, situacao: "O banco descartou edital em 2026. É esperado para 2027, sem data nem cidades definidas.", url: "https://www.acheconcursos.com.br/noticias/banco-do-brasil-descarta-concurso-esse-ano-e-edital-so-deve-sair-em-2027-92596" },
+/** Ainda sem edital. Nada de lembrete: não há data. O que falta aparece como "Ainda não saiu". */
+export interface Previsto {
+  nome: string;
+  cargo: string;
+  /** Lugar do trabalho. Os que pedem faculdade ficam num grupo só deles. */
+  grupo: "manaus" | "fora" | "superior";
+  /** Em que pé está, em poucas palavras: aparece com a ficha fechada. */
+  fase: string;
+  escolaridade?: string;
+  vagas?: string;
+  salario?: string;
+  banca?: string;
+  quando?: string;
+  /** O que mais convém saber. */
+  nota?: string;
+  url: string;
+}
+
+const GRAN = "https://blog.grancursosonline.com.br";
+
+export const PREVISTOS: Previsto[] = [
+  {
+    nome: "Prefeitura de Manaus (Implurb)", cargo: "Cargos ainda não divulgados", grupo: "manaus", fase: "Autorizado em 04/12/2026",
+    escolaridade: "Ensino médio e superior", vagas: "64, somando todos os cargos", url: `${GRAN}/concurso-implurb-manaus-am/`,
+  },
+  {
+    nome: "Tribunal de Justiça do Amazonas", cargo: "Assistente Judiciário", grupo: "manaus", fase: "Previsto para 2027",
+    escolaridade: "Ensino médio", vagas: "Cerca de 400, somando Assistente e Analista (que pede faculdade)", salario: "R$ 4.558,34 no último edital, de 2019",
+    quando: "O tribunal planeja contratar a banca em setembro de 2027. O edital só vem depois disso.", url: "https://concursos.estrategia.com/portal/concurso-tj-am/",
+  },
+  {
+    nome: "Polícia Militar do Amazonas", cargo: "Soldado", grupo: "manaus", fase: "Anunciado para 2027",
+    escolaridade: "Ensino médio no último edital, de 2021. Pode mudar: uma lei federal de 2023 passou a prever faculdade, e os estados têm até 6 anos para se adaptar",
+    vagas: "Até 5 mil, somando PM e Polícia Civil. Quantas são da PM ainda não saiu", salario: "R$ 5.962,70 para soldado. Durante o curso de formação, R$ 3.279,49",
+    nota: "O último edital pedia de 18 a 35 anos, carteira de motorista e altura mínima de 1,60 m (homem) ou 1,55 m (mulher). Ele teve 1.000 vagas de soldado.", url: `${GRAN}/concurso-pm-am/`,
+  },
+  {
+    nome: "UEA", cargo: "Técnico em Administração e outros", grupo: "manaus", fase: "Comissão formada em novembro de 2025",
+    escolaridade: "Fundamental, médio, técnico e superior", salario: "A partir de R$ 4.181,03 no nível médio, pela tabela da lei de 2018",
+    nota: "É para trabalhar na universidade, não para estudar nela.", url: `${GRAN}/concurso-uea/`,
+  },
+  {
+    nome: "Amazonprev", cargo: "Cargos ainda não divulgados", grupo: "manaus", fase: "Comissão refeita em março de 2025",
+    nota: "É a previdência dos servidores do estado. A última novidade é a comissão. A Manausprev, da prefeitura, é outro órgão e já fez a prova.", url: `${GRAN}/concurso-amazonprev-am/`,
+  },
+  {
+    nome: "Ageman", cargo: "Regulação e Fiscalização", grupo: "manaus", fase: "Comissão formada em julho de 2025",
+    escolaridade: "Não está certo: uma notícia fala em médio, técnico e superior, e outras só em superior", vagas: "9, segundo as notícias que falam só em nível superior",
+    quando: "A prefeitura prometeu o edital para o 2º semestre de 2026, e não achamos a publicação.", nota: "É a agência que fiscaliza os serviços públicos de Manaus.", url: `${GRAN}/concurso-ageman-manaus-am/`,
+  },
+  {
+    nome: "Cosama", cargo: "Cargos ainda não divulgados", grupo: "manaus", fase: "Ainda não autorizado",
+    nota: "É a companhia de saneamento do estado. Em dezembro de 2026, o Ministério Público abriu investigação e cobrou o concurso, porque ela tem mais de 460 contratados sem concurso.", url: `${GRAN}/concurso-cosama-am/`,
+  },
+  {
+    nome: "Ipem-AM", cargo: "Cargos ainda não divulgados", grupo: "manaus", fase: "Ainda não autorizado",
+    nota: "É o instituto que fiscaliza pesos e medidas. O Ministério Público cobrou o concurso em dezembro de 2026: só 11 dos 111 funcionários são efetivos.", url: `${GRAN}/concurso-ipem-am/`,
+  },
+  {
+    nome: "Polícia Rodoviária Federal", cargo: "Agente Administrativo", grupo: "fora", fase: "Pedido feito, sem autorização",
+    escolaridade: "Ensino médio", vagas: "264 pedidas para o país todo. As cidades ainda não saíram", salario: "Mais de R$ 7,2 mil",
+    nota: "Os pedidos de 2024 e de 2025 foram negados. Para ser policial rodoviário é preciso ter faculdade.", url: "https://folha.qconcursos.com/n/concurso-prf-administrativo-2026-pedido-novo-edital",
+  },
+  {
+    nome: "Ministério Público de São Paulo", cargo: "Oficial de Promotoria I", grupo: "fora", fase: "Autorizado em novembro de 2026",
+    escolaridade: "Ensino médio", vagas: "Cadastro de reserva", salario: "R$ 5.429,56", url: "https://www.acheconcursos.com.br/noticias/concurso-mp-sp-2027-autorizado-para-oficial-de-promotoria-94510",
+  },
+  {
+    nome: "Banco do Brasil", cargo: "Escriturário", grupo: "fora", fase: "Esperado para 2027",
+    escolaridade: "Ensino médio", quando: "O banco descartou edital em 2026. As cidades também não saíram.", url: "https://www.acheconcursos.com.br/noticias/banco-do-brasil-descarta-concurso-esse-ano-e-edital-so-deve-sair-em-2027-92596",
+  },
+  {
+    nome: "Polícia Penal do Amazonas", cargo: "Policial Penal", grupo: "superior", fase: "Sem edital marcado",
+    escolaridade: "A lei da carreira, de 2025, pede faculdade. Alguns sites ainda falam em ensino médio",
+    nota: "É quem trabalha nos presídios. Confirme a escolaridade quando o edital sair.", url: `${GRAN}/concurso-policia-penal-am/`,
+  },
+  {
+    nome: "Polícia Civil do Amazonas", cargo: "Investigador, Escrivão, Perito e Delegado", grupo: "superior", fase: "Previsto para 2027",
+    escolaridade: "Faculdade em qualquer área para Investigador e Escrivão", vagas: "Até 5 mil, somando PM e Polícia Civil. A divisão ainda não saiu", salario: "R$ 17.459,79 para Investigador e Escrivão", url: `${GRAN}/concurso-pc-am/`,
+  },
+  {
+    nome: "Controladoria-Geral do Amazonas", cargo: "Auditor de Controle Interno", grupo: "superior", fase: "Banca em escolha desde setembro de 2026",
+    escolaridade: "Faculdade", vagas: "50, anunciadas em novembro de 2025", salario: "A partir de R$ 13.700", url: `${GRAN}/concurso-cge-am/`,
+  },
+  {
+    nome: "Tribunal de Contas do Amazonas", cargo: "Auditor de Controle Externo (TI)", grupo: "superior", fase: "Autorizado em setembro de 2025",
+    escolaridade: "Faculdade", salario: "A partir de R$ 12.625,09, sem as gratificações", url: `${GRAN}/concurso-tce-am/`,
+  },
 ];
 
 const DE = new Map(CONCURSOS.map((c) => [c.id, c]));
