@@ -812,8 +812,8 @@ const EXAMES_TODOS: Exame[] = [
       "Bolsa social própria: renda de até 1,5 salário mínimo por pessoa e ensino médio em escola pública ou em particular com bolsa. As que sobrarem podem ir para quem entrar pelas vagas remanescentes. Pergunte em bolsas@maua.br antes de pagar a taxa.",
     ],
     antesDePagar: [
-      "Escreva para bolsas@maua.br e pergunte se sobrou bolsa social para quem entrar agora. O edital diz que as que sobrarem podem ir para esta rodada, mas não garante. Ela exige renda de até 1,5 salário mínimo por pessoa e médio em escola pública ou em particular com bolsa.",
-      "Peça também a isenção da taxa, em relacionamento@maua.br. Na 1ª rodada, quem teve bolsa em escola particular podia pedir. Confirme se vale nesta.",
+      "Escreva para bolsas@maua.br e pergunte se sobrou bolsa social para quem entrar agora. O edital diz que as que sobrarem podem ir para esta rodada, mas não garante. Em 29/12 a Mauá ainda não sabia se vai sobrar. Ela exige renda de até 1,5 salário mínimo por pessoa e médio em escola pública ou em particular com bolsa.",
+      "Peça também a isenção da taxa, em vestibular@maua.br. Na 1ª rodada, quem teve bolsa em escola particular podia pedir. Confirme se vale nesta.",
       "Não encontramos a regra de devolução da taxa. Sem bolsa, você paga a mensalidade cheia.",
     ],
     site: "https://maua.br",
