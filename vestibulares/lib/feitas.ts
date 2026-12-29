@@ -39,9 +39,9 @@ export function limparNegativas(s: AppState, exameId: string) {
   for (const k of Object.keys(s.inscricoesFeitas ?? {})) if (k.startsWith(`${exameId}|`) && !s.inscricoesFeitas![k]) delete s.inscricoesFeitas![k];
 }
 
-/** Quantos vestibulares estão com alguma inscrição feita. */
+/** Quantos vestibulares estão com alguma inscrição feita. Concursos não entram na conta. */
 export function totalFeitas(estado: AppState): number {
   const ids = new Set(Object.values(estado.acompanhamentos).filter((a) => JA_INSCRITO.includes(a.status)).map((a) => a.exameId));
-  for (const [k, v] of Object.entries(estado.inscricoesFeitas ?? {})) if (v) ids.add(k.slice(0, k.indexOf("|")));
+  for (const [k, v] of Object.entries(estado.inscricoesFeitas ?? {})) if (v && !k.startsWith("conc-")) ids.add(k.slice(0, k.indexOf("|")));
   return ids.size;
 }

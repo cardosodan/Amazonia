@@ -1,3 +1,4 @@
+import { CICLO_CONCURSO, ehConcurso } from "@/data/concursos";
 import { alvoDoEvento, type Alvo } from "./alvo";
 import type { AppState, TipoAviso, TipoEvento } from "./types";
 import { eventosComJaneiro, exameDe } from "./dominio";
@@ -131,7 +132,7 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
   for (const ev of eventos) {
     const tipo = DE_EVENTO[ev.tipo];
     const oQue = VERBO[tipo] ?? ev.titulo;
-    const [alvoId, alvoCiclo] = JANEIRO_PARA_EXAME[ev.exameId] ?? [ev.exameId, exameDe(estado, ev.exameId)?.custom ? "Seu calendário" : "Ingresso 2028"];
+    const [alvoId, alvoCiclo] = JANEIRO_PARA_EXAME[ev.exameId] ?? [ev.exameId, ehConcurso(ev.exameId) ? CICLO_CONCURSO : exameDe(estado, ev.exameId)?.custom ? "Seu calendário" : "Ingresso 2028"];
     const ehInscricao = ev.tipo === "inscricao-inicio" || ev.tipo === "inscricao-fim";
     add(
       {
