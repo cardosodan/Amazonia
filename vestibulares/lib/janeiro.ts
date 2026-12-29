@@ -63,6 +63,7 @@ export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]
   "j27-fei": ["fei", "Ingresso 2027 (vagas que sobraram)"],
   "j27-maua": ["maua", "Ingresso 2027 (vagas que sobraram)"],
   "j27-puccamp": ["puccamp", "Ingresso 2027"],
+  "j27-pucgoias": ["pucgoias", "Ingresso 2027 (Enem 2026)"],
   "j27-psc": ["ufam", "Ingresso 2027"],
   "j27-uea": ["uea", "Ingresso 2027"],
   "j27-uerj": ["uerj-enem", "Ingresso 2027/2"],
@@ -75,6 +76,9 @@ export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]
   "j27-sisu": ["sisu", "Sisu 2027"],
   "j27-prouni": ["prouni", "ProUni 2027/1"],
 };
+
+/** Já aceita Enems antigos: o que abre é o uso da nota nova. */
+const COM_ENEM_NOVO = { titulo: "Já dá para se inscrever com o Enem 2026", dica: "É grátis. Inscrevendo de 28 a 31/01, você só paga a matrícula depois do resultado do Sisu." };
 
 interface Resultado {
   data: string;
@@ -171,6 +175,16 @@ export const RESULTADOS_2027: Record<string, { nome: string; onde: OndeResultado
   "j27-mackenzie": { nome: "Mackenzie 2027 (2ª rodada)", onde: { url: "https://www.mackenzie.br/processos-seletivos/vestibular-graduacao/sao-paulo-higienopolis", como: "Na página do vestibular do Mackenzie" }, lista: [{ data: "2027-02-02", titulo: "Resultado", extra: true }] },
   "j27-maua": { nome: "Mauá 2027 (vagas que sobraram)", onde: { url: "https://maua.br/vestibular", como: "Na página do vestibular da Mauá, a partir das 17h de Manaus" }, lista: [{ data: "2027-01-27", titulo: "Resultado", extra: true }] },
   "j27-puccamp": { nome: "PUC-Campinas 2027 (Enem)", onde: { url: "https://vestibular.puc-campinas.edu.br/resultados/", como: "Em Resultado Individual, com o e-mail e a senha da inscrição" }, lista: [{ data: "2027-02-04", titulo: "Resultado pelo Enem", extra: true }] },
+  // uma rodada a cada poucos dias; matrícula até 2 a 4 dias depois (Anexo I dos dois editais)
+  "j27-pucgoias": { nome: "PUC Goiás 2027 (Enem)", onde: { url: "https://estude.pucgoias.edu.br/acompanhar", como: "Em Acompanhe a sua inscrição, no site da PUC Goiás" }, lista: [
+    { data: "2027-01-21", titulo: "Resultado de quem se inscreve de 18 a 20/01", extra: true, dica: "Passou? A matrícula é até 25/01." },
+    { data: "2027-01-25", titulo: "Resultado de quem se inscreve de 21 a 24/01", extra: true, dica: "Passou? A matrícula é até 27/01." },
+    { data: "2027-01-28", titulo: "Resultado de quem se inscreve de 25 a 27/01", extra: true, dica: "Passou? A matrícula é até 01/02." },
+    { data: "2027-02-01", titulo: "Resultado de quem se inscreve de 28 a 31/01", extra: true, dica: "Passou? A matrícula é até 03/02." },
+    { data: "2027-02-04", titulo: "Resultado de quem se inscreve de 01 a 03/02", extra: true, dica: "Passou? A matrícula é até 08/02." },
+    { data: "2027-02-11", titulo: "Resultado de quem se inscreve de 04 a 10/02", extra: true, dica: "Passou? A matrícula é até 15/02." },
+    { data: "2027-02-15", titulo: "Resultado de quem se inscreve de 11 a 14/02", extra: true, dica: "Passou? A matrícula é até 17/02." },
+  ] },
   // o manual só diz "a partir de 10/12": a resposta depende do dia da inscrição
   "j27-fei": { nome: "FEI 2027 (vagas que sobraram)", onde: { url: "https://portal.fei.edu.br", como: "No site da FEI" }, lista: [], semDia: "Sai aos poucos desde 10 de dezembro, sem dia marcado" },
   "j27-faap": { nome: "FAAP 2027 (nota do Enem)", onde: { url: "https://www.faap.br", como: "A FAAP avisa por telefone, e-mail e WhatsApp" }, lista: [], semDia: "Até 7 dias úteis depois da sua inscrição" },
@@ -236,6 +250,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     ["fei", "j27-fei", "FEI 2027 (vagas que sobraram)", "fei", null],
     ["maua", "j27-maua", "Mauá 2027 (vagas que sobraram)", "maua", null],
     ["puccamp", "j27-puccamp", "PUC-Campinas 2027 (Enem)", "puccamp", null],
+    ["pucgoias", "j27-pucgoias", "PUC Goiás 2027 (Enem)", "pucgoias", null],
     ["uerj-enem", "j27-uerj", "UERJ 2027/2 (Enem)", "uerj", "2027-06-15"],
     ["uff-enem", "j27-uff", "UFF 2027/2 (Enem)", "uff", null],
     ["ufrn-enem", "j27-ufrn", "UFRN 2027/2 (Enem)", "ufrn", "2027-06-29"],
@@ -250,7 +265,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     if (SO_ACOMPANHADOS.includes(exame) && !estado.acompanhamentos[exame] && !inscricaoFeita(estado, exame, ciclo)) continue;
     const base = { exameId: chave, exameNome: nome, confirmada: j.confirmada, url: exame === "vo-unesp" ? "/vagas-olimpicas/" : `/inscricoes/?f=${inst}` };
     out.push(
-      { ...base, id: `${chave}-ini`, tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: j.ini! },
+      { ...base, id: `${chave}-ini`, tipo: "inscricao-inicio", ...(exame === "pucgoias" ? COM_ENEM_NOVO : { titulo: "Abertura das inscrições" }), data: j.ini! },
       { ...base, id: `${chave}-fim`, tipo: "inscricao-fim", titulo: "Fim das inscrições", data: j.fim, fechaEm: j.fechaEm },
     );
     if (taxa) out.push({ ...base, id: `${chave}-taxa`, tipo: "pagamento", titulo: "Último dia para pagar a taxa", data: taxa });

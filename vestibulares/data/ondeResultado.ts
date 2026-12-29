@@ -18,6 +18,7 @@ export const ONDE_RESULTADO: Record<string, OndeResultado & { semDia?: string }>
   "fgv-adm-bsb": { url: "https://vestibular.fgv.br/resultados?nid=471", como: "Na página de resultados do curso, no site da FGV", semDia: "O edital da próxima entrada ainda não saiu" },
   itec: { url: "https://admissoes.itec.org.br", como: "No portal de admissões do ITEC", semDia: "A inscrição ainda não abriu" },
   puccamp: { url: "https://vestibular.puc-campinas.edu.br/resultados/", como: "Na página de resultados da PUC-Campinas", semDia: "O edital da próxima entrada ainda não saiu" },
+  pucgoias: { url: "https://estude.pucgoias.edu.br/acompanhar", como: "Em Acompanhe a sua inscrição, no site da PUC Goiás", semDia: "O edital da próxima entrada ainda não saiu" },
   ibmec: { url: "https://www.ibmec.br/selecao", como: "No Portal do Candidato do Ibmec", semDia: "O edital da próxima entrada ainda não saiu" },
   faap: { url: "https://www.faap.br", como: "A FAAP avisa por telefone, e-mail e WhatsApp" },
   link: { url: "https://lsb.edu.br/processo-seletivo", como: "No site da Link", semDia: "São várias turmas por ano, cada uma com a sua data" },

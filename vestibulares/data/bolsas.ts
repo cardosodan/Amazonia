@@ -502,6 +502,31 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     prouni: "Participa.",
     fontes: [{ nome: "Edital do Vestibular Social", url: "https://vestibularsocial.puc-campinas.edu.br/docs/25-11%20-%20Final%20_Edital%20007-2026%20_%20Normas%20do%20Vestibular%20Social%201%C2%BA%20semestre%20de%202027_revisado.pdf" }],
   },
+  pucgoias: {
+    isencao: { tem: "gratis", quem: "Pela nota do Enem, a inscrição é grátis para todos, na normal e no Vestibular Social. Com prova, custa R$ 60." },
+    vale: { agora: { nota: "sim", motivo: "A inscrição é grátis, e o edital dá a bolsa a todos que cumprem as regras. Só que é de 50%, e é em Goiânia." }, depois: { nota: "sim", motivo: "A inscrição é grátis, e o edital dá a bolsa a todos que cumprem as regras. Só que é de 50%, e é em Goiânia." } },
+    resumo: "Bolsa de 50% por renda no Vestibular Social, sem limite de quantidade, em Ciência da Computação e Engenharia de Computação.",
+    enem: { chance: "boa", motivo: "O edital dá a bolsa a todos que passam e comprovam a renda." },
+    prova: { chance: "boa", motivo: "O edital dá a bolsa a todos que passam e comprovam a renda." },
+    tipos: [
+      {
+        nome: "Vestibular Social", valor: "50%", quantas: "O edital não põe limite: todos que cumprem as regras.", via: "ambos",
+        quem: "Renda de até 1,5 salário mínimo por pessoa, sem outro diploma de faculdade. Só para os cursos do edital: Ciência da Computação e Engenharia de Computação estão, e ADS, Software, Civil, Elétrica e Produção não.",
+        como: "É uma inscrição separada da normal. Depois de pagar a matrícula, que é a 1ª mensalidade cheia, você envia os documentos da família.",
+        manter: "Passar em 75% das matérias do semestre e não mudar de turno.",
+        fim: "2027-02-14", prazo: "Com o Enem 2026, dá para se inscrever a partir de 18/01.",
+        regra: { faixas: [[1.5, "50%"]] },
+        pagar: { taxa: "Grátis", gratis: true, texto: "Pelo Enem não há taxa. A 1ª mensalidade é paga inteira, na matrícula. Se negarem a bolsa, devolvem tudo a quem pede em até 7 dias depois da resposta." },
+      },
+    ],
+    prouni: "Participa, com bolsas de 100%.",
+    duvidas: ["As mensalidades de 2027. As que achamos são de 2026."],
+    fontes: [
+      { nome: "Edital do Vestibular Social 2027/1", url: "https://www.pucgoias.edu.br/estude-na-puc/wp-content/uploads/sites/25/2026/10/EDITAL-54-2026-VESTIBULAR-SOCIAL-2027-1-1-LDF-1.pdf" },
+      { nome: "Edital do Vestibular Geral 2027/1", url: "https://www.pucgoias.edu.br/estude-na-puc/wp-content/uploads/sites/25/2026/09/EDITAL-53-2026-VESTIBULAR-GERAL-2027-1-1.pdf" },
+      { nome: "Mensalidades de 2026", url: "https://www.pucgoias.edu.br/estude-na-puc/wp-content/uploads/sites/25/2026/01/PORTARIA-N.127-2025-GR-VALORES-2026-GRADUACAO-1.pdf" },
+    ],
+  },
   "fgv-emap": {
     isencao: isencaoFgv("https://processoseletivo.fgv.br/EGCDI/inscricao"),
     vale: { agora: { nota: "depende", motivo: "Vale se você conseguir a isenção da taxa, que vai até 05/01. São só 3 bolsas por nota, e a FGV não diz quantas dá por necessidade." }, depois: { nota: "depende", motivo: "São só 3 bolsas por nota, e a FGV não diz quantas dá por necessidade. Peça isenção da taxa." } },

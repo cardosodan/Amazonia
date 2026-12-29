@@ -122,6 +122,13 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     site: "https://www.puc-campinas.edu.br", exames: ["puccamp"],
   },
   {
+    id: "pucgoias", nome: "PUC Goiás", sigla: "PUC Goiás", tipo: "privada", cidade: "Goiânia", uf: "GO", regiao: "Centro-Oeste",
+    ingresso: ["Enem", "Vestibular próprio", "ProUni", "Fies"], custo: 2,
+    cursos: ["Análise e Desenvolvimento de Sistemas", "Ciência da Computação", "Eng. de Computação", "Eng. de Software", "Eng. Civil", "Eng. Elétrica", "Eng. de Produção"],
+    destaque: "Inscrição grátis pelo Enem e bolsa de 50% por renda no Vestibular Social.",
+    site: "https://www.pucgoias.edu.br", exames: ["pucgoias"],
+  },
+  {
     id: "fgv-emap", nome: "FGV Rio (EMAp)", sigla: "FGV Rio", tipo: "privada", cidade: "Rio de Janeiro", uf: "RJ", regiao: "Sudeste",
     ingresso: ["Vestibular próprio", "Enem"], custo: 4,
     cursos: ["Ciência de Dados e Inteligência Artificial (Rio)", "Direito (São Paulo e Rio)"],
