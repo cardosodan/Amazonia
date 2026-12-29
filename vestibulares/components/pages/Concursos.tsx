@@ -33,7 +33,7 @@ export function Concursos() {
 
   return (
     <div>
-      <PageHeader titulo="Concursos" sub="Só os que pedem ensino médio ou aceitam técnico em mecatrônica. Nenhum exige faculdade." />
+      <PageHeader titulo="Concursos" sub="Com prova em Manaus, para quem tem ensino médio ou técnico em mecatrônica. Nenhum exige faculdade." />
       <label className="mb-4 block max-w-sm">
         <span className="mb-1.5 block text-[13px] font-medium text-ink-2">Estado onde você quer trabalhar</span>
         <Select value={uf} onChange={(e) => setUf(e.target.value)}>
@@ -83,7 +83,7 @@ export function Concursos() {
       )}
 
       <p className="mt-6 text-[12.5px] leading-relaxed text-ink-3">
-        Dados conferidos nos editais em 28 e 29/12/2026, menos os da Seduc-AM e do cabo da Marinha, que são da notícia. Os horários são de Manaus. A maioria dos concursos exige 18 anos para assumir. Confira o edital antes de pagar.
+        Dados conferidos nos editais em 28 e 29/12/2026, menos os da Seduc-AM, que são da notícia. Nos previstos, as cidades da prova só saem com o edital. Os horários são de Manaus. A maioria dos concursos exige 18 anos para assumir. Confira o edital antes de pagar.
       </p>
     </div>
   );
