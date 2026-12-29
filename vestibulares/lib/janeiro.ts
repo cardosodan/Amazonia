@@ -242,6 +242,7 @@ function eventosConcursos(estado: AppState): EventoJaneiro[] {
       if (c.resultado.data) out.push({ ...base, id: "resultado", tipo: "resultado", titulo: `Resultado de ${c.cargo}`, data: c.resultado.data, dica: c.resultado.texto });
     } else if (c.destaque) {
       if (c.abre) out.push({ ...base, id: "abre", tipo: "outro", titulo: `A inscrição abre às ${horaDeManaus(c.abreEm!)}`, dica: `Isenção da taxa: ${c.isencao}`, data: c.abre, perto: "dia" });
+      if (c.isencaoAte) out.push({ ...base, id: "isencao-fim", tipo: "outro", titulo: "Último dia para pedir isenção da taxa", dica: c.isencao, data: c.isencaoAte, perto: true });
       out.push({ ...base, id: "fecha", tipo: "inscricao-fim", titulo: "Último dia de inscrição", data: c.fecha, fechaEm: c.fechaEm, perto: true });
     } else juntos.set(c.fecha, (juntos.get(c.fecha) ?? new Set()).add(c.nome));
   }

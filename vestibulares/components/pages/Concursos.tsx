@@ -67,7 +67,7 @@ export function Concursos() {
       )}
 
       <p className="mt-6 text-[12.5px] leading-relaxed text-ink-3">
-        Dados conferidos nos editais em 28 e 29/12/2026, menos os da Seduc-AM, que são da notícia. Nos previstos, as cidades da prova só saem com o edital. Os horários são de Manaus. A maioria dos concursos exige 18 anos para assumir. Confira o edital antes de pagar.
+        Dados conferidos nos editais em 28 e 29/12/2026. Nos previstos, as cidades da prova só saem com o edital. Os horários são de Manaus. A maioria dos concursos exige 18 anos para assumir. Confira o edital antes de pagar.
       </p>
     </div>
   );

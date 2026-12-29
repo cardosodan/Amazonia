@@ -1,7 +1,7 @@
 /**
  * Concursos públicos que pedem só ensino médio ou aceitam técnico em
  * mecatrônica. Nada de nível superior, e só entra quem aplica a prova em
- * Manaus. Datas e valores tirados dos editais, lidos em 28/12/2026; quando
+ * Manaus. Datas e valores tirados dos editais, lidos em 28 e 29/12/2026; quando
  * alguma coisa não foi confirmada, `falta` diz o quê. Horários de Manaus.
  */
 export interface Concurso {
@@ -25,6 +25,8 @@ export interface Concurso {
   taxa?: number;
   pagaAte?: string;
   isencao: string;
+  /** Último dia do pedido de isenção, quando ele acaba antes da inscrição. */
+  isencaoAte?: string;
   /** Dia em que sai a resposta do pedido de isenção, para quem se inscreveu. */
   isencaoSai?: string;
   prova?: { data: string; onde: string };
@@ -52,13 +54,17 @@ const ISENCAO_FECHADA = "O prazo do pedido já acabou.";
 /** A página ordena pelo dia em que as inscrições fecham. */
 export const CONCURSOS: Concurso[] = [
   {
-    id: "conc-seduc", nome: "Seduc-AM", cargo: "Assistente Técnico e Merendeiro", pede: "medio", manaus: true, onde: "Manaus e interior",
-    vagas: "482 de Assistente Técnico (135 em Manaus) e 295 de Merendeiro (122 em Manaus)",
-    abre: "2026-12-29", abreEm: "2026-12-29T09:00:00-04:00", fecha: "2027-01-25", isencao: "Ainda não confirmada. Veja no edital assim que a inscrição abrir: esse prazo costuma ser de poucos dias.",
-    resultado: { texto: "Data ainda não confirmada.", url: "https://www.cesgranrio.org.br" },
-    bom: "Vagas em Manaus", destaque: true,
-    falta: "O edital ainda não foi lido: estes dados são da notícia. Faltam taxa, salário atual, datas e as cidades da prova. Em 2018, ela foi em Manaus e em outras 61 cidades. Naquele ano, o Assistente Técnico ganhava R$ 1.799,24.",
-    inscricao: "https://www.cesgranrio.org.br",
+    id: "conc-seduc", nome: "Seduc-AM", cargo: "Assistente Técnico", pede: "medio", manaus: true, onde: "Manaus e interior, 30 horas por semana",
+    salario: 2512.38, extras: "Auxílio-alimentação de R$ 500 e, em Manaus, auxílio-transporte de R$ 220", vagas: "482 (135 em Manaus)",
+    abre: "2026-12-29", abreEm: "2026-12-29T09:00:00-04:00", fecha: "2027-01-25", taxa: 50.5, pagaAte: "2027-01-27",
+    isencao: "Até 08/01, no próprio site da inscrição. Vale sem CadÚnico para quem está sem emprego: quem não tem carteira de trabalho manda só a declaração assinada (Modelo 2, última página do edital). Também vale para CadÚnico, doador de sangue e mesário, entre outros.",
+    isencaoAte: "2027-01-08", isencaoSai: "2027-01-15",
+    prova: { data: "2027-03-21", onde: "Manaus e os outros 61 municípios do Amazonas. Das 13h às 16h30" }, questoes: "40 questões, sem redação: 20 são de conhecimentos específicos e valem o dobro. É preciso fazer pelo menos metade dos pontos",
+    resultado: { data: "2027-04-23", texto: "Saem as notas da prova. O resultado final sai em 16/08.", url: "https://www.cesgranrio.org.br" },
+    bom: "135 vagas em Manaus. Quem está sem emprego pode pedir isenção até 08/01", destaque: true,
+    nota: "Também há vaga de Merendeiro: 122 em Manaus, R$ 2.153,45 e taxa de R$ 38,89. As provas são no mesmo horário, então só dá para fazer uma.",
+    falta: "A hora em que a inscrição fecha no dia 25/01 e se a isenção por desemprego vale para quem nunca trabalhou. Pergunte à Cesgranrio: 0800 701 2028.",
+    inscricao: "https://concursos.cesgranrio.org.br/portal/avaliacoes/37", edital: "https://dhg1h5j42swfq.cloudfront.net/2026/12/29011043/concurso-seduc-am-edital-1.pdf",
   },
   {
     id: "conc-bcb", nome: "Banco Central", cargo: "Técnico", pede: "medio", manaus: false, onde: "10 capitais, entre elas São Paulo",
