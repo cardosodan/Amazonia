@@ -2,73 +2,55 @@
 
 import { BotaoInscrito } from "@/components/BotaoInscrito";
 import { IconExternal } from "@/components/icons";
-import { Aviso, Badge, Card, Carregando, LinkButton, PageHeader, Select, Vazio } from "@/components/ui";
-import { CICLO_CONCURSO, CONCURSOS, PREVISTOS, UFS, type Concurso } from "@/data/concursos";
+import { Aviso, Badge, Card, Carregando, LinkButton, PageHeader, Vazio } from "@/components/ui";
+import { CICLO_CONCURSO, CONCURSOS, PREVISTOS, type Concurso } from "@/data/concursos";
 import { inscricaoFeita } from "@/lib/feitas";
-import { useFiltro } from "@/lib/filtroUrl";
 import { dataCurta, diasAte, dinheiro, fechou, horaDeManaus } from "@/lib/format";
 import { useEstado } from "@/lib/store";
 
-const SIGLAS = ["todos", ...UFS.map(([s]) => s)];
 const jaAbriu = (c: Concurso) => !c.abre || Date.now() >= Date.parse(c.abreEm ?? `${c.abre}T00:00:00-04:00`);
 
-/** Concursos de nível médio ou técnico em mecatrônica, com filtro por estado. */
+/** Concursos de nível médio ou técnico em mecatrônica, separados entre Manaus e fora. */
 export function Concursos() {
   const estado = useEstado();
-  const [uf, setUf] = useFiltro<string>("uf", "todos", SIGLAS);
   if (!estado) return <Carregando />;
 
-  const passa = (c: { ufs: string[] }) => uf === "todos" || c.ufs.includes(uf) || c.ufs.includes("BR");
-  const naoFechou = CONCURSOS.filter((c) => !fechou({ fim: c.fecha, fechaEm: c.fechaEm })).sort((a, b) => a.fecha.localeCompare(b.fecha));
-  const vivos = naoFechou.filter(passa);
-  const abertos = vivos.filter(jaAbriu);
-  const embreve = vivos.filter((c) => !jaAbriu(c));
+  const abertos = CONCURSOS.filter((c) => !fechou({ fim: c.fecha, fechaEm: c.fechaEm })).sort((a, b) => a.fecha.localeCompare(b.fecha));
   // quem se inscreveu ainda precisa ver a prova e o resultado depois que fecha
-  const fechados = CONCURSOS.filter((c) => fechou({ fim: c.fecha, fechaEm: c.fechaEm }) && passa(c));
+  const fechados = CONCURSOS.filter((c) => fechou({ fim: c.fecha, fechaEm: c.fechaEm }));
   const inscritos = fechados.filter((c) => inscricaoFeita(estado, c.id, CICLO_CONCURSO));
   const encerrados = fechados.filter((c) => !inscritos.includes(c));
-  const previstos = PREVISTOS.filter(passa);
-  const nomeUf = UFS.find(([s]) => s === uf)?.[1];
-  const soNacional = !!nomeUf && !vivos.some((c) => c.ufs.includes(uf));
+  const previstos = [
+    { titulo: "Em Manaus", lista: PREVISTOS.filter((p) => p.manaus) },
+    { titulo: "Fora de Manaus", lista: PREVISTOS.filter((p) => !p.manaus) },
+  ].filter((g) => g.lista.length);
 
   return (
     <div>
       <PageHeader titulo="Concursos" sub="Com prova em Manaus, para quem tem ensino médio ou técnico em mecatrônica. Nenhum exige faculdade." />
-      <label className="mb-4 block max-w-sm">
-        <span className="mb-1.5 block text-[13px] font-medium text-ink-2">Estado onde você quer trabalhar</span>
-        <Select value={uf} onChange={(e) => setUf(e.target.value)}>
-          <option value="todos">Todos os estados ({naoFechou.length})</option>
-          {UFS.map(([s, nome]) => {
-            const n = naoFechou.filter((c) => c.ufs.includes(s)).length;
-            return <option key={s} value={s}>{nome}{n ? ` (${n})` : ""}</option>;
-          })}
-        </Select>
-      </label>
-
-      {soNacional && (
-        <div className="mb-4">
-          <Aviso>Nenhum concurso só de {nomeUf} na lista agora. Abaixo ficam os que valem para o país todo.</Aviso>
-        </div>
-      )}
-
-      <Secao titulo="Abertos" lista={abertos} />
-      <Secao titulo="Abrem em breve" lista={embreve} />
-      {vivos.length === 0 && <Vazio titulo="Nenhum concurso aberto aqui" texto="Escolha outro estado para ver mais." />}
+      <Secao titulo="Para trabalhar em Manaus" lista={abertos.filter((c) => c.manaus)} />
+      <Secao titulo="Para trabalhar fora de Manaus" lista={abertos.filter((c) => !c.manaus)} />
+      {abertos.length === 0 && <Vazio titulo="Nenhum concurso aberto agora" texto="Os próximos aparecem aqui quando o edital sair." />}
       <Secao titulo="Você se inscreveu" lista={inscritos} />
 
       {previstos.length > 0 && (
         <section className="mt-8">
           <h2 className="font-display text-[20px] font-bold text-ink">Previstos, ainda sem edital</h2>
           <Card className="mt-3">
-            <ul className="divide-y divide-line">
-              {previstos.map((p) => (
-                <li key={p.nome} className="py-3 text-[13.5px] leading-relaxed first:pt-0 last:pb-0">
-                  <span className="block font-semibold text-ink">{p.nome}: {p.cargo}</span>
-                  <span className="block text-ink-2">{p.situacao}</span>
-                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-block py-1 font-medium text-accent-text underline-offset-2 hover:underline">Ver a notícia<span className="sr-only"> sobre {p.nome}</span></a>
-                </li>
-              ))}
-            </ul>
+            {previstos.map((g) => (
+              <div key={g.titulo} className="mt-5 first:mt-0">
+                <h3 className="mb-2.5 text-[13px] font-semibold text-ink-3">{g.titulo}</h3>
+                <ul className="divide-y divide-line">
+                  {g.lista.map((p) => (
+                    <li key={p.nome} className="py-3 text-[13.5px] leading-relaxed first:pt-0 last:pb-0">
+                      <span className="block font-semibold text-ink">{p.nome}: {p.cargo}</span>
+                      <span className="block text-ink-2">{p.situacao}</span>
+                      <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-block py-1 font-medium text-accent-text underline-offset-2 hover:underline">Ver a notícia<span className="sr-only"> sobre {p.nome}</span></a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </Card>
         </section>
       )}
@@ -126,7 +108,6 @@ function Ficha({ c }: { c: Concurso }) {
         <div className="mt-2 flex flex-wrap gap-1.5">
           <Prazo c={c} />
           <Badge tom={c.pede === "tecnico" ? "roxo" : "neutro"}>{c.pede === "tecnico" ? "Técnico" : "Ensino médio"}</Badge>
-          <Badge>{c.ufs[0] === "BR" ? "Nacional" : c.ufs.join(", ")}</Badge>
         </div>
         {c.bom && <p className="mt-3 text-[13.5px] font-semibold text-accent-text">{c.bom}</p>}
         {c.alerta && <div className="mt-3"><Aviso tom="alerta">{c.alerta}</Aviso></div>}
