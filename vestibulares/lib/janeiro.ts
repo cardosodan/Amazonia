@@ -1,6 +1,6 @@
 import { EXAMES } from "@/data/exames";
 import { CICLO_FGV, CURSOS_FGV, resultadoFgv } from "@/data/fgv";
-import { DEPOIS_DA_INSCRICAO, DEPOIS_FGV, LEMBRETES_EMAIL, LEMBRETES_UFABC } from "./depoisDaInscricao";
+import { DEPOIS_DA_INSCRICAO, DEPOIS_FGV, LEMBRETES_EMAIL, LEMBRETES_SEDUC, LEMBRETES_UFABC } from "./depoisDaInscricao";
 import { inscricaoFeita, isencaoAprovada } from "./feitas";
 import type { AppState, OndeResultado, TipoEvento } from "./types";
 
@@ -298,6 +298,9 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
   for (const { id, ...p } of LEMBRETES_EMAIL) {
     if (estado.acompanhamentos[p.exameId]?.status === "desistiu") continue;
     out.push({ ...p, id: `j27-${p.exameId}-${id}`, confirmada: true, perto: "dia", url: `/inscricoes/?f=${p.exameId}` });
+  }
+  for (const { id, ...p } of LEMBRETES_SEDUC) {
+    out.push({ ...p, id: `j27-seduc-${id}`, exameId: "j27-seduc", exameNome: "Concurso Seduc-AM", confirmada: true, url: "/calendario/" });
   }
   // a FGV tem 14 cursos com o mesmo cronograma: um aviso só para todos
   const naFgv = CURSOS_FGV.filter((c) => participa(estado, c.id, CICLO_FGV));

@@ -107,3 +107,9 @@ export const LEMBRETES_EMAIL: (PrazoDepois & { exameId: string; exameNome: strin
   { ...maua, id: "resposta-0401", dica: "A Mauá voltou do recesso hoje. Sem resposta, mande de novo ou ligue: 0800 019 3100.", data: "2027-01-04" },
   { ...inteli, id: "resposta-0401", dica: "Olhe também o spam. Sem resposta, tente o WhatsApp do Inteli: (11) 97687-3515.", data: "2027-01-04" },
 ];
+
+/** Concurso da Secretaria de Educação do Amazonas. Datas da notícia de A Crítica, de 28/12/2026; o edital ainda não foi lido. */
+export const LEMBRETES_SEDUC: (PrazoDepois & { perto: "dia" | true })[] = [
+  { id: "abre", tipo: "outro", titulo: "A inscrição abre às 9h", dica: "É no site www.cesgranrio.org.br. Veja primeiro a taxa e o prazo do pedido de isenção.", data: "2026-12-29", perto: "dia" },
+  { id: "fecha", tipo: "outro", titulo: "Último dia de inscrição", dica: "É no site www.cesgranrio.org.br.", data: "2027-01-25", perto: true },
+];
