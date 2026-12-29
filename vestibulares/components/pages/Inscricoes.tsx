@@ -19,6 +19,7 @@ import { inscricoesPossiveis } from "@/lib/minhasInscricoes";
 import { resultadoDe } from "@/lib/resultados";
 import { notaPonderada } from "@/lib/sisu";
 import { AntesDePagar } from "../AntesDePagar";
+import { PassoAPasso } from "../PassoAPasso";
 import { Bolsas, SelosBolsa } from "../Bolsas";
 import { BotaoInscrito } from "../BotaoInscrito";
 import { IconCheck, IconExternal, IconPlus, IconSearch } from "../icons";
@@ -376,6 +377,8 @@ function Processo({ exame, sit, estado, via }: { exame: Exame; sit: Situacao; es
           </Aviso>
         </div>
       )}
+
+      {!via && sit.tipo === "aberta" && !(sit.janela && inscricaoFeita(estado, exame.id, sit.janela.ciclo)) && <PassoAPasso exame={exame} className="mt-3" />}
 
       {janelas.length > 0 && (
         <div className="mt-3 overflow-x-auto">

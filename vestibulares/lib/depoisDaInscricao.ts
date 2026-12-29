@@ -68,6 +68,12 @@ export const DEPOIS_DA_INSCRICAO: Record<string, PrazoDepois[]> = {
   "j27-uea": [
     { id: "recurso", tipo: "outro", titulo: "Último dia de recurso, se a matrícula foi indeferida", dica: "Leve o formulário da UEA à unidade do seu curso ou envie pelo Protocolo Virtual do Amazonas.", data: "2027-01-15" },
   ],
+  // Resolução nº 260/2026-Consun: resultado em até 15 dias úteis, matrícula em 2 dias úteis
+  "j27-pucpr": [
+    { id: "portal1", tipo: "outro", titulo: "Veja se o resultado saiu no Portal do Candidato", dica: "Quem passa tem só 2 dias úteis para pagar a matrícula. Olhe todo dia.", data: "2027-02-05" },
+    { id: "portal2", tipo: "outro", titulo: "Veja se o resultado saiu no Portal do Candidato", dica: "Quem passa tem só 2 dias úteis para pagar a matrícula. Olhe todo dia.", data: "2027-02-12" },
+    { id: "portal3", tipo: "outro", titulo: "Veja se o resultado saiu no Portal do Candidato", dica: "É o prazo máximo de quem se inscreveu em 29/01.", data: "2027-02-19" },
+  ],
   "j27-espm": [
     { id: "cancelar", tipo: "outro", titulo: "Último dia para cancelar e pedir a taxa de volta", data: "2027-01-18" },
     { id: "bolsa", tipo: "outro", titulo: "Último dia da inscrição na bolsa, que é separada", data: "2027-01-19" },

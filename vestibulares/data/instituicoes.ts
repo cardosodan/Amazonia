@@ -175,7 +175,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Vestibular próprio", "Enem", "ProUni", "Fies"], custo: 3,
     cursos: ["Eng. de Computação", "Eng. de Software", "Ciência da Computação", "Sistemas de Informação", "Eng. Elétrica", "Eng. Mecânica", "Eng. Civil", "Eng. de Produção"],
     destaque: "Escola Politécnica em Curitiba, uma capital de custo de vida moderado.",
-    site: "https://www.pucpr.br",
+    site: "https://www.pucpr.br", exames: ["pucpr"],
   },
   // ---------------------------------------------------------------- públicas com vestibular próprio
   {

@@ -62,6 +62,8 @@ export interface Exame {
   taxaObs?: string;
   /** O que conferir antes de pagar a taxa, com a regra de devolução do edital. */
   antesDePagar?: string[];
+  /** Como preencher a inscrição, na ordem das telas. */
+  passoAPasso?: { texto: string; link?: { nome: string; url: string } }[];
   /** Cortes de quem não publica nota de corte, na média simples do Enem: reais de outro programa, mínimos do edital e chutes identificados. */
   estimativa?: {
     linhas: { curso: string; oque: string; de: number; ate?: number; chute?: boolean }[];

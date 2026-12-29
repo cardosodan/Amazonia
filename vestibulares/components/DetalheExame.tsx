@@ -16,6 +16,7 @@ import { AntesDePagar } from "./AntesDePagar";
 import { Bolsas } from "./Bolsas";
 import { BotaoInscrito } from "./BotaoInscrito";
 import { IconX } from "./icons";
+import { PassoAPasso } from "./PassoAPasso";
 import { avisar } from "./Toasts";
 import { LinhaResultado } from "./VerResultado";
 import { cx, linkSeguro } from "./ui";
@@ -129,6 +130,7 @@ export function DetalheExame({ estado, exameId, ciclo, nome, destaque, escuro, f
         {d.aberta && <p className={cx("mt-3 text-[13px] font-semibold", !escuro && (resta <= 5 ? "text-danger" : "text-success"), escuro && "text-accent")}>{resta === 0 ? "Fecha hoje" : resta === 1 ? "Fecha amanhã" : `Faltam ${resta} dias`}</p>}
         {d.j?.obs && <p className={cx("mt-1.5 text-[12.5px] leading-relaxed", fraco)}>{d.j.obs}</p>}
         {d.resultado && <LinhaResultado {...d.resultado} nome={d.nome} escuro={escuro} className="mt-3" />}
+        {primario && <PassoAPasso exame={d.exame} escuro={escuro} className="mt-3" />}
         {primario && <AntesDePagar exame={d.exame} escuro={escuro} className="mt-3" />}
         <Bolsas id={d.instId} estado={estado} escuro={escuro} className="mt-3" />
         <div className="mt-4 flex flex-wrap gap-2">
