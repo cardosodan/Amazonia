@@ -30,8 +30,8 @@ export function Concursos() {
   return (
     <div>
       <PageHeader titulo="Concursos" sub="Com prova em Manaus, para quem tem ensino médio ou técnico em mecatrônica. Nenhum exige faculdade." />
-      <Secao titulo="Para trabalhar em Manaus" lista={naoFechados.filter((c) => c.manaus)} />
-      <Secao titulo="Para trabalhar fora de Manaus" lista={naoFechados.filter((c) => !c.manaus)} />
+      <Secao separa titulo="Para trabalhar em Manaus" lista={naoFechados.filter((c) => c.manaus)} />
+      <Secao separa titulo="Para trabalhar fora de Manaus" lista={naoFechados.filter((c) => !c.manaus)} />
       {naoFechados.length === 0 && <Vazio titulo="Nenhum concurso aberto agora" texto="Os próximos aparecem aqui quando o edital sair." />}
       <Secao titulo="Você se inscreveu" lista={inscritos} />
 
@@ -73,12 +73,20 @@ export function Concursos() {
   );
 }
 
-function Secao({ titulo, lista }: { titulo: string; lista: Concurso[] }) {
+function Secao({ titulo, lista, separa }: { titulo: string; lista: Concurso[]; separa?: boolean }) {
   if (!lista.length) return null;
+  const grupos = separa
+    ? [{ nome: "Inscrições abertas", itens: lista.filter(jaAbriu) }, { nome: "Ainda não abriram", itens: lista.filter((c) => !jaAbriu(c)) }].filter((g) => g.itens.length)
+    : [{ nome: "", itens: lista }];
   return (
     <section className="mt-6 first-of-type:mt-0">
       <h2 className="font-display text-[20px] font-bold text-ink">{titulo} <span className="tnum text-[15px] font-medium text-ink-3">{lista.length}</span></h2>
-      <div className="mt-3 grid gap-4 lg:grid-cols-2 lg:items-start">{lista.map((c) => <Ficha key={c.id} c={c} />)}</div>
+      {grupos.map((g) => (
+        <div key={g.nome} className="mt-3 not-first-of-type:mt-6">
+          {g.nome && <h3 className="mb-2.5 text-[15px] font-semibold text-ink-2">{g.nome} <span className="tnum font-medium text-ink-3">{g.itens.length}</span></h3>}
+          <div className="grid gap-4 lg:grid-cols-2 lg:items-start">{g.itens.map((c) => <Ficha key={c.id} c={c} separa={separa} />)}</div>
+        </div>
+      ))}
     </section>
   );
 }
@@ -97,16 +105,18 @@ function Dado({ nome, children, largo }: { nome: string; children: React.ReactNo
   return <div className={largo ? "col-span-2" : undefined}><dt className="text-[12px] text-ink-3">{nome}</dt><dd className="font-medium text-ink">{children}</dd></div>;
 }
 
-function Ficha({ c }: { c: Concurso }) {
+function Ficha({ c, separa }: { c: Concurso; separa?: boolean }) {
+  // dentro de um grupo com título, o nome do concurso desce um nível
+  const Titulo = separa ? "h4" : "h3";
   const aberto = jaAbriu(c) && !fechou({ fim: c.fecha, fechaEm: c.fechaEm });
   const quem = `${c.nome}, ${c.cargo}`;
   return (
     <Card>
       <article id={c.id}>
-        <h3>
+        <Titulo>
           <span className="font-display block text-[20px] font-bold leading-tight text-ink">{c.nome}</span>
           <span className="block text-[13.5px] text-ink-2">{c.cargo}</span>
-        </h3>
+        </Titulo>
         <div className="mt-2 flex flex-wrap gap-1.5">
           <Prazo c={c} />
           <Badge tom={c.pede === "tecnico" ? "roxo" : "neutro"}>{c.pede === "tecnico" ? "Técnico" : "Ensino médio"}</Badge>
