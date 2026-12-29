@@ -1,7 +1,6 @@
 /**
  * Concursos públicos que pedem só ensino médio ou aceitam técnico em
- * mecatrônica. Nada de nível superior, polícia, forças armadas ou guarda
- * municipal. Datas e valores tirados dos editais, lidos em 28/12/2026; quando
+ * mecatrônica. Nada de nível superior. Datas e valores tirados dos editais, lidos em 28/12/2026; quando
  * alguma coisa não foi confirmada, `falta` diz o quê. Horários de Manaus.
  */
 export interface Concurso {
@@ -25,6 +24,8 @@ export interface Concurso {
   taxa?: number;
   pagaAte?: string;
   isencao: string;
+  /** Dia em que sai a resposta do pedido de isenção, para quem se inscreveu. */
+  isencaoSai?: string;
   prova?: { data: string; onde: string };
   questoes?: string;
   resultado: { data?: string; texto: string; url: string };
@@ -48,7 +49,7 @@ const ACHE = "https://www.acheconcursos.com.br/imagens/anexo";
 const FCC = "https://www.concursosfcc.com.br/concursos";
 const ISENCAO_FECHADA = "O prazo do pedido já acabou.";
 
-/** Na ordem em que as inscrições fecham. */
+/** A página ordena pelo dia em que as inscrições fecham. */
 export const CONCURSOS: Concurso[] = [
   {
     id: "conc-dpe-am", nome: "Defensoria Pública do Amazonas", cargo: "Assistente Técnico Administrativo", pede: "medio", ufs: ["AM"], onde: "Interior do Amazonas",
@@ -183,6 +184,7 @@ export const CONCURSOS: Concurso[] = [
     abre: "2027-01-04", abreEm: "2027-01-04T15:00:00-04:00", fecha: "2027-02-04", fechaEm: "2027-02-04T17:00:00-04:00", taxa: 70, pagaAte: "2027-02-05",
     isencao: "De 04/01 a 06/01 às 17h, só para quem está no CadÚnico ou é doador de medula óssea.",
     prova: { data: "2027-04-11", onde: "Todas as capitais, com Manaus" }, questoes: "80 questões e uma redação de 20 a 30 linhas, em 5h30",
+    nota: "A prova é no mesmo dia da do sargento da Aeronáutica (EAGS): só dá para fazer uma.",
     resultado: { texto: "O edital não traz a data. Sai na página da FGV.", url: "https://conhecimento.fgv.br/concursos/bcb26/tecnico" },
     bom: "Maior salário da lista, com prova em Manaus", destaque: true,
     alerta: "É o Banco Central que decide a cidade: Belém, Belo Horizonte, Brasília, Curitiba, Fortaleza, Porto Alegre, Recife, Rio, Salvador ou São Paulo.",
@@ -203,6 +205,89 @@ export const CONCURSOS: Concurso[] = [
     prova: { data: "2027-04-04", onde: "Curitiba, de manhã" }, questoes: "Objetiva e redação",
     resultado: { texto: "Data no cronograma da banca, que não foi conferido.", url: "https://www.institutoaocp.org.br" },
     inscricao: "https://www.institutoaocp.org.br", edital: `${ACHE}/65652/edital.pdf`,
+  },
+  {
+    id: "conc-eags", nome: "Aeronáutica", cargo: "Sargento especialista (EAGS): Eletricidade", pede: "tecnico", ufs: ["BR"], onde: "Curso de 1 ano em Guaratinguetá (SP), em regime de internato, e depois em qualquer estado",
+    salario: 4177, extras: "Alojamento, alimentação, fardamento e assistência médica durante o curso", vagas: "20 de Eletricidade (14 na ampla concorrência)",
+    fecha: "2027-01-05", fechaEm: "2027-01-05T14:00:00-04:00", taxa: 100, pagaAte: "2027-01-19",
+    isencao: "Aberta até 05/01 às 14h. Vale também sem CadÚnico, para quem não tem trabalho remunerado: preencha a declaração na inscrição e mande os comprovantes para isencao.eear@fab.mil.br.",
+    isencaoSai: "2027-01-08",
+    prova: { data: "2027-04-11", onde: "16 cidades, com Manaus" }, questoes: "Prova escrita e depois saúde, teste físico, psicológico e prova prática",
+    resultado: { data: "2027-05-14", texto: "1º resultado. O final das provas escritas sai em 21/05.", url: "https://www.fab.mil.br/eear" },
+    bom: "Aceita técnico em mecatrônica, tem prova em Manaus e a isenção ainda está aberta", destaque: true,
+    alerta: "Escolha a especialidade Eletricidade: a de Eletrônica não aceita mecatrônica. O curso técnico precisa ter 1.200 horas. Idade: de 17 a 24 anos até o fim de 2028. A prova é no mesmo dia da do Banco Central.",
+    nota: "O salário é o de quem já se formou. Durante o curso, é menor.",
+    inscricao: "https://ingresso.eear.fab.mil.br", edital: `${ACHE}/65673/edital.pdf`,
+  },
+  {
+    id: "conc-pmsp", nome: "Polícia Militar de São Paulo", cargo: "Soldado", pede: "medio", ufs: ["SP"], onde: "Estado de São Paulo",
+    salario: 5482.51, vagas: "2.000",
+    fecha: "2027-01-07", taxa: 110, isencao: ISENCAO_FECHADA,
+    prova: { data: "2027-02-28", onde: "37 cidades de SP e 14 em outros estados, com Manaus. À tarde" }, questoes: "60 questões e uma redação. Depois, teste físico, saúde e psicológico",
+    resultado: { texto: "O edital não traz a data.", url: "https://www.vunesp.com.br" },
+    bom: "2.000 vagas, com prova em Manaus", destaque: true,
+    alerta: "Precisa ter carteira de motorista (B a E) na entrega dos documentos, altura mínima de 1,60 m (homem) ou 1,55 m (mulher) e de 17 a 30 anos.",
+    nota: "O PDF do edital traz o prazo antigo, de 22/12. Uma retificação prorrogou até 07/01.",
+    falta: "O último dia para pagar a taxa. Confira no boleto.",
+    inscricao: "https://www.vunesp.com.br", edital: `${ACHE}/65091/edital-concurso-pm-sp-4-321-2026-soldado.pdf`,
+  },
+  {
+    id: "conc-gcm-campinas", nome: "Guarda Municipal de Campinas", cargo: "Guarda Municipal", pede: "medio", ufs: ["SP"], onde: "Campinas",
+    salario: 3796.61, extras: "Adicionais e gratificações do cargo", vagas: "100 (50 na ampla concorrência)",
+    fecha: "2027-01-08", fechaEm: "2027-01-08T22:59:59-04:00", taxa: 67.9, pagaAte: "2027-01-11", isencao: ISENCAO_FECHADA,
+    prova: { data: "2027-03-21", onde: "Campinas" }, questoes: "Prova objetiva e depois altura, teste físico e psicológico",
+    resultado: { data: "2027-04-22", texto: "1º resultado da prova objetiva. O definitivo sai em 12/05.", url: "https://www.vunesp.com.br" },
+    alerta: "Precisa ter carteira de motorista B, altura mínima de 1,60 m (homem) ou 1,55 m (mulher) e de 18 a 35 anos.",
+    inscricao: "https://www.vunesp.com.br", edital: `${ACHE}/65190/edital-gcm-campinas-sp-vunesp.pdf`,
+  },
+  {
+    id: "conc-gcm-sapucaia", nome: "Guarda Municipal de Sapucaia do Sul", cargo: "Guarda Municipal", pede: "medio", ufs: ["RS"], onde: "Sapucaia do Sul, perto de Porto Alegre",
+    salario: 2830.59, extras: "30% de gratificação de risco e até R$ 700,43 de gratificação de trânsito", vagas: "15",
+    fecha: "2027-01-17", taxa: 110, isencao: "Não confirmada. Veja no edital completo.",
+    prova: { data: "2027-02-28", onde: "Local ainda não divulgado" },
+    resultado: { texto: "Data não confirmada.", url: "https://www.concursos.inqc.org.br" },
+    falta: "Só o resumo do edital foi lido. Confira idade, altura e carteira de motorista no edital completo.",
+    inscricao: "https://www.concursos.inqc.org.br", edital: `${ACHE}/65608/edital.pdf`,
+  },
+  {
+    id: "conc-gcm-montemor", nome: "Guarda Municipal de Monte Mor", cargo: "Guarda Civil Municipal", pede: "medio", ufs: ["SP"], onde: "Monte Mor, perto de Campinas",
+    salario: 3499.1, extras: "30% de periculosidade, 5% de regime especial e R$ 1.000 de alimentação", vagas: "20: 10 para mulheres e 10 para homens",
+    fecha: "2027-01-25", fechaEm: "2027-01-25T15:00:00-04:00", taxa: 60, isencao: ISENCAO_FECHADA,
+    prova: { data: "2027-02-21", onde: "Monte Mor" }, questoes: "Prova objetiva e depois altura e teste físico",
+    resultado: { texto: "O edital não traz a data.", url: "https://www.igecs.org.br" },
+    alerta: "Altura mínima de 1,60 m (homem) ou 1,55 m (mulher) e de 18 a 35 anos.",
+    inscricao: "https://www.igecs.org.br", edital: `${ACHE}/65518/edital-monte-mor.pdf`,
+  },
+  {
+    id: "conc-smv", nome: "Marinha (SMV)", cargo: "Cabo temporário", pede: "tecnico", ufs: ["BR"], onde: "Depende do Distrito Naval que você escolher",
+    salario: 3835.42, vagas: "569 no país todo, divididas por curso técnico e cidade",
+    fecha: "2027-02-03", taxa: 75, pagaAte: "2027-02-04", isencao: ISENCAO_FECHADA,
+    prova: { data: "2027-03-14", onde: "Cidade não confirmada" }, questoes: "40 questões de Português, em 3 horas. Depois, títulos, saúde e teste físico",
+    resultado: { texto: "Data não confirmada.", url: "https://concursos.marinha.mil.br/" },
+    alerta: "É temporário: até 8 anos. Precisa ter de 18 a 40 anos.",
+    falta: "Se há vaga para técnico em mecatrônica. Veja o aviso de cada Distrito Naval antes de pagar: estes dados são da notícia.",
+    inscricao: "https://concursos.marinha.mil.br/",
+  },
+  {
+    id: "conc-eam", nome: "Marinha (Aprendizes)", cargo: "Aprendiz-Marinheiro", pede: "medio", ufs: ["BR"], onde: "Curso de 1 ano no CE, ES, PE ou SC, em regime de internato",
+    salario: 1424.26, extras: "Alimentação, uniforme e assistência médica", vagas: "1.000: 840 para homens e 160 para mulheres",
+    abre: "2027-01-25", abreEm: "2027-01-25T07:00:00-04:00", fecha: "2027-02-24", fechaEm: "2027-02-24T22:59:59-04:00", taxa: 56, pagaAte: "2027-02-25",
+    isencao: "De 25/01 a 29/01, só para quem está no CadÚnico ou é doador de medula óssea.",
+    prova: { data: "2027-04-25", onde: "Várias cidades, com Manaus" }, questoes: "50 questões. Depois, saúde, teste físico e psicológico",
+    resultado: { texto: "Data não conferida. O gabarito sai em 27/04.", url: "https://www.marinha.mil.br/sspm/" },
+    bom: "1.000 vagas, com prova em Manaus",
+    alerta: "Precisa ter de 18 a 21 anos em 30/06/2028 e altura entre 1,54 m e 2 m.",
+    nota: "O valor é a ajuda paga durante o curso. O salário sobe depois da formatura.",
+    inscricao: "https://www.marinha.mil.br/sspm/", edital: `${ACHE}/65724/edital-cpaeam-2027.pdf`,
+  },
+  {
+    id: "conc-gcm-parnaiba", nome: "Guarda Municipal de Parnaíba", cargo: "Guarda Civil Municipal", pede: "medio", ufs: ["PI"], onde: "Parnaíba",
+    salario: 5184, vagas: "25 (10 na ampla concorrência) e 75 de reserva",
+    fecha: "2027-03-01", taxa: 155, pagaAte: "2027-03-02", isencao: ISENCAO_FECHADA,
+    prova: { data: "2027-04-11", onde: "Parnaíba" }, questoes: "60 questões. Depois, teste físico e curso de formação",
+    resultado: { data: "2027-04-16", texto: "1º resultado da objetiva. O definitivo sai em 22/04.", url: "https://igeduc.selecao.net.br/informacoes/190/" },
+    alerta: "Precisa ter carteira de motorista A e B, além de 18 anos até o curso de formação.",
+    inscricao: "https://igeduc.selecao.net.br/informacoes/190/", edital: `${ACHE}/65506/edital.pdf`,
   },
 ];
 

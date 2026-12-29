@@ -236,6 +236,7 @@ function eventosConcursos(estado: AppState): EventoJaneiro[] {
   for (const c of CONCURSOS) {
     const base = { exameId: c.id, exameNome: `Concurso ${c.nome}`, confirmada: true, url: `/concursos/#${c.id}` };
     if (inscricaoFeita(estado, c.id, CICLO_CONCURSO)) {
+      if (c.isencaoSai) out.push({ ...base, id: "isencao", tipo: "outro", titulo: "Sai a resposta do pedido de isenção", dica: "Se foi negado, dá para pedir recurso ou pagar a taxa.", data: c.isencaoSai, perto: "dia" });
       if (c.pagaAte) out.push({ ...base, id: "paga", tipo: "pagamento", titulo: `Último dia para pagar a taxa (${c.cargo})`, data: c.pagaAte, perto: true });
       if (c.prova) out.push({ ...base, id: "prova", tipo: "prova", titulo: `Prova de ${c.cargo}`, data: c.prova.data, dica: `Onde: ${c.prova.onde}.` });
       if (c.resultado.data) out.push({ ...base, id: "resultado", tipo: "resultado", titulo: `Resultado de ${c.cargo}`, data: c.resultado.data, dica: c.resultado.texto });

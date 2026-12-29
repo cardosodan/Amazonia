@@ -83,7 +83,7 @@ export function Concursos() {
       )}
 
       <p className="mt-6 text-[12.5px] leading-relaxed text-ink-3">
-        Dados conferidos nos editais em 28/12/2026, menos os da Seduc-AM, que são da notícia. Os horários são de Manaus. Polícia, forças armadas e guarda municipal ficaram de fora. A maioria dos concursos exige 18 anos para assumir. Confira o edital antes de pagar.
+        Dados conferidos nos editais em 28 e 29/12/2026, menos os da Seduc-AM e do cabo da Marinha, que são da notícia. Os horários são de Manaus. A maioria dos concursos exige 18 anos para assumir. Confira o edital antes de pagar.
       </p>
     </div>
   );
@@ -151,7 +151,7 @@ function Ficha({ c }: { c: Concurso }) {
               {c.resultado.data && `${dataCurta(c.resultado.data)}. `}{c.resultado.texto}{" "}
               <a href={c.resultado.url} target="_blank" rel="noopener noreferrer" className="text-accent-text underline underline-offset-2">Onde ver</a>
             </Dado>
-            {c.nota && <Dado nome="Atenção às datas">{c.nota}</Dado>}
+            {c.nota && <Dado nome="Atenção">{c.nota}</Dado>}
             {c.falta && <Dado nome="Falta confirmar">{c.falta}</Dado>}
           </dl>
         </details>
