@@ -15,7 +15,9 @@ export function Concursos() {
   const estado = useEstado();
   if (!estado) return <Carregando />;
 
-  const abertos = CONCURSOS.filter((c) => !fechou({ fim: c.fecha, fechaEm: c.fechaEm })).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  // primeiro os que já aceitam inscrição, pelo prazo; depois os que ainda vão abrir, pela abertura
+  const ordem = (c: Concurso) => (jaAbriu(c) ? `0${c.fecha}` : `1${c.abre}`);
+  const naoFechados = CONCURSOS.filter((c) => !fechou({ fim: c.fecha, fechaEm: c.fechaEm })).sort((a, b) => ordem(a).localeCompare(ordem(b)));
   // quem se inscreveu ainda precisa ver a prova e o resultado depois que fecha
   const fechados = CONCURSOS.filter((c) => fechou({ fim: c.fecha, fechaEm: c.fechaEm }));
   const inscritos = fechados.filter((c) => inscricaoFeita(estado, c.id, CICLO_CONCURSO));
@@ -28,9 +30,9 @@ export function Concursos() {
   return (
     <div>
       <PageHeader titulo="Concursos" sub="Com prova em Manaus, para quem tem ensino médio ou técnico em mecatrônica. Nenhum exige faculdade." />
-      <Secao titulo="Para trabalhar em Manaus" lista={abertos.filter((c) => c.manaus)} />
-      <Secao titulo="Para trabalhar fora de Manaus" lista={abertos.filter((c) => !c.manaus)} />
-      {abertos.length === 0 && <Vazio titulo="Nenhum concurso aberto agora" texto="Os próximos aparecem aqui quando o edital sair." />}
+      <Secao titulo="Para trabalhar em Manaus" lista={naoFechados.filter((c) => c.manaus)} />
+      <Secao titulo="Para trabalhar fora de Manaus" lista={naoFechados.filter((c) => !c.manaus)} />
+      {naoFechados.length === 0 && <Vazio titulo="Nenhum concurso aberto agora" texto="Os próximos aparecem aqui quando o edital sair." />}
       <Secao titulo="Você se inscreveu" lista={inscritos} />
 
       {previstos.length > 0 && (
