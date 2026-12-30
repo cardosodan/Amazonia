@@ -22,6 +22,8 @@ interface Eua {
   /** Último dia da inscrição para quem precisa de visto. */
   fim: string;
   prazoObs: string;
+  /** Já está no ciclo seguinte: dia em que a inscrição deve abrir. As datas são estimadas. */
+  abre2028?: string;
   /** Custo de um ano, com moradia e comida. */
   custoAno?: string;
   bolsa: string;
@@ -32,13 +34,16 @@ interface Eua {
 }
 
 export const CICLO_EUA = "Ingresso em agosto de 2027 (EUA)";
+const CICLO_EUA_2028 = "Ingresso em agosto de 2028 (EUA)";
+export const cicloEua = (u: Eua) => (u.abre2028 ? CICLO_EUA_2028 : CICLO_EUA);
 const SEM_ISENCAO = { tem: "sem-dado" as const, quem: "Não achamos regra de isenção. Dá para pedir por e-mail à universidade." };
 
 export const EUA_MET: Eua[] = [
   {
     id: "umflint", nome: "University of Michigan-Flint", sigla: "UM-Flint", cidade: "Flint, Michigan", met: 53,
     taxa: 0, taxaObs: "Grátis no site da própria universidade", isencao: { tem: "gratis", quem: "Ninguém paga para se inscrever." },
-    fim: "2027-07-01", prazoObs: "Prazo de preferência para estrangeiros. Para as maiores bolsas, é preciso ser admitido até 01/03.",
+    fim: "2028-07-01", abre2028: "2027-08-02", prazoObs: "Estimativa pelo calendário deste ano. Para as maiores bolsas, é preciso ser admitido até 01/03. Para entrar em 2027, a inscrição ainda aceita estrangeiros até 01/07/2027.",
+    atencao: "A confirmação de identidade só aceitou passaporte: tire o seu antes de se inscrever.",
     custoAno: "cerca de US$ 45 mil", bolsa: "Até US$ 10 mil por ano, segundo a página de bolsas (a de estrangeiros fala em até US$ 5 mil). Há poucas bolsas cheias, e falta confirmar se valem para estrangeiros.",
     cursos: ["Computer Science", "Mechanical Engineering"], site: "https://www.umflint.edu/admissions/international-students/first-year-international-students/",
   },
@@ -116,7 +121,7 @@ export const EXAMES_EUA: Exame[] = EUA_MET.map((u) => ({
   antesDePagar: [...(u.atencao ? [u.atencao] : []), DINHEIRO, `Bolsa: ${u.bolsa}`, ...(u.custoAno ? [`Um ano lá custa ${u.custoAno}, com moradia e comida.`] : [])],
   passoAPasso: [
     { texto: "Abra a página da universidade, clique em Apply e crie a conta.", link: { nome: "Página para estrangeiros", url: u.site } },
-    { texto: "Escolha calouro (First-Year, Freshman ou First Time in College), estrangeiro (International) e entrada em Fall 2027." },
+    { texto: `Escolha calouro (First-Year, Freshman ou First Time in College), estrangeiro (International) e entrada em Fall ${u.abre2028 ? 2028 : 2027}.` },
     { texto: "Envie o histórico escolar com tradução para o inglês, o resultado do MET e a cópia do passaporte." },
     { texto: "Assine com o nome igual ao do passaporte e envie. Depois, olhe o e-mail: podem pedir mais documentos." },
   ],
@@ -124,7 +129,7 @@ export const EXAMES_EUA: Exame[] = EUA_MET.map((u) => ({
   dicas: [DINHEIRO, `Bolsa: ${u.bolsa}`, ...(u.custoAno ? [`Custo de um ano, com moradia e comida: ${u.custoAno}.`] : []), "Confira no site se o curso que você quer está aberto a estrangeiros."],
   site: u.site,
   eventos: [],
-  janelas: [{ ciclo: CICLO_EUA, fim: u.fim, confirmada: true, obs: u.prazoObs }],
+  janelas: [{ ciclo: cicloEua(u), ini: u.abre2028, fim: u.fim, confirmada: !u.abre2028, obs: u.prazoObs }],
 }));
 
 export const INSTITUICOES_EUA: Instituicao[] = EUA_MET.map((u) => ({
@@ -137,7 +142,7 @@ export const INSTITUICOES_EUA: Instituicao[] = EUA_MET.map((u) => ({
 export const chaveEua = (id: string) => `j27-eua-${id}`;
 const por = <T,>(f: (u: Eua) => T): Record<string, T> => Object.fromEntries(EUA_MET.map((u) => [chaveEua(u.id), f(u)]));
 
-export const PARA_EXAME_EUA = por((u): [string, string] => [u.id, CICLO_EUA]);
+export const PARA_EXAME_EUA = por((u): [string, string] => [u.id, cicloEua(u)]);
 const onde = (u: Eua): OndeResultado => ({ url: u.site, como: "Por e-mail e na conta que você criou no site da universidade" });
 export const RESULTADOS_EUA = por((u) => ({ nome: u.sigla, onde: onde(u), lista: [], semDia: RESPOSTA }));
 export const ONDE_EUA = Object.fromEntries(EUA_MET.map((u) => [u.id, { ...onde(u), semDia: RESPOSTA }]));
@@ -157,5 +162,14 @@ export const LEMBRETES_EUA_2028 = [
   { id: "abre", data: "2027-08-02", titulo: "Veja se abriram as inscrições para 2028", dica: "Quem se inscreve cedo concorre a mais bolsas. O MET vale 2 anos: confira se o seu ainda serve." },
   { id: "annarbor", data: "2027-10-18", titulo: "Ann Arbor: a primeira rodada deve fechar em 01/11", dica: "Pede 64 no MET e custa US$ 75." },
   { id: "wayne", data: "2027-11-16", titulo: "Wayne State: o prazo da bolsa por mérito deve fechar em 01/12", dica: "Pede 64 no MET. Veja se há código para não pagar a taxa." },
-  { id: "outras", data: "2027-12-01", titulo: "Flint, Dearborn, Central, Western e Eastern: inscreva-se até janeiro", dica: "Assim dá tempo de ser aceito antes de as bolsas acabarem." },
+  { id: "outras", data: "2027-12-01", titulo: "Dearborn, Central, Western e Eastern: inscreva-se até janeiro", dica: "Assim dá tempo de ser aceito antes de as bolsas acabarem." },
+] as const;
+
+/** A Flint, que ficou para agosto de 2028. */
+export const LEMBRETES_FLINT = [
+  { id: "passaporte", data: "2027-07-05", titulo: "Hora de tirar o passaporte", dica: "A inscrição só aceita passaporte para confirmar a identidade. Em dezembro de 2026, ele custava R$ 257,25 e saía em 6 a 10 dias úteis depois do atendimento." },
+  { id: "abre", data: "2027-08-02", titulo: "Veja se abriu a inscrição para agosto de 2028", dica: "É grátis. Pergunte por e-mail (international.flint@umich.edu) se uma inscrição feita para 2027 pode passar para 2028 e se há bolsa cheia para estrangeiros." },
+  { id: "inscrever", data: "2027-10-04", titulo: "Boa hora para se inscrever", dica: "Quem se inscreve cedo concorre a mais bolsas. Tenha em mãos o passaporte, o histórico em inglês e um MET com menos de 2 anos." },
+  { id: "docs", data: "2028-01-10", titulo: "Confira se não falta nenhum documento", dica: "Sem o histórico em inglês, a universidade não avalia você." },
+  { id: "admitido", data: "2028-03-01", titulo: "Último dia para ser admitido e concorrer às maiores bolsas", dica: "Não respondeu ainda? Escreva para international.flint@umich.edu." },
 ] as const;

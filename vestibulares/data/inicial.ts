@@ -41,6 +41,8 @@ const MIGRACOES: { id: string; exames: string[] }[] = [
   { id: "vo-obs-obgp", exames: ["vo-unesp"] },
   // todo processo passou a ter data de resultado (ver `completarResultados`)
   { id: "resultados-de-todos", exames: [] },
+  // a Flint passou para agosto de 2028: some a marca de "inscrição feita" para 2027
+  { id: "flint-2028", exames: [] },
 ];
 
 /** Põe as datas de resultado do catálogo em quem já era acompanhado sem nenhuma, e acerta o SAT de março (é dia 6, não 13). */
@@ -115,9 +117,11 @@ export function migrar(bruto: unknown): AppState {
     }
   }
   const migracoes = [...(s.migracoes ?? [])];
+  const inscricoesFeitas = s.inscricoesFeitas && { ...s.inscricoesFeitas };
   for (const m of MIGRACOES) {
     if (migracoes.includes(m.id)) continue;
     if (m.id === "resultados-de-todos") for (const [id, a] of Object.entries(acompanhamentos)) if (a) acompanhamentos[id] = completarResultados(a);
+    if (m.id === "flint-2028" && inscricoesFeitas) delete inscricoesFeitas["umflint|Ingresso em agosto de 2027 (EUA)"];
     for (const id of m.exames) {
       const ex = EXAMES_POR_ID[id];
       if (ex && !acompanhamentos[id]) acompanhamentos[id] = criarAcompanhamento(ex, "interesse");
@@ -132,6 +136,7 @@ export function migrar(bruto: unknown): AppState {
   return {
     ...base,
     ...resto,
+    ...(inscricoesFeitas && { inscricoesFeitas }),
     migracoes,
     versao: 1,
     perfil: { ...base.perfil, ...(s.perfil ?? {}) },

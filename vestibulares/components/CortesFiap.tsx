@@ -11,7 +11,7 @@ export function CortesFiap({ estado, escuro }: { estado: AppState; escuro?: bool
   const fraco = escuro ? "text-inv-ink-2" : "text-ink-3";
   const unidades = [
     { nome: "Unidade Paulista", lista: itens.filter((i) => !i.incerto) },
-    { nome: "Unidade Aclimação", obs: "No 2º semestre de 2026 só teve cursos online. Confirme se o presencial voltou.", lista: itens.filter((i) => i.incerto) },
+    { nome: "Unidade Aclimação", obs: "Tem cursos presenciais em 2027, mas no 2º semestre de 2026 as bolsas daqui foram só dos online. Confirme antes de escolher.", lista: itens.filter((i) => i.incerto) },
   ];
   return (
     <div className={cx("mt-2 rounded-xl px-3 py-2.5", escuro ? "bg-white/[0.08]" : "bg-surface-2")}>

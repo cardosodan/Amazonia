@@ -69,9 +69,10 @@ const ESTREIAS_SISU: Record<string, string> = {
 /** Cursos da Mauá em que o painel do MEC só mostra 450, a nota mínima. */
 const SEM_CORTE_MAUA = "O painel do MEC mostra 450, que é a nota mínima do ProUni, e não um corte. A Mauá entrou no meio de 2026, e falta confirmar se ela continua em 2027";
 
-/** FIAP Aclimação ("Sede"): na lista de vagas do 2º semestre de 2026, só cursos online. */
+/** FIAP Aclimação ("Sede"): na lista de vagas do 2º semestre de 2026, só cursos online. O Manual do Candidato 2027 (PS1) traz os presenciais. */
 const FIAP_SEDE = /^pu-fiap-.*-sao-paulo-sede-/;
-const OBS_FIAP_SEDE = "Fica na Aclimação. No ProUni do 2º semestre de 2026, essa unidade só teve cursos online. Confirme se o presencial voltou antes de escolher";
+const OBS_FIAP_SEDE = "Fica na Aclimação. No ProUni do 2º semestre de 2026, essa unidade só teve cursos online. O manual de 2027 tem os presenciais: confirme se há bolsa neles antes de escolher";
+const OBS_FAAP_IA = "Dura 2 anos. No 2º semestre de 2026 foram só 2 bolsas, contando as de cota. Com tão poucas, o corte pode mudar muito";
 
 /** Selo do RUF: no Sisu, a posição é entre as públicas; no ProUni, entre todas as universidades. */
 function seloRuf(pos: number | undefined, semRanking: string): ItemPlano["selo"] {
@@ -101,6 +102,7 @@ export const FOLGA_FILA = 20;
 /** Explica o corte que não é da última edição e o que esperar dele. */
 function obsProuni(c: CorteProuni, estimado: number): string | undefined {
   if (FIAP_SEDE.test(c.id)) return OBS_FIAP_SEDE;
+  if (c.curso === "ia") return OBS_FAAP_IA;
   if (c.corte == null) return SEM_CORTE_MAUA;
   if (!c.edicao) return undefined;
   if (c.sigla === "Mauá") return `A Mauá entrou no ProUni no meio de 2026, quando os cortes são mais baixos. No começo do ano, conte com perto de ${estimado}. Falta confirmar se ela continua em 2027`;

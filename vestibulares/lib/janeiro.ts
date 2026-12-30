@@ -1,6 +1,6 @@
 import { CICLO_CONCURSO, CONCURSOS } from "@/data/concursos";
 import { EXAMES } from "@/data/exames";
-import { chaveEua, CICLO_EUA, EUA_MET, LEMBRETES_EUA, LEMBRETES_EUA_2028, PARA_EXAME_EUA, RESULTADOS_EUA } from "@/data/eua";
+import { chaveEua, cicloEua, EUA_MET, LEMBRETES_EUA, LEMBRETES_EUA_2028, LEMBRETES_FLINT, PARA_EXAME_EUA, RESULTADOS_EUA } from "@/data/eua";
 import { LEMBRETES_PUCS } from "@/data/pucs";
 import { CICLO_FGV, CURSOS_FGV, resultadoFgv } from "@/data/fgv";
 import { DEPOIS_DA_INSCRICAO, DEPOIS_FGV, LEMBRETES_EMAIL, LEMBRETES_UFABC } from "./depoisDaInscricao";
@@ -353,12 +353,13 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
   for (const { id, nome, ...p } of LEMBRETES_PUCS) out.push({ ...p, id: `j27-puc-${id}`, exameId: `j27-puc-${id}`, exameNome: nome, tipo: "outro", confirmada: false, perto: "dia", url: "/inscricoes/?q=puc" });
   for (const u of EUA_MET) {
     const chave = chaveEua(u.id);
-    const base = { exameId: chave, exameNome: u.sigla, confirmada: true, url: `/inscricoes/?f=${u.id}` };
+    const base = { exameId: chave, exameNome: u.sigla, confirmada: !u.abre2028, url: `/inscricoes/?f=${u.id}` };
     out.push({ ...base, id: `${chave}-fim`, tipo: "inscricao-fim", titulo: "Fim das inscrições", data: u.fim });
-    if (!inscricaoFeita(estado, u.id, CICLO_EUA)) for (const { id, ...p } of LEMBRETES_EUA) {
+    if (!inscricaoFeita(estado, u.id, cicloEua(u))) for (const { id, ...p } of LEMBRETES_EUA) {
       if (id === u.id) out.push({ ...base, ...p, id: `${chave}-lembrete`, tipo: "outro", perto: true });
     }
   }
+  for (const { id, ...p } of LEMBRETES_FLINT) out.push({ ...p, id: `j28-flint-${id}`, exameId: chaveEua("umflint"), exameNome: "UM-Flint", tipo: "outro", confirmada: false, perto: "dia", url: "/inscricoes/?f=umflint" });
   for (const { id, ...p } of LEMBRETES_EUA_2028) out.push({ ...p, id: `j27-eua-2028-${id}`, exameId: `j27-eua-2028-${id}`, exameNome: "Universidades de Michigan", tipo: "outro", confirmada: false, perto: "dia", url: "/inscricoes/?grupo=exterior" });
   out.push(...eventosConcursos(estado));
   // a FGV tem 14 cursos com o mesmo cronograma: um aviso só para todos
