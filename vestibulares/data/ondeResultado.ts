@@ -25,6 +25,7 @@ export const ONDE_RESULTADO: Record<string, OndeResultado & { semDia?: string }>
   link: { url: "https://lsb.edu.br/processo-seletivo", como: "No site da Link", semDia: "São várias turmas por ano, cada uma com a sua data" },
   fiap: { url: "https://www.fiap.com.br", como: "No site da FIAP" },
   mackenzie: { url: "https://www.mackenzie.br/processos-seletivos/vestibular-graduacao/sao-paulo-higienopolis", como: "Na página do vestibular do Mackenzie" },
+  "pucsp-enem": { url: "https://nucvest.com.br/pucsp/vestibular/2027/verao/complementar/index.html", como: "Na página do processo, no site da Nucvest", semDia: "O edital da próxima entrada ainda não saiu" },
   pucsp: { url: "https://www.pucsp.br", como: "No site da PUC-SP" },
   pucrio: { url: "https://www.puc-rio.br", como: "No site da PUC-Rio" },
   espm: { url: "https://www.espm.br/bolsas", como: "Por e-mail e no formulário de inscrição da ESPM" },

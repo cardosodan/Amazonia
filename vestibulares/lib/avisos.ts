@@ -37,6 +37,8 @@ export interface Compromisso {
   dica?: string;
   marco?: {
     papel: "abre" | "fecha";
+    /** A inscrição já existia: o que começa neste dia é poder usar o Enem 2026. */
+    enemNovo?: boolean;
     /** "Fuvest", "Enem-USP 2027" */
     quem: string;
     /** "a inscrição", "a 1ª fase" */
@@ -152,6 +154,7 @@ export function compromissos(estado: AppState, hoje = hojeISO()): Compromisso[] 
         marco: ehInscricao
           ? {
               papel: ev.tipo === "inscricao-inicio" ? "abre" : "fecha",
+              enemNovo: ev.tipo === "inscricao-inicio" && /Enem 2026/.test(ev.titulo),
               quem: ev.exameNome,
               oque: "a inscrição",
               inscricao: true,
@@ -228,6 +231,10 @@ export function textoAviso(c: Compromisso, d: number): { titulo: string; corpo: 
     return { titulo: `${prefixo} – ${c.titulo}`, corpo: `${maiuscula(quando)}.${c.dica ? ` ${c.dica}` : ""}${estimada}` };
   }
   const { quem, oque, inscricao, par } = m;
+  if (m.enemNovo) return {
+    titulo: `${quem}: ${d === 0 ? "já aceita" : d === 1 ? "amanhã passa a aceitar" : `${falta(d)} para aceitar`} o Enem 2026`,
+    corpo: `${c.dica ?? ""}${par ? ` Vai até ${dataPorExtenso(par)}.` : ""}`.trim(),
+  };
   if (m.papel === "abre") {
     // fase de um dia só (ex.: prova única)
     if (!inscricao && !par) {

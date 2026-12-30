@@ -62,7 +62,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     ingresso: ["Vestibular próprio", "Enem", "ProUni", "Fies"], custo: 3,
     cursos: ["Ciência da Computação"],
     destaque: "Universidade tradicional, com Ciência da Computação no campus Consolação.",
-    site: "https://www.pucsp.br", exames: ["pucsp"],
+    site: "https://www.pucsp.br", exames: ["pucsp-enem", "pucsp"],
   },
   {
     id: "faap", nome: "FAAP", sigla: "FAAP", tipo: "privada", cidade: "São Paulo", uf: "SP", regiao: "Sudeste",

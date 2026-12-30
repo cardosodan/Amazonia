@@ -20,6 +20,7 @@ import { resultadoDe } from "@/lib/resultados";
 import { notaPonderada } from "@/lib/sisu";
 import { AntesDePagar } from "../AntesDePagar";
 import { PassoAPasso } from "../PassoAPasso";
+import { PucsEnem } from "../PucsEnem";
 import { Bolsas, SelosBolsa } from "../Bolsas";
 import { BotaoInscrito } from "../BotaoInscrito";
 import { IconCheck, IconExternal, IconPlus, IconSearch } from "../icons";
@@ -174,6 +175,8 @@ export function Inscricoes() {
         </div>
       )}
 
+      <PucsEnem aberto={/\bpuc/.test(q)} />
+
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <Segmented<Filtro>
           valor={filtro}
@@ -268,7 +271,7 @@ function Quadro({ b, estado, feito, jaFiz, acompanhado, onClick }: { b: Bloco; e
           {b.inst ? (() => { const s = seloInstituicao(b.inst); return <Badge tom={s.tom} className="uppercase tracking-wide text-[10.5px]">{s.rotulo}</Badge>; })()
             : <span className="text-[11.5px] font-medium text-ink-3">{GRUPO_ROTULO[b.grupo]}</span>}
           {b.inst && <TagRuf inst={b.inst} />}
-          {b.inst && <SelosBolsa id={b.inst.id} className="text-[11px]" />}
+          {b.inst && <SelosBolsa id={b.inst.id} className="max-w-full !whitespace-normal text-[11px] leading-snug" />}
         </span>
       </button>
       {alvo && <BotaoInscrito exameId={alvo.exame.id} ciclo={alvo.sit.janela!.ciclo} nome={minhas.length > 1 ? alvo.exame.nome : b.sigla} curto className="mx-3 mb-3" />}

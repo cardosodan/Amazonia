@@ -1,5 +1,6 @@
 import { CICLO_CONCURSO, CONCURSOS } from "@/data/concursos";
 import { EXAMES } from "@/data/exames";
+import { LEMBRETES_PUCS } from "@/data/pucs";
 import { CICLO_FGV, CURSOS_FGV, resultadoFgv } from "@/data/fgv";
 import { DEPOIS_DA_INSCRICAO, DEPOIS_FGV, LEMBRETES_EMAIL, LEMBRETES_UFABC } from "./depoisDaInscricao";
 import { inscricaoFeita, isencaoAprovada } from "./feitas";
@@ -37,7 +38,7 @@ function janela(id: string, ciclo: string) {
 }
 
 /** Seleções menores: as datas de inscrição só vão para quem acompanha, para não encher a lista de todo mundo. O resultado vai para todos. */
-export const SO_ACOMPANHADOS = ["vo-unesp", "maisenem-utfpr", "espm", "fgv", "fgv-adm-sp", "fgv-adm-bsb", "mackenzie", "fei", "maua", "puccamp", "ufrn-enem", "ufu-enem", "ufsc-enem", "ufscar-enem"];
+export const SO_ACOMPANHADOS = ["vo-unesp", "maisenem-utfpr", "espm", "fgv", "fgv-adm-sp", "fgv-adm-bsb", "mackenzie", "fei", "maua", "ufrn-enem", "ufu-enem", "ufsc-enem", "ufscar-enem"];
 
 /** `chave` dos eventos de janeiro → vestibular do catálogo e ciclo. */
 export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]> = {
@@ -65,6 +66,7 @@ export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]
   "j27-fei": ["fei", "Ingresso 2027 (vagas que sobraram)"],
   "j27-maua": ["maua", "Ingresso 2027 (vagas que sobraram)"],
   "j27-puccamp": ["puccamp", "Ingresso 2027"],
+  "j27-pucsp": ["pucsp-enem", "Ingresso 2027 (Enem 2026)"],
   "j27-pucpr": ["pucpr", "Ingresso 2027"],
   "j27-pucgoias": ["pucgoias", "Ingresso 2027 (Enem 2026)"],
   "j27-psc": ["ufam", "Ingresso 2027"],
@@ -81,7 +83,12 @@ export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]
 };
 
 /** Já aceita Enems antigos: o que abre é o uso da nota nova. */
-const COM_ENEM_NOVO = { titulo: "Já dá para se inscrever com o Enem 2026", dica: "É grátis. Inscrevendo de 28 a 31/01, você só paga a matrícula depois do resultado do Sisu." };
+const COM_ENEM_NOVO: Record<string, { titulo: string; dica: string; data?: string }> = {
+  pucgoias: { titulo: "Já dá para se inscrever com o Enem 2026", dica: "É grátis. Inscrevendo de 28 a 31/01, você só paga a matrícula depois do resultado do Sisu." },
+  // abrem antes de a nota sair e cobram taxa: o aviso é no dia da nota
+  "pucsp-enem": { titulo: "Já dá para se inscrever com o Enem 2026", dica: "Custa R$ 100, sem isenção e sem devolução.", data: RESULTADO_ENEM },
+  puccamp: { titulo: "Já dá para se inscrever com o Enem 2026", dica: "Custa R$ 58, sem isenção e sem devolução.", data: RESULTADO_ENEM },
+};
 
 interface Resultado {
   data: string;
@@ -178,6 +185,7 @@ export const RESULTADOS_2027: Record<string, { nome: string; onde: OndeResultado
   "j27-mackenzie": { nome: "Mackenzie 2027 (2ª rodada)", onde: { url: "https://www.mackenzie.br/processos-seletivos/vestibular-graduacao/sao-paulo-higienopolis", como: "Na página do vestibular do Mackenzie" }, lista: [{ data: "2027-02-02", titulo: "Resultado", extra: true }] },
   "j27-maua": { nome: "Mauá 2027 (vagas que sobraram)", onde: { url: "https://maua.br/vestibular", como: "Na página do vestibular da Mauá, a partir das 17h de Manaus" }, lista: [{ data: "2027-01-27", titulo: "Resultado", extra: true }] },
   "j27-puccamp": { nome: "PUC-Campinas 2027 (Enem)", onde: { url: "https://vestibular.puc-campinas.edu.br/resultados/", como: "Em Resultado Individual, com o e-mail e a senha da inscrição" }, lista: [{ data: "2027-02-04", titulo: "Resultado pelo Enem", extra: true }] },
+  "j27-pucsp": { nome: "PUC-SP 2027 (Enem)", onde: { url: "https://nucvest.com.br/pucsp/vestibular/2027/verao/complementar/index.html", como: "Na página do processo, no site da Nucvest" }, lista: [{ data: "2027-02-03", titulo: "1ª chamada", extra: true, dica: "Passou? A matrícula é até 12/02." }] },
   "j27-pucpr": { nome: "PUCPR 2027 (Enem)", onde: { url: "https://pucpr.my.site.com/PortalCandidato/s/login/?language=pt_BR", como: "No Portal do Candidato da PUCPR, com o seu login" }, lista: [], semDia: "Em até 15 dias úteis depois de você se inscrever. Quem passa tem 2 dias úteis para a matrícula" },
   // uma rodada a cada poucos dias; matrícula até 2 a 4 dias depois (Anexo I dos dois editais)
   "j27-pucgoias": { nome: "PUC Goiás 2027 (Enem)", onde: { url: "https://estude.pucgoias.edu.br/acompanhar", como: "Em Acompanhe a sua inscrição, no site da PUC Goiás" }, lista: [
@@ -281,6 +289,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     ["fei", "j27-fei", "FEI 2027 (vagas que sobraram)", "fei", null],
     ["maua", "j27-maua", "Mauá 2027 (vagas que sobraram)", "maua", null],
     ["puccamp", "j27-puccamp", "PUC-Campinas 2027 (Enem)", "puccamp", null],
+    ["pucsp-enem", "j27-pucsp", "PUC-SP 2027 (Enem)", "pucsp", null],
     ["pucpr", "j27-pucpr", "PUCPR 2027 (Enem)", "pucpr", null],
     ["pucgoias", "j27-pucgoias", "PUC Goiás 2027 (Enem)", "pucgoias", null],
     ["uerj-enem", "j27-uerj", "UERJ 2027/2 (Enem)", "uerj", "2027-06-15"],
@@ -297,7 +306,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     if (SO_ACOMPANHADOS.includes(exame) && !estado.acompanhamentos[exame] && !inscricaoFeita(estado, exame, ciclo)) continue;
     const base = { exameId: chave, exameNome: nome, confirmada: j.confirmada, url: exame === "vo-unesp" ? "/vagas-olimpicas/" : `/inscricoes/?f=${inst}` };
     // na PUCPR a inscrição abriu em setembro: sem o começo, não sai um aviso por semana de "está aberta"
-    if (exame !== "pucpr") out.push({ ...base, id: `${chave}-ini`, tipo: "inscricao-inicio", ...(exame === "pucgoias" ? COM_ENEM_NOVO : { titulo: "Abertura das inscrições" }), data: j.ini! });
+    if (exame !== "pucpr") out.push({ ...base, id: `${chave}-ini`, tipo: "inscricao-inicio", data: j.ini!, ...(COM_ENEM_NOVO[exame] ? { ...COM_ENEM_NOVO[exame], perto: "dia" as const } : { titulo: "Abertura das inscrições" }) });
     out.push(
       { ...base, id: `${chave}-fim`, tipo: "inscricao-fim", titulo: "Fim das inscrições", data: j.fim, fechaEm: j.fechaEm },
     );
@@ -328,6 +337,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     if (estado.acompanhamentos[p.exameId]?.status === "desistiu") continue;
     out.push({ ...p, id: `j27-${p.exameId}-${id}`, confirmada: true, perto: "dia", url: `/inscricoes/?f=${p.exameId}` });
   }
+  for (const { id, nome, ...p } of LEMBRETES_PUCS) out.push({ ...p, id: `j27-puc-${id}`, exameId: `j27-puc-${id}`, exameNome: nome, tipo: "outro", confirmada: false, perto: "dia", url: "/inscricoes/?q=puc" });
   out.push(...eventosConcursos(estado));
   // a FGV tem 14 cursos com o mesmo cronograma: um aviso só para todos
   const naFgv = CURSOS_FGV.filter((c) => participa(estado, c.id, CICLO_FGV));

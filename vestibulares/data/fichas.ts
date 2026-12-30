@@ -99,6 +99,11 @@ export const FICHAS: Record<string, DadosFicha> = {
     enem: "sim", vale: "2013 a 2026, com média de 450", devolve: "Não, segundo o edital",
     isencao: { tem: "nao", quem: "A inscrição pela nota do Enem não prevê isenção. O Vestibular Social, que é grátis, já fechou nesta edição." },
   },
+  "j27-pucsp": {
+    como: "Só a nota do Enem, sem prova.",
+    enem: "sim", vale: "2023 a 2026, com média de 450. O de 2026 só depois do resultado, em 18/01", devolve: "Não, segundo o edital, a não ser que o curso não abra",
+    isencao: { tem: "nao", quem: "O edital e o manual não preveem isenção." },
+  },
   "j27-pucpr": {
     // o edital diz "a partir de 2013", sem citar 2026; a inscrição segue aberta depois do resultado
     enem: "sim", vale: "De 2013 em diante, com média de 450. O de 2026 só dá para usar depois do resultado, em 18/01",

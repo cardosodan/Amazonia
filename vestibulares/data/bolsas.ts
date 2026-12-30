@@ -232,7 +232,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
     ],
   },
   pucsp: {
-    isencao: { tem: "nao", quem: "O edital do vestibular não prevê isenção. Para não pagar nada, o caminho é o ProUni.", link: { nome: "Abrir o ProUni, que é grátis", url: "https://acessounico.mec.gov.br/prouni" } },
+    isencao: { tem: "nao", quem: "Os editais do vestibular e da entrada pelo Enem não preveem isenção. Para não pagar nada, o caminho é o ProUni.", link: { nome: "Abrir o ProUni, que é grátis", url: "https://acessounico.mec.gov.br/prouni" } },
     vale: { depois: { nota: "depende", motivo: "São poucas para a universidade toda, e você precisa se matricular antes de saber se ganhou." } },
     abre: "fim de janeiro, só para quem já se matriculou",
     resumo: "Bolsa filantrópica por renda, com 42 de 100% em 2026, e uma bolsa de mérito de 100% por campus.",
@@ -248,7 +248,7 @@ export const BOLSAS: Record<string, BolsasDaFaculdade> = {
         manter: "Aprovação em 75% das matérias e documentos todo ano. Não dá para mudar de curso.",
         fim: "2026-02-11", prazo: "Em 2026, a inscrição foi de 29/01 a 11/02. O edital de 2027 ainda não saiu.",
         regra: { faixas: [[1.5, "100%"], [3, "50%, só se sobrar"]] },
-        pagar: { taxa: "R$ 280", texto: "É a taxa do vestibular, e não é devolvida. Pelo Enem, não achamos o valor. Cuidado: você precisa se matricular antes de pedir a bolsa, e ela pode não sair." },
+        pagar: { taxa: "R$ 280", texto: "É a taxa do vestibular, e não é devolvida. Pelo Enem, são R$ 100. Cuidado: você precisa se matricular antes de pedir a bolsa, e ela pode não sair." },
       },
       {
         nome: "Mérito do 1º lugar", valor: "100%", quantas: "1 por campus.", via: "prova",
