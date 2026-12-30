@@ -15,10 +15,10 @@ export const CURSOS_SITE = {
   mecanica: "Eng. Mecânica",
   civil: "Eng. Civil",
   producao: "Eng. de Produção",
-  /** Alternativa só para faculdades sem nenhum dos nove (hoje, a Unifesp). */
+  /** Alternativa, hoje só da Unifesp. */
   contabeis: "Ciências Contábeis",
-  /** Porta de entrada da UFABC: depois do BC&T a pessoa escolhe Computação ou uma engenharia. */
-  bct: "BC&T da UFABC",
+  /** Porta de entrada da UFABC e da Unifesp (São José dos Campos): depois dele a pessoa escolhe Computação ou uma engenharia. */
+  bct: "BC&T (UFABC e Unifesp)",
 } as const;
 
 export type CursoSite = keyof typeof CURSOS_SITE;
@@ -48,6 +48,7 @@ export function cursoDoSite(nome: string, grau?: string, ies?: string): CursoSit
   if (ies === "UFAM" && n === "computacao") return "cc";
   if (/^sistemas de informacao/.test(n)) return "si";
   if (/^ciencias contabeis/.test(n)) return "contabeis";
-  if (ies === "UFABC" && /ciencia e tecnologia/.test(n)) return "bct";
+  // na Unifesp, só o de São José dos Campos: o "do Mar", em Santos, leva a outras engenharias
+  if ((ies === "UFABC" && /ciencia e tecnologia/.test(n)) || (ies === "UNIFESP" && /ciencia e tecnologia$/.test(n))) return "bct";
   return null;
 }

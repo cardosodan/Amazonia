@@ -27,10 +27,11 @@ EDICOES = ["1-2026", "1-2025", "2-2026", "2-2025"]
 CURSOS = {
     "ENGENHARIA DE COMPUTAÇÃO": "eng-computacao", "ENGENHARIA DA COMPUTAÇÃO": "eng-computacao", "ENGENHARIA DE SOFTWARE": "software",
     "CIÊNCIA DA COMPUTAÇÃO": "cc", "CIÊNCIAS DA COMPUTAÇÃO": "cc", "SISTEMAS DE INFORMAÇÃO": "si", "ENGENHARIA MECÂNICA": "mecanica",
+    "INTELIGÊNCIA ARTIFICIAL": "ia",  # tecnólogo, só na FAAP
 }
 # Trecho do nome no painel -> sigla no site
 SIGLAS = {
-    "PRESBITERIANA MACKENZIE": "Mackenzie", "INACIANA": "FEI", "FIAP - CENTRO": "FIAP", "IBMEC": "Ibmec", "MAUÁ DE TECNOLOGIA": "Mauá",
+    "PRESBITERIANA MACKENZIE": "Mackenzie", "INACIANA": "FEI", "ARMANDO ALVARES PENTEADO": "FAAP", "FIAP - CENTRO": "FIAP", "IBMEC": "Ibmec", "MAUÁ DE TECNOLOGIA": "Mauá",
     "CATÓLICA DE SÃO PAULO": "PUC-SP", "CATÓLICA DE CAMPINAS": "PUC-Campinas", "CATÓLICA DO RIO DE JANEIRO": "PUC-Rio",
     "CATÓLICA DE MINAS GERAIS": "PUC Minas", "CATÓLICA DO RIO GRANDE DO SUL": "PUCRS", "CATÓLICA DO PARANÁ": "PUCPR",
 }
@@ -85,6 +86,7 @@ for ed in EDICOES:
     for ies, camp, cid, uf, curso, turno, bolsa, cota, nota, _ in consulta(COLUNAS, {"Selecione Edição": [ed], "Selecione Curso": nomes, "Selecione UF": ["SP", "RJ", "MG", "PR", "RS"]}):
         s = sigla(ies)
         if not s or turno.upper() in A_DISTANCIA or cota == "PCD": continue
+        if (CURSOS[curso.upper()] == "ia") != (s == "FAAP"): continue
         k = (s, CURSOS[curso.upper()], simples(cid), simples(camp), simples(turno), 50 if "PARCIAL" in bolsa.upper() else 100)
         e = cortes.setdefault(k, {}).setdefault(ed, {})
         # dois códigos para o mesmo curso e turno: fica o corte mais alto
@@ -92,7 +94,7 @@ for ed in EDICOES:
 
 subidas = {}
 for ed in EDICOES[1:]:
-    d = [e[EDICOES[0]]["AMP"] - e[ed]["AMP"] for e in cortes.values() if "AMP" in e.get(EDICOES[0], {}) and "AMP" in e.get(ed, {})]
+    d = [e[EDICOES[0]]["AMP"] - e[ed]["AMP"] for k, e in cortes.items() if k[1] != "ia" and "AMP" in e.get(EDICOES[0], {}) and "AMP" in e.get(ed, {})]
     subidas[ed] = round(statistics.median(d)), len(d)
 
 bonita = lambda ed: "/".join(reversed(ed.split("-")))
@@ -126,7 +128,7 @@ export const FONTE_PROUNI = "{PAINEL}";
 export interface CorteProuni {{
   id: string;
   sigla: string;
-  curso: "eng-computacao" | "software" | "cc" | "si" | "mecanica";
+  curso: "eng-computacao" | "software" | "cc" | "si" | "mecanica" | "ia";
   campus: string;
   cidade: string;
   uf: string;

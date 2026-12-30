@@ -6,6 +6,7 @@ import { dataCurta, dinheiro, fechou } from "@/lib/format";
 import { rendaEmSM } from "@/lib/plano";
 import type { AppState } from "@/lib/types";
 import type { ReactNode } from "react";
+import { CortesFiap } from "./CortesFiap";
 import { DadosProuni } from "./DadosProuni";
 import { IconExternal } from "./icons";
 import { Badge, cx } from "./ui";
@@ -254,6 +255,7 @@ export function Bolsas({ id, estado, aberto, escuro, semResumo, className }: { i
       {!semResumo && <p className={cx("mt-1.5 text-[13.5px] leading-relaxed", escuro ? "text-inv-ink" : "text-ink-2")}>{b.resumo}</p>}
       <Vale b={b} estado={estado} escuro={escuro} />
       <ParaVoce b={b} estado={estado} escuro={escuro} />
+      {id === "fiap" && !semResumo && <CortesFiap estado={estado} escuro={escuro} />}
       <details open={aberto} className="group/bolsas mt-1.5">
         <summary className={cx("inline-flex min-h-9 cursor-pointer list-none items-center text-[13px] font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden", escuro ? "text-inv-ink" : "text-accent-text")}>
           <span className="group-open/bolsas:hidden">Ver tudo sobre as bolsas</span>

@@ -1,6 +1,6 @@
 import { CICLO_CONCURSO, CONCURSOS } from "@/data/concursos";
 import { EXAMES } from "@/data/exames";
-import { chaveEua, CICLO_EUA, EUA_MET, LEMBRETES_EUA, PARA_EXAME_EUA, RESULTADOS_EUA } from "@/data/eua";
+import { chaveEua, CICLO_EUA, EUA_MET, LEMBRETES_EUA, LEMBRETES_EUA_2028, PARA_EXAME_EUA, RESULTADOS_EUA } from "@/data/eua";
 import { LEMBRETES_PUCS } from "@/data/pucs";
 import { CICLO_FGV, CURSOS_FGV, resultadoFgv } from "@/data/fgv";
 import { DEPOIS_DA_INSCRICAO, DEPOIS_FGV, LEMBRETES_EMAIL, LEMBRETES_UFABC } from "./depoisDaInscricao";
@@ -74,6 +74,7 @@ export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]
   "j27-uea": ["uea", "Ingresso 2027"],
   "j27-uerj": ["uerj-enem", "Ingresso 2027/2"],
   "j27-uff": ["uff-enem", "Ingresso 2027/2"],
+  "j27-unifesp": ["unifesp-enem", "Ingresso 2027 (vagas que sobraram)"],
   "j27-ufrn": ["ufrn-enem", "Ingresso 2027/2"],
   "j27-ufu": ["ufu-enem", "Ingresso 2027/1 (sobras do Sisu)"],
   "j27-ufu2": ["ufu-enem", "Ingresso 2027/2 (sobras do vestibular)"],
@@ -222,6 +223,7 @@ export const RESULTADOS_2027: Record<string, { nome: string; onde: OndeResultado
     { data: "2027-08-05", titulo: "2ª reclassificação", estimada: true, extra: true },
     { data: "2027-08-14", titulo: "3ª reclassificação", estimada: true, extra: true },
   ] },
+  "j27-unifesp": { nome: "Unifesp 2027 (vagas que sobraram)", onde: { url: "https://ingresso.unifesp.br/", como: "No site de ingresso da Unifesp" }, lista: [{ data: "2027-03-17", titulo: "1ª chamada", estimada: true, extra: true }] },
   "j27-ufrn": { nome: "UFRN 2027/2 (Enem)", onde: { url: "https://comperve.ufrn.br/", como: "No site da Comperve" }, lista: [{ data: "2027-07-24", titulo: "Resultado final", estimada: true, extra: true }] },
   "j27-ufu": { nome: "UFU 2027/1 (sobras do Sisu)", onde: { url: "https://www.portalselecao.ufu.br", como: "No Portal de Seleção da UFU" }, lista: [{ data: "2027-04-17", titulo: "Resultado", estimada: true, extra: true }] },
   "j27-ufu2": { nome: "UFU 2027/2 (sobras do vestibular)", onde: { url: "https://www.portalselecao.ufu.br", como: "No Portal de Seleção da UFU" }, lista: [{ data: "2027-09-18", titulo: "1ª chamada", estimada: true, extra: true }] },
@@ -297,6 +299,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     ["pucgoias", "j27-pucgoias", "PUC Goiás 2027 (Enem)", "pucgoias", null],
     ["uerj-enem", "j27-uerj", "UERJ 2027/2 (Enem)", "uerj", "2027-06-15"],
     ["uff-enem", "j27-uff", "UFF 2027/2 (Enem)", "uff", null],
+    ["unifesp-enem", "j27-unifesp", "Unifesp 2027 (vagas que sobraram)", "unifesp", null],
     ["ufrn-enem", "j27-ufrn", "UFRN 2027/2 (Enem)", "ufrn", "2027-06-29"],
     ["ufu-enem", "j27-ufu", "UFU 2027/1 (sobras do Sisu)", "ufu", null],
     ["ufu-enem", "j27-ufu2", "UFU 2027/2 (sobras do vestibular)", "ufu", null],
@@ -327,6 +330,10 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
       { ...base, id: `${chave}-isencao-ini`, tipo: "outro", titulo: "Abre o pedido de isenção da taxa", data: "2027-04-11" },
       { ...base, id: `${chave}-isencao`, tipo: "outro", titulo: "Último dia para pedir isenção da taxa", data: "2027-04-14" },
     );
+    if (exame === "unifesp-enem") out.push(
+      { ...base, id: `${chave}-edital`, tipo: "outro", titulo: "Veja se saiu o edital das vagas que sobraram do Sisu", dica: "Em 2026 saiu em 20/02. Confira a taxa, as datas e se quem já se matriculou pode entrar.", data: "2027-02-19", perto: "dia" },
+      { ...base, id: `${chave}-vagas`, tipo: "outro", titulo: "Veja se saiu o quadro de vagas", dica: "É nele que aparece se sobrou vaga no BC&T de São José dos Campos.", data: "2027-03-02", perto: "dia" },
+    );
     if (exame === "ufrn-enem") out.push({ ...base, id: `${chave}-isencao`, tipo: "outro", titulo: "Último dia para pedir isenção da taxa", data: "2027-06-21" });
     // prazos de quem já se inscreveu: perder a marcação da entrevista tira a pessoa da seleção
     if (exame === "impa-tech" && participa(estado, exame, ciclo)) out.push(
@@ -352,6 +359,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
       if (id === u.id) out.push({ ...base, ...p, id: `${chave}-lembrete`, tipo: "outro", perto: true });
     }
   }
+  for (const { id, ...p } of LEMBRETES_EUA_2028) out.push({ ...p, id: `j27-eua-2028-${id}`, exameId: `j27-eua-2028-${id}`, exameNome: "Universidades de Michigan", tipo: "outro", confirmada: false, perto: "dia", url: "/inscricoes/?grupo=exterior" });
   out.push(...eventosConcursos(estado));
   // a FGV tem 14 cursos com o mesmo cronograma: um aviso só para todos
   const naFgv = CURSOS_FGV.filter((c) => participa(estado, c.id, CICLO_FGV));

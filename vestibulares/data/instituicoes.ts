@@ -359,11 +359,11 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     site: "https://portal.ufcg.edu.br", exames: ["sisu"], sisu: ["UFCG"],
   },
   {
-    id: "unifesp", nome: "Universidade Federal de São Paulo", sigla: "Unifesp", tipo: "federal", cidade: "Osasco", uf: "SP", regiao: "Sudeste",
-    ingresso: ["Sisu"], custo: 0,
-    cursos: ["Ciências Contábeis (Osasco)"],
-    destaque: "Não tem nenhum dos seus cursos no Sisu (as engenharias entram pelo BCT em São José dos Campos). A alternativa é Ciências Contábeis, no campus Osasco, na Grande SP.",
-    site: "https://www.unifesp.br", exames: ["sisu"], sisu: ["UNIFESP"],
+    id: "unifesp", nome: "Universidade Federal de São Paulo", sigla: "Unifesp", tipo: "federal", cidade: "São José dos Campos", uf: "SP", regiao: "Sudeste",
+    ingresso: ["Sisu", "Enem (vagas que sobram)"], custo: 0,
+    cursos: ["BC&T (entrada para Ciência da Computação e Eng. de Computação), em São José dos Campos", "Ciências Contábeis (Osasco)"],
+    destaque: "Em São José dos Campos, você entra no Bacharelado em Ciência e Tecnologia e depois disputa uma vaga em Ciência da Computação ou Eng. de Computação. Em março, a Unifesp costuma abrir as vagas que sobram do Sisu.",
+    site: "https://www.unifesp.br", exames: ["sisu", "unifesp-enem"], sisu: ["UNIFESP"],
   },
   {
     id: "ufsm", nome: "Universidade Federal de Santa Maria", sigla: "UFSM", tipo: "federal", cidade: "Santa Maria", uf: "RS", regiao: "Sul",

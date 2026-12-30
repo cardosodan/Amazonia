@@ -151,3 +151,11 @@ export const FICHAS_EUA: Record<string, DadosFicha> = por((u) => ({
 export const LEMBRETES_EUA = [
   { id: "umdearborn", data: "2027-04-01", titulo: "Último dia recomendado para se inscrever", dica: "É grátis. Quem precisa de visto ainda pode até 01/07." },
 ] as const;
+
+/** Para quem deixar para entrar em agosto de 2028: começar cedo é o que abre as bolsas. Datas pelo calendário de 2026. */
+export const LEMBRETES_EUA_2028 = [
+  { id: "abre", data: "2027-08-02", titulo: "Veja se abriram as inscrições para 2028", dica: "Quem se inscreve cedo concorre a mais bolsas. O MET vale 2 anos: confira se o seu ainda serve." },
+  { id: "annarbor", data: "2027-10-18", titulo: "Ann Arbor: a primeira rodada deve fechar em 01/11", dica: "Pede 64 no MET e custa US$ 75." },
+  { id: "wayne", data: "2027-11-16", titulo: "Wayne State: o prazo da bolsa por mérito deve fechar em 01/12", dica: "Pede 64 no MET. Veja se há código para não pagar a taxa." },
+  { id: "outras", data: "2027-12-01", titulo: "Flint, Dearborn, Central, Western e Eastern: inscreva-se até janeiro", dica: "Assim dá tempo de ser aceito antes de as bolsas acabarem." },
+] as const;

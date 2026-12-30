@@ -10,10 +10,14 @@ import type { AppState, NotasEnem, Perfil } from "./types";
 export type TipoPlano = "sisu" | "prouni";
 
 /** Ordem de preferência dos cursos nas abas Plano Sisu e Plano ProUni. Os outros cursos do site não entram nelas. */
-export const PRIORIDADES: { titulo: string; cursos: CursoSite[] }[] = [
+export const PRIORIDADES: { titulo: string; cursos: (CursoSite | "ia")[]; /** Só em um dos planos. */ so?: TipoPlano }[] = [
   { titulo: "Prioridade 1", cursos: ["eng-computacao", "software"] },
   { titulo: "Prioridade 2", cursos: ["cc", "si", "mecanica"] },
+  { titulo: "Outra opção", cursos: ["ia"], so: "prouni" },
 ];
+
+/** Nome dos cursos nos planos. A IA (tecnólogo da FAAP) só existe no Plano ProUni. */
+export const NOMES_PLANO: Record<CursoSite | "ia", string> = { ...CURSOS_SITE, ia: "Inteligência Artificial (tecnólogo)" };
 
 export function prioridadeDe(c: string): number {
   const i = PRIORIDADES.findIndex((p) => p.cursos.includes(c as CursoSite));
@@ -112,7 +116,7 @@ export function itensProuni(media: number | null, atrasNaFila: boolean, bolsa: 1
     const subida = !c.edicao || !c.corte ? 0 : c.cota ? c.cota - c.corte : SUBIDAS_PROUNI[c.edicao];
     const desconto = (atrasNaFila ? FOLGA_FILA : 0) + subida;
     return {
-      id: c.id, sigla: c.sigla, curso: CURSOS_SITE[c.curso], area: c.curso,
+      id: c.id, sigla: c.sigla, curso: NOMES_PLANO[c.curso], area: c.curso,
       local: `${c.campus ? `${c.campus}, ` : ""}${c.cidade} – ${c.uf}`, uf: c.uf, capital: CAPITAIS[c.uf] === c.cidade,
       // "Integral" confundiria com a bolsa integral
       turno: c.turno === "Integral" ? "Dia todo" : c.turno, corte: c.corte, corteNome: `Corte oficial ${c.edicao ?? EDICAO_PROUNI}:`,

@@ -122,6 +122,7 @@ export const FICHAS: Record<string, DadosFicha> = {
     isencao: { tem: "sim", quem: "Renda de até 1 salário mínimo por pessoa e ensino médio concluído.", prazo: "É pedida antes da inscrição. Data estimada pelo edital de 2026.", fim: "2027-04-14" },
   },
   "j27-uff": { enem: "deve", vale: `Em 2026 valeram os de 2021 a 2025. ${SEM_EDITAL}`, taxa: "Não vimos cobrança em 2026" },
+  "j27-unifesp": { enem: "deve", vale: `Em 2025 valeram os de 2009 a 2024. ${SEM_EDITAL}`, taxa: "Não conseguimos confirmar" },
   "j27-ufrn": {
     enem: "deve", vale: `Em 2026 valeram os de 2021 a 2025, com média de 500. ${SEM_EDITAL}`, pagar: "2027-06-29",
     isencao: { tem: "sim", quem: "Quem está no CadÚnico há pelo menos 45 dias.", prazo: "Data estimada pelo edital de 2026.", fim: "2027-06-21" },

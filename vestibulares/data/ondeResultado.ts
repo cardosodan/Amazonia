@@ -39,6 +39,7 @@ export const ONDE_RESULTADO: Record<string, OndeResultado & { semDia?: string }>
   "acesso-enem-unb": { url: "https://www.cebraspe.org.br/vestibulares/", como: "No site do Cebraspe" },
   "uerj-enem": { url: "https://www.vestibular.uerj.br/", como: "Em Resultados, no site do vestibular da UERJ" },
   "uff-enem": { url: "https://portal.coseac.uff.br/", como: "No site da Coseac" },
+  "unifesp-enem": { url: "https://ingresso.unifesp.br/", como: "No site de ingresso da Unifesp" },
   "ufrn-enem": { url: "https://comperve.ufrn.br/", como: "No site da Comperve" },
   "ufu-enem": { url: "https://www.portalselecao.ufu.br", como: "No Portal de Seleção da UFU" },
   "ufsc-enem": { url: "https://processoseletivo20262.ufsc.br/", como: "Na página do processo, no site da Coperve. Este é o endereço da edição de 2026" },
