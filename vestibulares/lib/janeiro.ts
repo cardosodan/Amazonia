@@ -1,5 +1,6 @@
 import { CICLO_CONCURSO, CONCURSOS } from "@/data/concursos";
 import { EXAMES } from "@/data/exames";
+import { chaveEua, CICLO_EUA, EUA_MET, LEMBRETES_EUA, PARA_EXAME_EUA, RESULTADOS_EUA } from "@/data/eua";
 import { LEMBRETES_PUCS } from "@/data/pucs";
 import { CICLO_FGV, CURSOS_FGV, resultadoFgv } from "@/data/fgv";
 import { DEPOIS_DA_INSCRICAO, DEPOIS_FGV, LEMBRETES_EMAIL, LEMBRETES_UFABC } from "./depoisDaInscricao";
@@ -80,6 +81,7 @@ export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]
   "j27-ufscar": ["ufscar-enem", "Ingresso 2027"],
   "j27-sisu": ["sisu", "Sisu 2027"],
   "j27-prouni": ["prouni", "ProUni 2027/1"],
+  ...PARA_EXAME_EUA,
 };
 
 /** Já aceita Enems antigos: o que abre é o uso da nota nova. */
@@ -225,6 +227,7 @@ export const RESULTADOS_2027: Record<string, { nome: string; onde: OndeResultado
   "j27-ufu2": { nome: "UFU 2027/2 (sobras do vestibular)", onde: { url: "https://www.portalselecao.ufu.br", como: "No Portal de Seleção da UFU" }, lista: [{ data: "2027-09-18", titulo: "1ª chamada", estimada: true, extra: true }] },
   "j27-ufscar": { nome: "UFSCar 2027 (vagas restantes)", onde: { url: "https://www.ingresso.ufscar.br/", como: "No site de ingresso da UFSCar" }, lista: [{ data: "2027-04-10", titulo: "Chamada única", estimada: true, extra: true }] },
   "j27-ufsc": { nome: "UFSC 2027/2 (Enem)", onde: { url: "https://processoseletivo20262.ufsc.br/", como: "No site da Coperve. Este é o endereço da edição de 2026" }, lista: [{ data: "2027-06-26", titulo: "Resultado", estimada: true, extra: true }] },
+  ...RESULTADOS_EUA,
 };
 
 /** Você acompanha o processo (e não encerrou) ou marcou a inscrição como feita. */
@@ -312,6 +315,9 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     );
     // aberta desde setembro: o aviso é no dia em que vale a pena se inscrever, com o resultado do Sisu na mão
     if (exame === "pucpr" && !inscricaoFeita(estado, exame, ciclo)) out.push({
+      ...base, id: `${chave}-enem`, tipo: "outro", titulo: "Já aceita o Enem 2026", data: RESULTADO_ENEM, perto: "dia",
+      dica: "É grátis. Pode esperar até 29/01, quando sai o Sisu.",
+    }, {
       ...base, id: `${chave}-dia`, tipo: "outro", titulo: "Dia de se inscrever com o Enem 2026", data: "2027-01-29", perto: "dia",
       dica: "É grátis. Toque para ver o passo a passo.",
     });
@@ -338,6 +344,14 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     out.push({ ...p, id: `j27-${p.exameId}-${id}`, confirmada: true, perto: "dia", url: `/inscricoes/?f=${p.exameId}` });
   }
   for (const { id, nome, ...p } of LEMBRETES_PUCS) out.push({ ...p, id: `j27-puc-${id}`, exameId: `j27-puc-${id}`, exameNome: nome, tipo: "outro", confirmada: false, perto: "dia", url: "/inscricoes/?q=puc" });
+  for (const u of EUA_MET) {
+    const chave = chaveEua(u.id);
+    const base = { exameId: chave, exameNome: u.sigla, confirmada: true, url: `/inscricoes/?f=${u.id}` };
+    out.push({ ...base, id: `${chave}-fim`, tipo: "inscricao-fim", titulo: "Fim das inscrições", data: u.fim });
+    if (!inscricaoFeita(estado, u.id, CICLO_EUA)) for (const { id, ...p } of LEMBRETES_EUA) {
+      if (id === u.id) out.push({ ...base, ...p, id: `${chave}-lembrete`, tipo: "outro", perto: true });
+    }
+  }
   out.push(...eventosConcursos(estado));
   // a FGV tem 14 cursos com o mesmo cronograma: um aviso só para todos
   const naFgv = CURSOS_FGV.filter((c) => participa(estado, c.id, CICLO_FGV));

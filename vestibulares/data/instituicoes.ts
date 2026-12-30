@@ -6,6 +6,7 @@
  * página Faculdades mostra os números reais (cursos e notas de corte).
  */
 import { BOLSAS } from "./bolsas";
+import { INSTITUICOES_EUA } from "./eua";
 
 export interface Instituicao {
   id: string;
@@ -577,6 +578,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     bolsas: "Need-based aid e merit scholarships. Algumas universidades cobrem quase todo o custo para quem tem baixa renda.",
     site: "https://www.commonapp.org", exames: ["sat", "ingles"],
   },
+  ...INSTITUICOES_EUA,
 ];
 
 /** O que o site mostra: só faculdades com algum dos cursos escolhidos (lib/cursos.ts). */

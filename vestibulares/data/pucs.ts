@@ -57,10 +57,18 @@ export const PUCS_ENEM_2026: PucEnem[] = [
   },
 ];
 
-/** Datas para olhar o site das que ainda não têm edital. Estimadas pelo calendário de 2026. */
+/**
+ * Dias de olhar o site das inscrições que ainda não têm edital. Estimados pelo calendário de 2026
+ * (PUC Goiás: pelo de 2025). Quando o edital sair, troque a data daqui pela oficial.
+ */
 export const LEMBRETES_PUCS = [
   { id: "minas1", nome: "PUC Minas", data: "2027-01-18", titulo: "Veja se abriu a bolsa social de 100%", dica: "Em 2026 a inscrição foi até 08/02, pela nota do Enem. Confira no edital se vale o Enem 2026." },
   { id: "minas2", nome: "PUC Minas", data: "2027-01-30", titulo: "Veja de novo se abriu a bolsa social de 100%", dica: "Em 2026 a inscrição foi até 08/02, pela nota do Enem. Confira no edital se vale o Enem 2026." },
-  { id: "rs", nome: "PUCRS", data: "2027-04-28", titulo: "Veja se abriu a seleção do meio do ano", dica: "Em 2026 abriu neste dia. Confira se já aceita o Enem 2026." },
-  { id: "rio", nome: "PUC-Rio", data: "2027-05-06", titulo: "Veja se abriu a seleção do meio do ano", dica: "Em 2026 abriu neste dia. Confira se já aceita o Enem 2026." },
+  { id: "sp", nome: "PUC-SP (meio do ano)", data: "2027-03-26", titulo: "Veja se abriu a inscrição com o Enem 2026", dica: "Em 2026 abriu neste dia, por R$ 110, só para Direito, Administração, Economia e Relações Internacionais." },
+  { id: "pr", nome: "PUCPR (meio do ano)", data: "2027-04-23", titulo: "Veja se abriu a inscrição com o Enem 2026", dica: "Em 2026 abriu neste dia e foi grátis." },
+  { id: "rs", nome: "PUCRS (meio do ano)", data: "2027-04-28", titulo: "Veja se abriu a inscrição com o Enem 2026", dica: "Em 2026 abriu neste dia, por R$ 60, sem isenção." },
+  { id: "rio", nome: "PUC-Rio (meio do ano)", data: "2027-05-06", titulo: "Veja se abriu a inscrição com o Enem 2026", dica: "Em 2026 abriu neste dia, por R$ 60, sem isenção." },
+  { id: "goias", nome: "PUC Goiás (meio do ano)", data: "2027-05-17", titulo: "Veja se abriu a inscrição com o Enem 2026", dica: "Em 2025 o edital saiu em maio. No começo de 2027, pelo Enem, é grátis." },
+  { id: "minas3", nome: "PUC Minas (meio do ano)", data: "2027-06-01", titulo: "Veja se abriu a inscrição com o Enem 2026", dica: "Não achamos o dia em que abriu em 2026. Foi até 28/08, por R$ 35." },
+  { id: "camp", nome: "PUC-Campinas (meio do ano)", data: "2027-07-08", titulo: "Veja se abriu a inscrição com o Enem 2026", dica: "Em 2026 abriu neste dia e foi até 30/07." },
 ] as const;

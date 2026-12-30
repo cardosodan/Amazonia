@@ -281,6 +281,8 @@ function Quadro({ b, estado, feito, jaFiz, acompanhado, onClick }: { b: Bloco; e
 
 function rotuloCurto(e: Exame, b: Bloco) {
   if (e.id === "sisu" && b.grupo !== "nacional") return "Sisu";
+  // EUA: o que decide é a nota de inglês e a taxa
+  if (e.ingresso.includes("Inglês (MET)")) return `${b.inst?.ingresso[1]} · ${e.taxa ? `US$ ${e.taxa}` : "grátis"} · ${e.nome}`;
   if (e.id.startsWith("enem-")) return e.nome;
   if (b.grupo === "nacional") return e.formato.split(".")[0];
   return e.nome.replace(/\s\d{4}(\/\d)?/, "").replace(` (${b.sigla})`, "");

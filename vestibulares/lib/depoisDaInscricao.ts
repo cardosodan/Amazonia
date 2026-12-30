@@ -29,6 +29,12 @@ const MATRICULAS_UNESP: PrazoDepois[] = [
 ];
 
 export const DEPOIS_DA_INSCRICAO: Record<string, PrazoDepois[]> = {
+  // a bolsa cheia da Flint só vale para quem for admitido até 01/03
+  "j27-eua-umflint": [
+    { id: "docs", tipo: "outro", titulo: "Envie o que falta: histórico traduzido, MET e passaporte", dica: "Sem o histórico, a universidade não avalia você. Veja também se chegou e-mail da Persona para confirmar sua identidade.", data: "2027-01-08" },
+    { id: "conferir", tipo: "outro", titulo: "Confira na sua conta se não falta nenhum documento", dica: "As maiores bolsas são para quem for admitido até 01/03.", data: "2027-02-01" },
+    { id: "admitido", tipo: "outro", titulo: "Último dia para ser admitido e concorrer às maiores bolsas", dica: "Não respondeu ainda? Escreva para international.flint@umich.edu.", data: "2027-03-01" },
+  ],
   // calendário da Fuvest, igual em duas fontes: vestibulandoweb.com.br e querobolsa.com.br
   "j27-usp": [
     { id: "mat1", tipo: "matricula", titulo: "1ª chamada: a pré-matrícula fecha às 11h", dica: `${CHAMADO} Abriu em 28/01.`, data: "2027-02-02" },

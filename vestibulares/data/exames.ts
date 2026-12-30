@@ -1,5 +1,6 @@
 import type { Exame } from "@/lib/types";
 import { dia, dom, sab } from "./datas";
+import { EXAMES_EUA } from "./eua";
 import { FONTE_PROUNI } from "./prouniCortes";
 
 /**
@@ -1537,6 +1538,9 @@ const EXAMES_TODOS: Exame[] = [
     site: "https://www.study-research.pt",
     eventos: [{ tipo: "inscricao-inicio", titulo: "Candidaturas (1ª fase, previsão)", data: dia(2028, 2, 1) }],
   },
+
+  // universidades dos EUA que aceitam o MET (data/eua.ts)
+  ...EXAMES_EUA,
 
   // ------------------------------------------------------------- Manaus (plano B)
   {

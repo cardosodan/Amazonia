@@ -1,3 +1,5 @@
+import { FICHAS_EUA } from "./eua";
+
 /**
  * O que a ficha de cada inscrição diz e que não está em outro lugar do site: se
  * aceita o Enem 2026, isenção, devolução e prazos de taxa. As chaves são as de
@@ -130,4 +132,5 @@ export const FICHAS: Record<string, DadosFicha> = {
   "j27-ufscar": { enem: "deve", vale: `Em 2026 valeram os dos últimos 5 anos. ${SEM_EDITAL}`, taxa: "Não vimos cobrança em 2026" },
   "j27-sisu": { enem: "sim", vale: "2024, 2025 e 2026 (vale a melhor para cada curso)", isencao: GRATIS, datas: [{ data: "2027-02-02", titulo: "Último dia para entrar na lista de espera" }] },
   "j27-prouni": { enem: "deve", vale: `Costuma aceitar os dois últimos. ${SEM_EDITAL}`, isencao: GRATIS },
+  ...FICHAS_EUA,
 };
