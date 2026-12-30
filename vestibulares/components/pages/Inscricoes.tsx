@@ -51,7 +51,7 @@ const GRUPO_ROTULO: Record<Grupo, string> = {
   custom: "Personalizado",
 };
 
-const NACIONAIS = ["enem", "sisu", "prouni", "fies"];
+const NACIONAIS = ["enem", "sisu", "prouni", "fies", "behring"];
 
 function montarBlocos(estado: AppState): Bloco[] {
   const sit = (e: Exame) => situacao(janelasDe(e, estado.acompanhamentos[e.id]), undefined, e.semData);
@@ -66,7 +66,7 @@ function montarBlocos(estado: AppState): Bloco[] {
   const out: Bloco[] = [];
   for (const id of NACIONAIS) {
     const e = EXAMES.find((x) => x.id === id);
-    if (e) out.push(bloco({ id: e.id, sigla: e.nome.split(" ")[0], nome: e.nome, local: "Nacional · online", grupo: "nacional", exames: [e], site: e.site }));
+    if (e) out.push(bloco({ id: e.id, sigla: e.nome.split(" ")[0], nome: e.nome, local: e.id === "behring" ? "Bolsa para universidade pública" : "Nacional · online", grupo: "nacional", exames: [e], site: e.site }));
   }
   for (const inst of INSTITUICOES) {
     const exames = (inst.exames ?? []).map((id) => exameDe(estado, id)).filter((e): e is Exame => !!e);

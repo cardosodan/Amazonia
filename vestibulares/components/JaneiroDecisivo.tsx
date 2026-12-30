@@ -38,6 +38,7 @@ function passos(estado: AppState): Passo[] {
   const out: Passo[] = [];
   if (usp && !fechou(usp)) out.push({ titulo: "Enem-USP: inscrição fecha", ini: usp.fim, nota: "Conte com 11h de Manaus", confirmada: usp.confirmada, inscricao: { exameId: "enem-usp", ciclo: "Ingresso 2027" } });
   for (const [exame, titulo, nota] of [
+    ["behring", "Bolsa Behring: inscrição fecha", "Grátis: até R$ 1.700 por mês na pública"],
     ["unifap-enem", "Unifap: inscrição fecha", "Grátis, pela nota do Enem"],
     ["impa-tech", "IMPA Tech: inscrição fecha", "Grátis, até as 11h de Manaus"],
     ["unesp-enem", "Unesp-Enem: inscrição fecha", "Não gasta o Sisu"],

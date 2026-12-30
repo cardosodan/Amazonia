@@ -22,6 +22,7 @@ const FGV = new Map(CURSOS_FGV.map((c) => [c.id, c]));
 type GrupoId = "mec" | "publicas" | "fgv" | "particulares" | "fora";
 function grupoDe(x: MinhaInscricao): GrupoId {
   if (FGV.has(x.exameId)) return "fgv";
+  if (x.exameId === "behring") return "publicas"; // bolsa para universidade pública
   const c = EXAMES_POR_ID[x.exameId]?.categoria;
   return c === "nacional" ? "mec" : c === "privada" || c === "tecnologia" ? "particulares" : c === "internacional" ? "fora" : "publicas";
 }

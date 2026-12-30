@@ -12,6 +12,7 @@ export const ONDE_RESULTADO: Record<string, OndeResultado & { semDia?: string }>
   sisu: { url: "https://sisu.mec.gov.br", como: "No site do Sisu, com a conta gov.br" },
   prouni: { url: "https://acessounico.mec.gov.br/prouni", como: "No site do ProUni, com a conta gov.br" },
   fies: { url: "https://acessounico.mec.gov.br/fies", como: "No site do Fies, com a conta gov.br" },
+  behring: { url: "https://fundacaobehring.org/behring-scholars", como: "A Fundação avisa por e-mail. Olhe também o spam" },
   inteli: { url: "https://www.inteli.edu.br", como: "No site do Inteli" },
   insper: { url: "https://www.insper.edu.br", como: "No site do Insper" },
   fgv: { url: "https://vestibular.fgv.br/resultados?nid=474", como: "Na página de resultados do curso, no site da FGV" },

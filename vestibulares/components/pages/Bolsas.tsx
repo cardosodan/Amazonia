@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { BOLSAS, type BolsasDaFaculdade } from "@/data/bolsas";
+import { EXAMES } from "@/data/exames";
 import { INSTITUICOES } from "@/data/instituicoes";
 import { useFiltro } from "@/lib/filtroUrl";
+import { dataCurta, fechou } from "@/lib/format";
 import { isencao, momento, valeAPena, type Momento } from "@/lib/bolsas";
 import { rendaEmSM } from "@/lib/plano";
 import { useEstado } from "@/lib/store";
 import type { AppState } from "@/lib/types";
 import { Bolsas, ordemBolsa } from "../Bolsas";
+import { BotaoInscrito } from "../BotaoInscrito";
 import { DadosProuni } from "../DadosProuni";
 import { TagRuf } from "../TagRuf";
 import { Aviso, Card, CardHeader, Carregando, Chip, PageHeader } from "../ui";
@@ -19,6 +22,7 @@ const GRUPOS: { id: Momento; chip: string; titulo: string; sub: string }[] = [
   { id: "depois", chip: "Já fechou", titulo: "Já fechou: só na próxima", sub: "Para entrar agora, não dá mais. Prepare-se para a próxima edição." },
   { id: "nao", chip: "Não servem", titulo: "Não servem para você", sub: "Não têm bolsa própria para o seu caso. Algumas aceitam o ProUni." },
 ];
+const behring = EXAMES.find((e) => e.id === "behring")?.janelas?.[0];
 const NOTA = { sim: 0, depende: 1, nao: 2 };
 
 /** Dá para esta pessoa concorrer sem pagar, ou pagando menos. */
@@ -58,6 +62,16 @@ export function BolsasPagina() {
           {semRenda && <div className="mt-3"><Aviso tom="alerta">Sem a renda, não dá para saber quais bolsas de 100% servem para você.</Aviso></div>}
         </details>
       </Card>
+
+      {behring && !fechou(behring) && (
+        <Card className="mb-4">
+          <CardHeader titulo="Vai para universidade pública? Bolsa Behring" sub={`Até R$ 1.700 por mês, mais apoio de moradia, para quem vai cursar computação em federal ou estadual. É grátis e fecha em ${dataCurta(behring.fim)}.`} />
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/inscricoes/?f=behring" className="inline-flex h-10 items-center rounded-full bg-ink px-4 text-[14px] font-medium text-surface">Ver como se inscrever</Link>
+            <BotaoInscrito exameId="behring" ciclo={behring.ciclo} nome="Bolsa Behring" />
+          </div>
+        </Card>
+      )}
 
       <div className="mb-6 flex flex-wrap gap-2">
         {chips.filter(([f]) => f === "todas" || f === filtro || conta(f) > 0).map(([f, r]) => <Chip key={f} ativo={filtro === f} onClick={() => setFiltro(f)}>{r} ({conta(f)})</Chip>)}

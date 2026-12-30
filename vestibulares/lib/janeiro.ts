@@ -80,6 +80,7 @@ export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]
   "j27-ufu2": ["ufu-enem", "Ingresso 2027/2 (sobras do vestibular)"],
   "j27-ufsc": ["ufsc-enem", "Ingresso 2027/2"],
   "j27-ufscar": ["ufscar-enem", "Ingresso 2027"],
+  "j27-behring": ["behring", "Ingresso 2027"],
   "j27-sisu": ["sisu", "Sisu 2027"],
   "j27-prouni": ["prouni", "ProUni 2027/1"],
   ...PARA_EXAME_EUA,
@@ -223,6 +224,7 @@ export const RESULTADOS_2027: Record<string, { nome: string; onde: OndeResultado
     { data: "2027-08-05", titulo: "2ª reclassificação", estimada: true, extra: true },
     { data: "2027-08-14", titulo: "3ª reclassificação", estimada: true, extra: true },
   ] },
+  "j27-behring": { nome: "Bolsa Behring 2027", onde: { url: "https://fundacaobehring.org/behring-scholars", como: "A Fundação avisa por e-mail. Olhe também o spam" }, lista: [{ data: "2027-01-20", titulo: "Resultado", dica: "Pode sair antes: 20/01 é o prazo. Ganhou? Dá para trocar as opções do Sisu até 23/01." }] },
   "j27-unifesp": { nome: "Unifesp 2027 (vagas que sobraram)", onde: { url: "https://ingresso.unifesp.br/", como: "No site de ingresso da Unifesp" }, lista: [{ data: "2027-03-17", titulo: "1ª chamada", estimada: true, extra: true }] },
   "j27-ufrn": { nome: "UFRN 2027/2 (Enem)", onde: { url: "https://comperve.ufrn.br/", como: "No site da Comperve" }, lista: [{ data: "2027-07-24", titulo: "Resultado final", estimada: true, extra: true }] },
   "j27-ufu": { nome: "UFU 2027/1 (sobras do Sisu)", onde: { url: "https://www.portalselecao.ufu.br", como: "No Portal de Seleção da UFU" }, lista: [{ data: "2027-04-17", titulo: "Resultado", estimada: true, extra: true }] },
@@ -278,6 +280,7 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
     );
   }
   for (const [exame, chave, nome, inst, taxa] of [
+    ["behring", "j27-behring", "Bolsa Behring 2027", "behring", null],
     ["unifap-enem", "j27-unifap", "Unifap 2027 (Enem)", "unifap", null],
     ["impa-tech", "j27-impa", "IMPA Tech 2027 (Enem)", "impatech", null],
     ["unesp-enem", "j27-unesp", "Unesp-Enem 2027", "unesp", "2027-01-15"],

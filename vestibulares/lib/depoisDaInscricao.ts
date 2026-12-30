@@ -74,6 +74,12 @@ export const DEPOIS_DA_INSCRICAO: Record<string, PrazoDepois[]> = {
     { id: "portal2", tipo: "outro", titulo: "Veja se o resultado saiu no Portal do Candidato", dica: "Quem passa tem só 2 dias úteis para pagar a matrícula. Olhe todo dia.", data: "2027-02-12" },
     { id: "portal3", tipo: "outro", titulo: "Veja se o resultado saiu no Portal do Candidato", dica: "É o prazo máximo de quem se inscreveu em 29/01.", data: "2027-02-19" },
   ],
+  // edital de 17/12/2026, itens 05 e 06
+  "j27-behring": [
+    { id: "convite", tipo: "outro", titulo: "Veja se chegou o convite para a entrevista", dica: "É em grupo, online, de 11 a 15/01. Olhe o e-mail, o spam e o WhatsApp.", data: "2027-01-11" },
+    { id: "convite2", tipo: "outro", titulo: "Veja de novo se chegou o convite para a entrevista", dica: "As entrevistas vão até 15/01. Olhe o e-mail, o spam e o WhatsApp.", data: "2027-01-13" },
+    { id: "boletim", tipo: "outro", titulo: "Baixe o boletim do Enem 2026", dica: "A Fundação pede o boletim oficial a quem é finalista. Olhe o e-mail.", data: "2027-01-18" },
+  ],
   "j27-espm": [
     { id: "cancelar", tipo: "outro", titulo: "Último dia para cancelar e pedir a taxa de volta", data: "2027-01-18" },
     { id: "bolsa", tipo: "outro", titulo: "Último dia da inscrição na bolsa, que é separada", data: "2027-01-19" },
