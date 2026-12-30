@@ -9,7 +9,7 @@ export const FONTE_PROUNI = "https://app.powerbi.com/view?r=eyJrIjoiNjYzYzlmNjMt
 export interface CorteProuni {
   id: string;
   sigla: string;
-  curso: "eng-computacao" | "software" | "cc" | "si" | "mecanica" | "ia";
+  curso: "eng-computacao" | "software" | "cc" | "si" | "mecanica";
   campus: string;
   cidade: string;
   uf: string;
@@ -33,7 +33,6 @@ export const SUBIDAS_PROUNI = {
 } as const;
 
 export const CORTES_PROUNI: CorteProuni[] = [
-  {"id": "pu-faap-ia-sao-paulo-sede-noturno-100", "sigla": "FAAP", "curso": "ia", "campus": "Sede", "cidade": "São Paulo", "uf": "SP", "turno": "Noturno", "bolsa": 100, "corte": 601.14},
   {"id": "pu-fei-cc-sao-paulo-liberdade-vespertino-100", "sigla": "FEI", "curso": "cc", "campus": "Liberdade", "cidade": "São Paulo", "uf": "SP", "turno": "Vespertino", "bolsa": 100, "corte": 686.52},
   {"id": "pu-fei-cc-sao-bernardo-do-campo-sede-noturno-100", "sigla": "FEI", "curso": "cc", "campus": "Sede", "cidade": "São Bernardo do Campo", "uf": "SP", "turno": "Noturno", "bolsa": 100, "corte": 685.8},
   {"id": "pu-fei-cc-sao-bernardo-do-campo-sede-noturno-50", "sigla": "FEI", "curso": "cc", "campus": "Sede", "cidade": "São Bernardo do Campo", "uf": "SP", "turno": "Noturno", "bolsa": 50, "corte": 655.78},

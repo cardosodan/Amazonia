@@ -4,7 +4,8 @@ import { useState, type ReactNode } from "react";
 import { mediaEnem } from "@/lib/dominio";
 import { dataCurta, hojeISO, numero } from "@/lib/format";
 import { RESULTADO_ENEM } from "@/lib/janeiro";
-import { type ItemPlano, type TipoPlano, NOMES_PLANO, PRIORIDADES, ordenar, sugerir, trocarOpcao } from "@/lib/plano";
+import { CURSOS_SITE } from "@/lib/cursos";
+import { type ItemPlano, type TipoPlano, PRIORIDADES, ordenar, sugerir, trocarOpcao } from "@/lib/plano";
 import { atualizar } from "@/lib/store";
 import type { AppState, NotasEnem } from "@/lib/types";
 import { SeloRuf, definirOpcao } from "./DuasOpcoes";
@@ -208,10 +209,10 @@ export function EscolherOpcoes({ tipo, itens, opcoes, favoritos, onFav, ufInicia
       </div>
       {marcados && !nMarcados ? (
         <Vazio icone={<IconStar size={28} />} titulo="Nada marcado ainda" texto="Toque na estrela dos cursos que estão na disputa para comparar só eles aqui." />
-      ) : PRIORIDADES.filter((p) => !p.so || p.so === tipo).map((p) => (
+      ) : PRIORIDADES.map((p) => (
         <GrupoPlano
           key={p.titulo}
-          titulo={<><b className="text-ink">{p.titulo}</b> · {p.cursos.map((c) => NOMES_PLANO[c]).join(", ").replace(/, ([^,]*)$/, " e $1")}</>}
+          titulo={<><b className="text-ink">{p.titulo}</b> · {p.cursos.map((c) => CURSOS_SITE[c]).join(", ").replace(/, ([^,]*)$/, " e $1")}</>}
           itens={lista.filter((i) => (p.cursos as string[]).includes(i.area))}
           linha={(i) => <LinhaPlano key={i.id} tipo={tipo} i={i} opcoes={opcoes} fav={favoritos.includes(i.id)} onFav={() => onFav(i.id)} detalhe={detalhe} />}
         />

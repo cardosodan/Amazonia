@@ -10,14 +10,10 @@ import type { AppState, NotasEnem, Perfil } from "./types";
 export type TipoPlano = "sisu" | "prouni";
 
 /** Ordem de preferência dos cursos nas abas Plano Sisu e Plano ProUni. Os outros cursos do site não entram nelas. */
-export const PRIORIDADES: { titulo: string; cursos: (CursoSite | "ia")[]; /** Só em um dos planos. */ so?: TipoPlano }[] = [
+export const PRIORIDADES: { titulo: string; cursos: CursoSite[] }[] = [
   { titulo: "Prioridade 1", cursos: ["eng-computacao", "software"] },
   { titulo: "Prioridade 2", cursos: ["cc", "si", "mecanica"] },
-  { titulo: "Outra opção", cursos: ["ia"], so: "prouni" },
 ];
-
-/** Nome dos cursos nos planos. A IA (tecnólogo da FAAP) só existe no Plano ProUni. */
-export const NOMES_PLANO: Record<CursoSite | "ia", string> = { ...CURSOS_SITE, ia: "Inteligência Artificial (tecnólogo)" };
 
 export function prioridadeDe(c: string): number {
   const i = PRIORIDADES.findIndex((p) => p.cursos.includes(c as CursoSite));
@@ -72,7 +68,6 @@ const SEM_CORTE_MAUA = "O painel do MEC mostra 450, que é a nota mínima do Pro
 /** FIAP Aclimação ("Sede"): na lista de vagas do 2º semestre de 2026, só cursos online. O Manual do Candidato 2027 (PS1) traz os presenciais. */
 const FIAP_SEDE = /^pu-fiap-.*-sao-paulo-sede-/;
 const OBS_FIAP_SEDE = "Fica na Aclimação. No ProUni do 2º semestre de 2026, essa unidade só teve cursos online. O manual de 2027 tem os presenciais: confirme se há bolsa neles antes de escolher";
-const OBS_FAAP_IA = "Dura 2 anos. No 2º semestre de 2026 foram só 2 bolsas, contando as de cota. Com tão poucas, o corte pode mudar muito";
 
 /** Selo do RUF: no Sisu, a posição é entre as públicas; no ProUni, entre todas as universidades. */
 function seloRuf(pos: number | undefined, semRanking: string): ItemPlano["selo"] {
@@ -102,7 +97,6 @@ export const FOLGA_FILA = 20;
 /** Explica o corte que não é da última edição e o que esperar dele. */
 function obsProuni(c: CorteProuni, estimado: number): string | undefined {
   if (FIAP_SEDE.test(c.id)) return OBS_FIAP_SEDE;
-  if (c.curso === "ia") return OBS_FAAP_IA;
   if (c.corte == null) return SEM_CORTE_MAUA;
   if (!c.edicao) return undefined;
   if (c.sigla === "Mauá") return `A Mauá entrou no ProUni no meio de 2026, quando os cortes são mais baixos. No começo do ano, conte com perto de ${estimado}. Falta confirmar se ela continua em 2027`;
@@ -118,7 +112,7 @@ export function itensProuni(media: number | null, atrasNaFila: boolean, bolsa: 1
     const subida = !c.edicao || !c.corte ? 0 : c.cota ? c.cota - c.corte : SUBIDAS_PROUNI[c.edicao];
     const desconto = (atrasNaFila ? FOLGA_FILA : 0) + subida;
     return {
-      id: c.id, sigla: c.sigla, curso: NOMES_PLANO[c.curso], area: c.curso,
+      id: c.id, sigla: c.sigla, curso: CURSOS_SITE[c.curso], area: c.curso,
       local: `${c.campus ? `${c.campus}, ` : ""}${c.cidade} – ${c.uf}`, uf: c.uf, capital: CAPITAIS[c.uf] === c.cidade,
       // "Integral" confundiria com a bolsa integral
       turno: c.turno === "Integral" ? "Dia todo" : c.turno, corte: c.corte, corteNome: `Corte oficial ${c.edicao ?? EDICAO_PROUNI}:`,
