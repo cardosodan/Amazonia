@@ -1098,9 +1098,9 @@ const EXAMES_TODOS: Exame[] = [
       { texto: "Escolha até 3 opções de universidade pública e curso, da que mais quer para a que menos quer." },
       { texto: "Escreva antes os textos curtos: seu maior orgulho, as linguagens que já usou, um projeto de tecnologia, uma pessoa que é referência e sua carreira daqui a 10 anos. Os três primeiros vão até 1.000 caracteres; os outros dois, até 500." },
       { texto: "Envie o histórico escolar. Se não tiver, dá para mandar depois." },
-      { texto: "Preencha o formulário até 07/01.", link: { nome: "Abrir o formulário", url: "https://form.jotform.com/263492942742667" } },
+      { texto: "Preencha o formulário até 07/01.", link: { nome: "Abrir o formulário", url: "https://www.jotform.com/263492942742667" } },
     ],
-    site: "https://form.jotform.com/263492942742667",
+    site: "https://www.jotform.com/263492942742667",
     janelas: [{ ciclo: "Ingresso 2027", ini: "2026-12-17", fim: "2027-01-07", fechaEm: "2027-01-07T23:59:00-03:00", confirmada: true, obs: "O edital diz 23h59, sem falar o fuso. Conte com 22h59 de Manaus." }],
     eventos: [
       { tipo: "inscricao-inicio", titulo: "Abertura das inscrições", data: dia(2027, 12, 17) },
