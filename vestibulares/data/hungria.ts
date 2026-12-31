@@ -25,7 +25,7 @@ export const EXAME_HUNGRIA: Exame = {
   formato: "Não usa o Enem. A inscrição é online, com carta de motivação, histórico e prova de inglês. Depois, cada universidade faz a própria seleção, de março a maio.",
   ingresso: ["Bolsa", "Histórico escolar", "Inglês"],
   cursos: ["Computer Science", "Computer Engineering", "Mechanical Engineering", "Electrical Engineering", "Civil Engineering"],
-  taxaObs: "Taxa: não achamos cobrança, mas o edital não confirma",
+  taxa: 0,
   quemPode: "Brasileiros que terminaram o ensino médio e nasceram até 31/08/2009. A graduação inteira é pela parceria com a SEGIB: escolha SEGIB na inscrição.",
   passoAPasso: [
     { texto: "Leia o edital oficial, em inglês.", link: { nome: "Abrir o edital", url: EDITAL } },
@@ -35,7 +35,7 @@ export const EXAME_HUNGRIA: Exame = {
     { texto: "Separe o certificado e o histórico do ensino médio, com tradução. O histórico não pode ser enviado depois do prazo." },
     { texto: "Separe o passaporte. Sem ele, vale o RG. Cada arquivo pode ter até 4 MB." },
     { texto: "Falta algum outro documento? Envie até o prazo uma declaração assinada dizendo que entrega até 01/08/2027." },
-    { texto: "Crie a conta, escolha SEGIB como parceiro e envie até 9h de Manaus de 01/02.", link: { nome: "Portal de inscrição", url: PORTAL } },
+    { texto: "Crie a conta e escolha SEGIB como parceiro: depois não dá para trocar. Clique em enviar até 9h de Manaus de 01/02, porque inscrição só salva não vale.", link: { nome: "Portal de inscrição", url: PORTAL } },
   ],
   periodo: [{ etapa: "Inscrições", quando: "até 1º de fevereiro" }, { etapa: "Provas das universidades", quando: "março a maio" }, { etapa: "Resultado", quando: "a partir do fim de junho" }, { etapa: "Aulas", quando: "setembro" }],
   dicas: [
@@ -60,7 +60,7 @@ export const INSTITUICAO_HUNGRIA: Instituicao = {
 export const ONDE_HUNGRIA: OndeResultado = { url: PORTAL, como: "Por e-mail e na sua conta do portal de inscrição" };
 export const RESULTADO_HUNGRIA = { nome: "Bolsa da Hungria 2027", onde: ONDE_HUNGRIA, lista: [{ data: "2027-06-30", titulo: "Resultado", dica: "Sai a partir do fim de junho, sem dia certo. Olhe o e-mail e o spam.", estimada: true }] };
 export const FICHA_HUNGRIA: DadosFicha = {
-  enem: "sem-enem", vale: "Histórico escolar, carta de motivação e prova de inglês", taxa: "Não achamos cobrança",
+  enem: "sem-enem", vale: "Histórico escolar, carta de motivação e prova de inglês", isencao: { tem: "gratis", quem: "A inscrição e as provas das universidades são grátis." },
   como: "Cada universidade avalia os documentos e pode fazer prova ou entrevista, de março a maio.",
 };
 
