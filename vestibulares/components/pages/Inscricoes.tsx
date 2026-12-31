@@ -51,7 +51,7 @@ const GRUPO_ROTULO: Record<Grupo, string> = {
   custom: "Personalizado",
 };
 
-const NACIONAIS = ["enem", "sisu", "prouni", "fies", "behring"];
+const NACIONAIS = ["enem", "sisu", "prouni", "fies", "behring", "pbmax"];
 
 function montarBlocos(estado: AppState): Bloco[] {
   const sit = (e: Exame) => situacao(janelasDe(e, estado.acompanhamentos[e.id]), undefined, e.semData);
@@ -66,7 +66,7 @@ function montarBlocos(estado: AppState): Bloco[] {
   const out: Bloco[] = [];
   for (const id of NACIONAIS) {
     const e = EXAMES.find((x) => x.id === id);
-    if (e) out.push(bloco({ id: e.id, sigla: e.nome.split(" ")[0], nome: e.nome, local: e.id === "behring" ? "Bolsa para universidade pública" : "Nacional · online", grupo: "nacional", exames: [e], site: e.site }));
+    if (e) out.push(bloco({ id: e.id, sigla: e.nome.split(" ")[0], nome: e.nome, local: e.id === "behring" ? "Bolsa para universidade pública" : e.id === "pbmax" ? "Bolsa para quem entrou na faculdade" : "Nacional · online", grupo: "nacional", exames: [e], site: e.site }));
   }
   for (const inst of INSTITUICOES) {
     const exames = (inst.exames ?? []).map((id) => exameDe(estado, id)).filter((e): e is Exame => !!e);
@@ -363,6 +363,7 @@ function Processo({ exame, sit, estado, via }: { exame: Exame; sit: Situacao; es
   const hoje = hojeISO();
   const esperando = janelas.filter((j) => fechou(j)).map((j) => resultadoDe(exame.id, j.ciclo)).find((r) => r?.data && r.data >= hoje);
   const res = exame.custom ? null : sit.tipo === "aberta" ? resultadoDe(exame.id, sit.janela?.ciclo) : esperando ?? resultadoDe(exame.id, sit.janela?.ciclo);
+  const pre = sit.tipo === "aberta" || !sit.janela || fechou(sit.janela) ? undefined : exame.preInscricao;
   const bloqueado = exame.id === "enem-unicamp" && estado.perfil.escola !== "publica";
   return (
     <section className="rounded-2xl border border-line bg-surface-2 p-4">
@@ -383,7 +384,7 @@ function Processo({ exame, sit, estado, via }: { exame: Exame; sit: Situacao; es
         </div>
       )}
 
-      {!via && sit.tipo === "aberta" && !(sit.janela && inscricaoFeita(estado, exame.id, sit.janela.ciclo)) && <PassoAPasso exame={exame} className="mt-3" />}
+      {!via && (sit.tipo === "aberta" || pre) && !(sit.janela && inscricaoFeita(estado, exame.id, sit.janela.ciclo)) && <PassoAPasso exame={exame} className="mt-3" />}
 
       {janelas.length > 0 && (
         <div className="mt-3 overflow-x-auto">
@@ -432,7 +433,7 @@ function Processo({ exame, sit, estado, via }: { exame: Exame; sit: Situacao; es
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {!via && sit.tipo === "aberta" && sit.janela && <BotaoInscrito exameId={exame.id} ciclo={sit.janela.ciclo} nome={exame.nome} className="h-9 text-[13.5px]" />}
-        <LinkButton href={exame.site} className="h-9 text-[13.5px]"><IconExternal size={14} /> {via ? "Site do Sisu" : exame.semData ? "Fazer o cadastro" : "Página da inscrição"}</LinkButton>
+        <LinkButton href={pre ?? exame.site} className="h-9 text-[13.5px]"><IconExternal size={14} /> {via ? "Site do Sisu" : pre ? "Fazer a pré-inscrição" : exame.semData ? "Fazer o cadastro" : "Página da inscrição"}</LinkButton>
         {acomp ? (
           <Link href={`/vestibulares/?id=${exame.id}`} className="inline-flex h-9 items-center rounded-xl px-3 text-[13.5px] font-medium text-accent-text hover:bg-accent-soft">
             <IconCheck size={14} className="mr-1" /> No seu plano · editar datas

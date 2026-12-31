@@ -23,6 +23,7 @@ const GRUPOS: { id: Momento; chip: string; titulo: string; sub: string }[] = [
   { id: "nao", chip: "Não servem", titulo: "Não servem para você", sub: "Não têm bolsa própria para o seu caso. Algumas aceitam o ProUni." },
 ];
 const behring = EXAMES.find((e) => e.id === "behring")?.janelas?.[0];
+const pbmax = EXAMES.find((e) => e.id === "pbmax")?.janelas?.[0];
 const NOTA = { sim: 0, depende: 1, nao: 2 };
 
 /** Dá para esta pessoa concorrer sem pagar, ou pagando menos. */
@@ -70,6 +71,13 @@ export function BolsasPagina() {
             <Link href="/inscricoes/?f=behring" className="inline-flex h-10 items-center rounded-full bg-ink px-4 text-[14px] font-medium text-surface">Ver como se inscrever</Link>
             <BotaoInscrito exameId="behring" ciclo={behring.ciclo} nome="Bolsa Behring" />
           </div>
+        </Card>
+      )}
+
+      {pbmax && !fechou(pbmax) && (
+        <Card className="mb-4">
+          <CardHeader titulo="Vai começar a faculdade em 2027? PBMax" sub="R$ 1.200 por mês até o fim do curso, para baixa renda com boa nota no Enem. Vale para públicas e algumas particulares. A pré-inscrição está aberta e é grátis." />
+          <Link href="/inscricoes/?f=pbmax" className="inline-flex h-10 items-center rounded-full bg-ink px-4 text-[14px] font-medium text-surface">Ver como se inscrever</Link>
         </Card>
       )}
 

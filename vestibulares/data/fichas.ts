@@ -1,5 +1,6 @@
 import { FICHAS_EUA } from "./eua";
 import { FICHA_HUNGRIA } from "./hungria";
+import { FICHA_PBMAX } from "./pbmax";
 
 /**
  * O que a ficha de cada inscrição diz e que não está em outro lugar do site: se
@@ -137,4 +138,5 @@ export const FICHAS: Record<string, DadosFicha> = {
   "j27-prouni": { enem: "deve", vale: `Costuma aceitar os dois últimos. ${SEM_EDITAL}`, isencao: GRATIS },
   ...FICHAS_EUA,
   "j27-hungria": FICHA_HUNGRIA,
+  "j27-pbmax": FICHA_PBMAX,
 };
