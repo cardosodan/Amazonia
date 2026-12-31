@@ -1,6 +1,7 @@
 import type { Exame } from "@/lib/types";
 import { dia, dom, sab } from "./datas";
 import { EXAMES_EUA } from "./eua";
+import { EXAME_HUNGRIA } from "./hungria";
 import { FONTE_PROUNI } from "./prouniCortes";
 
 /**
@@ -1606,6 +1607,7 @@ const EXAMES_TODOS: Exame[] = [
 
   // universidades dos EUA que aceitam o MET (data/eua.ts)
   ...EXAMES_EUA,
+  EXAME_HUNGRIA,
 
   // ------------------------------------------------------------- Manaus (plano B)
   {

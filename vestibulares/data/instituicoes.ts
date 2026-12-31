@@ -7,6 +7,7 @@
  */
 import { BOLSAS } from "./bolsas";
 import { INSTITUICOES_EUA } from "./eua";
+import { INSTITUICAO_HUNGRIA } from "./hungria";
 
 export interface Instituicao {
   id: string;
@@ -579,6 +580,7 @@ export const INSTITUICOES_TODAS: Instituicao[] = [
     site: "https://www.commonapp.org", exames: ["sat", "ingles"],
   },
   ...INSTITUICOES_EUA,
+  INSTITUICAO_HUNGRIA,
 ];
 
 /** O que o site mostra: só faculdades com algum dos cursos escolhidos (lib/cursos.ts). */

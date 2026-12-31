@@ -1,5 +1,6 @@
 import type { OndeResultado } from "@/lib/types";
 import { ONDE_EUA } from "./eua";
+import { ONDE_HUNGRIA } from "./hungria";
 
 /**
  * Onde cada vestibular do catálogo publica o resultado. Vale para qualquer ano;
@@ -62,4 +63,5 @@ export const ONDE_RESULTADO: Record<string, OndeResultado & { semDia?: string }>
   uea: { url: "https://www.uea.edu.br", como: "No site da UEA" },
   ufam: { url: "https://compec.ufam.edu.br", como: "No site da Compec" },
   ...ONDE_EUA,
+  hungria: { ...ONDE_HUNGRIA, semDia: "Sai a partir do fim de junho, sem dia certo" },
 };

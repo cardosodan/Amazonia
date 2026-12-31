@@ -1,4 +1,5 @@
 import { FICHAS_EUA } from "./eua";
+import { FICHA_HUNGRIA } from "./hungria";
 
 /**
  * O que a ficha de cada inscrição diz e que não está em outro lugar do site: se
@@ -135,4 +136,5 @@ export const FICHAS: Record<string, DadosFicha> = {
   "j27-sisu": { enem: "sim", vale: "2024, 2025 e 2026 (vale a melhor para cada curso)", isencao: GRATIS, datas: [{ data: "2027-02-02", titulo: "Último dia para entrar na lista de espera" }] },
   "j27-prouni": { enem: "deve", vale: `Costuma aceitar os dois últimos. ${SEM_EDITAL}`, isencao: GRATIS },
   ...FICHAS_EUA,
+  "j27-hungria": FICHA_HUNGRIA,
 };

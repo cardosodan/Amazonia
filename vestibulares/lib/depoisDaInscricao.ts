@@ -80,6 +80,12 @@ export const DEPOIS_DA_INSCRICAO: Record<string, PrazoDepois[]> = {
     { id: "convite2", tipo: "outro", titulo: "Veja de novo se chegou o convite para a entrevista", dica: "As entrevistas vão até 15/01. Olhe o e-mail, o spam e o WhatsApp.", data: "2027-01-13" },
     { id: "boletim", tipo: "outro", titulo: "Baixe o boletim do Enem 2026", dica: "A Fundação pede o boletim oficial a quem é finalista. Olhe o e-mail.", data: "2027-01-18" },
   ],
+  // guia oficial do Stipendium Hungaricum 2027/28
+  "j27-hungria": [
+    { id: "provas", tipo: "outro", titulo: "Começam as provas e entrevistas das universidades", dica: "Vão até maio. A universidade chama por e-mail: olhe também o spam.", data: "2027-03-01" },
+    { id: "falta", tipo: "outro", titulo: "Falta um mês para entregar os documentos pendentes", dica: "Só para quem enviou a declaração. O prazo é 01/08.", data: "2027-07-01" },
+    { id: "docs", tipo: "outro", titulo: "Último dia para entregar os documentos pendentes", dica: "Só para quem enviou a declaração na inscrição.", data: "2027-08-01" },
+  ],
   "j27-espm": [
     { id: "cancelar", tipo: "outro", titulo: "Último dia para cancelar e pedir a taxa de volta", data: "2027-01-18" },
     { id: "bolsa", tipo: "outro", titulo: "Último dia da inscrição na bolsa, que é separada", data: "2027-01-19" },

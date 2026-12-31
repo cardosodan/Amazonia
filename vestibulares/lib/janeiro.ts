@@ -1,6 +1,7 @@
 import { CICLO_CONCURSO, CONCURSOS } from "@/data/concursos";
 import { EXAMES } from "@/data/exames";
 import { chaveEua, cicloEua, EUA_MET, LEMBRETES_EUA, LEMBRETES_EUA_2028, LEMBRETES_FLINT, PARA_EXAME_EUA, RESULTADOS_EUA } from "@/data/eua";
+import { CICLO_HUNGRIA, LEMBRETES_BEHRING_PUC, LEMBRETES_HUNGRIA, RESULTADO_HUNGRIA } from "@/data/hungria";
 import { LEMBRETES_PUCS } from "@/data/pucs";
 import { CICLO_FGV, CURSOS_FGV, resultadoFgv } from "@/data/fgv";
 import { DEPOIS_DA_INSCRICAO, DEPOIS_FGV, LEMBRETES_EMAIL, LEMBRETES_UFABC } from "./depoisDaInscricao";
@@ -84,6 +85,7 @@ export const JANEIRO_PARA_EXAME: Record<string, [exameId: string, ciclo: string]
   "j27-sisu": ["sisu", "Sisu 2027"],
   "j27-prouni": ["prouni", "ProUni 2027/1"],
   ...PARA_EXAME_EUA,
+  "j27-hungria": ["hungria", CICLO_HUNGRIA],
 };
 
 /** Já aceita Enems antigos: o que abre é o uso da nota nova. */
@@ -232,6 +234,7 @@ export const RESULTADOS_2027: Record<string, { nome: string; onde: OndeResultado
   "j27-ufscar": { nome: "UFSCar 2027 (vagas restantes)", onde: { url: "https://www.ingresso.ufscar.br/", como: "No site de ingresso da UFSCar" }, lista: [{ data: "2027-04-10", titulo: "Chamada única", estimada: true, extra: true }] },
   "j27-ufsc": { nome: "UFSC 2027/2 (Enem)", onde: { url: "https://processoseletivo20262.ufsc.br/", como: "No site da Coperve. Este é o endereço da edição de 2026" }, lista: [{ data: "2027-06-26", titulo: "Resultado", estimada: true, extra: true }] },
   ...RESULTADOS_EUA,
+  "j27-hungria": RESULTADO_HUNGRIA,
 };
 
 /** Você acompanha o processo (e não encerrou) ou marcou a inscrição como feita. */
@@ -364,6 +367,13 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
   }
   for (const { id, ...p } of LEMBRETES_FLINT) out.push({ ...p, id: `j28-flint-${id}`, exameId: chaveEua("umflint"), exameNome: "UM-Flint", tipo: "outro", confirmada: false, perto: "dia", url: "/inscricoes/?f=umflint" });
   for (const { id, ...p } of LEMBRETES_EUA_2028) out.push({ ...p, id: `j27-eua-2028-${id}`, exameId: `j27-eua-2028-${id}`, exameNome: "Universidades de Michigan", tipo: "outro", confirmada: false, perto: "dia", url: "/inscricoes/?grupo=exterior" });
+  const hungria = janela("hungria", CICLO_HUNGRIA);
+  if (hungria) {
+    const base = { exameId: "j27-hungria", exameNome: "Bolsa da Hungria 2027", confirmada: hungria.confirmada, url: "/inscricoes/?f=hungria" };
+    out.push({ ...base, id: "j27-hungria-fim", tipo: "inscricao-fim", titulo: "Fim das inscrições, às 9h", data: hungria.fim, fechaEm: hungria.fechaEm });
+    if (!inscricaoFeita(estado, "hungria", CICLO_HUNGRIA)) for (const { id, ...p } of LEMBRETES_HUNGRIA) out.push({ ...base, ...p, id: `j27-hungria-${id}`, tipo: "outro", perto: "dia" });
+  }
+  for (const { id, ...p } of LEMBRETES_BEHRING_PUC) out.push({ ...p, id: `j28-behringpuc-${id}`, exameId: `j28-behringpuc-${id}`, exameNome: "Behring na PUC-Rio", tipo: "outro", confirmada: false, perto: "dia", url: "/inscricoes/?f=pucrio" });
   out.push(...eventosConcursos(estado));
   // a FGV tem 14 cursos com o mesmo cronograma: um aviso só para todos
   const naFgv = CURSOS_FGV.filter((c) => participa(estado, c.id, CICLO_FGV));
