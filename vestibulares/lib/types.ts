@@ -254,6 +254,8 @@ export interface AppState {
   inscricoesFeitas?: Record<string, boolean>;
   /** Isenções da taxa que você marcou como aprovadas ("id do vestibular|ciclo"). */
   isencoesAprovadas?: Record<string, boolean>;
+  /** Documentos que você marcou como prontos ("id do vestibular|ciclo|documento"). */
+  documentosProntos?: Record<string, boolean>;
 }
 
 /** Que tipo de compromisso gera aviso. */

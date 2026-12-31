@@ -1,5 +1,7 @@
 "use client";
 
+import type { Documento, GrupoDocumentos } from "@/data/documentos";
+import { documentoPronto, marcarDocumento } from "@/lib/documentos";
 import { inscricaoFeita, isencaoAprovada, marcarInscricao, marcarIsencao } from "@/lib/feitas";
 import { atualizar, useEstado } from "@/lib/store";
 import { IconCheck } from "./icons";
@@ -33,6 +35,30 @@ export function BotaoIsencao({ exameId, ciclo, nome, curto, className }: { exame
     >
       <Caixa marcada={sim} />
       Isenção aprovada
+    </button>
+  );
+}
+
+/** Marca (ou desmarca) que um documento da inscrição está pronto. */
+export function BotaoDocumento({ grupo, documento }: { grupo: GrupoDocumentos; documento: Documento }) {
+  const estado = useEstado();
+  if (!estado) return null;
+  const pronto = documentoPronto(estado, grupo, documento);
+  const marcar = (v: boolean) => atualizar((s) => marcarDocumento(s, grupo, documento, v));
+  return (
+    <button
+      type="button"
+      aria-pressed={pronto}
+      aria-label={`${documento.nome}: pronto`}
+      title={pronto ? "Toque para desmarcar" : undefined}
+      onClick={() => {
+        marcar(!pronto);
+        avisar(pronto ? `${documento.nome}: desmarcado` : `${documento.nome}: pronto`, pronto ? "info" : "sucesso", pronto ? () => marcar(true) : undefined);
+      }}
+      className={cx(base, "h-9 px-3 text-[13px]", pronto ? "bg-accent text-accent-ink" : desmarcado)}
+    >
+      <Caixa marcada={pronto} />
+      {documento.botao[pronto ? 1 : 0]}
     </button>
   );
 }

@@ -7,10 +7,10 @@ import type { Exame, OndeResultado } from "@/lib/types";
  * Regras do edital e do guia oficiais, conferidas em 31/12/2026 por trechos: o site
  * oficial não abriu daqui. Por isso o botão leva à página do Estudar Fora, que abriu.
  */
-const EDITAL = "https://stipendiumhungaricum.hu/wp-content/uploads/2026/12/BA_MA_OTM_Call_for_Applications_2027_28.pdf";
+export const EDITAL_HUNGRIA = "https://stipendiumhungaricum.hu/wp-content/uploads/2026/12/BA_MA_OTM_Call_for_Applications_2027_28.pdf";
 const ARTIGO = "https://www.estudarfora.org.br/stipendium-hungaricum-bolsas-hungria/";
 const CURSOS = "https://stipendiumhungaricum.hu/study-finder/";
-const PORTAL = "https://apply.stipendiumhungaricum.hu/";
+export const PORTAL_HUNGRIA = "https://apply.stipendiumhungaricum.hu/";
 export const CICLO_HUNGRIA = "Ingresso em setembro de 2027";
 const SEM_AUXILIO = "A ajuda em dinheiro é baixa: cerca de € 120 por mês, mais a vaga no alojamento ou cerca de € 110 para o aluguel. Não achamos passagem aérea no edital.";
 
@@ -28,20 +28,20 @@ export const EXAME_HUNGRIA: Exame = {
   taxa: 0,
   quemPode: "Brasileiros que terminaram o ensino médio e nasceram até 31/08/2009. A graduação inteira é pela parceria com a SEGIB: escolha SEGIB na inscrição.",
   passoAPasso: [
-    { texto: "Leia o edital oficial, em inglês.", link: { nome: "Abrir o edital", url: EDITAL } },
-    { texto: "Escolha até 2 cursos, em ordem de preferência. Só servem os que aceitam quem se inscreve pela SEGIB.", link: { nome: "Buscar cursos", url: CURSOS } },
+    { texto: "Leia o edital oficial, em inglês.", link: { nome: "Abrir o edital", url: EDITAL_HUNGRIA } },
+    { texto: "Escolha até 2 cursos, em ordem de preferência. No portal, marque “Only show programmes I can apply to” para ver só os que aceitam você.", link: { nome: "Buscar cursos", url: CURSOS } },
     { texto: "Veja na página de cada curso qual prova de inglês é aceita e a nota mínima. Cada universidade decide. Pergunte por e-mail se aceita o MET." },
-    { texto: "Escreva a carta de motivação em inglês, com pelo menos uma página." },
-    { texto: "Separe o certificado e o histórico do ensino médio, com tradução. O histórico não pode ser enviado depois do prazo." },
+    { texto: "Escreva a carta de motivação em inglês, com 1.500 a 4.000 caracteres. Ela é escrita direto no portal." },
+    { texto: "Separe o certificado e o histórico do ensino médio. O guia oficial pede tradução oficial e autenticada para o inglês, que pode ter custo. O histórico não pode ser enviado depois do prazo." },
     { texto: "Separe o passaporte. Sem ele, vale o RG. Cada arquivo pode ter até 4 MB." },
     { texto: "Falta algum outro documento? Envie até o prazo uma declaração assinada dizendo que entrega até 01/08/2027." },
-    { texto: "Crie a conta e escolha SEGIB como parceiro: depois não dá para trocar. Clique em enviar até 9h de Manaus de 01/02, porque inscrição só salva não vale.", link: { nome: "Portal de inscrição", url: PORTAL } },
+    { texto: "Crie a conta e escolha SEGIB como parceiro: depois não dá para trocar. Clique em enviar até 9h de Manaus de 01/02, porque inscrição só salva não vale.", link: { nome: "Portal de inscrição", url: PORTAL_HUNGRIA } },
   ],
   periodo: [{ etapa: "Inscrições", quando: "até 1º de fevereiro" }, { etapa: "Provas das universidades", quando: "março a maio" }, { etapa: "Resultado", quando: "a partir do fim de junho" }, { etapa: "Aulas", quando: "setembro" }],
   dicas: [
     SEM_AUXILIO,
     "O prazo era 15/01 e foi adiado para 01/02. Alguns sites ainda mostram a data antiga.",
-    "Não conseguimos confirmar quais cursos de computação e mecânica aceitam brasileiros nem se o MET serve. Confira antes de traduzir os documentos.",
+    "Cada curso tem a sua lista de provas de inglês. Confira a do seu antes de pagar tradução ou outra prova.",
     "Não precisa de carta de recomendação. O exame médico é só para quem for selecionado.",
   ],
   site: ARTIGO,
@@ -57,7 +57,7 @@ export const INSTITUICAO_HUNGRIA: Instituicao = {
   bolsas: `Sem mensalidade. ${SEM_AUXILIO}`, site: "https://stipendiumhungaricum.hu/", exames: ["hungria"],
 };
 
-export const ONDE_HUNGRIA: OndeResultado = { url: PORTAL, como: "Por e-mail e na sua conta do portal de inscrição" };
+export const ONDE_HUNGRIA: OndeResultado = { url: PORTAL_HUNGRIA, como: "Por e-mail e na sua conta do portal de inscrição" };
 export const RESULTADO_HUNGRIA = { nome: "Bolsa da Hungria 2027", onde: ONDE_HUNGRIA, lista: [{ data: "2027-06-30", titulo: "Resultado", dica: "Sai a partir do fim de junho, sem dia certo. Olhe o e-mail e o spam.", estimada: true }] };
 export const FICHA_HUNGRIA: DadosFicha = {
   enem: "sem-enem", vale: "Histórico escolar, carta de motivação e prova de inglês", isencao: { tem: "gratis", quem: "A inscrição e as provas das universidades são grátis." },
@@ -67,8 +67,8 @@ export const FICHA_HUNGRIA: DadosFicha = {
 /** Antes do prazo, só para quem ainda não marcou a inscrição. */
 export const LEMBRETES_HUNGRIA = [
   { id: "cursos", data: "2027-01-05", titulo: "Escolha os 2 cursos e veja qual prova de inglês eles aceitam", dica: "Só servem os cursos abertos para a SEGIB. Toque para ver o passo a passo." },
-  { id: "carta", data: "2027-01-12", titulo: "Comece a carta de motivação e as traduções", dica: "A tradução do histórico pode demorar, e ele não pode ser enviado depois do prazo." },
-  { id: "confere", data: "2027-01-25", titulo: "Falta uma semana: confira os documentos", dica: "Fecha em 01/02, às 9h de Manaus. Envie antes, porque o portal pode ficar lento." },
+  { id: "carta", data: "2027-01-12", titulo: "Comece a carta de motivação e as traduções", dica: "A tradução do histórico pode demorar, e ele não pode ser enviado depois do prazo. Toque para marcar o que já tem.", url: "/documentos/" },
+  { id: "confere", data: "2027-01-25", titulo: "Falta uma semana: confira os documentos", dica: "Fecha em 01/02, às 9h de Manaus. Envie antes, porque o portal pode ficar lento. Toque para ver o que falta.", url: "/documentos/" },
 ] as const;
 
 /** Behring Scholars da PUC-Rio, para quem deixar para entrar em 2028. Datas pelo calendário de 2026. */
