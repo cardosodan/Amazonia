@@ -21,6 +21,8 @@ import openpyxl
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(AQUI, "..", ".cache", "sisu")
+# SISU_TODOS=1 traz todos os cursos, não só os de tecnologia (ver gerar_outros.py)
+TODOS = os.environ.get("SISU_TODOS") == "1"
 SAIDA = os.environ.get("SISU_SAIDA") or os.path.join(AQUI, "..", "public", "data", "sisu-tech.json")
 
 
@@ -220,7 +222,7 @@ def main() -> None:
         anos.append(ano)
         print("lendo notas", ano)
         for r in linhas(caminho):
-            if not (eh_tech(r.get("NO_CURSO"), r.get("DS_GRAU")) or eh_alternativa(r.get("SG_IES"), r.get("NO_CURSO"), r.get("DS_GRAU"))):
+            if not (TODOS or eh_tech(r.get("NO_CURSO"), r.get("DS_GRAU")) or eh_alternativa(r.get("SG_IES"), r.get("NO_CURSO"), r.get("DS_GRAU"))):
                 continue
             if excluida(r.get("SG_IES"), r.get("NO_IES")):
                 continue

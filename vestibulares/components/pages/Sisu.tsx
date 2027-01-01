@@ -12,9 +12,10 @@ import { atualizar, useEstado } from "@/lib/store";
 import { mediaEnem, notasDoSisu } from "@/lib/dominio";
 import { normalizar, numero } from "@/lib/format";
 import {
-  AREAS, AREAS_NOTAS, type BaseSisu, type CursoOficial, atendeMinimos, carregarBase, chance, comparar, concorrenciaAC, corteAC, notaPonderada,
+  AREAS as AREAS_SITE, AREAS_NOTAS, type BaseSisu, type CursoOficial, atendeMinimos, carregarBase, chance, comparar, concorrenciaAC, corteAC, notaPonderada,
   notasCompletas, porFolga, tendencia,
 } from "@/lib/sisu";
+import { carregarOutros } from "@/lib/outros";
 import { itemSisu } from "@/lib/plano";
 import type { NotasEnem } from "@/lib/types";
 import { GraficoBarras, GraficoLinhas } from "../charts";
@@ -35,7 +36,8 @@ function fmtNota(v: number | null | undefined) {
   return v == null ? "—" : numero(v, 1);
 }
 
-export function Sisu() {
+/** `outros`: modo azul, com os cursos fora do foco (sem as 2 opções do Sisu, que são do modo verde). */
+export function Sisu({ outros = false }: { outros?: boolean } = {}) {
   const estado = useEstado();
   const [base, setBase] = useState<BaseSisu | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -58,8 +60,8 @@ export function Sisu() {
   const [aberto, setAberto] = useState<CursoOficial | null>(null);
 
   useEffect(() => {
-    carregarBase().then(setBase).catch((e) => setErro(String(e)));
-  }, []);
+    (outros ? carregarOutros : carregarBase)().then(setBase).catch((e) => setErro(String(e)));
+  }, [outros]);
 
   const notas = estado ? notasDoSisu(estado) : null;
   const temNotas = !!notas && notasCompletas(notas);
@@ -111,6 +113,7 @@ export function Sisu() {
 
   const ufs = base ? [...new Set(base.cursos.map((c) => c.uf))].sort() : [];
   const favoritos = new Set(estado.sisu.favoritos);
+  const areasDaBase = base?.areas ?? AREAS_SITE;
   const alternarFav = (id: number) => {
     const k = String(id);
     const tinha = estado.sisu.favoritos.includes(k);
@@ -130,13 +133,13 @@ export function Sisu() {
     <>
       <PageHeader
         kicker="Pesquisar"
-        titulo="Sisu: engenharias e tecnologia"
+        titulo={outros ? "Sisu: todos os outros cursos" : "Sisu: engenharias e tecnologia"}
         sub={
           base
             ? `${base.cursos.filter((c) => c.ult === ultimoAno).length.toLocaleString("pt-BR")} cursos ofertados no Sisu ${ultimoAno}, com pesos oficiais e histórico de notas de corte, vagas e inscritos de ${base.anos[0]} a ${ultimoAno}.`
             : "Carregando a base oficial do Sisu…"
         }
-        acao={<Link href="/plano-sisu/" className="inline-flex h-10 items-center rounded-full bg-ink px-4 text-[14px] font-medium text-surface">Escolher meus 2 cursos</Link>}
+        acao={!outros && <Link href="/plano-sisu/" className="inline-flex h-10 items-center rounded-full bg-ink px-4 text-[14px] font-medium text-surface">Escolher meus 2 cursos</Link>}
       />
 
       <NotasCard estado={estado} notas={notas} />
@@ -147,7 +150,7 @@ export function Sisu() {
           onChange={setAba}
           opcoes={[
             { valor: "explorar", rotulo: "Explorar cursos" },
-            { valor: "favoritos", rotulo: `Minha lista (${estado.sisu.favoritos.length})` },
+            { valor: "favoritos", rotulo: `Minha lista (${base ? base.cursos.filter((c) => favoritos.has(String(c.id))).length : 0})` },
             { valor: "panorama", rotulo: "Panorama da concorrência" },
           ]}
         />
@@ -162,7 +165,7 @@ export function Sisu() {
             <div className="grid gap-3 md:grid-cols-[1.4fr_repeat(4,1fr)]">
               <div className="relative">
                 <IconSearch size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
-                <Input value={busca} onChange={(e) => { setBusca(e.target.value); setLimite(PAGINA); }} placeholder="Curso, universidade ou cidade (ex.: computação ufrj)" className="pl-9" aria-label="Buscar curso" />
+                <Input value={busca} onChange={(e) => { setBusca(e.target.value); setLimite(PAGINA); }} placeholder={`Curso, universidade ou cidade (ex.: ${outros ? "direito" : "computação"} ufrj)`} className="pl-9" aria-label="Buscar curso" />
               </div>
               <Select aria-label="Estado" className={classeFiltro} value={uf} onChange={(e) => resetPagina(setUf)(e.target.value)}>
                 <option value="">Todos os estados</option>
@@ -170,11 +173,13 @@ export function Sisu() {
               </Select>
               <Select aria-label="Turno" className={classeFiltro} value={turno} onChange={(e) => resetPagina(setTurno)(e.target.value)}>
                 <option value="">Todos os turnos</option>
-                {["Integral", "Matutino", "Vespertino", "Noturno", "EaD"].map((t) => <option key={t}>{t}</option>)}
+                {["Integral", "Matutino", "Vespertino", "Noturno", ...(outros ? [] : ["EaD"])].map((t) => <option key={t}>{t}</option>)}
               </Select>
               <Select aria-label="Grau" className={classeFiltro} value={grau} onChange={(e) => resetPagina(setGrau)(e.target.value)}>
                 <option value="">Todos os graus</option>
                 <option value="Bacharelado">Bacharelado</option>
+                {outros && <option value="Licenciatura">Licenciatura</option>}
+                {outros && <option value="Tecnológico">Tecnólogo</option>}
                 <option value="Área Básica de Ingresso (ABI)">Área básica (ABI)</option>
               </Select>
               <Select aria-label="Ordenar" value={ordem} onChange={(e) => setOrdem(e.target.value as Ordem)}>
@@ -192,7 +197,7 @@ export function Sisu() {
               {nFiltros > 0 && <button type="button" onClick={limparFiltros} className="min-h-8 text-[13px] font-medium text-accent-text">Limpar</button>}
             </div>
             <div className={cx("mt-3 flex flex-wrap gap-1.5", classeFiltro)}>
-              {Object.entries(AREAS).map(([k, v]) => (
+              {Object.entries(areasDaBase).map(([k, v]) => (
                 <Chip key={k} ativo={areas.includes(k)} onClick={() => resetPagina(setAreas)(areas.includes(k) ? areas.filter((x) => x !== k) : [...areas, k])}>{v}</Chip>
               ))}
             </div>
@@ -242,9 +247,9 @@ export function Sisu() {
 
       {base && aba === "favoritos" && (
         <>
-          <DuasOpcoes tipo="sisu" itens={base.cursos.map((c) => itemSisu(c, notas))} opcoes={estado.opcoesSisu ?? []} parciais={estado.parciaisSisu ?? {}} onAbrir={(i) => setAberto(base.cursos.find((c) => String(c.id) === i.id) ?? null)} vazio={(n) => <>Na tabela abaixo, toque em <b className="text-ink-2">{n}ª</b> no curso que você quer aqui.</>} />
-          <Favoritos linhas={linhas.filter((l) => favoritos.has(String(l.c.id)))} anos={base.anos} onAbrir={setAberto} onFav={alternarFav} temNotas={temNotas} opcoes={estado.opcoesSisu ?? []} />
-          <Matricula estado={estado} />
+          {!outros && <DuasOpcoes tipo="sisu" itens={base.cursos.map((c) => itemSisu(c, notas))} opcoes={estado.opcoesSisu ?? []} parciais={estado.parciaisSisu ?? {}} onAbrir={(i) => setAberto(base.cursos.find((c) => String(c.id) === i.id) ?? null)} vazio={(n) => <>Na tabela abaixo, toque em <b className="text-ink-2">{n}ª</b> no curso que você quer aqui.</>} />}
+          <Favoritos linhas={linhas.filter((l) => favoritos.has(String(l.c.id)))} anos={base.anos} onAbrir={setAberto} onFav={alternarFav} temNotas={temNotas} opcoes={outros ? null : estado.opcoesSisu ?? []} />
+          {!outros && <Matricula estado={estado} />}
         </>
       )}
 
@@ -363,7 +368,7 @@ function QuantoFalta({ falta, pesos, notas, corte }: { falta: number; pesos: num
   );
 }
 
-function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: BaseSisu; notas: NotasEnem; fav: boolean; onFav: () => void }) {
+export function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: BaseSisu; notas: NotasEnem; fav: boolean; onFav: () => void }) {
   const anos = base.anos.filter((a) => c.h[String(a)]);
   const { sua, corte, margem } = comparar(notas, c);
   const mudouPeso = !!c.p26 && c.ult === 2026;
@@ -544,7 +549,7 @@ function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; base: B
   );
 }
 
-function Favoritos({ linhas, anos, onAbrir, onFav, temNotas, opcoes }: { linhas: Linha[]; anos: number[]; onAbrir: (c: CursoOficial) => void; onFav: (id: number) => void; temNotas: boolean; opcoes: string[] }) {
+function Favoritos({ linhas, anos, onAbrir, onFav, temNotas, opcoes }: { linhas: Linha[]; anos: number[]; onAbrir: (c: CursoOficial) => void; onFav: (id: number) => void; temNotas: boolean; /** 1ª e 2ª opção do Sisu; null = sem os botões. */ opcoes: string[] | null }) {
   if (!linhas.length) {
     return <Vazio icone={<IconStar size={28} />} titulo="Sua lista está vazia" texto="Na aba Explorar, toque na estrela dos cursos que te interessam para comparar lado a lado aqui." />;
   }
@@ -573,7 +578,7 @@ function Favoritos({ linhas, anos, onAbrir, onFav, temNotas, opcoes }: { linhas:
                     <p className="font-semibold text-ink hover:underline"><span className="text-accent-text">{l.c.ies}</span> · {l.c.curso}</p>
                     <p className="text-[12px] text-ink-3">{l.c.cidade} – {l.c.uf} · {l.c.turno}{l.c.ref && ` · corte do ${l.c.ref.nome}: ${numero(l.c.ref.valor, 1)}`}</p>
                   </button>
-                  <span className="ml-auto flex shrink-0 gap-1">
+                  {opcoes && <span className="ml-auto flex shrink-0 gap-1">
                     {([0, 1] as const).map((n) => {
                       const marcado = opcoes[n] === String(l.c.id);
                       return (
@@ -589,7 +594,7 @@ function Favoritos({ linhas, anos, onAbrir, onFav, temNotas, opcoes }: { linhas:
                         </button>
                       );
                     })}
-                  </span>
+                  </span>}
                 </div>
               </td>
               {ultimos.map((a) => <td key={a} data-label={`Corte ${a}`} className="px-2 py-2.5 text-right text-ink-2">{fmtNota(l.c.h[String(a)]?.[3])}</td>)}
@@ -603,7 +608,7 @@ function Favoritos({ linhas, anos, onAbrir, onFav, temNotas, opcoes }: { linhas:
           ))}
         </tbody>
       </table>
-      <p className="px-4 py-3 text-[12px] text-ink-3">Toque em 1ª ou 2ª para montar as suas 2 opções do Sisu. Uma boa estratégia é combinar uma opção de sonho com uma de chance alta.</p>
+      {opcoes && <p className="px-4 py-3 text-[12px] text-ink-3">Toque em 1ª ou 2ª para montar as suas 2 opções do Sisu. Uma boa estratégia é combinar uma opção de sonho com uma de chance alta.</p>}
     </Card>
   );
 }
@@ -616,7 +621,8 @@ function mediana(v: number[]) {
 }
 
 function Panorama({ base, linhas, temNotas, onAbrir }: { base: BaseSisu; linhas: Linha[]; temNotas: boolean; onAbrir: (c: CursoOficial) => void }) {
-  const [area, setArea] = useState("cc");
+  const AREAS = base.areas ?? AREAS_SITE;
+  const [area, setArea] = useState(base.areas ? Object.keys(base.areas)[0] : "cc");
   const ultimo = base.anos[base.anos.length - 1];
   const daArea = base.cursos.filter((c) => c.area === area);
 

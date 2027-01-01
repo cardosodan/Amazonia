@@ -46,6 +46,8 @@ export interface BaseSisu {
   /** Universidades com pesos, mínimos e vagas de 2027 já conferidos no termo de adesão. */
   termos27?: string[];
   cursos: CursoOficial[];
+  /** Áreas dos filtros, quando não são as do site (modo azul). */
+  areas?: Record<string, string>;
 }
 
 /** "Áreas" do site = os cursos escolhidos (lib/cursos.ts). */

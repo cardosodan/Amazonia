@@ -8,7 +8,7 @@ import { proximaProva } from "@/lib/dominio";
 import { dataCurta, diasAte } from "@/lib/format";
 import { cx } from "./ui";
 import { SincronizarAvisos } from "./SincronizarAvisos";
-import { BuscaRapida, abrirBusca } from "./BuscaRapida";
+import { BuscaRapida, abrirBusca, type ItemNav } from "./BuscaRapida";
 import { VoltarAoTopo } from "./VoltarAoTopo";
 import { Toasts } from "./Toasts";
 import { Offline } from "./Offline";
@@ -103,19 +103,30 @@ function ativo(pathname: string, href: string) {
 
 /** Página do modo azul: os cursos fora do foco. Não entra no menu nem na busca. */
 const OUTROS = "/outros-cursos/";
-/** Última página aberta no modo verde, para voltar a ela. */
-let paginaVerde = "/";
+/** Menu do modo azul. */
+const NAV_AZUL: readonly ItemNav[] = [
+  { href: "/outros-cursos", rotulo: "Onde eu passo", icone: IconCompass },
+  { href: "/outros-cursos/faculdades", rotulo: "Por faculdade", icone: IconBuilding },
+  { href: "/outros-cursos/notas-de-corte", rotulo: "Notas de corte", icone: IconTarget },
+  { href: "/outros-cursos/prouni", rotulo: "ProUni", icone: IconGift },
+  { href: "/outros-cursos/usp", rotulo: "USP pelo Enem", icone: IconStar },
+];
+/** Última página aberta em cada modo, para voltar a ela. */
+const ultima = { verde: "/", azul: OUTROS };
+
+/** Item marcado no menu: no modo azul, "Onde eu passo" só na própria página. */
+const marcado = (pathname: string, href: string) => (href === "/outros-cursos" ? pathname.replace(/\/$/, "") === href : ativo(pathname, href));
 
 /** Liga e desliga o modo azul, que mostra só os cursos fora do foco. */
 function useModo(pathname: string) {
   const router = useRouter();
   const azul = ativo(pathname, OUTROS.slice(0, -1));
-  useEffect(() => { if (!azul) paginaVerde = pathname; }, [azul, pathname]);
+  useEffect(() => { ultima[azul ? "azul" : "verde"] = pathname; }, [azul, pathname]);
   const trocar = () => {
     const html = document.documentElement;
     html.classList.add("trocando-tema");
     window.setTimeout(() => html.classList.remove("trocando-tema"), 900);
-    router.push(azul ? paginaVerde : OUTROS);
+    router.push(azul ? ultima.verde : ultima.azul);
   };
   return { azul, trocar };
 }
@@ -131,7 +142,6 @@ function ChaveModo({ azul, trocar }: { azul: boolean; trocar: () => void }) {
       onClick={trocar}
       className="ml-auto flex h-9 shrink-0 items-center gap-2 rounded-full bg-white/10 px-1.5 text-[13.5px] font-medium text-frame-ink transition active:scale-95"
     >
-      {azul && <span className="pl-2">Outros cursos</span>}
       <span className="relative block h-6 w-10 rounded-full bg-accent">
         <span className={cx("absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow transition-transform duration-300", azul && "translate-x-4")} />
       </span>
@@ -182,7 +192,8 @@ function TopoMobile({ pathname, azul, trocar }: { pathname: string; azul: boolea
   const aberto = abertoEm === pathname;
   const setAberto = (v: boolean | ((x: boolean) => boolean)) =>
     setAbertoEm((typeof v === "function" ? v(aberto) : v) ? pathname : null);
-  const atual = NAV.find((n) => ativo(pathname, n.href));
+  const nav: readonly ItemNav[] = azul ? NAV_AZUL : NAV;
+  const atual = nav.find((n) => marcado(pathname, n.href));
   useEffect(() => {
     if (!aberto) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setAbertoEm(null);
@@ -197,15 +208,14 @@ function TopoMobile({ pathname, azul, trocar }: { pathname: string; azul: boolea
           <span className="whitespace-nowrap font-display text-[17px] font-extrabold max-[359px]:sr-only">Rumo 2027</span>
         </Link>
         <ChaveModo azul={azul} trocar={trocar} />
-        {!azul && <>
-        <button
+        {!azul && <button
           type="button"
           onClick={() => { setAberto(false); abrirBusca(); }}
           aria-label="Buscar"
           className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-frame-ink transition active:scale-95"
         >
           <IconSearch size={17} />
-        </button>
+        </button>}
         <button
           type="button"
           onClick={() => setAberto((v) => !v)}
@@ -216,22 +226,21 @@ function TopoMobile({ pathname, azul, trocar }: { pathname: string; azul: boolea
           {aberto ? <IconX size={16} /> : <span aria-hidden className="flex w-4 flex-col gap-[3px]"><span className="h-0.5 rounded bg-current" /><span className="h-0.5 rounded bg-current" /><span className="h-0.5 rounded bg-current" /></span>}
           <span className="max-w-[9.5rem] truncate">{aberto ? "Fechar" : atual?.rotulo ?? "Menu"}</span>
         </button>
-        </>}
       </div>
       {aberto && (
         <>
           <div className="gaveta-fundo fixed inset-0 top-[calc(3.5rem+env(safe-area-inset-top))] bg-black/50 backdrop-blur-[2px]" onClick={() => setAberto(false)} aria-hidden />
           <nav id="menu-mobile" aria-label="Principal" className="menu-entrada cascata absolute inset-x-1.5 top-full grid max-h-[calc(100dvh-4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] grid-cols-2 gap-1.5 overflow-y-auto overscroll-contain rounded-[22px] bg-surface p-2.5 shadow-pop">
-            {NAV.map(({ href, rotulo, icone: Icone }) => (
+            {nav.map(({ href, rotulo, icone: Icone }) => (
               <Link
                 key={href}
                 href={href}
                
                 onClick={() => setAberto(false)}
-                aria-current={ativo(pathname, href) ? "page" : undefined}
+                aria-current={marcado(pathname, href) ? "page" : undefined}
                 className={cx(
                   "flex min-h-12 items-center gap-2.5 rounded-2xl px-3 py-2 text-[14px] font-medium leading-tight transition active:scale-[0.97]",
-                  ativo(pathname, href) ? "bg-ink text-surface" : "bg-surface-2 text-ink-2",
+                  marcado(pathname, href) ? "bg-ink text-surface" : "bg-surface-2 text-ink-2",
                 )}
               >
                 <Icone size={17} />
@@ -274,8 +283,8 @@ export function Shell({ children }: { children: ReactNode }) {
         <ModoLateral azul={azul} trocar={trocar} />
         {!azul && <BotaoBusca />}
         <nav className="flex-1 space-y-1 overflow-y-auto overscroll-contain px-1 [@media(max-height:860px)]:space-y-0.5" aria-label="Principal">
-          {!azul && NAV.map(({ href, rotulo, icone: Icone }) => {
-            const at = ativo(pathname, href);
+          {(azul ? NAV_AZUL : NAV).map(({ href, rotulo, icone: Icone }: ItemNav) => {
+            const at = marcado(pathname, href);
             return (
               <Link
                 key={href}
@@ -309,7 +318,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <p className="px-2 text-[11.5px] leading-snug text-frame-ink-2 [@media(max-height:820px)]:hidden">Seus dados ficam salvos só neste navegador. Faça backup em Ajustes.</p>
         </div>
       </aside>
-      <BuscaRapida nav={NAV} />
+      {!azul && <BuscaRapida nav={NAV} />}
       <Offline />
       <Toasts />
       <VoltarAoTopo />

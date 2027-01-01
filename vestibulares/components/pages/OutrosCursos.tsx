@@ -1,198 +1,115 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { FONTE_ENEM_USP_2026_C3 } from "@/data/enemUsp";
+import { FONTE_ENEM_USP_2025, FONTE_ENEM_USP_2026, FONTE_ENEM_USP_2026_C3, RESOLUCAO_ENEM_USP_2027 } from "@/data/enemUsp";
+import { FONTE_PROUNI } from "@/data/prouniCortes";
 import { notasDoSisu } from "@/lib/dominio";
-import { useFiltro } from "@/lib/filtroUrl";
-import { normalizar, numero } from "@/lib/format";
-import { agrupar, carregarOutros, FAMOSOS, RUF_SIGLA, type BaseOutros, type GrupoOutro, type LinhaOutro } from "@/lib/outros";
-import { notasCompletas } from "@/lib/sisu";
-import { useEstado } from "@/lib/store";
+import { useFiltro, useFiltroSim } from "@/lib/filtroUrl";
+import { carregarOutros, carregarProuni, carregarUsp, linhasProuni, linhasSisu, linhasUsp, type BaseProuni, type CursoUsp } from "@/lib/outros";
+import { notasCompletas, type BaseSisu, type CursoOficial } from "@/lib/sisu";
+import { atualizar, useEstado } from "@/lib/store";
+import { ListaOutros } from "../ListaOutros";
 import { NotasCard } from "../NotasCard";
-import { Pesos } from "../Pesos";
-import { TagRufPublica } from "../TagRuf";
-import { Aviso, Badge, Button, Card, CardHeader, Carregando, cx, Input, PageHeader, Segmented, Select, Stat, Vazio } from "../ui";
+import { Aviso, Carregando, Chip, PageHeader, Painel, Segmented } from "../ui";
+import { DetalheCurso } from "./Sisu";
 
-const POR_VEZ = 20;
-const LINHAS = 10;
-
-function Margem({ v, className }: { v: number; className?: string }) {
-  return <b className={cx("tnum whitespace-nowrap", v >= 0 ? "text-success" : "text-danger", className)}>{v >= 0 ? "+" : ""}{numero(v, 1)}</b>;
+function useDados<T>(ler: () => Promise<T>) {
+  const [dados, setDados] = useState<T | null>(null);
+  const [erro, setErro] = useState(false);
+  useEffect(() => { ler().then(setDados).catch(() => setErro(true)); }, [ler]);
+  return { dados, erro };
 }
 
-export function OutrosCursos() {
+function Topo({ titulo, sub, children, erro, pronto }: { titulo: string; sub: string; children: React.ReactNode; erro: boolean; pronto: boolean }) {
   const estado = useEstado();
-  const [base, setBase] = useState<BaseOutros | null>(null);
-  const [erro, setErro] = useState(false);
-  const [busca, setBusca] = useFiltro<string>("q", "");
-  const [uf, setUf] = useFiltro<string>("uf", "todos");
-  const [modo, setModo] = useFiltro<"passo" | "todos">("ver", "passo", ["passo", "todos"]);
-  const [limite, setLimite] = useState(POR_VEZ);
-  const [abertos, setAbertos] = useState<Set<string>>(new Set());
-
-  useEffect(() => { carregarOutros().then(setBase).catch(() => setErro(true)); }, []);
-
-  const notas = estado ? notasDoSisu(estado) : null;
-  const ufs = useMemo(() => [...new Set(base?.cursos.map((c) => c.uf))].sort(), [base]);
-  const grupos = useMemo(
-    () => (base && notas ? agrupar(base.cursos.filter((c) => uf === "todos" || c.uf === uf), notas) : []),
-    [base, notas, uf],
-  );
-
-  if (!estado || !notas) return <Carregando />;
-  const completas = notasCompletas(notas);
-  const passam = grupos.filter((g) => g.passa.length);
-  const q = normalizar(busca);
-  const lista = (q || (completas && modo === "passo") ? grupos.filter((g) => (q ? normalizar(g.nome).includes(q) || g.linhas.some((l) => normalizar(l.c.curso).includes(q)) : g.passa.length > 0)) : grupos);
-  const maisDisputado = passam.flatMap((g) => g.passa).sort((a, b) => b.c.corte - a.c.corte)[0];
-  const alternar = (k: string) => setAbertos((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
-  const procurar = (nome: string) => {
-    setBusca(nome);
-    setAbertos(new Set([normalizar(nome)]));
-    document.getElementById("lista-outros")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
+  if (!estado) return <Carregando />;
   return (
     <>
-      <PageHeader
-        kicker="Fora do meu foco"
-        titulo="Outros cursos em que eu passaria"
-        sub="Medicina, Direito, Psicologia e todos os cursos que não estão no resto do site, comparados com a sua nota do Enem."
-      />
-
-      <div className="mb-5"><NotasCard estado={estado} notas={notas} /></div>
-
-      {erro ? <Aviso tom="perigo">Não foi possível carregar os cursos. Recarregue a página.</Aviso> : !base ? <Carregando /> : (
-        <div className="space-y-4">
-          {completas && (
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-              <Stat rotulo="Cursos diferentes" valor={passam.length} detalhe={`de ${grupos.length}${uf === "todos" ? "" : ` em ${uf}`}`} />
-              <Stat rotulo="Universidades" valor={new Set(passam.flatMap((g) => g.passa.map((l) => l.c.ies))).size} detalhe="Onde você passaria em algum" />
-              <div className="col-span-2 grid lg:col-span-1">
-                <Stat rotulo="O mais disputado que passa" valor={maisDisputado ? maisDisputado.c.ies : "—"} detalhe={maisDisputado ? `${maisDisputado.c.curso} · corte ${numero(maisDisputado.c.corte, 1)}` : "Nenhum ainda"} />
-              </div>
-            </div>
-          )}
-
-          {completas && (
-            <Card>
-              <CardHeader titulo="Os mais famosos" sub="Toque em um curso para ver as universidades." />
-              <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                {FAMOSOS.map((nome) => {
-                  const g = grupos.find((x) => x.chave === normalizar(nome));
-                  if (!g) return null;
-                  return (
-                    <li key={nome}>
-                      <button type="button" onClick={() => procurar(nome)} className="flex w-full items-center justify-between gap-2 rounded-2xl border border-line bg-surface-2 px-3.5 py-2.5 text-left transition hover:border-line-strong">
-                        <span className="min-w-0 text-[14px] font-medium text-ink">{g.nome}</span>
-                        <span className="shrink-0 text-[12.5px]"><Resumo g={g} /></span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </Card>
-          )}
-
-          <div id="lista-outros" className="scroll-mt-20">
-            <Card>
-              <div className="grid gap-3 sm:grid-cols-[1fr_180px]">
-                <Input type="search" aria-label="Procurar curso" placeholder="Procurar curso…" value={busca} onChange={(e) => { setBusca(e.target.value); setLimite(POR_VEZ); }} />
-                <Select aria-label="Estado" value={uf} onChange={(e) => setUf(e.target.value)}>
-                  <option value="todos">Todos os estados</option>
-                  {ufs.map((u) => <option key={u} value={u}>{u}</option>)}
-                </Select>
-              </div>
-              {completas && !q && (
-                <Segmented<"passo" | "todos">
-                  className="mt-3"
-                  valor={modo}
-                  onChange={(v) => { setModo(v); setLimite(POR_VEZ); }}
-                  opcoes={[{ valor: "passo", rotulo: "Onde eu passo" }, { valor: "todos", rotulo: "Todos" }]}
-                />
-              )}
-            </Card>
-          </div>
-
-          {lista.length === 0 && <Vazio titulo="Nenhum curso encontrado" texto={q ? "Procure por outro nome ou outro estado." : "Com essas notas, nenhum curso deste filtro dá para passar."} />}
-          <ul className="space-y-2.5">
-            {lista.slice(0, limite).map((g) => (
-              <Grupo key={g.chave} g={g} aberto={abertos.has(g.chave)} onAlternar={() => alternar(g.chave)} completas={completas} />
-            ))}
-          </ul>
-          {lista.length > limite && (
-            <div className="flex justify-center"><Button onClick={() => setLimite((n) => n + POR_VEZ)}>Mostrar mais ({lista.length - limite} restantes)</Button></div>
-          )}
-
-          <p className="text-[12px] leading-relaxed text-ink-3">
-            Corte = nota da última pessoa aprovada na chamada regular do Sisu {base.ano}, em ampla concorrência, com os pesos de {base.ano} de cada curso (relatórios oficiais do MEC). Na USP, é a{" "}
-            <a href={FONTE_ENEM_USP_2026_C3} target="_blank" rel="noopener noreferrer" className="text-accent-text underline">3ª chamada do Enem-USP {base.ano}</a> e sua nota usa os pesos de 2027. Valem as mesmas regras do resto do site: sem institutos federais e sem câmpus do interior fora de SP, do RJ e das 50 públicas mais bem colocadas no RUF 2025.
-          </p>
-        </div>
-      )}
+      <PageHeader kicker="Fora do meu foco" titulo={titulo} sub={sub} />
+      <div className="mb-5"><NotasCard estado={estado} notas={notasDoSisu(estado)} /></div>
+      {erro ? <Aviso tom="perigo">Não foi possível carregar os cursos. Recarregue a página.</Aviso> : pronto ? children : <Carregando />}
     </>
   );
 }
 
-function Resumo({ g }: { g: GrupoOutro }) {
-  if (g.passa.length) return <Badge tom="sucesso">Passa em {g.passa.length} de {g.linhas.length}</Badge>;
-  const m = g.melhor;
-  if (!m || m.margem == null) return <span className="text-ink-3">{g.linhas.length} no total</span>;
-  return m.margem >= 0 ? <Badge tom="perigo">Abaixo do mínimo</Badge> : <span className="text-ink-2">faltam <b className="tnum text-danger">{numero(-m.margem, 1)}</b></span>;
-}
+const Nota = ({ children }: { children: React.ReactNode }) => <p className="mt-4 text-[12px] leading-relaxed text-ink-3">{children}</p>;
+const Fonte = ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href} target="_blank" rel="noopener noreferrer" className="text-accent-text underline">{children}</a>;
 
-function Grupo({ g, aberto, onAlternar, completas }: { g: GrupoOutro; aberto: boolean; onAlternar: () => void; completas: boolean }) {
-  const [tudo, setTudo] = useState(false);
-  const linhas = tudo ? g.linhas : g.linhas.slice(0, LINHAS);
+/** Sisu e USP juntos, por curso ou por faculdade. */
+export function OutrosCursos({ por }: { por: "curso" | "ies" }) {
+  const estado = useEstado();
+  const sisu = useDados<BaseSisu>(carregarOutros);
+  const usp = useDados<CursoUsp[]>(carregarUsp);
+  const [aberto, setAberto] = useState<CursoOficial | null>(null);
+  const notas = estado ? notasDoSisu(estado) : null;
+  const linhas = useMemo(() => (sisu.dados && usp.dados && notas ? [...linhasSisu(sisu.dados, notas), ...linhasUsp(usp.dados, notas)] : []), [sisu.dados, usp.dados, notas]);
+  const favs = new Set(estado?.sisu.favoritos);
+  const salvar = (id: string) => atualizar((s) => { s.sisu.favoritos = s.sisu.favoritos.includes(id) ? s.sisu.favoritos.filter((x) => x !== id) : [...s.sisu.favoritos, id]; });
   return (
-    <li>
-      <Card padded={false}>
-        <button type="button" onClick={onAlternar} aria-expanded={aberto} className="flex w-full items-center justify-between gap-3 p-4 text-left">
-          <span className="min-w-0">
-            <span className="block font-display text-[16px] font-semibold text-ink">{g.nome}</span>
-            {completas && g.melhor?.margem != null && (
-              <span className="mt-0.5 block text-[12.5px] text-ink-3">
-                {g.passa.length ? "No limite: " : "Mais perto: "}{g.melhor.c.ies} <Margem v={g.melhor.margem} />
-              </span>
-            )}
-          </span>
-          <span className="flex shrink-0 flex-col items-end gap-1 text-[12.5px]">
-            <Resumo g={g} />
-            <span className="font-medium text-accent-text">{aberto ? "Fechar" : "Ver"}</span>
-          </span>
-        </button>
-        {aberto && (
-          <div className="border-t border-line">
-            <ul className="divide-y divide-line">{linhas.map((l) => <Linha key={l.c.id} l={l} />)}</ul>
-            {g.linhas.length > LINHAS && !tudo && (
-              <div className="border-t border-line p-3 text-center"><Button tamanho="sm" variante="fantasma" onClick={() => setTudo(true)}>Ver todas ({g.linhas.length})</Button></div>
-            )}
-          </div>
-        )}
-      </Card>
-    </li>
+    <Topo
+      titulo={por === "curso" ? "Outros cursos em que eu passaria" : "O que eu passaria em cada faculdade"}
+      sub={por === "curso"
+        ? "Medicina, Direito, Psicologia e todos os cursos que não estão no modo verde, comparados com a sua nota do Enem."
+        : "As públicas do Sisu e a USP, com todos os cursos fora do seu foco que você passaria em cada uma."}
+      erro={sisu.erro || usp.erro}
+      pronto={!!sisu.dados && !!usp.dados && !!notas}
+    >
+      <ListaOutros linhas={linhas} por={por} completas={!!notas && notasCompletas(notas)} famosos={por === "curso"} onAbrir={setAberto} />
+      <Nota>
+        Corte = nota da última pessoa aprovada na chamada regular do Sisu {sisu.dados?.anos.at(-1)}, em ampla concorrência (relatórios oficiais do MEC). Na USP, é a <Fonte href={FONTE_ENEM_USP_2026_C3}>3ª chamada do Enem-USP 2026</Fonte>. Só cursos presenciais, com as regras do resto do site: sem institutos federais e sem câmpus do interior fora de SP, do RJ e das 50 públicas mais bem colocadas no RUF 2025.
+      </Nota>
+      <Painel aberto={!!aberto} onFechar={() => setAberto(null)} titulo={aberto ? `${aberto.curso} · ${aberto.ies}` : ""}>
+        {aberto && sisu.dados && notas && <DetalheCurso c={aberto} base={sisu.dados} notas={notas} fav={favs.has(String(aberto.id))} onFav={() => salvar(String(aberto.id))} />}
+      </Painel>
+    </Topo>
   );
 }
 
-function Linha({ l }: { l: LinhaOutro }) {
-  const { c } = l;
+export function OutrosUsp() {
+  const estado = useEstado();
+  const { dados, erro } = useDados<CursoUsp[]>(carregarUsp);
+  const notas = estado ? notasDoSisu(estado) : null;
+  const linhas = useMemo(() => (dados && notas
+    ? linhasUsp(dados, notas).map((l) => {
+        const c = dados[Number(l.id.slice(1))];
+        const br = (v: number | null) => (v == null ? "sem chamado" : v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+        return { ...l, detalhe: `${l.detalhe} · 1ª chamada ${br(c.c1)} · em 2025, na 7ª, ${br(c.c25)}` };
+      })
+    : []), [dados, notas]);
   return (
-    <li className="flex items-start justify-between gap-3 px-4 py-3">
-      <div className="min-w-0">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-semibold text-ink" title={c.iesNome}>{c.ies}</span>
-          <TagRufPublica posicao={RUF_SIGLA.get(c.ies)} />
-          <span className="text-[13px] text-ink-2">{c.cidade} – {c.uf}</span>
-        </p>
-        <p className="mt-0.5 text-[12.5px] text-ink-3">{c.curso} · {c.grau} · {c.turno}{c.chamadaUsp ? " · Enem-USP" : ""}</p>
-        <Pesos p={c.pesos} rotulo="Pesos" className="mt-1.5" />
-      </div>
-      <div className="shrink-0 text-right text-[12.5px] text-ink-3">
-        {l.margem != null && <Margem v={l.margem} className="block text-[15px]" />}
-        <span className="tnum block">corte {numero(c.corte, 1)}</span>
-        {l.sua != null && <span className="tnum block">sua {numero(l.sua, 1)}</span>}
-        {!l.ok && <span className="block text-danger">{l.faltas.join(", ")}</span>}
-      </div>
-    </li>
+    <Topo titulo="USP pelo Enem, nos outros cursos" sub="O Enem-USP é a seleção da própria USP com a nota do Enem. Aqui estão todos os cursos dela que não são do seu foco." erro={erro} pronto={!!dados && !!notas}>
+      <ListaOutros linhas={linhas} por="curso" completas={!!notas && notasCompletas(notas)} famosos />
+      <Nota>
+        Ponto final mínimo de quem foi chamado em ampla concorrência: <Fonte href={FONTE_ENEM_USP_2026}>1ª</Fonte> e <Fonte href={FONTE_ENEM_USP_2026_C3}>3ª chamadas de 2026</Fonte> e <Fonte href={FONTE_ENEM_USP_2025}>7ª chamada de 2025</Fonte>. A margem usa a 3ª de 2026, e a nota cai a cada chamada. Sua nota usa os pesos de 2027, do Anexo II da <Fonte href={RESOLUCAO_ENEM_USP_2027}>resolução</Fonte>.
+      </Nota>
+    </Topo>
+  );
+}
+
+export function OutrosProuni() {
+  const estado = useEstado();
+  const { dados, erro } = useDados<BaseProuni>(carregarProuni);
+  const [bolsa, setBolsa] = useFiltro<"100" | "50">("bolsa", "100", ["100", "50"]);
+  const [por, setPor] = useFiltro<"curso" | "ies">("por", "curso", ["curso", "ies"]);
+  const [conhecidas, setConhecidas] = useFiltroSim("conhecidas");
+  const notas = estado ? notasDoSisu(estado) : null;
+  const linhas = useMemo(() => (dados && notas ? linhasProuni(dados, notas, bolsa === "50" ? 50 : 100, conhecidas) : []), [dados, notas, bolsa, conhecidas]);
+  return (
+    <Topo titulo="ProUni nos outros cursos" sub="Todas as particulares com bolsa do ProUni em cursos presenciais, comparadas com a sua média simples do Enem, que é a nota que o ProUni usa." erro={erro} pronto={!!dados && !!notas}>
+      <ListaOutros
+        linhas={linhas}
+        por={por}
+        completas={!!notas && notasCompletas(notas)}
+        famosos
+        extra={<>
+          <Segmented<"100" | "50"> valor={bolsa} onChange={setBolsa} opcoes={[{ valor: "100", rotulo: "Bolsa 100%" }, { valor: "50", rotulo: "Bolsa 50%" }]} />
+          <Segmented<"curso" | "ies"> valor={por} onChange={setPor} opcoes={[{ valor: "curso", rotulo: "Por curso" }, { valor: "ies", rotulo: "Por faculdade" }]} />
+          <Chip ativo={conhecidas} onClick={() => setConhecidas(!conhecidas)}>Só as mais conhecidas</Chip>
+        </>}
+      />
+      <Nota>
+        Cortes da ampla concorrência no <Fonte href={FONTE_PROUNI}>painel oficial do MEC</Fonte>, nos cursos ofertados no ProUni 2026/1. Quando o painel só mostra 450 (a nota mínima, que não é um corte), aparece o da edição anterior, indicada ao lado. Bolsa de 100%: renda de até 1,5 salário mínimo por pessoa; de 50%: até 3. O corte muda a cada edição.
+      </Nota>
+    </Topo>
   );
 }

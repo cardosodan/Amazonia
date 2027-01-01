@@ -5,11 +5,11 @@ import { Carregando } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Outros cursos" };
 
-/** Modo azul: não está no menu nem na busca, só no botão do topo (components/Shell.tsx). */
+/** Modo azul: só no botão do topo (components/Shell.tsx), fora do menu e da busca do modo verde. */
 export default function Page() {
   return (
     <Suspense fallback={<Carregando />}>
-      <OutrosCursos />
+      <OutrosCursos key="curso" por="curso" />
     </Suspense>
   );
 }

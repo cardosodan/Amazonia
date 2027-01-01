@@ -16,7 +16,7 @@ import subprocess
 import sys
 import unicodedata
 
-BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "data", "sisu-tech.json")
+BASE = os.environ.get("SISU_SAIDA") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "data", "sisu-tech.json")
 # gerar_sisu.py soma este valor ao código quando o curso tem mais de um turno ou polo.
 SEPARA = 1_000_000_000
 PAR = re.compile(r"(\d{1,2},\d{2})\s+(\d{1,4},\d{2})\s*$")
