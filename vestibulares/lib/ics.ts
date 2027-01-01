@@ -4,8 +4,10 @@ import { TIPOS_EVENTO } from "./dominio";
 import { horaDeManaus } from "./format";
 
 function esc(t: string) {
-  return t.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+  return t.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n");
 }
+
+const diaValido = (iso: string) => /^\d{4}-\d{2}-\d{2}$/.test(iso);
 
 function proximoDia(iso: string) {
   const [y, m, d] = iso.split("-").map(Number);
@@ -24,10 +26,11 @@ export function gerarICS(eventos: EventoComExame[]): string {
     "X-WR-CALNAME:Vestibulares (Rumo 2027)",
   ];
   for (const ev of eventos) {
+    if (!diaValido(ev.data)) continue;
     const titulo = `${ev.exameNome}: ${ev.titulo}${ev.confirmada ? "" : " (estimada)"}`;
     linhas.push(
       "BEGIN:VEVENT",
-      `UID:${ev.id}@rumo2027`,
+      `UID:${ev.id.replace(/[^\w.:-]/g, "-")}@rumo2027`,
       `DTSTAMP:${agora}`,
       `DTSTART;VALUE=DATE:${ev.data.replace(/-/g, "")}`,
       `DTEND;VALUE=DATE:${proximoDia(ev.data)}`,
@@ -78,6 +81,7 @@ export function gerarICSAvisos(itens: Compromisso[], antecedencias: number[], si
     "X-WR-TIMEZONE:America/Manaus",
   ];
   for (const c of itens) {
+    if (!diaValido(c.data)) continue;
     const titulo = `${c.titulo}${c.confirmada ? "" : " (estimada)"}`;
     linhas.push(
       "BEGIN:VEVENT",

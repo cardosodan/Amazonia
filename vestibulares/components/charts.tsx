@@ -22,7 +22,8 @@ function ticks(min: number, max: number, n = 4) {
   const ini = Math.floor(min / passo) * passo;
   const fim = Math.ceil(max / passo) * passo;
   const out: number[] = [];
-  for (let v = ini; v <= fim + passo * 0.001; v += passo) out.push(Number(v.toFixed(6)));
+  const quantos = Math.min(20, Math.round((fim - ini) / passo));
+  for (let i = 0; i <= quantos; i++) out.push(Number((ini + i * passo).toFixed(6)));
   return out;
 }
 

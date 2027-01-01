@@ -23,6 +23,8 @@ QUERO = re.compile(
 
 def baixar(url: str, caminho: str) -> None:
     partes = urllib.parse.urlsplit(url)
+    if partes.scheme != "https" or not (partes.hostname or "").endswith(".mec.gov.br"):
+        raise SystemExit(f"Endereço inesperado no índice do MEC: {url}")
     url = urllib.parse.urlunsplit(partes._replace(path=urllib.parse.quote(partes.path)))
     req = urllib.request.Request(url, headers={"User-Agent": "rumo-vestibulares/1.0"})
     with urllib.request.urlopen(req, timeout=120) as r, open(caminho, "wb") as f:

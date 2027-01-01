@@ -57,8 +57,9 @@ export async function ativarPush(lista: Lembrete[]) {
   if (perm !== "granted") throw new Error("Permissão de notificação negada. Libere nas configurações do navegador para este site.");
   const reg = await registro();
   const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chave(VAPID_PUBLICA) }));
-  await chamar({ acao: "salvar", subscription: sub.toJSON(), lembretes: lista });
-  await chamar({ acao: "teste", subscription: sub.toJSON() });
+  const r = (await chamar({ acao: "salvar", subscription: sub.toJSON(), lembretes: lista })) as { novo?: boolean };
+  // aparelho novo já recebe a notificação de boas-vindas ao ser guardado
+  if (!r.novo) await chamar({ acao: "teste", subscription: sub.toJSON() });
 }
 
 export async function sincronizarPush(lista: Lembrete[]) {

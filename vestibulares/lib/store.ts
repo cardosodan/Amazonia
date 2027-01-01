@@ -62,7 +62,11 @@ export function atualizar(fn: (rascunho: AppState) => void) {
 }
 
 export function substituirEstado(novo: AppState) {
-  salvar(migrar(novo));
+  const ligado = ler().avisos.push.ativo;
+  const estado = migrar(novo);
+  // as notificações são do aparelho: se já estavam ligadas aqui, continuam, com a lista nova
+  estado.avisos.push = { ativo: ligado || estado.avisos.push.ativo };
+  salvar(estado);
 }
 
 export function exportarEstado(): string {

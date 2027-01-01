@@ -1,4 +1,4 @@
-import { apagarRegistro, caminho, enviar, lerRegistro, salvarRegistro, validarLembretes, validarSubscription } from "@/lib/servidor-avisos";
+import { apagarRegistro, caminho, enviar, lerRegistro, salvarRegistro, todosCaminhos, validarLembretes, validarSubscription, type Notificacao } from "@/lib/servidor-avisos";
 
 const LIMITE_CORPO = 400_000;
 
@@ -31,6 +31,16 @@ function mesmaOrigem(req: Request) {
   }
 }
 
+/** O site é para amigos: muito mais aparelhos que isto é abuso, e atrasaria os avisos de todo mundo. */
+const MAX_APARELHOS = 1000;
+
+const BOAS_VINDAS: Notificacao = {
+  titulo: "Avisos ligados",
+  corpo: "Pronto! Os lembretes do Rumo 2027 vão chegar assim, às 8h (horário de Manaus).",
+  url: "/avisos/",
+  tag: "teste",
+};
+
 const SEM_CACHE = { "cache-control": "no-store" };
 
 /**
@@ -61,17 +71,18 @@ export async function POST(req: Request) {
   }
 
   if (corpo.acao === "teste") {
-    const r = await enviar(sub, {
-      titulo: "Avisos ligados",
-      corpo: "Pronto! Os lembretes do Rumo 2027 vão chegar assim, às 8h (horário de Manaus).",
-      url: "/avisos/",
-      tag: "teste",
-    });
+    const r = await enviar(sub, BOAS_VINDAS);
     return Response.json({ ok: r === "ok", resultado: r }, { status: r === "ok" ? 200 : 502, headers: SEM_CACHE });
   }
 
   const lembretes = validarLembretes(corpo.lembretes);
   const anterior = await lerRegistro(caminho(sub.endpoint));
+  if (!anterior) {
+    // aparelho novo: só entra na lista se o serviço de notificações confirmar que ele existe
+    if ((await todosCaminhos()).length >= MAX_APARELHOS) return Response.json({ erro: "limite de aparelhos" }, { status: 503, headers: SEM_CACHE });
+    const r = await enviar(sub, BOAS_VINDAS);
+    if (r !== "ok") return Response.json({ erro: "aparelho não confirmado", resultado: r }, { status: 502, headers: SEM_CACHE });
+  }
   const ids = new Set(lembretes.map((l) => l.id));
   await salvarRegistro({
     subscription: sub,
@@ -79,5 +90,5 @@ export async function POST(req: Request) {
     enviados: (anterior?.enviados ?? []).filter((id) => ids.has(id)),
     atualizadoEm: new Date().toISOString(),
   });
-  return Response.json({ ok: true, total: lembretes.length }, { headers: SEM_CACHE });
+  return Response.json({ ok: true, total: lembretes.length, novo: !anterior }, { headers: SEM_CACHE });
 }

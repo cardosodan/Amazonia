@@ -24,7 +24,7 @@ def main(pasta: str) -> None:
     for f in arquivos:
         with open(f, newline="") as fh:
             linhas += list(csv.DictReader(fh))
-    anos = sorted({r["ano"] for r in linhas})
+    anos = sorted({int(r["ano"]) for r in linhas})
     por = defaultdict(list)
     for r in linhas:
         por[(r["area"], int(r["acertos"]))].append(r)

@@ -86,7 +86,7 @@ export interface Notificacao {
 export async function enviar(sub: PushSubscription, n: Notificacao): Promise<"ok" | "expirada" | "erro"> {
   configurar();
   try {
-    await sendNotification(sub, JSON.stringify(n), { TTL: 60 * 60 * 20, urgency: "high" });
+    await sendNotification(sub, JSON.stringify(n), { TTL: 60 * 60 * 20, urgency: "high", timeout: 8000 });
     return "ok";
   } catch (e) {
     const status = (e as { statusCode?: number }).statusCode;
@@ -117,6 +117,8 @@ export function endpointPermitido(endpoint: string) {
   } catch {
     return false;
   }
+  // "#…" e "?…" fariam o mesmo aparelho virar vários registros (só o serviço da Microsoft usa "?")
+  if (endpoint.includes("#") || (u.search && !u.hostname.endsWith(".notify.windows.com"))) return false;
   return u.protocol === "https:" && !u.username && !u.password && (u.port === "" || u.port === "443") && SERVICOS_PUSH.some((r) => r.test(u.hostname));
 }
 

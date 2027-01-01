@@ -293,7 +293,7 @@ export function lembretes(estado: AppState, hoje = hojeISO()): Lembrete[] {
     const m = c.marco;
     if (durante && m?.papel === "fecha" && m.par && diasEntre(m.par, c.data) >= 14) {
       const perto = (iso: string) => dias.some((d) => Math.abs(diasEntre(iso, menosDias(c.data, d))) <= 2) || Math.abs(diasEntre(iso, m.par!)) <= 2;
-      for (let k = 1; ; k++) {
+      for (let k = 1; k <= 104; k++) {
         const quando = menosDias(m.par, -7 * k);
         if (quando >= c.data) break;
         if (quando < hoje || perto(quando) || diasEntre(quando, c.data) < 10) continue;

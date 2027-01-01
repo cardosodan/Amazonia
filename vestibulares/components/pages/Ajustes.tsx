@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { atualizar, exportarEstado, resetarEstado, substituirEstado, useEstado } from "@/lib/store";
 import { fazerBackup } from "@/lib/backup";
+import { conferirImportado, MAXIMO_IMPORTADO } from "@/lib/conferirImportado";
 import { diasAte, hojeISO } from "@/lib/format";
+import { desativarPush } from "@/lib/push";
 import { gerarLinkTransferencia, lerLinkTransferencia, suportaTransferencia } from "@/lib/transferencia";
 import { IconDownload, IconUpload } from "../icons";
 import { SeletorTema } from "../Shell";
@@ -25,9 +27,10 @@ export function Ajustes() {
     lerLinkTransferencia(window.location.hash)
       .then((dados) => {
         history.replaceState(null, "", window.location.pathname);
-        if (!dados || typeof dados !== "object" || !("acompanhamentos" in dados)) throw new Error("formato");
-        if (!confirm("Este link traz dados do Rumo 2027 de outro aparelho. Importar? Os dados atuais deste navegador serão substituídos.")) return;
-        substituirEstado(dados as Parameters<typeof substituirEstado>[0]);
+        const novo = conferirImportado(dados);
+        if (!novo) throw new Error("formato");
+        if (!confirm("Este link traz dados do Rumo 2027 de outro aparelho e substitui os que estão aqui.\n\nSó aceite se foi você quem gerou o link. Importar?")) return;
+        substituirEstado(novo);
         setMsg({ tom: "sucesso", texto: "Dados importados do outro aparelho." });
       })
       .catch(() => setMsg({ tom: "perigo", texto: "Esse link de transferência está incompleto ou corrompido. Gere outro." }));
@@ -109,10 +112,11 @@ export function Ajustes() {
                 e.target.value = "";
                 if (!f) return;
                 try {
-                  const dados = JSON.parse(await f.text());
-                  if (!dados || typeof dados !== "object" || !("acompanhamentos" in dados)) throw new Error("formato");
+                  if (f.size > MAXIMO_IMPORTADO) throw new Error("grande demais");
+                  const novo = conferirImportado(JSON.parse(await f.text()));
+                  if (!novo) throw new Error("formato");
                   if (!confirm("Importar este backup? Os dados atuais deste navegador serão substituídos.")) return;
-                  substituirEstado(dados);
+                  substituirEstado(novo);
                   setMsg({ tom: "sucesso", texto: "Backup importado." });
                 } catch {
                   setMsg({ tom: "perigo", texto: "Arquivo inválido. Use um backup exportado por esta plataforma." });
@@ -122,7 +126,13 @@ export function Ajustes() {
           </div>
           <div className="mt-6 border-t border-line pt-4">
             <p className="text-[13.5px] text-ink-2">Recomeçar do zero apaga tudo: vestibulares, datas, simulados e anotações.</p>
-            <Button variante="perigo" className="mt-2" onClick={() => { if (confirm("Apagar todos os dados e recomeçar? Isso não pode ser desfeito.")) { resetarEstado(); setMsg({ tom: "sucesso", texto: "Dados reiniciados." }); } }}>
+            <Button variante="perigo" className="mt-2" onClick={async () => {
+              if (!confirm("Apagar todos os dados e recomeçar? Isso não pode ser desfeito.")) return;
+              // desliga também as notificações deste aparelho, que têm a lista guardada no servidor
+              const sobrou = await desativarPush().then(() => false, () => true);
+              resetarEstado();
+              setMsg({ tom: "sucesso", texto: sobrou ? "Dados reiniciados e notificações desligadas. Sem conexão para apagar a lista do servidor: ela some sozinha no próximo envio." : "Dados reiniciados." });
+            }}>
               Recomeçar do zero
             </Button>
           </div>
