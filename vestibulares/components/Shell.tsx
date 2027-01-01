@@ -8,6 +8,7 @@ import { proximaProva } from "@/lib/dominio";
 import { dataCurta, diasAte } from "@/lib/format";
 import { cx } from "./ui";
 import { SincronizarAvisos } from "./SincronizarAvisos";
+import { BuscaOutros } from "./BuscaOutros";
 import { BuscaRapida, abrirBusca, type ItemNav } from "./BuscaRapida";
 import { VoltarAoTopo } from "./VoltarAoTopo";
 import { Toasts } from "./Toasts";
@@ -210,14 +211,14 @@ function TopoMobile({ pathname, azul, trocar }: { pathname: string; azul: boolea
           <span className="whitespace-nowrap font-display text-[17px] font-extrabold max-[359px]:sr-only">Rumo 2027</span>
         </Link>
         <ChaveModo azul={azul} trocar={trocar} />
-        {!azul && <button
+        <button
           type="button"
           onClick={() => { setAberto(false); abrirBusca(); }}
           aria-label="Buscar"
           className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-frame-ink transition active:scale-95"
         >
           <IconSearch size={17} />
-        </button>}
+        </button>
         <button
           type="button"
           onClick={() => setAberto((v) => !v)}
@@ -283,7 +284,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </span>
         </Link>
         <ModoLateral azul={azul} trocar={trocar} />
-        {!azul && <BotaoBusca />}
+        <BotaoBusca />
         <nav className="flex-1 space-y-1 overflow-y-auto overscroll-contain px-1 [@media(max-height:860px)]:space-y-0.5" aria-label="Principal">
           {(azul ? NAV_AZUL : NAV).map(({ href, rotulo, icone: Icone }: ItemNav) => {
             const at = marcado(pathname, href);
@@ -320,7 +321,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <p className="px-2 text-[11.5px] leading-snug text-frame-ink-2 [@media(max-height:820px)]:hidden">Seus dados ficam salvos só neste navegador. Faça backup em Ajustes.</p>
         </div>
       </aside>
-      {!azul && <BuscaRapida nav={NAV} />}
+      {azul ? <BuscaOutros /> : <BuscaRapida nav={NAV} />}
       <Offline />
       <Toasts />
       <VoltarAoTopo />
