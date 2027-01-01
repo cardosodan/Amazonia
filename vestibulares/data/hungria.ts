@@ -71,6 +71,12 @@ export const LEMBRETES_HUNGRIA = [
   { id: "confere", data: "2027-01-25", titulo: "Falta uma semana: confira os documentos", dica: "Fecha em 01/02, às 9h de Manaus. Envie antes, porque o portal pode ficar lento. Toque para ver o que falta.", url: "/documentos/" },
 ] as const;
 
+/** Pedir os documentos à escola: repete nos primeiros dias de janeiro, até marcar que já tem o histórico em inglês. */
+export const PEDIR_ESCOLA_HUNGRIA = ["2027-01-04", "2027-01-06", "2027-01-08"].map((data) => ({
+  id: `escola-${data.slice(-2)}`, data, titulo: "Peça à escola o histórico e o certificado em inglês",
+  dica: "Pergunte se ela emite em inglês, com assinatura e carimbo. O histórico não pode ser enviado depois do prazo.", url: "/documentos/",
+}));
+
 /** Behring Scholars da PUC-Rio, para quem deixar para entrar em 2028. Datas pelo calendário de 2026. */
 export const LEMBRETES_BEHRING_PUC = [
   { id: "vestibular", data: "2027-07-12", titulo: "Veja se abriu o vestibular da PUC-Rio para 2028", dica: "Sem ele, não dá para pedir a bolsa Behring da PUC-Rio. Em 2026 fechou em 07/09 e aceitou o Enem." },

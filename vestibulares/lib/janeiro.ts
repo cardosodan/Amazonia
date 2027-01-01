@@ -1,7 +1,7 @@
 import { CICLO_CONCURSO, CONCURSOS } from "@/data/concursos";
 import { EXAMES } from "@/data/exames";
 import { chaveEua, cicloEua, EUA_MET, LEMBRETES_EUA, LEMBRETES_EUA_2028, LEMBRETES_FLINT, PARA_EXAME_EUA, RESULTADOS_EUA } from "@/data/eua";
-import { CICLO_HUNGRIA, LEMBRETES_BEHRING_PUC, LEMBRETES_HUNGRIA, RESULTADO_HUNGRIA } from "@/data/hungria";
+import { CICLO_HUNGRIA, LEMBRETES_BEHRING_PUC, LEMBRETES_HUNGRIA, PEDIR_ESCOLA_HUNGRIA, RESULTADO_HUNGRIA } from "@/data/hungria";
 import { CICLO_PBMAX, LEMBRETES_PBMAX, RESULTADO_PBMAX } from "@/data/pbmax";
 import { LEMBRETES_PUCS } from "@/data/pucs";
 import { CICLO_FGV, CURSOS_FGV, resultadoFgv } from "@/data/fgv";
@@ -375,7 +375,9 @@ export function eventosJaneiro(estado: AppState): EventoJaneiro[] {
   if (hungria) {
     const base = { exameId: "j27-hungria", exameNome: "Bolsa da Hungria 2027", confirmada: hungria.confirmada, url: "/inscricoes/?f=hungria" };
     out.push({ ...base, id: "j27-hungria-fim", tipo: "inscricao-fim", titulo: "Fim das inscrições, às 9h", data: hungria.fim, fechaEm: hungria.fechaEm });
-    if (!inscricaoFeita(estado, "hungria", CICLO_HUNGRIA)) for (const { id, ...p } of LEMBRETES_HUNGRIA) out.push({ ...base, ...p, id: `j27-hungria-${id}`, tipo: "outro", perto: "dia" });
+    const temHistorico = !!estado.documentosProntos?.[`hungria|${CICLO_HUNGRIA}|historico-ingles`];
+    const lembretes = temHistorico ? LEMBRETES_HUNGRIA : [...PEDIR_ESCOLA_HUNGRIA, ...LEMBRETES_HUNGRIA];
+    if (!inscricaoFeita(estado, "hungria", CICLO_HUNGRIA)) for (const { id, ...p } of lembretes) out.push({ ...base, ...p, id: `j27-hungria-${id}`, tipo: "outro", perto: "dia" });
   }
   if (!inscricaoFeita(estado, "pbmax", CICLO_PBMAX)) for (const { id, ...p } of LEMBRETES_PBMAX) out.push({ ...p, id: `j27-pbmax-${id}`, exameId: "j27-pbmax", exameNome: "PBMax 2027 (bolsa)", tipo: "outro", confirmada: true, perto: "dia", url: "/inscricoes/?f=pbmax" });
   for (const { id, ...p } of LEMBRETES_BEHRING_PUC) out.push({ ...p, id: `j28-behringpuc-${id}`, exameId: `j28-behringpuc-${id}`, exameNome: "Behring na PUC-Rio", tipo: "outro", confirmada: false, perto: "dia", url: "/inscricoes/?f=pucrio" });
