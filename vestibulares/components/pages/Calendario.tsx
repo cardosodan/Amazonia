@@ -95,7 +95,7 @@ export function Calendario() {
         titulo="Calendário"
         sub="Todas as datas dos vestibulares que você acompanha. Datas tracejadas ainda são estimadas."
         acao={
-          <Button onClick={() => baixarArquivo("vestibulares-rumo-2027.ics", gerarICS(filtrados), "text/calendar;charset=utf-8")}>
+          <Button className="whitespace-nowrap" onClick={() => baixarArquivo("vestibulares-rumo-2027.ics", gerarICS(filtrados), "text/calendar;charset=utf-8")}>
             <IconDownload size={16} /> Exportar para Google Agenda (.ics)
           </Button>
         }

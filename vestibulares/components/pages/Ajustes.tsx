@@ -90,7 +90,7 @@ export function Ajustes() {
             <div className="mb-4 rounded-2xl bg-surface-2 p-4">
               <p className="text-[14px] font-semibold">Passar para o celular (ou outro computador)</p>
               <p className="mt-0.5 text-[13px] text-ink-2">Gera um link com todos os seus dados dentro. Abra no outro aparelho e confirme. Mande só para você mesmo: quem tiver o link vê seus dados.</p>
-              <Button className="mt-3" variante="primario" onClick={criarLink}>Gerar link de transferência</Button>
+              <Button className="mt-3" variante="primario" onClick={criarLink}>Gerar link</Button>
               {link && <Input readOnly value={link} onFocus={(e) => e.currentTarget.select()} className="mt-2 text-[12px]" aria-label="Link de transferência" />}
             </div>
           )}

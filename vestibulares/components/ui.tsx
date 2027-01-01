@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import type { Tom } from "@/lib/dominio";
 import { prenderFoco } from "@/lib/foco";
 import { lerNumero } from "@/lib/lerNumero";
+import { useSaida } from "@/lib/saida";
 import { IconX } from "./icons";
 
 export function cx(...c: (string | false | null | undefined)[]) {
@@ -278,11 +279,12 @@ export function Progresso({ pct, rotulo, tom = "acento", className }: { pct: num
 export function Painel({ aberto, onFechar, titulo, children, largura = "max-w-2xl" }: { aberto: boolean; onFechar: () => void; titulo: ReactNode; children: ReactNode; largura?: string }) {
   const id = useId();
   const ref = useRef<HTMLDivElement>(null);
+  const { saindo, sair } = useSaida(aberto, onFechar);
   useEffect(() => {
     if (!aberto) return;
     const anterior = document.activeElement as HTMLElement | null;
     ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => (e.key === "Escape" ? onFechar() : prenderFoco(e, ref.current));
+    const onKey = (e: KeyboardEvent) => (e.key === "Escape" ? sair() : prenderFoco(e, ref.current));
     document.addEventListener("keydown", onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -291,12 +293,12 @@ export function Painel({ aberto, onFechar, titulo, children, largura = "max-w-2x
       document.body.style.overflow = overflow;
       anterior?.focus();
     };
-  }, [aberto, onFechar]);
+  }, [aberto, sair]);
   if (!aberto) return null;
   // no body: dentro de um bloco animado, "fixed" deixaria de ser a tela inteira
   return createPortal(
-    <div className="fixed inset-0 z-50 flex justify-end pr-[env(safe-area-inset-right)]">
-      <div className="gaveta-fundo absolute inset-0 bg-black/45 backdrop-blur-[3px]" onClick={onFechar} aria-hidden />
+    <div className={cx("fixed inset-0 z-50 flex justify-end pr-[env(safe-area-inset-right)]", saindo && "saindo")}>
+      <div className="gaveta-fundo absolute inset-0 bg-black/45 backdrop-blur-[3px]" onClick={sair} aria-hidden />
       <div
         ref={ref}
         tabIndex={-1}
@@ -307,7 +309,7 @@ export function Painel({ aberto, onFechar, titulo, children, largura = "max-w-2x
       >
         <div className="flex items-center justify-between gap-3 border-b border-line bg-surface py-3 pl-5 pr-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
           <h2 id={id} className="font-display min-w-0 truncate text-[19px] font-bold">{titulo}</h2>
-          <Button variante="fantasma" className="shrink-0 !px-3" onClick={onFechar} aria-label="Fechar">
+          <Button variante="fantasma" className="shrink-0 !px-3" onClick={sair} aria-label="Fechar">
             <IconX />
           </Button>
         </div>

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentType, type SVGProps
 import { EXAMES } from "@/data/exames";
 import { INSTITUICOES, seloInstituicao } from "@/data/instituicoes";
 import { prenderFoco } from "@/lib/foco";
+import { useSaida } from "@/lib/saida";
 import { normalizar } from "@/lib/format";
 import { useEstado } from "@/lib/store";
 import { definirTema, useTemaEfetivo } from "@/lib/tema";
@@ -77,6 +78,7 @@ function Janela({ nav, onFechar }: { nav: readonly ItemNav[]; onFechar: () => vo
   const [sel, setSel] = useState(0);
   const lista = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const { saindo, sair } = useSaida(true, onFechar);
 
   useEffect(() => {
     input.current?.focus();
@@ -184,14 +186,14 @@ function Janela({ nav, onFechar }: { nav: readonly ItemNav[]; onFechar: () => vo
     if (e.key === "ArrowDown") { e.preventDefault(); setSel((atual + 1) % resultados.length); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setSel((atual - 1 + resultados.length) % resultados.length); }
     else if (e.key === "Enter") { e.preventDefault(); escolher(resultados[atual]); }
-    else if (e.key === "Escape") { e.preventDefault(); onFechar(); }
+    else if (e.key === "Escape") { e.preventDefault(); sair(); }
     else prenderFoco(e, e.currentTarget);
   }
 
   let grupoAnterior = "";
   return (
-    <div className="fixed inset-0 z-[60] flex items-start justify-center px-3 pt-[max(9vh,calc(env(safe-area-inset-top)+0.75rem))] sm:pt-[12vh]" role="dialog" aria-modal="true" aria-label="Busca rápida">
-      <div className="gaveta-fundo absolute inset-0 bg-black/55 backdrop-blur-[3px]" onClick={onFechar} aria-hidden />
+    <div className={cx("fixed inset-0 z-[60] flex items-start justify-center px-3 pt-[max(9vh,calc(env(safe-area-inset-top)+0.75rem))] sm:pt-[12vh]", saindo && "saindo")} role="dialog" aria-modal="true" aria-label="Busca rápida">
+      <div className="gaveta-fundo absolute inset-0 bg-black/55 backdrop-blur-[3px]" onClick={sair} aria-hidden />
       <div className="busca-entrada relative flex max-h-[min(560px,78vh)] w-full max-w-xl flex-col overflow-hidden rounded-[22px] border border-line bg-surface shadow-pop" onKeyDown={onKey}>
         <div className="flex items-center gap-3 border-b border-line px-4">
           <IconSearch size={18} className="shrink-0 text-ink-3" />
@@ -210,7 +212,7 @@ function Janela({ nav, onFechar }: { nav: readonly ItemNav[]; onFechar: () => vo
             autoComplete="off"
             spellCheck={false}
           />
-          <button type="button" onClick={onFechar} className="grid size-8 shrink-0 place-items-center rounded-full text-ink-3 transition hover:bg-surface-2 hover:text-ink" aria-label="Fechar busca">
+          <button type="button" onClick={sair} className="grid size-8 shrink-0 place-items-center rounded-full text-ink-3 transition hover:bg-surface-2 hover:text-ink" aria-label="Fechar busca">
             <IconX size={16} />
           </button>
         </div>

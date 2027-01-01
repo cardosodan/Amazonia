@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { notasDoSisu } from "@/lib/dominio";
 import { prenderFoco } from "@/lib/foco";
+import { useSaida } from "@/lib/saida";
 import { normalizar, numero } from "@/lib/format";
 import { carregarOutros, carregarProuni, carregarUsp, linhasProuni, linhasSisu, linhasUsp, ordenarLinhas, passa, type BaseProuni, type CursoUsp, type LinhaOutro } from "@/lib/outros";
 import { notasCompletas, type BaseSisu } from "@/lib/sisu";
@@ -57,6 +58,7 @@ function Janela({ onFechar }: { onFechar: () => void }) {
   const [erro, setErro] = useState(false);
   const [aberto, setAberto] = useState<LinhaOutro | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const { saindo, sair } = useSaida(true, onFechar);
   const fecharDetalhe = useCallback(() => setAberto(null), []);
 
   useEffect(() => {
@@ -129,13 +131,13 @@ function Janela({ onFechar }: { onFechar: () => void }) {
         <DetalheOutro l={aberto} base={bases.sisu} notas={notas} onFechar={fecharDetalhe} onCurso={(l) => ir("curso", l)} onFaculdade={(l) => ir("fac", l)} />
       )}
       <div
-        className="fixed inset-0 z-[45] flex items-start justify-center px-3 pt-[max(1rem,calc(env(safe-area-inset-top)+0.75rem))] sm:pt-[9vh]"
+        className={cx("fixed inset-0 z-[45] flex items-start justify-center px-3 pt-[max(1rem,calc(env(safe-area-inset-top)+0.75rem))] sm:pt-[9vh]", saindo && "saindo")}
         role="dialog" aria-modal="true" aria-label="Buscar nos outros cursos" inert={!!aberto}
       >
-        <div className="gaveta-fundo absolute inset-0 bg-black/55 backdrop-blur-[3px]" onClick={onFechar} aria-hidden />
+        <div className="gaveta-fundo absolute inset-0 bg-black/55 backdrop-blur-[3px]" onClick={sair} aria-hidden />
         <div
           className="busca-entrada relative flex max-h-[86dvh] w-full max-w-xl flex-col overflow-hidden rounded-[22px] border border-line bg-surface shadow-pop sm:max-h-[78vh]"
-          onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); onFechar(); } else prenderFoco(e, e.currentTarget); }}
+          onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); sair(); } else prenderFoco(e, e.currentTarget); }}
         >
           <div className="flex shrink-0 items-center gap-3 border-b border-line px-4">
             <IconSearch size={18} className="shrink-0 text-ink-3" />
@@ -145,7 +147,7 @@ function Janela({ onFechar }: { onFechar: () => void }) {
               className="h-14 w-full min-w-0 bg-transparent text-[16px] text-ink placeholder:text-ink-3" style={{ outline: "none" }}
               autoComplete="off" autoCapitalize="none" spellCheck={false} enterKeyHint="search"
             />
-            <button type="button" onClick={onFechar} className="grid size-8 shrink-0 place-items-center rounded-full text-ink-3 transition hover:bg-surface-2 hover:text-ink" aria-label="Fechar busca"><IconX size={16} /></button>
+            <button type="button" onClick={sair} className="grid size-8 shrink-0 place-items-center rounded-full text-ink-3 transition hover:bg-surface-2 hover:text-ink" aria-label="Fechar busca"><IconX size={16} /></button>
           </div>
           <div className="flex-1 overflow-y-auto overscroll-contain p-2" aria-live="polite">
             {erro ? <p className="p-4 text-[14px] text-ink-2">Não foi possível carregar os cursos. Recarregue a página.</p>

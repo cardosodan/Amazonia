@@ -9,12 +9,16 @@ const inter = localFont({ src: "./fonts/Inter-latin.woff2", variable: "--font-in
 const bricolage = localFont({ src: "./fonts/BricolageGrotesque-latin.woff2", variable: "--font-bricolage", weight: "200 800", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://rumo-vestibulares.vercel.app"),
   title: { default: "Rumo 2027 · Central de vestibulares", template: "%s · Rumo 2027" },
   description:
     "Planejamento de vestibulares de engenharia e tecnologia: calendário, Sisu com notas de corte oficiais 2019–2026, ProUni, faculdades, simulados e valores das inscrições.",
   // site para amigos: fora do Google e de outros buscadores
   robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
   referrer: "no-referrer",
+  // cartão do link no WhatsApp; a capa é app/opengraph-image.png
+  openGraph: { type: "website", siteName: "Rumo 2027", locale: "pt_BR" },
+  twitter: { card: "summary_large_image" },
   appleWebApp: { capable: true, title: "Rumo 2027", statusBarStyle: "black-translucent" },
   icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/icone-192.png`, apple: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/apple-touch-icon.png` },
 };

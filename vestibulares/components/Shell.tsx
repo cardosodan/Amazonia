@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useEstado } from "@/lib/store";
+import { useSaida } from "@/lib/saida";
 import { proximaProva } from "@/lib/dominio";
 import { dataCurta, diasAte } from "@/lib/format";
 import { cx } from "./ui";
@@ -193,18 +194,18 @@ function TopoMobile({ pathname, azul, trocar }: { pathname: string; azul: boolea
   // o menu fica aberto só na página em que foi aberto (fecha sozinho ao navegar)
   const [abertoEm, setAbertoEm] = useState<string | null>(null);
   const aberto = abertoEm === pathname;
-  const setAberto = (v: boolean | ((x: boolean) => boolean)) =>
-    setAbertoEm((typeof v === "function" ? v(aberto) : v) ? pathname : null);
+  const fechar = useCallback(() => setAbertoEm(null), []);
+  const { saindo, sair } = useSaida(aberto, fechar);
   const nav: readonly ItemNav[] = azul ? NAV_AZUL : NAV;
   const atual = nav.find((n) => marcado(pathname, n.href));
   useEffect(() => {
     if (!aberto) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setAbertoEm(null);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && sair();
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [aberto]);
+  }, [aberto, sair]);
   return (
-    <header className="sticky top-0 z-40 bg-frame pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] lg:hidden">
+    <header className={cx("sticky top-0 z-40 bg-frame pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] lg:hidden", saindo && "saindo")}>
       <div className="flex h-14 items-center gap-2.5 bg-frame/90 px-3.5 text-frame-ink backdrop-blur-md">
         <Link href={azul ? OUTROS : "/"} className="flex shrink-0 items-center gap-2.5">
           <Marca />
@@ -213,7 +214,7 @@ function TopoMobile({ pathname, azul, trocar }: { pathname: string; azul: boolea
         <ChaveModo azul={azul} trocar={trocar} />
         <button
           type="button"
-          onClick={() => { setAberto(false); abrirBusca(); }}
+          onClick={() => { fechar(); abrirBusca(); }}
           aria-label="Buscar"
           className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-frame-ink transition active:scale-95"
         >
@@ -221,7 +222,7 @@ function TopoMobile({ pathname, azul, trocar }: { pathname: string; azul: boolea
         </button>
         <button
           type="button"
-          onClick={() => setAberto((v) => !v)}
+          onClick={() => (aberto ? sair() : setAbertoEm(pathname))}
           aria-expanded={aberto}
           aria-controls="menu-mobile"
           className="flex h-9 min-w-0 items-center gap-2 rounded-full bg-white/10 px-3.5 text-[13.5px] font-medium text-frame-ink transition active:scale-95"
@@ -232,14 +233,14 @@ function TopoMobile({ pathname, azul, trocar }: { pathname: string; azul: boolea
       </div>
       {aberto && (
         <>
-          <div className="gaveta-fundo fixed inset-0 top-[calc(3.5rem+env(safe-area-inset-top))] bg-black/50 backdrop-blur-[2px]" onClick={() => setAberto(false)} aria-hidden />
+          <div className="gaveta-fundo fixed inset-0 top-[calc(3.5rem+env(safe-area-inset-top))] bg-black/50 backdrop-blur-[2px]" onClick={sair} aria-hidden />
           <nav id="menu-mobile" aria-label="Principal" className="menu-entrada cascata absolute inset-x-1.5 top-full grid max-h-[calc(100dvh-4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] grid-cols-2 gap-1.5 overflow-y-auto overscroll-contain rounded-[22px] bg-surface p-2.5 shadow-pop">
             {nav.map(({ href, rotulo, icone: Icone }) => (
               <Link
                 key={href}
                 href={href}
                
-                onClick={() => setAberto(false)}
+                onClick={fechar}
                 aria-current={marcado(pathname, href) ? "page" : undefined}
                 className={cx(
                   "flex min-h-12 items-center gap-2.5 rounded-2xl px-3 py-2 text-[14px] font-medium leading-tight transition active:scale-[0.97]",
@@ -256,7 +257,7 @@ function TopoMobile({ pathname, azul, trocar }: { pathname: string; azul: boolea
             </div>
             <button
               type="button"
-              onClick={() => { setAberto(false); compartilharSite(); }}
+              onClick={() => { fechar(); compartilharSite(); }}
               className="col-span-2 flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-line px-3 text-[14px] font-medium text-ink-2 transition active:scale-[0.97]"
             >
               <IconShare size={16} /> Mandar o site para um amigo
@@ -285,7 +286,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </Link>
         <ModoLateral azul={azul} trocar={trocar} />
         <BotaoBusca />
-        <nav className="flex-1 space-y-1 overflow-y-auto overscroll-contain px-1 [@media(max-height:860px)]:space-y-0.5" aria-label="Principal">
+        <nav className="rolagem-escura flex-1 space-y-1 overflow-y-auto overscroll-contain px-1 [@media(max-height:860px)]:space-y-0.5" aria-label="Principal">
           {(azul ? NAV_AZUL : NAV).map(({ href, rotulo, icone: Icone }: ItemNav) => {
             const at = marcado(pathname, href);
             return (

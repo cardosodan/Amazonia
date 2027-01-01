@@ -10,7 +10,7 @@ export function VerResultado({ onde, nome, escuro, className }: { onde: OndeResu
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`Onde ver o resultado: ${nome}`}
-      className={cx("inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition focus-visible:outline-2 focus-visible:outline-accent", escuro ? "border-white/25 hover:bg-white/[0.08]" : "border-line-strong text-ink hover:bg-surface-2", className)}
+      className={cx("inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[13px] font-medium transition focus-visible:outline-2 focus-visible:outline-accent", escuro ? "border-white/25 hover:bg-white/[0.08]" : "border-line-strong text-ink hover:bg-surface-2", className)}
     >
       Página do resultado <IconExternal size={13} />
     </a>
