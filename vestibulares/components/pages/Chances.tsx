@@ -12,6 +12,7 @@ import { FONTE_RUF, RUF_2025 } from "@/data/ruf";
 import { useFiltro } from "@/lib/filtroUrl";
 import { mediaEnem, notasDoSisu } from "@/lib/dominio";
 import { cursoDoSite } from "@/lib/cursos";
+import { CAPITAIS } from "@/lib/locais";
 import { numero } from "@/lib/format";
 import {
   AREAS, AREAS_NOTAS, atendeMinimos, carregarBase, chance, comparar, notaPonderada, notasCompletas, porFolga,
@@ -26,6 +27,7 @@ import { FechandoLogo, ForaDoSisu } from "../ForaDoSisu";
 import { UnB } from "../UnB";
 import { Bolsas, ordemBolsa } from "../Bolsas";
 import { NotasCard } from "../NotasCard";
+import { Onde } from "../Onde";
 import { Pesos } from "../Pesos";
 import { Aviso, Badge, Button, Card, CardHeader, Carregando, Chip, cx, LinkButton, NumberInput, PageHeader, Segmented, Select, Stat } from "../ui";
 import { TagRufPublica } from "../TagRuf";
@@ -237,7 +239,7 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
                       <TagRufPublica posicao={RUF_POR_SISU.get(u.ies)} />
                       <span className="truncate text-[13px] text-ink-3">{u.nome}</span>
                     </p>
-                    <p className="text-[12.5px] text-ink-3">{u.cidades.slice(0, 3).join(", ")}{u.cidades.length > 3 ? ` +${u.cidades.length - 3}` : ""} · {u.linhas.length} curso{u.linhas.length > 1 ? "s" : ""} no Sisu{cortes.length ? ` · cortes de ${numero(Math.min(...cortes), 0)} a ${numero(Math.max(...cortes), 0)}` : ""}</p>
+                    <p className="text-[12.5px] text-ink-3">{u.cidades.join(", ")} · {u.linhas.length} curso{u.linhas.length > 1 ? "s" : ""} no Sisu{cortes.length ? ` · cortes de ${numero(Math.min(...cortes), 0)} a ${numero(Math.max(...cortes), 0)}` : ""}</p>
                   </div>
                   <div className="flex shrink-0 flex-wrap items-center gap-2">
                     {completas && (
@@ -246,8 +248,8 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
                       </Badge>
                     )}
                     {completas && u.melhor && (
-                      <span className="min-w-0 text-[12.5px] text-ink-2 sm:max-w-[340px] sm:truncate">
-                        {u.passa.length ? "Passa no limite: " : "Mais perto: "}{u.melhor.c.curso}
+                      <span className="min-w-0 text-[12.5px] text-ink-2 sm:max-w-[340px] sm:text-right">
+                        {u.passa.length ? "Passa no limite: " : "Mais perto: "}{u.melhor.c.curso}{CAPITAIS[u.melhor.c.uf] !== u.melhor.c.cidade && <span className="font-semibold text-warn"> em {u.melhor.c.cidade}</span>}
                         {u.melhor.margem != null && <b className={cx("tnum ml-1", u.melhor.margem >= 0 ? "text-success" : "text-danger")}>{u.melhor.margem >= 0 ? "+" : ""}{numero(u.melhor.margem, 1)}</b>}
                       </span>
                     )}
@@ -284,7 +286,7 @@ function Publicas({ base, notas, foco }: { base: BaseSisu; notas: NotasEnem; foc
                                 <span>{l.c.curso}<span className="block text-[12px] text-ink-3">{l.c.grau} · {l.c.turno}</span><Pesos p={l.c.pesos} rotulo={`Pesos ${l.c.v27 ? 2027 : l.c.pesosAno}`} className="mt-1.5" /></span>
                               </span>
                             </td>
-                            <td data-label="Cidade" data-full className="px-2 py-2 text-ink-2">{l.c.cidade}</td>
+                            <td data-label="Cidade" data-full className="px-2 py-2 text-ink-2"><Onde cidade={l.c.cidade} uf={l.c.uf} /></td>
                             <td data-label="Sua nota" className="tnum px-2 py-2 text-right">{l.sua != null ? numero(l.sua, 1) : "—"}</td>
                             <td data-label={`Corte ${ult}`} className="tnum px-2 py-2 text-right font-semibold">{l.corte != null ? numero(l.corte, 1) : "—"}</td>
                             <td data-label="Margem" className={cx("tnum px-2 py-2 text-right", l.margem == null ? "" : l.margem >= 0 ? "text-success" : "text-danger")}>{l.margem != null ? `${l.margem >= 0 ? "+" : ""}${numero(l.margem, 1)}` : "—"}</td>

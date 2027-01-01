@@ -22,6 +22,7 @@ import { GraficoBarras, GraficoLinhas } from "../charts";
 import { IconAlert, IconInfo, IconSearch, IconStar } from "../icons";
 import { Escolher, type OpcaoEscolha } from "../Escolher";
 import { avisar } from "../Toasts";
+import { Onde } from "../Onde";
 import { Pesos } from "../Pesos";
 import {
   Aviso, Badge, Button, Card, CardHeader, Carregando, Chip, Input, PageHeader, Painel, Segmented, Select, Stat, Vazio, cx,
@@ -322,8 +323,8 @@ function LinhaCurso({ l, fav, onFav, onAbrir, temNotas, ano, media }: { l: Linha
           <p className="truncate text-[14.5px] font-semibold text-ink">
             <span className="text-accent-text">{c.ies}</span> · {c.curso}
           </p>
-          <p className="truncate text-[12.5px] text-ink-3">
-            {c.cidade} – {c.uf} · {c.turno} · {c.grau === "Tecnológico" ? "Tecnólogo" : c.grau}
+          <p className="text-[12.5px] leading-snug text-ink-3">
+            <Onde cidade={c.cidade} uf={c.uf} /> · {c.turno} · {c.grau === "Tecnológico" ? "Tecnólogo" : c.grau}
             {c.ult != null && c.ult !== ano && <span className="text-warn"> · último Sisu: {c.ult}</span>}
           </p>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
@@ -411,7 +412,7 @@ export function DetalheCurso({ c, base, notas, fav, onFav }: { c: CursoOficial; 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-[14px] text-ink-2">{c.iesNome}</p>
-          <p className="text-[13px] text-ink-3">{c.campus} · {c.cidade} – {c.uf} ({c.reg}) · {c.cat}</p>
+          <p className="text-[13px] text-ink-3">{c.campus} · <Onde cidade={c.cidade} uf={c.uf} /> · {c.cat}</p>
           <p className="text-[13px] text-ink-3">{c.grau} · {c.turno}{c.semestres ? ` · ${c.semestres} semestres` : ""} · código e-MEC {c.id % 1_000_000_000}</p>
         </div>
         <Button variante={fav ? "secundario" : "primario"} tamanho="sm" onClick={onFav}>
@@ -598,7 +599,7 @@ function Favoritos({ linhas, anos, onAbrir, onFav, temNotas, opcoes }: { linhas:
                   <button type="button" onClick={() => onFav(l.c.id)} className="text-warn" aria-label="Remover da lista"><IconStar size={15} filled /></button>
                   <button type="button" onClick={() => onAbrir(l.c)} className="min-w-0 text-left">
                     <p className="font-semibold text-ink hover:underline"><span className="text-accent-text">{l.c.ies}</span> · {l.c.curso}</p>
-                    <p className="text-[12px] text-ink-3">{l.c.cidade} – {l.c.uf} · {l.c.turno}{l.c.ref && ` · corte do ${l.c.ref.nome}: ${numero(l.c.ref.valor, 1)}`}</p>
+                    <p className="text-[12px] text-ink-3"><Onde cidade={l.c.cidade} uf={l.c.uf} /> · {l.c.turno}{l.c.ref && ` · corte do ${l.c.ref.nome}: ${numero(l.c.ref.valor, 1)}`}</p>
                   </button>
                   {opcoes && <span className="ml-auto flex shrink-0 gap-1">
                     {([0, 1] as const).map((n) => {
@@ -742,7 +743,7 @@ function Ranking({ linhas, valor, onAbrir }: { linhas: Linha[]; valor: (l: Linha
             <span className="tnum w-5 text-right text-[12px] text-ink-3">{i + 1}</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[13.5px] font-medium text-ink"><span className="text-accent-text">{l.c.ies}</span> · {l.c.curso}</span>
-              <span className="block truncate text-[12px] text-ink-3">{l.c.cidade} – {l.c.uf} · {l.c.turno}</span>
+              <span className="block text-[12px] leading-snug text-ink-3"><Onde cidade={l.c.cidade} uf={l.c.uf} /> · {l.c.turno}</span>
             </span>
             <span className="tnum text-[14px] font-semibold text-ink">{valor(l)}</span>
           </button>

@@ -11,6 +11,7 @@ import { useEstado } from "@/lib/store";
 import { ABRIR_BUSCA } from "./BuscaRapida";
 import { DetalheOutro } from "./DetalheOutro";
 import { IconSearch, IconX } from "./icons";
+import { Onde } from "./Onde";
 import { sinal } from "./LinhaOutro";
 import { cx } from "./ui";
 
@@ -108,7 +109,7 @@ function Janela({ onFechar }: { onFechar: () => void }) {
             <button type="button" onClick={() => setAberto(l)} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors hover:bg-surface-2">
               <span className="min-w-0 flex-1">
                 <span className="block text-[14.5px] font-medium leading-snug text-ink">{l.curso}</span>
-                <span className="block text-[12.5px] leading-snug text-ink-3">{[umaFac ? null : l.ies, l.cidade, repetidos.get(igual(l))! > 1 ? l.campus : null, l.turno, l.fonte === "p100" ? "ProUni 100%" : null].filter(Boolean).join(" · ")}</span>
+                <span className="block text-[12.5px] leading-snug text-ink-3">{!umaFac && `${l.ies} · `}<Onde cidade={l.cidade} uf={l.uf} />{["", repetidos.get(igual(l))! > 1 ? l.campus : null, l.turno, l.fonte === "p100" ? "ProUni 100%" : null].filter((x) => x != null).join(" · ")}</span>
               </span>
               <span className={cx("tnum shrink-0 text-right text-[15px] font-semibold", completas ? cor : "text-ink")}>
                 {completas && l.margem != null ? sinal(l.margem) : numero(l.corte, 1)}

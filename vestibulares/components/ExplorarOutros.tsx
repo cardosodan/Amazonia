@@ -286,14 +286,14 @@ function Grupo({ g, por, total, aberto, onAlternar, completas, ordem, onAbrir }:
           </span>
           {por === "fac" && m.iesNome !== g.nome && <span className="mt-0.5 block text-[13px] text-ink-2">{m.iesNome}</span>}
           <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-3">
-            {por === "fac" ? `${cidades.slice(0, 3).join(", ")}${cidades.length > 3 ? ` +${cidades.length - 3}` : ""}` : `${new Set(g.linhas.map((l) => l.fac)).size.toLocaleString("pt-BR")} ${new Set(g.linhas.map((l) => l.fac)).size === 1 ? "faculdade" : "faculdades"}`}
+            {por === "fac" ? cidades.join(", ") : `${new Set(g.linhas.map((l) => l.fac)).size.toLocaleString("pt-BR")} ${new Set(g.linhas.map((l) => l.fac)).size === 1 ? "faculdade" : "faculdades"}`}
             {" · "}{menor === maior ? `corte ${numero(menor, 0)}` : `cortes de ${numero(menor, 0)} a ${numero(maior, 0)}`}
           </span>
           <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px]">
             {completas && (g.passa.length
               ? <Badge tom="sucesso">Passa em {g.passa.length.toLocaleString("pt-BR")} de {total.toLocaleString("pt-BR")}</Badge>
               : m.margem != null && m.margem >= 0 ? <Badge tom="perigo">Abaixo do mínimo</Badge> : <Badge tom="perigo">Faltam {numero(-(m.margem ?? 0), 1)}</Badge>)}
-            {completas && m.margem != null && <span className="text-ink-2">{g.passa.length ? "No limite" : "Mais perto"}: {por === "curso" ? m.ies : m.curso} <b className={cx("tnum", m.margem >= 0 ? "text-success" : "text-danger")}>{sinal(m.margem)}</b></span>}
+            {completas && m.margem != null && <span className="text-ink-2">{g.passa.length ? "No limite" : "Mais perto"}: {por === "curso" ? m.ies : m.curso}{!m.capital && <span className="font-semibold text-warn"> em {m.cidade}</span>} <b className={cx("tnum", m.margem >= 0 ? "text-success" : "text-danger")}>{sinal(m.margem)}</b></span>}
             <span className="font-medium text-accent-text">{aberto ? "Fechar" : por === "curso" ? "Ver faculdades" : "Ver cursos"}</span>
           </span>
         </button>

@@ -7,6 +7,7 @@ import { AREAS_NOTAS, chance, type BaseSisu } from "@/lib/sisu";
 import type { NotasEnem } from "@/lib/types";
 import { IconAlert, IconStar } from "./icons";
 import { alternarSalvo, sinal, useSalvos } from "./LinhaOutro";
+import { Onde } from "./Onde";
 import { DetalheCurso } from "./pages/Sisu";
 import { EtiquetaRuf } from "./TagRuf";
 import { Aviso, Badge, Button, cx, Painel, Stat } from "./ui";
@@ -51,7 +52,7 @@ function Simples({ l, notas, salvo }: { l: LinhaOutro; notas: NotasEnem; salvo: 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1 basis-56">
           <p className="text-[14px] text-ink-2">{l.iesNome}</p>
-          <p className="text-[13px] text-ink-3">{l.campus} · {l.cidade} – {l.uf} ({l.regiao})</p>
+          <p className="text-[13px] text-ink-3">{l.campus} · <Onde cidade={l.cidade} uf={l.uf} /></p>
           <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] text-ink-3"><Badge tom={prouni ? "roxo" : "info"}>{FONTES[l.fonte]}</Badge><EtiquetaRuf ruf={l.ruf} /> {l.turno}{l.grau && ` · ${l.grau}`}</p>
         </div>
         <Button variante={salvo ? "secundario" : "primario"} tamanho="sm" onClick={() => alternarSalvo(l.id)}><IconStar size={15} filled={salvo} /> {salvo ? "Na minha lista" : "Adicionar à lista"}</Button>

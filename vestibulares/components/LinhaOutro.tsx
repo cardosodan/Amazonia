@@ -5,6 +5,7 @@ import { FONTES, type LinhaOutro } from "@/lib/outros";
 import { chance } from "@/lib/sisu";
 import { atualizar, useEstado } from "@/lib/store";
 import { IconStar } from "./icons";
+import { Onde } from "./Onde";
 import { Pesos } from "./Pesos";
 import { EtiquetaRuf } from "./TagRuf";
 import { avisar } from "./Toasts";
@@ -43,7 +44,7 @@ export function LinhaItem({ l, titulo, onAbrir }: { l: LinhaOutro; /** O que vem
           </span>
           <span className="block text-[12.5px] leading-snug text-ink-3">
             {titulo !== "curso" && !l.publica && l.iesNome !== l.ies && <>{l.iesNome} · </>}
-            {l.cidade} – {l.uf} · {l.turno}{l.grau && ` · ${l.grau === "Tecnológico" ? "Tecnólogo" : l.grau.startsWith("Área") ? "ABI" : l.grau}`}
+            <Onde cidade={l.cidade} uf={l.uf} /> · {l.turno}{l.grau && ` · ${l.grau === "Tecnológico" ? "Tecnólogo" : l.grau.startsWith("Área") ? "ABI" : l.grau}`}
           </span>
           <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
             <Badge tom={l.fonte === "sisu" ? "acento" : l.fonte === "usp" ? "info" : "roxo"}>{FONTES[l.fonte]}</Badge>
