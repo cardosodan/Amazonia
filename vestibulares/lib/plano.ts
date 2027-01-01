@@ -2,6 +2,7 @@ import { CORTES_PROUNI, type CorteProuni, EDICAO_PROUNI, SUBIDAS_PROUNI } from "
 import { RUF_PARTICULARES, rufDe } from "@/data/ruf";
 import { CURSOS_SITE, type CursoSite } from "./cursos";
 import { CAPITAIS } from "./locais";
+import { ehExtra } from "./planoExtra";
 import type { Tom } from "./dominio";
 import { type Chance, type CursoOficial, atendeMinimos, chance, comparar, porFolga } from "./sisu";
 import type { AppState, NotasEnem, Perfil } from "./types";
@@ -79,7 +80,7 @@ export function itemSisu(c: CursoOficial, notas: NotasEnem): ItemPlano {
   const ruf = rufDe(c.ies.toLowerCase().replace(/-mg$/, ""))?.publica;
   const { sua, corte, margem } = comparar(notas, c);
   return {
-    id: String(c.id), sigla: c.ies, curso: c.curso, area: c.area, local: `${c.cidade} – ${c.uf}`, uf: c.uf, capital: CAPITAIS[c.uf] === c.cidade, turno: c.turno,
+    id: String(c.id), sigla: c.ies, curso: c.curso, area: c.area, local: `${ehExtra(c.id) ? `${c.campus}, ` : ""}${c.cidade} – ${c.uf}`, uf: c.uf, capital: CAPITAIS[c.uf] === c.cidade, turno: c.turno,
     corte, corteNome: c.ref ? c.ref.nome : c.ult ? `Corte ${c.ult}` : "Corte", sua, margem, ch: chance(margem), faltas: atendeMinimos(notas, c).faltas,
     obs: corte == null && ESTREIAS_SISU[c.id] ? `Curso novo, o 1º corte sai em 2027. Para comparar, ${ESTREIAS_SISU[c.id]}` : undefined,
     pesos: c.pesos.join("-"),

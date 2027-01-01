@@ -180,15 +180,18 @@ function GrupoPlano({ titulo, itens, linha }: { titulo: ReactNode; itens: ItemPl
 }
 
 /** Sugestão automática e a lista de cursos por prioridade, da menor folga para a maior. */
-export function EscolherOpcoes({ tipo, itens, opcoes, favoritos, onFav, ufInicial = "", detalhe }: {
+export function EscolherOpcoes({ tipo, itens, opcoes, favoritos, onFav, ufInicial = "", detalhe, extra }: {
   tipo: TipoPlano; itens: ItemPlano[]; opcoes: string[]; favoritos: string[]; onFav: (id: string) => void; ufInicial?: string; /** Ficha que abre embaixo do curso. */ detalhe?: (i: ItemPlano) => ReactNode;
+  /** Cursos fora das prioridades que também entram no plano, em um grupo só deles. */
+  extra?: { titulo: string; ids: string[] };
 }) {
   const [uf, setUf] = useState(ufInicial);
   const [noite, setNoite] = useState(false);
   const [capital, setCapital] = useState(false);
   const [passo, setPasso] = useState(false);
   const [marcados, setMarcados] = useState(false);
-  const doPlano = itens.filter((i) => PRIORIDADES.some((p) => (p.cursos as string[]).includes(i.area)));
+  const ehExtra = (i: ItemPlano) => !!extra?.ids.includes(i.id);
+  const doPlano = itens.filter((i) => ehExtra(i) || PRIORIDADES.some((p) => (p.cursos as string[]).includes(i.area)));
   const ufs = [...new Set(doPlano.map((i) => i.uf))].sort();
   const base = doPlano.filter((i) => (!uf || i.uf === uf) && (!noite || i.turno === "Noturno") && (!capital || i.capital));
   const lista = base.filter((i) => (!passo || (i.margem != null && i.margem >= 0 && !i.faltas.length)) && (!marcados || favoritos.includes(i.id))).sort(ordenar);
@@ -196,7 +199,7 @@ export function EscolherOpcoes({ tipo, itens, opcoes, favoritos, onFav, ufInicia
   const nMarcados = doPlano.filter((i) => favoritos.includes(i.id)).length;
   return (
     <>
-      {temNota && <Sugestao tipo={tipo} itens={base} opcoes={opcoes} />}
+      {temNota && <Sugestao tipo={tipo} itens={base.filter((i) => !ehExtra(i))} opcoes={opcoes} />}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Select aria-label="Estado" value={uf} onChange={(e) => setUf(e.target.value)} className="h-9 w-auto! text-[13px]">
           <option value="">Todos os estados</option>
@@ -209,11 +212,13 @@ export function EscolherOpcoes({ tipo, itens, opcoes, favoritos, onFav, ufInicia
       </div>
       {marcados && !nMarcados ? (
         <Vazio icone={<IconStar size={28} />} titulo="Nada marcado ainda" texto="Toque na estrela dos cursos que estão na disputa para comparar só eles aqui." />
-      ) : PRIORIDADES.map((p) => (
+      ) : [...(extra ? [{ titulo: "Também no plano", nome: extra.titulo, serve: ehExtra }] : []), ...PRIORIDADES.map((p) => ({
+        titulo: p.titulo, nome: p.cursos.map((c) => CURSOS_SITE[c]).join(", ").replace(/, ([^,]*)$/, " e $1"), serve: (i: ItemPlano) => (p.cursos as string[]).includes(i.area),
+      }))].map((p) => (
         <GrupoPlano
           key={p.titulo}
-          titulo={<><b className="text-ink">{p.titulo}</b> · {p.cursos.map((c) => CURSOS_SITE[c]).join(", ").replace(/, ([^,]*)$/, " e $1")}</>}
-          itens={lista.filter((i) => (p.cursos as string[]).includes(i.area))}
+          titulo={<><b className="text-ink">{p.titulo}</b> · {p.nome}</>}
+          itens={lista.filter(p.serve)}
           linha={(i) => <LinhaPlano key={i.id} tipo={tipo} i={i} opcoes={opcoes} fav={favoritos.includes(i.id)} onFav={() => onFav(i.id)} detalhe={detalhe} />}
         />
       ))}

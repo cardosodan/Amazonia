@@ -7,6 +7,7 @@ import { notasDoSisu } from "@/lib/dominio";
 import { dataCurta } from "@/lib/format";
 import { RESULTADO_ENEM } from "@/lib/janeiro";
 import { itemSisu } from "@/lib/plano";
+import { PLANO_EXTRA, useCursosExtras } from "@/lib/planoExtra";
 import { type BaseSisu, carregarBase, notasCompletas } from "@/lib/sisu";
 import { atualizar, useEstado } from "@/lib/store";
 import { CursoNoPlano } from "../CursoNoPlano";
@@ -25,12 +26,14 @@ export function PlanoSisu() {
   const [erro, setErro] = useState<string | null>(null);
   useEffect(() => { carregarBase().then(setBase).catch((e) => setErro(String(e))); }, []);
 
+  const extras = useCursosExtras();
+
   const notas = useMemo(() => (estado ? notasDoSisu(estado) : null), [estado]);
   const itens = useMemo(() => {
     if (!base || !notas) return [];
     const ultimo = base.anos[base.anos.length - 1];
-    return base.cursos.filter((c) => c.ult === ultimo || c.v27).map((c) => itemSisu(c, notas));
-  }, [base, notas]);
+    return [...base.cursos.filter((c) => c.ult === ultimo || c.v27), ...extras].map((c) => itemSisu(c, notas));
+  }, [base, notas, extras]);
   if (!estado || !notas) return <Carregando />;
 
   const opcoes = estado.opcoesSisu ?? [];
@@ -52,8 +55,9 @@ export function PlanoSisu() {
             itens={itens}
             opcoes={opcoes}
             favoritos={estado.sisu.favoritos}
+            extra={PLANO_EXTRA}
             onFav={(id) => atualizar((s) => { s.sisu.favoritos = s.sisu.favoritos.includes(id) ? s.sisu.favoritos.filter((x) => x !== id) : [...s.sisu.favoritos, id]; })}
-            detalhe={(i) => <CursoNoPlano c={base.cursos.find((c) => String(c.id) === i.id)} notas={notas} />}
+            detalhe={(i) => <CursoNoPlano c={[...base.cursos, ...extras].find((c) => String(c.id) === i.id)} notas={notas} />}
           />
         </>
       )}

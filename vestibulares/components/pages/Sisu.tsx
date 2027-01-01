@@ -23,6 +23,7 @@ import { IconAlert, IconInfo, IconSearch, IconStar } from "../icons";
 import { Escolher, type OpcaoEscolha } from "../Escolher";
 import { avisar } from "../Toasts";
 import { Onde } from "../Onde";
+import { useCursosExtras } from "@/lib/planoExtra";
 import { Pesos } from "../Pesos";
 import {
   Aviso, Badge, Button, Card, CardHeader, Carregando, Chip, Input, PageHeader, Painel, Segmented, Select, Stat, Vazio, cx,
@@ -40,6 +41,7 @@ function fmtNota(v: number | null | undefined) {
 
 /** `outros`: modo azul, com os cursos fora do foco (sem as 2 opções do Sisu, que são do modo verde). */
 export function Sisu({ outros = false }: { outros?: boolean } = {}) {
+  const extras = useCursosExtras();
   const estado = useEstado();
   const [base, setBase] = useState<BaseSisu | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -257,7 +259,7 @@ export function Sisu({ outros = false }: { outros?: boolean } = {}) {
 
       {base && aba === "favoritos" && (
         <>
-          {!outros && <DuasOpcoes tipo="sisu" itens={base.cursos.map((c) => itemSisu(c, notas))} opcoes={estado.opcoesSisu ?? []} parciais={estado.parciaisSisu ?? {}} onAbrir={(i) => setAberto(base.cursos.find((c) => String(c.id) === i.id) ?? null)} vazio={(n) => <>Na tabela abaixo, toque em <b className="text-ink-2">{n}ª</b> no curso que você quer aqui.</>} />}
+          {!outros && <DuasOpcoes tipo="sisu" itens={[...base.cursos, ...extras].map((c) => itemSisu(c, notas))} opcoes={estado.opcoesSisu ?? []} parciais={estado.parciaisSisu ?? {}} onAbrir={(i) => setAberto([...base.cursos, ...extras].find((c) => String(c.id) === i.id) ?? null)} vazio={(n) => <>Na tabela abaixo, toque em <b className="text-ink-2">{n}ª</b> no curso que você quer aqui.</>} />}
           <Favoritos linhas={linhas.filter((l) => favoritos.has(String(l.c.id)))} anos={base.anos} onAbrir={setAberto} onFav={alternarFav} temNotas={temNotas} opcoes={outros ? null : estado.opcoesSisu ?? []} />
           {!outros && <Matricula estado={estado} />}
         </>

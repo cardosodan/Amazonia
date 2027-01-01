@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { numero } from "@/lib/format";
 import { type CursoOficial, atendeMinimos, corteAC, notaPonderada } from "@/lib/sisu";
+import { ehExtra } from "@/lib/planoExtra";
 import type { NotasEnem } from "@/lib/types";
 import { Pesos } from "./Pesos";
 
@@ -23,7 +24,7 @@ export function CursoNoPlano({ c, notas }: { c?: CursoOficial; notas: NotasEnem 
       </dl>
       {c.p26 && <p className="text-[12.5px]">Os pesos mudaram de 2026 para 2027. A folga compara o corte com a sua nota nos pesos de 2026{sua26 != null ? ` (${numero(sua26, 1)})` : ""}, porque foi assim que ele foi calculado.</p>}
       {faltas.length > 0 && <p className="text-danger">Abaixo do mínimo: {faltas.join(", ")}</p>}
-      <Link href={`/sisu/?q=${encodeURIComponent(`${c.ies} ${c.curso}`)}`} className="inline-flex min-h-8 items-center font-medium text-accent-text underline underline-offset-2">Ver tudo no simulador</Link>
+      <Link href={`${ehExtra(c.id) ? "/outros-cursos/notas-de-corte/" : "/sisu/"}?q=${encodeURIComponent(`${c.ies} ${c.curso}`)}`} className="inline-flex min-h-8 items-center font-medium text-accent-text underline underline-offset-2">Ver tudo no simulador</Link>
     </div>
   );
 }
