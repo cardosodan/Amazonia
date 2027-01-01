@@ -6,8 +6,8 @@
  *    rotas /api (avisos) nunca são guardadas.
  */
 const VERSAO = "rumo-v1";
-const PAGINAS = ["", "minhas-inscricoes/", "inscricoes/", "documentos/", "vestibulares/", "calendario/", "avisos/", "chances/", "plano-sisu/", "plano-prouni/", "bolsas/", "vagas-olimpicas/", "concursos/", "resultados/", "aprovacoes/", "sisu/", "prouni/", "faculdades/", "simulados/", "valores/", "ajustes/"];
-const DADOS = ["data/sisu-tech.json", "manifest.webmanifest", "icone-192.png"];
+const PAGINAS = ["", "minhas-inscricoes/", "inscricoes/", "documentos/", "vestibulares/", "calendario/", "avisos/", "chances/", "outros-cursos/", "plano-sisu/", "plano-prouni/", "bolsas/", "vagas-olimpicas/", "concursos/", "resultados/", "aprovacoes/", "sisu/", "prouni/", "faculdades/", "simulados/", "valores/", "ajustes/"];
+const DADOS = ["data/sisu-tech.json", "data/outros-cursos.json", "manifest.webmanifest", "icone-192.png"];
 
 const url = (p) => new URL(p, self.registration.scope).href;
 

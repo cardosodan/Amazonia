@@ -112,7 +112,7 @@ export function tendencia(c: CursoOficial): { porAno: number; n: number } | null
   return den ? { porAno: num / den, n: pts.length } : null;
 }
 
-export function atendeMinimos(n: NotasEnem, c: CursoOficial): { ok: boolean; faltas: string[] } {
+export function atendeMinimos(n: NotasEnem, c: Pick<CursoOficial, "min">): { ok: boolean; faltas: string[] } {
   if (!notasCompletas(n)) return { ok: true, faltas: [] };
   const v = [n.ling, n.hum, n.nat, n.mat, n.red];
   const faltas: string[] = [];
