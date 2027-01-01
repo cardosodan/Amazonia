@@ -76,13 +76,11 @@ export interface LinhaOutro {
   chaveCurso: string;
   ies: string;
   iesNome: string;
-  /** O que identifica a faculdade nos filtros: sigla (públicas) ou nome (particulares). */
+  /** O que identifica a faculdade nos filtros. */
   fac: string;
   publica: boolean;
   /** Etiqueta do RUF 2025; null quando não temos a posição. */
   ruf: { top: boolean; texto: string; pos: number } | null;
-  /** Particular das mais conhecidas. */
-  conhecida: boolean;
   cidade: string;
   uf: string;
   regiao: string;
@@ -138,10 +136,9 @@ const rufPublica = (ies: string) => {
   const p = RUF_SIGLA.get(ies);
   return p ? { top: true, texto: `RUF #${p}`, pos: p } : { top: false, texto: "Fora do top 50", pos: 900 };
 };
-const RUF_PART = new Map(Object.entries(RUF_PARTICULARES).map(([s, p]) => [s.toUpperCase().replace(/[^A-Z]/g, ""), p]));
-/** Das outras particulares só sabemos se entram no ranking, que é só de universidades. */
+/** Das particulares sem posição conhecida só dizemos quando não são universidade. */
 const rufParticular = (sigla: string, nome: string) => {
-  const p = /^(pontif|universidade)/i.test(nome) ? RUF_PART.get(sigla.toUpperCase().replace(/[^A-Z]/g, "")) : undefined;
+  const p = RUF_PARTICULARES[sigla];
   if (p) return p <= 50 ? { top: true, texto: `RUF #${p} geral`, pos: p } : { top: false, texto: "Fora do top 50", pos: p };
   return /^(pontif|universidade)/i.test(nome) ? null : { top: false, texto: "Não entra no RUF", pos: 999 };
 };
@@ -154,7 +151,7 @@ export function linhasSisu(b: BaseSisu, notas: NotasEnem): LinhaOutro[] {
     const id = String(c.id);
     return [{
       id, fonte: "sisu" as const, curso: c.curso, ...textosDe(id, c.curso, c.ies, c.iesNome, c.cidade, c.uf), ies: c.ies, iesNome: c.iesNome, fac: c.ies, publica: true, ruf: rufPublica(c.ies),
-      conhecida: false, cidade: c.cidade, uf: c.uf, regiao: REGIAO[c.uf], capital: CAPITAIS[c.uf] === c.cidade, area: c.area, turno: c.turno, grau: c.grau, cat: c.cat, campus: c.campus,
+      cidade: c.cidade, uf: c.uf, regiao: REGIAO[c.uf], capital: CAPITAIS[c.uf] === c.cidade, area: c.area, turno: c.turno, grau: c.grau, cat: c.cat, campus: c.campus,
       pesos: c.pesos, rotuloPesos: `Pesos ${c.pesosAno}`, min: c.min, corte, rotuloCorte: `Corte ${c.ult}`, concorrencia: concorrenciaAC(c), sua, margem, ok, faltas, sisu: c,
     }];
   });
@@ -170,7 +167,7 @@ export function linhasUsp(cs: CursoUsp[], notas: NotasEnem): LinhaOutro[] {
     const id = `usp-o-${normalizar(`${c.curso} ${c.unidade} ${c.grau} ${c.turno}`).replace(/[^a-z0-9]+/g, "-")}`;
     return [{
       id, fonte: "usp" as const, curso: c.curso, ...textosDe(id, c.curso, "USP", iesNome, c.cidade, "SP"), ies: "USP", iesNome, fac: "USP", publica: true, ruf: rufPublica("USP"),
-      conhecida: false, cidade: c.cidade, uf: "SP", regiao: "Sudeste", capital: c.cidade === "São Paulo", area: c.area, turno: c.turno, grau: c.grau, cat: "Pública Estadual", campus: c.unidade,
+      cidade: c.cidade, uf: "SP", regiao: "Sudeste", capital: c.cidade === "São Paulo", area: c.area, turno: c.turno, grau: c.grau, cat: "Pública Estadual", campus: c.unidade,
       pesos: c.pesos, rotuloPesos: "Pesos 2027", min: c.min, corte, rotuloCorte: c.c3 != null ? "Corte 3ª ch." : "Corte 1ª ch.",
       historico: [{ nome: "7ª chamada de 2025", valor: c.c25 }, { nome: "1ª chamada de 2026", valor: c.c1 }, { nome: "3ª chamada de 2026", valor: c.c3 }],
       sua, margem: sua == null ? null : sua - corte, ok, faltas,
@@ -178,21 +175,18 @@ export function linhasUsp(cs: CursoUsp[], notas: NotasEnem): LinhaOutro[] {
   });
 }
 
-/** Particulares mais conhecidas, pelo nome no painel do MEC. */
-const CONHECIDAS = /pontif[ií]cia universidade cat[oó]lica|presbiteriana mackenzie|centro universit[aá]rio (da )?fei|inaciana|fiap|ibmec|mau[aá] de tecnologia|espm|escola superior de propaganda|armando [aá]lvares penteado|c[aá]sper l[ií]bero|santa casa|albert einstein|s[ií]rio|s[aã]o camilo|get[uú]lio vargas|unisinos|vale do rio dos sinos|belas artes|universidade cat[oó]lica|insper|moinhos de vento|bahiana de medicina|universidade positivo|universidade de fortaleza/i;
-
 export function linhasProuni(b: BaseProuni, notas: NotasEnem): LinhaOutro[] {
   const media = mediaEnem(notas); // o ProUni usa a média simples das 5 notas
   const ok = media == null || (media >= 450 && (notas.red ?? 0) > 0);
   const faltas = ok ? [] : ["média mín. 450 e redação acima de 0"];
-  const ies = b.ies.map(([nome, sigla]) => ({ conhecida: CONHECIDAS.test(nome), ruf: rufParticular(sigla, nome) }));
+  const ies = b.ies.map(([nome, sigla]) => ({ ruf: rufParticular(sigla, nome) }));
   // as edições vêm da que mais importa para a que menos importa; no histórico, por data
   const ordem = b.edicoes.map((nome, i) => ({ nome, i })).sort((x, y) => x.nome.localeCompare(y.nome));
   return b.linhas.map((l) => {
     const [iesNome, sigla] = b.ies[l[1]], curso = b.curso[l[0]], cidade = b.cidade[l[3]], uf = l[4], turno = b.turno[l[5]], ed = l[7].findIndex((x) => x > 0), corte = l[7][ed];
-    const id = `pu-${l[8]}-${l[3]}-${turno.toLowerCase()}-${l[6]}`;
+    const id = `pu-${l[8]}-${turno.toLowerCase()}-${l[6]}`;
     return {
-      id, fonte: l[6] === 50 ? "p50" as const : "p100" as const, curso, ...textosDe(id, curso, sigla, iesNome, cidade, uf), ies: sigla, iesNome, fac: iesNome, publica: false, ...ies[l[1]],
+      id, fonte: l[6] === 50 ? "p50" as const : "p100" as const, curso, ...textosDe(id, curso, sigla, iesNome, cidade, uf), ies: sigla, iesNome, fac: sigla, publica: false, ...ies[l[1]],
       cidade, uf, regiao: REGIAO[uf], capital: CAPITAIS[uf] === cidade, area: b.area[l[0]], turno, cat: "Particular", campus: b.campus[l[2]],
       corte, rotuloCorte: `Corte ${b.edicoes[ed].slice(2)}`, historico: ordem.map((o) => ({ nome: `ProUni ${o.nome}`, valor: l[7][o.i] || null })),
       sua: media, margem: media == null ? null : media - corte, ok, faltas,

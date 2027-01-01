@@ -47,7 +47,6 @@ export function ExplorarOutros({ linhas, fontes, como: comoPadrao, completas, ba
   const [cat, setCat] = useFiltro<string>("tipo", "");
   const [capitais, setCapitais] = useFiltroSim("capitais");
   const [top50, setTop50] = useFiltroSim("top50");
-  const [conhecidas, setConhecidas] = useFiltroSim("conhecidas");
   const [ver, setVer] = useFiltro<Ver>("ver", "passo", ["passo", "quase", "todos"]);
   const [como, setComo] = useFiltro<Como>("como", comoPadrao, ["curso", "fac", "lista"]);
   const [ordem, setOrdem] = useFiltro<OrdemOutros>("ordem", "folga", Object.keys(ORDENS) as OrdemOutros[]);
@@ -76,9 +75,8 @@ export function ExplorarOutros({ linhas, fontes, como: comoPadrao, completas, ba
     if (cat) t.cat = (l) => l.cat === cat;
     if (capitais) t.capitais = (l) => l.capital;
     if (top50) t.top50 = (l) => !!l.ruf?.top;
-    if (conhecidas) t.conhecidas = (l) => l.publica || l.conhecida;
     return t;
-  }, [q, fontes, fonte, fac, curso, uf, cidade, area, regiao, turno, grau, cat, capitais, top50, conhecidas]);
+  }, [q, fontes, fonte, fac, curso, uf, cidade, area, regiao, turno, grau, cat, capitais, top50]);
   const filtrar = (menos?: string) => { const fs = Object.entries(testes).filter(([k]) => k !== menos).map(([, f]) => f); return linhas.filter((l) => fs.every((f) => f(l))); };
   const filtradas = useMemo(() => { const fs = Object.values(testes); return linhas.filter((l) => fs.every((f) => f(l))); }, [linhas, testes]);
 
@@ -104,7 +102,7 @@ export function ExplorarOutros({ linhas, fontes, como: comoPadrao, completas, ba
   const alternar = (ls: string[], x: string) => (ls.includes(x) ? ls.filter((y) => y !== x) : [...ls, x]);
   const limpar = () => {
     setBusca(""); setFonte([]); setFac([]); setCurso([]); setUf([]); setCidade([]); setArea([]); setRegiao([]); setTurno(""); setGrau(""); setCat("");
-    setCapitais(false); setTop50(false); setConhecidas(false); setLimite(POR_VEZ);
+    setCapitais(false); setTop50(false); setLimite(POR_VEZ);
   };
 
   /** Opções de uma lista, com quantos cursos cada uma tem e em quantos a pessoa passa. */
@@ -138,7 +136,6 @@ export function ExplorarOutros({ linhas, fontes, como: comoPadrao, completas, ba
     ...(cat ? [{ texto: cat, tirar: () => setCat("") }] : []),
     ...(capitais ? [{ texto: "Só capitais", tirar: () => setCapitais(false) }] : []),
     ...(top50 ? [{ texto: "Top 50 do RUF", tirar: () => setTop50(false) }] : []),
-    ...(conhecidas ? [{ texto: "Mais conhecidas", tirar: () => setConhecidas(false) }] : []),
   ];
   const nEscondidos = area.length + regiao.length + [turno, grau, cat, top50, capitais].filter(Boolean).length;
   const spCapital = "São Paulo – SP";
@@ -187,7 +184,6 @@ export function ExplorarOutros({ linhas, fontes, como: comoPadrao, completas, ba
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <Chip ativo={cidade.includes(spCapital)} onClick={() => mudar(setCidade)(alternar(cidade, spCapital))}>SP capital</Chip>
-          {fontes.includes("p100") && <Chip ativo={conhecidas} onClick={() => mudar(setConhecidas)(!conhecidas)}>Conhecidas</Chip>}
           <Button tamanho="sm" className="h-9!" onClick={() => setMaisFiltros((v) => !v)} aria-expanded={maisFiltros}>{maisFiltros ? "Menos" : `+ Filtros${nEscondidos ? ` (${nEscondidos})` : ""}`}</Button>
         </div>
         {maisFiltros && (

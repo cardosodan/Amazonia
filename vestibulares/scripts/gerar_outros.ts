@@ -13,6 +13,7 @@
  */
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { areaOutros, jaNoSite } from "@/lib/areasOutros";
+import { cursoDoSite } from "@/lib/cursos";
 import { campusNoSite } from "@/lib/locais";
 import type { BaseSisu } from "@/lib/sisu";
 
@@ -24,12 +25,13 @@ const gravar = (nome: string, dados: unknown, n: number) => {
 };
 
 // ---------------------------------------------------------------- Sisu
-/** Tiradas do site a pedido, mesmo na capital. */
-const FORA = new Set(["UNDF", "UNIPAMPA", "UEMS"]);
+/** Só as universidades que já aparecem no modo verde: o azul mostra outros cursos delas, e nenhuma faculdade nova. */
+const verde = ler<BaseSisu>("public/data/sisu-tech.json").cursos.filter((c) => (c.ult === 2026 || c.v27) && campusNoSite(c.ies, c.cidade, c.uf) && cursoDoSite(c.curso, c.grau, c.ies));
+const DO_SITE = new Set(verde.map((c) => c.ies));
 const base = ler<BaseSisu>(".cache/todos27.json");
 const ultimo = base.anos[base.anos.length - 1];
 const cursos = base.cursos.filter((c) =>
-  c.ult === ultimo && !["EaD", "Semipresencial"].includes(c.turno) && !FORA.has(c.ies) && campusNoSite(c.ies, c.cidade, c.uf) && !jaNoSite(c.curso, c.grau, c.ies));
+  c.ult === ultimo && !["EaD", "Semipresencial"].includes(c.turno) && DO_SITE.has(c.ies) && campusNoSite(c.ies, c.cidade, c.uf) && !jaNoSite(c.curso, c.grau, c.ies));
 const mods: string[] = [];
 for (const c of cursos) {
   c.area = areaOutros(c.curso);
@@ -48,16 +50,31 @@ gravar("outros-usp", usp.map((c) => ({ ...c, area: areaOutros(c.curso) })), usp.
 
 // ---------------------------------------------------------------- ProUni
 type Linha = [ies: string, campus: string, cidade: string, uf: string, curso: string, turno: string, bolsa: string, cota: string, corte: number | string | null, codigo: string];
+/** As particulares do modo verde, pelo nome no painel do MEC, e só nas cidades em que aparecem lá. */
+const PARTICULARES: [RegExp, string, string[]][] = [
+  [/^universidade presbiteriana mackenzie/i, "Mackenzie", ["São Paulo", "Barueri"]],
+  [/católica de são paulo/i, "PUC-SP", ["São Paulo"]],
+  [/católica de campinas/i, "PUC-Campinas", ["Campinas"]],
+  [/católica de minas gerais/i, "PUC Minas", ["Belo Horizonte"]],
+  [/católica do rio de janeiro/i, "PUC-Rio", ["Rio de Janeiro"]],
+  [/católica do rio grande do sul/i, "PUCRS", ["Porto Alegre"]],
+  [/católica do paraná/i, "PUCPR", ["Curitiba"]],
+  [/católica de goiás/i, "PUC Goiás", ["Goiânia"]],
+  [/armando alvares penteado/i, "FAAP", ["São Paulo"]],
+  [/inaciana/i, "FEI", ["São Paulo", "São Bernardo do Campo"]],
+  [/^fiap\b/i, "FIAP", ["São Paulo"]],
+  [/\bibmec\b/i, "Ibmec", ["São Paulo", "Rio de Janeiro", "Belo Horizonte", "Brasília"]],
+  [/mauá de tecnologia/i, "Mauá", ["São Caetano do Sul", "São Paulo"]],
+  [/superior de propaganda e marketing/i, "ESPM", ["São Paulo"]],
+];
+const particular = (l: Linha) => PARTICULARES.find(([rx, , cs]) => rx.test(l[0]) && cs.some((c) => semAcento(c) === semAcento(l[2])));
 /** O 450 é a nota mínima do ProUni, e não um corte: nesse caso vale a edição seguinte (ver gerar_prouni.py). */
 const MINIMA = 450;
 const EDICOES = ["1-2026", "1-2025", "2-2026", "2-2025"];
 const MIN = new Set(["de", "da", "do", "das", "dos", "e", "em", "a", "o", "com", "na", "no", "para"]);
 const titulo = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase().split(" ").map((p, i) => (i && MIN.has(p) ? p : p.replace(/(^|[-(/.'])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()))).join(" ");
-const nomeSigla = (s: string): [string, string] => {
-  s = s.trim().replace(/\s+-$/, ""); // alguns nomes vêm com o traço e sem a sigla
-  const m = s.match(/^(.*?)\s+-\s+([^-]+(?:-[^\s-]+)*)$/);
-  return m ? [titulo(m[1]), m[2].trim()] : [titulo(s), titulo(s)];
-};
+/** "UNIVERSIDADE X - SIGLA" vira "Universidade X". */
+const nomeDe = (s: string) => titulo(s.replace(/\s+-\s+[^-]+(-[^\s-]+)*$/, "").replace(/ (BH|RIO DE JANEIRO|S[ÃA]O PAULO|DE BRAS[ÍI]LIA)$/i, (x) => (/ibmec/i.test(s) ? "" : x)).replace(/^(centro universit[áa]rio|faculdade) (ibmec)$/i, "$2"));
 const semAcento = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
 // o painel escreve as cidades sem acento; o Sisu tem quase todas com
 const cidades = new Map(base.cursos.map((c) => [semAcento(c.cidade), c.cidade]));
@@ -75,7 +92,8 @@ const cidadeCerta = (s: string, l: Linha) => cidades.get(semAcento(s)) ?? procur
 const parcial = (l: Linha) => l[6].toUpperCase().includes("PARCIAL");
 const chaveDe = (l: Linha) => [l[9], semAcento(l[2]), semAcento(l[5]), parcial(l)].join("|");
 /** Só o que foi ofertado na edição mais recente do começo do ano; o corte pode vir de outra. */
-const atuais = new Map(ler<Linha[]>(`.cache/prouni/${EDICOES[0]}.json`).map((l) => [chaveDe(l), l]));
+/** (só as particulares do site) */
+const atuais = new Map(ler<Linha[]>(`.cache/prouni/${EDICOES[0]}.json`).filter(particular).map((l) => [chaveDe(l), l]));
 const ofertas = new Map<string, { l: Linha; cortes: number[] }>();
 EDICOES.forEach((ed, i) => {
   const f = `.cache/prouni/${ed}.json`;
@@ -102,6 +120,6 @@ const pos = <T,>(nome: keyof typeof listas, chave: string, valor: T) => {
 for (const { l } of ofertas.values()) cidadeCerta(l[2], l); // acha os acentos antes, para a mesma cidade não sair de dois jeitos
 const linhas = [...ofertas.values()].map(({ l, cortes }) => {
   const curso = titulo(l[4]), campus = titulo(l[1]), cidade = cidadeCerta(l[2], l), turno = titulo(l[5]);
-  return [pos("curso", curso, curso), pos("ies", l[0], nomeSigla(l[0])), pos("campus", campus, campus), pos("cidade", cidade, cidade), l[3], pos("turno", turno, turno), parcial(l) ? 50 : 100, cortes, Number(l[9])];
+  return [pos("curso", curso, curso), pos("ies", particular(l)![1], [nomeDe(l[0]), particular(l)![1]]), pos("campus", campus, campus), pos("cidade", cidade, cidade), l[3], pos("turno", turno, turno), parcial(l) ? 50 : 100, cortes, Number(l[9])];
 });
 gravar("outros-prouni", { edicoes: EDICOES.map((e) => e.split("-").reverse().join("/")), ...listas, area: listas.curso.map(areaOutros), linhas }, linhas.length);

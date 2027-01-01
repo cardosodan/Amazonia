@@ -89,13 +89,13 @@ const Fonte = ({ href, children }: { href: string; children: React.ReactNode }) 
 const notaSisu = <>Sisu: nota da última pessoa aprovada na chamada regular de 2026, em ampla concorrência (relatórios do MEC). </>;
 const notaUsp = <>USP: ponto final mínimo da <Fonte href={FONTE_ENEM_USP_2026}>1ª</Fonte> e da <Fonte href={FONTE_ENEM_USP_2026_C3}>3ª chamada de 2026</Fonte> e da <Fonte href={FONTE_ENEM_USP_2025}>7ª de 2025</Fonte>, com os pesos da <Fonte href={RESOLUCAO_ENEM_USP_2027}>resolução de 2027</Fonte>. </>;
 const notaProuni = <>ProUni: cortes de ampla concorrência do <Fonte href={FONTE_PROUNI}>painel oficial do MEC</Fonte>, nos cursos presenciais ofertados em 2026/1. Quando o painel só mostra 450 (a nota mínima, que não é um corte), vale o da edição indicada ao lado. </>;
-const notaRegras = <>Públicas com as regras do resto do site: sem institutos federais e sem câmpus do interior fora de SP, do RJ e das 50 públicas mais bem colocadas no RUF 2025. Cortes passados não garantem o próximo.</>;
+const notaRegras = <>Só as faculdades que já estão no modo verde, com os outros cursos delas. Cortes passados não garantem o próximo.</>;
 
 /** Busca geral, com Sisu, USP e ProUni juntos. */
 export function OutrosExplorar({ como }: { como: "curso" | "fac" }) {
   const d = useDados(TODAS);
   return (
-    <Pagina d={d} titulo={como === "curso" ? "Todos os outros cursos" : "Faculdades"} sub={como === "curso" ? "Sisu, USP e ProUni juntos." : "Veja o que você passaria em cada pública e em cada particular com ProUni."}>
+    <Pagina d={d} titulo={como === "curso" ? "Todos os outros cursos" : "Faculdades"} sub={como === "curso" ? "Nas mesmas faculdades do modo verde: Sisu, USP e ProUni juntos." : "As mesmas do modo verde, com os outros cursos em que você passaria em cada uma."}>
       {(x) => <><ExplorarOutros {...x} fontes={TODAS} como={como} /><Nota>{notaSisu}{notaUsp}{notaProuni}{notaRegras}</Nota></>}
     </Pagina>
   );
@@ -115,7 +115,7 @@ const SO_PROUNI: Fonte[] = ["p100", "p50"];
 export function OutrosProuni() {
   const d = useDados(SO_PROUNI);
   return (
-    <Pagina d={d} titulo="ProUni nos outros cursos" sub="Todas as particulares com bolsa do ProUni em cursos presenciais, comparadas com a sua média simples.">
+    <Pagina d={d} titulo="ProUni nos outros cursos" sub="Os outros cursos presenciais das particulares que já estão no site, comparados com a sua média simples.">
       {(x) => <><ExplorarOutros {...x} fontes={SO_PROUNI} como="curso" /><Nota>{notaProuni}Bolsa de 100%: renda de até 1,5 salário mínimo por pessoa; de 50%: até 3. O corte muda a cada edição.</Nota></>}
     </Pagina>
   );
@@ -193,7 +193,7 @@ function Resumo({ linhas, completas, base, notas }: Dados) {
     const sem50 = linhas.filter((l) => l.fonte !== "p50");
     const sim = sem50.filter(passa);
     const de = (f: Fonte) => sim.filter((l) => l.fonte === f);
-    const disputado = (f: Fonte) => ordenarLinhas(de(f).filter((l) => l.publica || l.conhecida), "corte-desc")[0];
+    const disputado = (f: Fonte) => ordenarLinhas(de(f), "corte-desc")[0];
     const sp = sim.filter((l) => l.capital && l.uf === "SP");
     const publicas = ordenarGrupos(agrupar(sem50.filter((l) => l.publica && l.ruf?.top), "fac"), "ruf").slice(0, 12);
     return { sem50, sim, de, disputado, sp, publicas, uspPerto: ordenarLinhas(sem50.filter((l) => l.fonte === "usp"), "folga")[0], cursos: new Set(sim.map((l) => l.chaveCurso)).size, spCursos: ordenarGrupos(agrupar(sp, "curso"), "corte-desc").slice(0, 10) };
@@ -213,7 +213,7 @@ function Resumo({ linhas, completas, base, notas }: Dados) {
         itens={FAMOSOS.map((nome) => ({ nome, href: ir(`curso=${encodeURIComponent(normalizar(nome))}&como=fac&ver=todos`), serve: (l) => l.chaveCurso === normalizar(nome) }))} />
 
       <Card padded={false} className="overflow-hidden">
-        <div className="p-5 pb-0 md:p-6 md:pb-0"><CardHeader titulo="O mais disputado em que você passa" sub="No Sisu e nas particulares mais conhecidas do ProUni de 100%. Na USP, o mais perto de dar." /></div>
+        <div className="p-5 pb-0 md:p-6 md:pb-0"><CardHeader titulo="O mais disputado em que você passa" sub="No Sisu e no ProUni de 100%. Na USP, o mais perto de dar." /></div>
         <div className="divide-y divide-line border-t border-line">{destaques.map((l) => <LinhaItem key={l.id} l={l} titulo="ambos" onAbrir={setAberto} />)}</div>
       </Card>
 
