@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { OutrosCursos } from "@/components/pages/OutrosCursos";
+import { OutrosResumo } from "@/components/pages/OutrosCursos";
 import { Carregando } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Outros cursos" };
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Outros cursos" };
 export default function Page() {
   return (
     <Suspense fallback={<Carregando />}>
-      <OutrosCursos key="curso" por="curso" />
+      <OutrosResumo />
     </Suspense>
   );
 }

@@ -105,16 +105,18 @@ function ativo(pathname: string, href: string) {
 const OUTROS = "/outros-cursos/";
 /** Menu do modo azul. */
 const NAV_AZUL: readonly ItemNav[] = [
-  { href: "/outros-cursos", rotulo: "Onde eu passo", icone: IconCompass },
-  { href: "/outros-cursos/faculdades", rotulo: "Por faculdade", icone: IconBuilding },
+  { href: "/outros-cursos", rotulo: "Resumo", icone: IconHome },
+  { href: "/outros-cursos/cursos", rotulo: "Onde eu passo", icone: IconCompass },
+  { href: "/outros-cursos/faculdades", rotulo: "Faculdades", icone: IconBuilding },
   { href: "/outros-cursos/notas-de-corte", rotulo: "Notas de corte", icone: IconTarget },
   { href: "/outros-cursos/prouni", rotulo: "ProUni", icone: IconGift },
-  { href: "/outros-cursos/usp", rotulo: "USP pelo Enem", icone: IconStar },
+  { href: "/outros-cursos/usp", rotulo: "USP pelo Enem", icone: IconCap },
+  { href: "/outros-cursos/minha-lista", rotulo: "Minha lista", icone: IconStar },
 ];
 /** Última página aberta em cada modo, para voltar a ela. */
 const ultima = { verde: "/", azul: OUTROS };
 
-/** Item marcado no menu: no modo azul, "Onde eu passo" só na própria página. */
+/** Item marcado no menu: no modo azul, "Resumo" só na própria página. */
 const marcado = (pathname: string, href: string) => (href === "/outros-cursos" ? pathname.replace(/\/$/, "") === href : ativo(pathname, href));
 
 /** Liga e desliga o modo azul, que mostra só os cursos fora do foco. */

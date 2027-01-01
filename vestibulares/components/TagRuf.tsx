@@ -34,6 +34,11 @@ export function TagRuf({ inst, className }: { inst: Instituicao; className?: str
   return t && <Etiqueta t={t} className={className} />;
 }
 
+/** A mesma etiqueta com o texto pronto (modo azul); nada quando não temos a posição. */
+export function EtiquetaRuf({ ruf }: { ruf: { top: boolean; texto: string } | null }) {
+  return ruf && <Etiqueta t={{ ...ruf, dica: ruf.top ? "Posição no RUF 2025" : ruf.texto.startsWith("Não") ? "O RUF só avalia universidades" : FORA.dica }} />;
+}
+
 /** A mesma etiqueta para as públicas do Sisu, a partir da posição entre as públicas. */
 export function TagRufPublica({ posicao }: { posicao: number | undefined }) {
   return <Etiqueta t={posicao ? { top: true, texto: `RUF #${posicao}`, dica: "Posição entre as universidades públicas no RUF 2025" } : FORA} />;

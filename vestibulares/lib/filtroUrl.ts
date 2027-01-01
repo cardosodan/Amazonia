@@ -70,11 +70,11 @@ export function useFiltro<T extends string>(chave: string, padrao: T, validos?: 
   return [valor, mudar];
 }
 
-/** Várias escolhas ao mesmo tempo. */
+/** Várias escolhas ao mesmo tempo. A vírgula separa; a de dentro de um nome vira "~". */
 export function useFiltroLista<T extends string>(chave: string): [T[], (v: T[]) => void] {
   const lido = useParametro(chave);
-  const valor = useMemo(() => (lido ? (lido.split(",") as T[]) : []), [lido]);
-  const mudar = useCallback((v: T[]) => escrever(chave, v.join(",")), [chave]);
+  const valor = useMemo(() => (lido ? (lido.split(",").map((x) => x.replaceAll("~", ",")) as T[]) : []), [lido]);
+  const mudar = useCallback((v: T[]) => escrever(chave, v.map((x) => x.replaceAll(",", "~")).join(",")), [chave]);
   return [valor, mudar];
 }
 

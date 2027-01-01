@@ -54,7 +54,8 @@ const EDICOES = ["1-2026", "1-2025", "2-2026", "2-2025"];
 const MIN = new Set(["de", "da", "do", "das", "dos", "e", "em", "a", "o", "com", "na", "no", "para"]);
 const titulo = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase().split(" ").map((p, i) => (i && MIN.has(p) ? p : p.replace(/(^|[-(/.'])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()))).join(" ");
 const nomeSigla = (s: string): [string, string] => {
-  const m = s.trim().match(/^(.*?)\s+-\s+([^-]+(?:-[^\s-]+)*)$/);
+  s = s.trim().replace(/\s+-$/, ""); // alguns nomes vêm com o traço e sem a sigla
+  const m = s.match(/^(.*?)\s+-\s+([^-]+(?:-[^\s-]+)*)$/);
   return m ? [titulo(m[1]), m[2].trim()] : [titulo(s), titulo(s)];
 };
 const semAcento = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
@@ -75,7 +76,7 @@ const parcial = (l: Linha) => l[6].toUpperCase().includes("PARCIAL");
 const chaveDe = (l: Linha) => [l[9], semAcento(l[2]), semAcento(l[5]), parcial(l)].join("|");
 /** Só o que foi ofertado na edição mais recente do começo do ano; o corte pode vir de outra. */
 const atuais = new Map(ler<Linha[]>(`.cache/prouni/${EDICOES[0]}.json`).map((l) => [chaveDe(l), l]));
-const ofertas = new Map<string, { l: Linha; corte: number; ed: number }>();
+const ofertas = new Map<string, { l: Linha; cortes: number[] }>();
 EDICOES.forEach((ed, i) => {
   const f = `.cache/prouni/${ed}.json`;
   if (!existsSync(f)) throw new Error(`falta ${f}`);
@@ -85,9 +86,10 @@ EDICOES.forEach((ed, i) => {
     const k = chaveDe(l);
     const atual = atuais.get(k);
     if (!atual) continue;
-    const antes = ofertas.get(k);
-    // dois códigos para a mesma oferta na mesma edição: fica o corte mais alto
-    if (!antes || (antes.ed === i && corte > antes.corte)) ofertas.set(k, { l: atual, corte, ed: i });
+    const o = ofertas.get(k) ?? { l: atual, cortes: EDICOES.map(() => 0) };
+    // a mesma oferta duas vezes na mesma edição: fica o corte mais alto
+    o.cortes[i] = Math.max(o.cortes[i], Math.round(corte * 100) / 100);
+    ofertas.set(k, o);
   }
 });
 const listas = { curso: [] as string[], ies: [] as [string, string][], campus: [] as string[], cidade: [] as string[], turno: [] as string[] };
@@ -98,8 +100,8 @@ const pos = <T,>(nome: keyof typeof listas, chave: string, valor: T) => {
   return posicoes.get(k)!;
 };
 for (const { l } of ofertas.values()) cidadeCerta(l[2], l); // acha os acentos antes, para a mesma cidade não sair de dois jeitos
-const linhas = [...ofertas.values()].map(({ l, corte, ed }) => {
+const linhas = [...ofertas.values()].map(({ l, cortes }) => {
   const curso = titulo(l[4]), campus = titulo(l[1]), cidade = cidadeCerta(l[2], l), turno = titulo(l[5]);
-  return [pos("curso", curso, curso), pos("ies", l[0], nomeSigla(l[0])), pos("campus", campus, campus), pos("cidade", cidade, cidade), l[3], pos("turno", turno, turno), parcial(l) ? 50 : 100, Math.round(corte * 100) / 100, ed];
+  return [pos("curso", curso, curso), pos("ies", l[0], nomeSigla(l[0])), pos("campus", campus, campus), pos("cidade", cidade, cidade), l[3], pos("turno", turno, turno), parcial(l) ? 50 : 100, cortes, Number(l[9])];
 });
 gravar("outros-prouni", { edicoes: EDICOES.map((e) => e.split("-").reverse().join("/")), ...listas, area: listas.curso.map(areaOutros), linhas }, linhas.length);

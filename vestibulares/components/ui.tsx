@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { createPortal } from "react-dom";
 import type { Tom } from "@/lib/dominio";
 import { prenderFoco } from "@/lib/foco";
 import { lerNumero } from "@/lib/lerNumero";
@@ -292,7 +293,8 @@ export function Painel({ aberto, onFechar, titulo, children, largura = "max-w-2x
     };
   }, [aberto, onFechar]);
   if (!aberto) return null;
-  return (
+  // no body: dentro de um bloco animado, "fixed" deixaria de ser a tela inteira
+  return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end pr-[env(safe-area-inset-right)]">
       <div className="gaveta-fundo absolute inset-0 bg-black/45 backdrop-blur-[3px]" onClick={onFechar} aria-hidden />
       <div
@@ -311,7 +313,8 @@ export function Painel({ aberto, onFechar, titulo, children, largura = "max-w-2x
         </div>
         <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-5">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

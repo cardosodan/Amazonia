@@ -20,6 +20,7 @@ import { itemSisu } from "@/lib/plano";
 import type { NotasEnem } from "@/lib/types";
 import { GraficoBarras, GraficoLinhas } from "../charts";
 import { IconAlert, IconInfo, IconSearch, IconStar } from "../icons";
+import { Escolher, type OpcaoEscolha } from "../Escolher";
 import { avisar } from "../Toasts";
 import { Pesos } from "../Pesos";
 import {
@@ -48,6 +49,8 @@ export function Sisu({ outros = false }: { outros?: boolean } = {}) {
   const [areas, setAreas] = useFiltroLista("area");
   const [regioes, setRegioes] = useFiltroLista("regiao");
   const [uf, setUf] = useFiltro<string>("uf", "");
+  const [facs, setFacs] = useFiltroLista("fac");
+  const [cidades, setCidades] = useFiltroLista("cidade");
   const [turno, setTurno] = useFiltro<string>("turno", "");
   const [grau, setGrau] = useFiltro<string>("grau", "");
   const [cat, setCat] = useFiltro<string>("tipo", "");
@@ -85,6 +88,8 @@ export function Sisu({ outros = false }: { outros?: boolean } = {}) {
       if (areas.length && !areas.includes(c.area)) return false;
       if (regioes.length && !regioes.includes(c.reg)) return false;
       if (uf && c.uf !== uf) return false;
+      if (facs.length && !facs.includes(c.ies)) return false;
+      if (cidades.length && !cidades.includes(`${c.cidade} – ${c.uf}`)) return false;
       if (turno && c.turno !== turno) return false;
       if (grau && c.grau !== grau) return false;
       if (cat && c.cat !== cat) return false;
@@ -107,7 +112,7 @@ export function Sisu({ outros = false }: { outros?: boolean } = {}) {
     };
     const ord = (ordem === "margem" || ordem === "pesos") && !temNotas ? "corte-desc" : ordem;
     return out.sort(cmp[ord]);
-  }, [linhas, busca, areas, regioes, uf, turno, grau, cat, atuais, soAlcance, ordem, temNotas, ultimoAno]);
+  }, [linhas, busca, areas, regioes, uf, facs, cidades, turno, grau, cat, atuais, soAlcance, ordem, temNotas, ultimoAno]);
 
   if (!estado || !notas) return <Carregando />;
 
@@ -123,8 +128,8 @@ export function Sisu({ outros = false }: { outros?: boolean } = {}) {
     avisar(tinha ? "Removido da sua lista" : "Salvo na sua lista do Sisu", tinha ? "info" : "estrela");
   };
 
-  const nFiltros = areas.length + regioes.length + [uf, turno, grau, cat, soAlcance, !atuais].filter(Boolean).length;
-  const limparFiltros = () => { setAreas([]); setRegioes([]); setUf(""); setTurno(""); setGrau(""); setCat(""); setSoAlcanco(false); setAtuais(true); setLimite(PAGINA); };
+  const nFiltros = areas.length + regioes.length + facs.length + cidades.length + [uf, turno, grau, cat, soAlcance, !atuais].filter(Boolean).length;
+  const limparFiltros = () => { setAreas([]); setRegioes([]); setUf(""); setFacs([]); setCidades([]); setTurno(""); setGrau(""); setCat(""); setSoAlcanco(false); setAtuais(true); setLimite(PAGINA); };
   const classeFiltro = verFiltros ? "" : "max-md:hidden";
 
   const resetPagina = <T,>(fn: (v: T) => void) => (v: T) => { fn(v); setLimite(PAGINA); };
@@ -191,6 +196,10 @@ export function Sisu({ outros = false }: { outros?: boolean } = {}) {
                 <option value="pesos" disabled={!temNotas}>Pesos que mais te ajudam</option>
                 <option value="nome">Nome do curso</option>
               </Select>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-2 md:w-1/2">
+              <Escolher rotulo="Faculdade" todos="Todas" valores={facs} onChange={resetPagina(setFacs)} opcoes={() => contar(linhas.filter(({ c }) => (!uf || c.uf === uf) && (!cidades.length || cidades.includes(`${c.cidade} – ${c.uf}`))), (c) => c.ies, (c) => c.iesNome, temNotas)} />
+              <Escolher rotulo="Cidade" todos="Todas" valores={cidades} onChange={resetPagina(setCidades)} opcoes={() => contar(linhas.filter(({ c }) => (!uf || c.uf === uf) && (!facs.length || facs.includes(c.ies))), (c) => `${c.cidade} – ${c.uf}`, undefined, temNotas)} />
             </div>
             <div className="mt-3 flex items-center justify-between gap-3 md:hidden">
               <Button tamanho="sm" onClick={() => setVerFiltros((v) => !v)} aria-expanded={verFiltros}>{verFiltros ? "Esconder filtros" : `Filtros${nFiltros ? ` (${nFiltros})` : ""}`}</Button>
@@ -280,6 +289,19 @@ type Linha = {
   ch: ReturnType<typeof chance>;
   min: { ok: boolean; faltas: string[] };
 };
+
+/** Opções de um filtro com lista, com quantos cursos cada uma tem. */
+function contar(ls: Linha[], chave: (c: CursoOficial) => string, sub: ((c: CursoOficial) => string) | undefined, temNotas: boolean): OpcaoEscolha[] {
+  const m = new Map<string, OpcaoEscolha>();
+  for (const l of ls) {
+    const k = chave(l.c);
+    const o = m.get(k) ?? { valor: k, rotulo: k, sub: sub?.(l.c), n: 0, passa: temNotas ? 0 : undefined };
+    o.n++;
+    if (temNotas && l.margem != null && l.margem >= 0 && l.min.ok) o.passa!++;
+    m.set(k, o);
+  }
+  return [...m.values()].sort((a, b) => a.rotulo.localeCompare(b.rotulo));
+}
 
 function Tendencia({ t }: { t: Linha["tend"] }) {
   if (!t) return <span className="text-ink-3">—</span>;
