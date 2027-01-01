@@ -55,7 +55,7 @@ export function OutrosCursos() {
   return (
     <>
       <PageHeader
-        kicker="Só por curiosidade"
+        kicker="Fora do meu foco"
         titulo="Outros cursos em que eu passaria"
         sub="Medicina, Direito, Psicologia e todos os cursos que não estão no resto do site, comparados com a sua nota do Enem."
       />

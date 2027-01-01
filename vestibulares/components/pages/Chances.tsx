@@ -88,8 +88,6 @@ export function Chances() {
       {aba === "fora" && <ForaDoSisu notas={notas} irPara={setAba} />}
       {aba === "sp" && <SaoPaulo estado={estado} notas={notas} />}
       {aba === "prouni" && <ProuniTops estado={estado} notas={notas} />}
-
-      <p className="mt-10 text-center text-[12px]"><Link href="/outros-cursos/" className="text-ink-3 hover:text-accent-text hover:underline">e nos outros cursos?</Link></p>
     </>
   );
 }

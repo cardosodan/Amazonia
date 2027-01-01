@@ -5,7 +5,7 @@ import { Carregando } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Outros cursos" };
 
-/** Página escondida: não está no menu nem na busca, só no fim de "Onde eu passo". */
+/** Modo azul: não está no menu nem na busca, só no botão do topo (components/Shell.tsx). */
 export default function Page() {
   return (
     <Suspense fallback={<Carregando />}>

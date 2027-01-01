@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { useEstado } from "@/lib/store";
 import { proximaProva } from "@/lib/dominio";
@@ -101,6 +101,63 @@ function ativo(pathname: string, href: string) {
   return href === "/" ? p === "/" : p === href || p.startsWith(href + "/");
 }
 
+/** Página do modo azul: os cursos fora do foco. Não entra no menu nem na busca. */
+const OUTROS = "/outros-cursos/";
+/** Última página aberta no modo verde, para voltar a ela. */
+let paginaVerde = "/";
+
+/** Liga e desliga o modo azul, que mostra só os cursos fora do foco. */
+function useModo(pathname: string) {
+  const router = useRouter();
+  const azul = ativo(pathname, OUTROS.slice(0, -1));
+  useEffect(() => { if (!azul) paginaVerde = pathname; }, [azul, pathname]);
+  const trocar = () => {
+    const html = document.documentElement;
+    html.classList.add("trocando-tema");
+    window.setTimeout(() => html.classList.remove("trocando-tema"), 900);
+    router.push(azul ? paginaVerde : OUTROS);
+  };
+  return { azul, trocar };
+}
+
+/** Chave do topo do celular: verde = meu foco, azul = outros cursos. */
+function ChaveModo({ azul, trocar }: { azul: boolean; trocar: () => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={azul}
+      aria-label="Ver só os cursos fora do meu foco"
+      onClick={trocar}
+      className="ml-auto flex h-9 shrink-0 items-center gap-2 rounded-full bg-white/10 px-1.5 text-[13.5px] font-medium text-frame-ink transition active:scale-95"
+    >
+      {azul && <span className="pl-2">Outros cursos</span>}
+      <span className="relative block h-6 w-10 rounded-full bg-accent">
+        <span className={cx("absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow transition-transform duration-300", azul && "translate-x-4")} />
+      </span>
+    </button>
+  );
+}
+
+/** A mesma troca, na barra lateral do computador. */
+function ModoLateral({ azul, trocar }: { azul: boolean; trocar: () => void }) {
+  return (
+    <div role="group" aria-label="Cursos mostrados" className="mx-1 mb-3 flex rounded-full bg-white/[0.07] p-1">
+      {[{ v: false, r: "Meu foco" }, { v: true, r: "Outros cursos" }].map(({ v, r }) => (
+        <button
+          key={r}
+          type="button"
+          aria-pressed={azul === v}
+          onClick={() => { if (azul !== v) trocar(); }}
+          className={cx("h-8 flex-1 rounded-full text-[13px] font-medium transition-colors", azul === v ? "bg-accent font-semibold text-accent-ink" : "text-frame-ink-2 hover:text-frame-ink")}
+        >
+          {r}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function ProximaProva() {
   const estado = useEstado();
   if (!estado) return <div className="h-[78px] animate-pulse rounded-2xl bg-white/5" />;
@@ -119,7 +176,7 @@ function ProximaProva() {
   );
 }
 
-function TopoMobile({ pathname }: { pathname: string }) {
+function TopoMobile({ pathname, azul, trocar }: { pathname: string; azul: boolean; trocar: () => void }) {
   // o menu fica aberto só na página em que foi aberto (fecha sozinho ao navegar)
   const [abertoEm, setAbertoEm] = useState<string | null>(null);
   const aberto = abertoEm === pathname;
@@ -135,15 +192,17 @@ function TopoMobile({ pathname }: { pathname: string }) {
   return (
     <header className="sticky top-0 z-40 bg-frame pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] lg:hidden">
       <div className="flex h-14 items-center gap-2.5 bg-frame/90 px-3.5 text-frame-ink backdrop-blur-md">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5">
+        <Link href={azul ? OUTROS : "/"} className="flex shrink-0 items-center gap-2.5">
           <Marca />
-          <span className="whitespace-nowrap font-display text-[17px] font-extrabold">Rumo 2027</span>
+          <span className="whitespace-nowrap font-display text-[17px] font-extrabold max-[359px]:sr-only">Rumo 2027</span>
         </Link>
+        <ChaveModo azul={azul} trocar={trocar} />
+        {!azul && <>
         <button
           type="button"
           onClick={() => { setAberto(false); abrirBusca(); }}
           aria-label="Buscar"
-          className="ml-auto grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-frame-ink transition active:scale-95"
+          className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-frame-ink transition active:scale-95"
         >
           <IconSearch size={17} />
         </button>
@@ -157,6 +216,7 @@ function TopoMobile({ pathname }: { pathname: string }) {
           {aberto ? <IconX size={16} /> : <span aria-hidden className="flex w-4 flex-col gap-[3px]"><span className="h-0.5 rounded bg-current" /><span className="h-0.5 rounded bg-current" /><span className="h-0.5 rounded bg-current" /></span>}
           <span className="max-w-[9.5rem] truncate">{aberto ? "Fechar" : atual?.rotulo ?? "Menu"}</span>
         </button>
+        </>}
       </div>
       {aberto && (
         <>
@@ -198,21 +258,23 @@ function TopoMobile({ pathname }: { pathname: string }) {
 
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const { azul, trocar } = useModo(pathname);
   return (
-    <div className="min-h-dvh bg-frame lg:grid lg:grid-cols-[252px_minmax(0,1fr)] lg:gap-3 lg:p-3">
+    <div data-modo={azul ? "outros" : undefined} className="min-h-dvh bg-frame lg:grid lg:grid-cols-[252px_minmax(0,1fr)] lg:gap-3 lg:p-3">
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[90] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2.5 focus:text-[14px] focus:font-semibold focus:text-accent-ink">Pular para o conteúdo</a>
       {/* Barra lateral (desktop), sobre a moldura escura */}
       <aside className="sticky top-3 hidden h-[calc(100dvh-1.5rem)] flex-col text-frame-ink lg:flex">
-        <Link href="/" className="flex items-center gap-2.5 px-3 pb-6 pt-3 [@media(max-height:860px)]:pb-4">
+        <Link href={azul ? OUTROS : "/"} className="flex items-center gap-2.5 px-3 pb-6 pt-3 [@media(max-height:860px)]:pb-4">
           <Marca />
           <span className="leading-tight">
             <span className="font-display block text-[17px] font-extrabold">Rumo 2027</span>
-            <span className="block text-[12px] text-frame-ink-2">Engenharia & tecnologia</span>
+            <span className="block text-[12px] text-frame-ink-2">{azul ? "Fora do meu foco" : "Engenharia & tecnologia"}</span>
           </span>
         </Link>
-        <BotaoBusca />
+        <ModoLateral azul={azul} trocar={trocar} />
+        {!azul && <BotaoBusca />}
         <nav className="flex-1 space-y-1 overflow-y-auto overscroll-contain px-1 [@media(max-height:860px)]:space-y-0.5" aria-label="Principal">
-          {NAV.map(({ href, rotulo, icone: Icone }) => {
+          {!azul && NAV.map(({ href, rotulo, icone: Icone }) => {
             const at = ativo(pathname, href);
             return (
               <Link
@@ -231,7 +293,7 @@ export function Shell({ children }: { children: ReactNode }) {
           })}
         </nav>
         <div className="space-y-3 px-1 pb-1 pt-4">
-          <ProximaProva />
+          {!azul && <ProximaProva />}
           <div className="flex items-center gap-2">
             <div className="min-w-0 flex-1"><SeletorTema /></div>
             <button
@@ -253,7 +315,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <VoltarAoTopo />
 
       {/* Topo (mobile) */}
-      <TopoMobile pathname={pathname} />
+      <TopoMobile pathname={pathname} azul={azul} trocar={trocar} />
 
       <div className="ml-[max(0.375rem,env(safe-area-inset-left))] mr-[max(0.375rem,env(safe-area-inset-right))] min-h-[calc(100dvh-4rem)] rounded-[26px] bg-bg lg:mx-0 lg:min-h-[calc(100dvh-1.5rem)] lg:rounded-[30px]">
         <main id="conteudo" tabIndex={-1} className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-6 md:px-8 md:pt-10">
