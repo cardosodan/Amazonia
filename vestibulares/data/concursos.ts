@@ -181,14 +181,14 @@ export const PREVISTOS: Previsto[] = [
   },
   {
     nome: "Tribunal de Justiça do Amazonas", cargo: "Assistente Judiciário", grupo: "manaus", fase: "Previsto para 2027",
-    escolaridade: "Ensino médio", vagas: "Cerca de 400, somando Assistente e Analista (que pede faculdade)", salario: "R$ 4.558,34 no último edital, de 2019",
+    escolaridade: "Ensino médio", vagas: "Cerca de 400, somando Assistente e Analista (que pede faculdade)", salario: "R$ 8.773,64 para Assistente, já com a gratificação",
     quando: "O tribunal planeja contratar a banca em setembro de 2027. O edital só vem depois disso.", url: "https://concursos.estrategia.com/portal/concurso-tj-am/",
   },
   {
     nome: "Polícia Militar do Amazonas", cargo: "Soldado", grupo: "manaus", fase: "Anunciado para 2027",
     escolaridade: "Ensino médio no último edital, de 2021. Pode mudar: uma lei federal de 2023 passou a prever faculdade, e os estados têm até 6 anos para se adaptar",
     vagas: "Até 5 mil, somando PM e Polícia Civil. Quantas são da PM ainda não saiu", salario: "R$ 5.962,70 para soldado. Durante o curso de formação, R$ 3.279,49",
-    nota: "O último edital pedia de 18 a 35 anos, carteira de motorista e altura mínima de 1,60 m (homem) ou 1,55 m (mulher). Ele teve 1.000 vagas de soldado.", url: `${GRAN}/concurso-pm-am/`,
+    nota: "O último edital pedia de 18 a 35 anos, carteira de motorista e altura mínima de 1,60 m (homem) ou 1,55 m (mulher). Ele teve 1.000 vagas de soldado. Em dezembro de 2026, o futuro secretário de Segurança disse que vai mudar a lei do estado para facilitar novos concursos, mas ainda não há autorização.", url: `${GRAN}/concurso-pm-am/`,
   },
   {
     nome: "UEA", cargo: "Técnico em Administração e outros", grupo: "manaus", fase: "Comissão formada em novembro de 2025",
